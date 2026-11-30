@@ -1,0 +1,266 @@
+{
+  "engine": "sglang 0.5.23",
+  "model": "Gemma 4 12B IT QAT W4A16 compressed tensors",
+  "context_per_request": 1024,
+  "total_kv_token_cap": 2048,
+  "cuda_graph_decode": true,
+  "cpu_offload_gb": 0,
+  "automatic_request_cap": true,
+  "smoke_answer": "68",
+  "settled_vram_used_free_MiB": "11174, 823",
+  "output_limit": 96,
+  "prompts": [
+    "用中文解释自行车转弯为什么需要向内倾斜。举两个现实例子，最后总结常见误区。",
+    "用 Python 写一个把任意可迭代对象分块读取的生成器，解释边界检查并举三个例子。",
+    "比较归并排序、快速排序和堆排序，讲解最好、平均、最坏时间复杂度和稳定性。",
+    "你是编译器工程师。用一个具体例子解释有界缓冲区如何破坏流水线的并行性。"
+  ],
+  "concurrency": {
+    "1": {
+      "median_ttft_ms": 49.4461000002957,
+      "median_decode_tok_s": 51.447814613265535,
+      "median_aggregate_tok_s": 50.49086854233535,
+      "prompt_token_range": [
+        57,
+        59
+      ],
+      "completion_token_range": [
+        96,
+        96
+      ],
+      "trials": [
+        {
+          "requests": [
+            {
+              "ttft_s": 0.0494461000002957,
+              "wall_s": 1.898868499999935,
+              "prompt_tokens": 59,
+              "completion_tokens": 96,
+              "decode_tok_s": 51.36738908321784
+            }
+          ],
+          "total_wall_s": 1.9130147000000761,
+          "aggregate_tok_s": 50.18257308738724
+        },
+        {
+          "requests": [
+            {
+              "ttft_s": 0.05465199999980541,
+              "wall_s": 1.901183299999957,
+              "prompt_tokens": 58,
+              "completion_tokens": 96,
+              "decode_tok_s": 51.447814613265535
+            }
+          ],
+          "total_wall_s": 1.9013339000002816,
+          "aggregate_tok_s": 50.49086854233535
+        },
+        {
+          "requests": [
+            {
+              "ttft_s": 0.0434040999998615,
+              "wall_s": 1.871961100000135,
+              "prompt_tokens": 57,
+              "completion_tokens": 96,
+              "decode_tok_s": 51.95353494585391
+            }
+          ],
+          "total_wall_s": 1.872110999999677,
+          "aggregate_tok_s": 51.27901069969492
+        }
+      ]
+    },
+    "2": {
+      "median_ttft_ms": 120.88674999995419,
+      "median_decode_tok_s": 52.463978218520595,
+      "median_aggregate_tok_s": 98.45144592613725,
+      "prompt_token_range": [
+        53,
+        59
+      ],
+      "completion_token_range": [
+        96,
+        96
+      ],
+      "trials": [
+        {
+          "requests": [
+            {
+              "ttft_s": 0.1995731999995769,
+              "wall_s": 2.0776710999998613,
+              "prompt_tokens": 59,
+              "completion_tokens": 96,
+              "decode_tok_s": 50.583092606613114
+            },
+            {
+              "ttft_s": 0.2628585999996176,
+              "wall_s": 2.077549799999815,
+              "prompt_tokens": 58,
+              "completion_tokens": 96,
+              "decode_tok_s": 52.350504592731625
+            }
+          ],
+          "total_wall_s": 2.0782373000001826,
+          "aggregate_tok_s": 92.3859849883279
+        },
+        {
+          "requests": [
+            {
+              "ttft_s": 0.0923757000000478,
+              "wall_s": 1.8958464000002095,
+              "prompt_tokens": 58,
+              "completion_tokens": 96,
+              "decode_tok_s": 52.67620926693818
+            },
+            {
+              "ttft_s": 0.08866140000009182,
+              "wall_s": 1.8955196000001706,
+              "prompt_tokens": 57,
+              "completion_tokens": 96,
+              "decode_tok_s": 52.577451844309564
+            }
+          ],
+          "total_wall_s": 1.8960391999999047,
+          "aggregate_tok_s": 101.26372914653328
+        },
+        {
+          "requests": [
+            {
+              "ttft_s": 0.14939779999986058,
+              "wall_s": 1.9499393999999484,
+              "prompt_tokens": 57,
+              "completion_tokens": 96,
+              "decode_tok_s": 52.7619023076142
+            },
+            {
+              "ttft_s": 0.09046840000019074,
+              "wall_s": 1.949709100000291,
+              "prompt_tokens": 53,
+              "completion_tokens": 96,
+              "decode_tok_s": 51.096127575087436
+            }
+          ],
+          "total_wall_s": 1.950199899999916,
+          "aggregate_tok_s": 98.45144592613725
+        }
+      ]
+    },
+    "4": {
+      "median_ttft_ms": 126.6366500001368,
+      "median_decode_tok_s": 51.898807575613155,
+      "median_aggregate_tok_s": 193.05070743282417,
+      "prompt_token_range": [
+        53,
+        59
+      ],
+      "completion_token_range": [
+        96,
+        96
+      ],
+      "trials": [
+        {
+          "requests": [
+            {
+              "ttft_s": 2.4357568000000356,
+              "wall_s": 4.281248700000106,
+              "prompt_tokens": 59,
+              "completion_tokens": 96,
+              "decode_tok_s": 51.476790551070096
+            },
+            {
+              "ttft_s": 2.4554684999998244,
+              "wall_s": 4.280451099999937,
+              "prompt_tokens": 58,
+              "completion_tokens": 96,
+              "decode_tok_s": 52.055290828523056
+            },
+            {
+              "ttft_s": 2.454481499999929,
+              "wall_s": 4.2791472999997495,
+              "prompt_tokens": 57,
+              "completion_tokens": 96,
+              "decode_tok_s": 52.06432871159713
+            },
+            {
+              "ttft_s": 2.4534677999999985,
+              "wall_s": 4.278602099999716,
+              "prompt_tokens": 53,
+              "completion_tokens": 96,
+              "decode_tok_s": 52.050964140016816
+            }
+          ],
+          "total_wall_s": 4.2817371000001,
+          "aggregate_tok_s": 89.68322693142252
+        },
+        {
+          "requests": [
+            {
+              "ttft_s": 0.12694909999981974,
+              "wall_s": 1.9887769000001754,
+              "prompt_tokens": 58,
+              "completion_tokens": 96,
+              "decode_tok_s": 51.025127028386756
+            },
+            {
+              "ttft_s": 0.10981470000024274,
+              "wall_s": 1.9881632000001446,
+              "prompt_tokens": 57,
+              "completion_tokens": 96,
+              "decode_tok_s": 50.576344059691245
+            },
+            {
+              "ttft_s": 0.12678249999999025,
+              "wall_s": 1.9884248000003026,
+              "prompt_tokens": 53,
+              "completion_tokens": 96,
+              "decode_tok_s": 51.030211335434345
+            },
+            {
+              "ttft_s": 0.12649080000028334,
+              "wall_s": 1.9880487000000358,
+              "prompt_tokens": 59,
+              "completion_tokens": 96,
+              "decode_tok_s": 51.032524962029186
+            }
+          ],
+          "total_wall_s": 1.9891146999998455,
+          "aggregate_tok_s": 193.05070743282417
+        },
+        {
+          "requests": [
+            {
+              "ttft_s": 0.11655509999991409,
+              "wall_s": 1.9413212999997995,
+              "prompt_tokens": 57,
+              "completion_tokens": 96,
+              "decode_tok_s": 52.061464093321085
+            },
+            {
+              "ttft_s": 0.10445339999978387,
+              "wall_s": 1.94032100000004,
+              "prompt_tokens": 53,
+              "completion_tokens": 96,
+              "decode_tok_s": 51.746651011209494
+            },
+            {
+              "ttft_s": 0.11604699999998047,
+              "wall_s": 1.9406608999997843,
+              "prompt_tokens": 59,
+              "completion_tokens": 96,
+              "decode_tok_s": 52.06580964883048
+            },
+            {
+              "ttft_s": 0.11605509999981223,
+              "wall_s": 1.9406780999997864,
+              "prompt_tokens": 58,
+              "completion_tokens": 96,
+              "decode_tok_s": 52.06554997936634
+            }
+          ],
+          "total_wall_s": 1.9419958000003135,
+          "aggregate_tok_s": 197.73472218628794
+        }
+      ]
+    }
+  }
+}

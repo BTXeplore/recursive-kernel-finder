@@ -1,0 +1,5 @@
+✔ [2/10] Built RecursiveFuser.ExecModel (14s)
+✔ [4/10] Built RecursiveFuser.CutSummary (2.1s)
+✔ [6/10] Built RecursiveFuser.SoundPruning (1.5s)
+✔ [8/10] Built RecursiveFuser (467ms)
+Build completed successfully (10 jobs).

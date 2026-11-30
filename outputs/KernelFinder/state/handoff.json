@@ -1,0 +1,6070 @@
+{
+  "schema": 1,
+  "targets": {
+    "Gemma-12B": {
+      "config": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-26\\c\\outputs\\SGLang\\gemma-4-12b\\config.json",
+      "config_sha256": "aa3ba82096a857e8b9a157df21a50df15a67e889a84b7580a4eb4f2b86c28d78",
+      "model_type": "gemma4_unified_text",
+      "hidden_size": 3840,
+      "intermediate_size": 15360,
+      "activation": "gelu_pytorch_tanh",
+      "epsilon": 1e-06,
+      "dtype": "float32",
+      "environment": {
+        "gpu": "GPU-400e0780-7124-860c-1dfd-d94550a7ae99, NVIDIA GeForce RTX 4070 Ti, 596.21",
+        "cupy": "13.6.0",
+        "cuda_runtime": 12090,
+        "regions_sha256": "3657a017c61c64433a560c9a88eb2e92f674ec153d5301e37fcdce038189c571",
+        "base_probe_sha256": "ab07a15399708d53c36cb340dc9e58a3a13236f11ad7dd9ccd9dcb55b81b7298"
+      },
+      "engine": {
+        "exe": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-26\\c\\outputs\\Gemma-4-12B\\runtime\\llama-server.exe",
+        "gguf": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-26\\c\\outputs\\Gemma-4-12B\\models\\gemma-4-12b-it-qat-q4_0.gguf",
+        "exe_sha256": "e5c47db6b4fe11fab4892da887d77afe358e1b3f90f0425307972d4711ab6da3",
+        "gguf_sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
+        "backend_sha256": "f86e7902ed4b68381d6a94ec57f209be69798d538878ac97be69d2873012467b",
+        "probe_sha256": "6342a962b291938579a0c3bf7a2ce3d137d2f3d72914c9a3cb5830e219198287"
+      },
+      "builds": {
+        "build/same-backend": {
+          "exe": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-26\\c\\outputs\\Gemma-4-12B\\runtime\\llama-server.exe",
+          "files": {
+            "ggml-base.dll": "3a8cfdb34d404cb2ec844a184e857b60336de407ca018ec37b3c10882eb59a67",
+            "ggml-cpu-alderlake.dll": "2246b3d61947cc77fc8c053bcd0015dfff39d1ebb38b9c7a75c40caec666fb53",
+            "ggml-cpu-cannonlake.dll": "ef40121189b72020aec77e67a2388fec76088a9068b2ff2de0ac3ea2c06f2661",
+            "ggml-cpu-cascadelake.dll": "581897158c338521d2d685c37f2fd194c6074eb444fc50b20f1f6527b0045a5d",
+            "ggml-cpu-cooperlake.dll": "4f7f463c14f1ca6d16e8c6a2b2f957809b9e4be37c005918b2d97a3fb196111d",
+            "ggml-cpu-haswell.dll": "f06fd1895b6b0af11fc0112f4d690aa317826261202d6aa891f17c6720e61c8e",
+            "ggml-cpu-icelake.dll": "b0ea1fb51cce3cdc3c370109ee23c485e256b77f8326c7b8d29fc6c51cb3871a",
+            "ggml-cpu-ivybridge.dll": "a1b2e99f4ee0c4028d29c7ae9e08773f5a5402a064f03fc503a143f8e38ea8aa",
+            "ggml-cpu-piledriver.dll": "7a8191c82bd64fe1bcd0cc95675ba6af7094f07de07eb55192805515fedc5b0a",
+            "ggml-cpu-sandybridge.dll": "a0fefbd9bb2ef138075bc012f5dd6c88fbe820898636b1fc14f1aca3bbe7ee03",
+            "ggml-cpu-sapphirerapids.dll": "dd4947f2c500038444de4e2d202c3d54a9f10bbc3ca662351082cf910c3e4d19",
+            "ggml-cpu-skylakex.dll": "13d486e0a15fd3d7523914435809595b9f808f6e188456e612874e2f40b037fd",
+            "ggml-cpu-sse42.dll": "fe3ac0798aa2ffa711fc2ef5b62f2fdd701cf0a53f76df58b61c2bd7abffd9ca",
+            "ggml-cpu-x64.dll": "9f2c6a8b87f24f03bbde96a50cbe6587e91752614b171ca505d6c7f92c06aba3",
+            "ggml-cpu-zen4.dll": "85e8f1b7aff02fbfece3eea7cfa14ea076ff2862fd4805fee4eeb6b784a3f665",
+            "ggml-cuda.dll": "f86e7902ed4b68381d6a94ec57f209be69798d538878ac97be69d2873012467b",
+            "ggml-rpc.dll": "437ad313a9a51d5c12521d50de7283482933963789dbac9ae71185ce56f5604f",
+            "ggml.dll": "3def3e6741d886efd04c541f27549000517f43ea27e87bd6dba4618d8c094657",
+            "llama-batched-bench-impl.dll": "0af7000d21c242065093497c85e04ea3a088092a9f3c4a9cdbd916c83ab37e7c",
+            "llama-bench-impl.dll": "890ce3ef4c2eb6bc018729fd2eff5272d653a37727aa67bcb1a19fa1b9021ff4",
+            "llama-cli-impl.dll": "cd5f4a9c9b0942c132158e7412d4b48f1b984f9e12117adddaa70061d909ca26",
+            "llama-common.dll": "842187e84dd1dbf1c6c810b4f61807cd23c006dcc6fe2761b9059237cd841599",
+            "llama-completion-impl.dll": "368bcc6f62fdf858f21975e5404c17c36e2c07fb5d375294239518ed73eb2e71",
+            "llama-fit-params-impl.dll": "df5344947e58da8c01a7dbff29fa039d12dc6e525b39bbe33d7fc6ecaf2fbe8e",
+            "llama-perplexity-impl.dll": "a6d49be3e79da5e17b9d0c661db9f3a3190d7c3e07acf8f6a24f5df5ea66fdd5",
+            "llama-quantize-impl.dll": "c21f09d0117471991e36d66a4248580fae7a8911f45ce9bf7fd8b362f570ff0d",
+            "llama-server-impl.dll": "db162747c9b0936f41a8d907e7ef6020b7431c5b0cff779754a0125f62719dd9",
+            "llama-server.exe": "e5c47db6b4fe11fab4892da887d77afe358e1b3f90f0425307972d4711ab6da3",
+            "llama.dll": "99cce170a625d228983c3fa7fc3429ffc41779c3f8839883611a5d57d27531bb"
+          },
+          "reference_files": {
+            "ggml-base.dll": "3a8cfdb34d404cb2ec844a184e857b60336de407ca018ec37b3c10882eb59a67",
+            "ggml-cpu-alderlake.dll": "2246b3d61947cc77fc8c053bcd0015dfff39d1ebb38b9c7a75c40caec666fb53",
+            "ggml-cpu-cannonlake.dll": "ef40121189b72020aec77e67a2388fec76088a9068b2ff2de0ac3ea2c06f2661",
+            "ggml-cpu-cascadelake.dll": "581897158c338521d2d685c37f2fd194c6074eb444fc50b20f1f6527b0045a5d",
+            "ggml-cpu-cooperlake.dll": "4f7f463c14f1ca6d16e8c6a2b2f957809b9e4be37c005918b2d97a3fb196111d",
+            "ggml-cpu-haswell.dll": "f06fd1895b6b0af11fc0112f4d690aa317826261202d6aa891f17c6720e61c8e",
+            "ggml-cpu-icelake.dll": "b0ea1fb51cce3cdc3c370109ee23c485e256b77f8326c7b8d29fc6c51cb3871a",
+            "ggml-cpu-ivybridge.dll": "a1b2e99f4ee0c4028d29c7ae9e08773f5a5402a064f03fc503a143f8e38ea8aa",
+            "ggml-cpu-piledriver.dll": "7a8191c82bd64fe1bcd0cc95675ba6af7094f07de07eb55192805515fedc5b0a",
+            "ggml-cpu-sandybridge.dll": "a0fefbd9bb2ef138075bc012f5dd6c88fbe820898636b1fc14f1aca3bbe7ee03",
+            "ggml-cpu-sapphirerapids.dll": "dd4947f2c500038444de4e2d202c3d54a9f10bbc3ca662351082cf910c3e4d19",
+            "ggml-cpu-skylakex.dll": "13d486e0a15fd3d7523914435809595b9f808f6e188456e612874e2f40b037fd",
+            "ggml-cpu-sse42.dll": "fe3ac0798aa2ffa711fc2ef5b62f2fdd701cf0a53f76df58b61c2bd7abffd9ca",
+            "ggml-cpu-x64.dll": "9f2c6a8b87f24f03bbde96a50cbe6587e91752614b171ca505d6c7f92c06aba3",
+            "ggml-cpu-zen4.dll": "85e8f1b7aff02fbfece3eea7cfa14ea076ff2862fd4805fee4eeb6b784a3f665",
+            "ggml-cuda.dll": "f86e7902ed4b68381d6a94ec57f209be69798d538878ac97be69d2873012467b",
+            "ggml-rpc.dll": "437ad313a9a51d5c12521d50de7283482933963789dbac9ae71185ce56f5604f",
+            "ggml.dll": "3def3e6741d886efd04c541f27549000517f43ea27e87bd6dba4618d8c094657",
+            "llama-batched-bench-impl.dll": "0af7000d21c242065093497c85e04ea3a088092a9f3c4a9cdbd916c83ab37e7c",
+            "llama-bench-impl.dll": "890ce3ef4c2eb6bc018729fd2eff5272d653a37727aa67bcb1a19fa1b9021ff4",
+            "llama-cli-impl.dll": "cd5f4a9c9b0942c132158e7412d4b48f1b984f9e12117adddaa70061d909ca26",
+            "llama-common.dll": "842187e84dd1dbf1c6c810b4f61807cd23c006dcc6fe2761b9059237cd841599",
+            "llama-completion-impl.dll": "368bcc6f62fdf858f21975e5404c17c36e2c07fb5d375294239518ed73eb2e71",
+            "llama-fit-params-impl.dll": "df5344947e58da8c01a7dbff29fa039d12dc6e525b39bbe33d7fc6ecaf2fbe8e",
+            "llama-perplexity-impl.dll": "a6d49be3e79da5e17b9d0c661db9f3a3190d7c3e07acf8f6a24f5df5ea66fdd5",
+            "llama-quantize-impl.dll": "c21f09d0117471991e36d66a4248580fae7a8911f45ce9bf7fd8b362f570ff0d",
+            "llama-server-impl.dll": "db162747c9b0936f41a8d907e7ef6020b7431c5b0cff779754a0125f62719dd9",
+            "llama-server.exe": "e5c47db6b4fe11fab4892da887d77afe358e1b3f90f0425307972d4711ab6da3",
+            "llama.dll": "99cce170a625d228983c3fa7fc3429ffc41779c3f8839883611a5d57d27531bb"
+          },
+          "evidence": null,
+          "identical": true
+        }
+      },
+      "recipes": {
+        "recipe/logit-softcap": {
+          "ops": [
+            {
+              "op": "scale",
+              "value": 0.03333333507180214
+            },
+            {
+              "op": "tanh"
+            },
+            {
+              "op": "scale",
+              "value": 30.0
+            }
+          ],
+          "cols": 262144,
+          "width": "vocab_size",
+          "live": [
+            "C"
+          ],
+          "reference": "ABC",
+          "description": "Gemma 输出 logits 软截断。llama.cpp b12774 已有这三个操作合并的 CUDA 路径。"
+        }
+      }
+    },
+    "Qwen-1.5B": {
+      "config": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-26\\c\\outputs\\SGLang\\model\\config.json",
+      "config_sha256": "61cefa4671101141de551f7b46faa45dc792cba654848ee5bb8e55bebe8b6f5d",
+      "model_type": "qwen2",
+      "hidden_size": 1536,
+      "intermediate_size": 8960,
+      "activation": "silu",
+      "epsilon": 1e-06,
+      "dtype": "float32",
+      "environment": {
+        "gpu": "GPU-400e0780-7124-860c-1dfd-d94550a7ae99, NVIDIA GeForce RTX 4070 Ti, 596.21",
+        "cupy": "13.6.0",
+        "cuda_runtime": 12090,
+        "regions_sha256": "3657a017c61c64433a560c9a88eb2e92f674ec153d5301e37fcdce038189c571",
+        "base_probe_sha256": "ab07a15399708d53c36cb340dc9e58a3a13236f11ad7dd9ccd9dcb55b81b7298"
+      }
+    }
+  },
+  "jobs": [
+    {
+      "id": 1,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 1,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "initial",
+      "error": null
+    },
+    {
+      "id": 2,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 1,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "initial",
+      "error": null
+    },
+    {
+      "id": 3,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 16,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "initial",
+      "error": null
+    },
+    {
+      "id": 4,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 16,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "initial",
+      "error": null
+    },
+    {
+      "id": 5,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 128,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "initial",
+      "error": null
+    },
+    {
+      "id": 6,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 128,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "initial",
+      "error": null
+    },
+    {
+      "id": 7,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 1,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "initial",
+      "error": null
+    },
+    {
+      "id": 8,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 1,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "initial",
+      "error": null
+    },
+    {
+      "id": 9,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 16,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "initial",
+      "error": null
+    },
+    {
+      "id": 10,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 16,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "initial",
+      "error": null
+    },
+    {
+      "id": 11,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 128,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "initial",
+      "error": null
+    },
+    {
+      "id": 12,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 128,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "initial",
+      "error": null
+    },
+    {
+      "id": 13,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 1,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 2.1333332794408,
+        "reference_us": 2.5839999628563723,
+        "saved_us": 0.4266666558881602,
+        "gain_pct": 16.66666666666667,
+        "p20_pct": 15.78947400036752,
+        "p80_pct": 20.634922009818162
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 2.1333332794408,
+          "reference_us": 2.5839999628563723,
+          "saved_us": 0.4266666558881602,
+          "gain_pct": 16.66666666666667,
+          "p20_pct": 15.78947400036752,
+          "p80_pct": 20.634922009818162,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 2.1333332794408,
+          "reference_us": 2.346666684995095,
+          "saved_us": 0.2080000316103301,
+          "gain_pct": 8.62364308164863,
+          "p20_pct": 5.902775555504192,
+          "p80_pct": 12.398921849799894,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 16,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 1.9200000291069348,
+        "reference_us": 3.4973332658410072,
+        "saved_us": 1.573333206276099,
+        "gain_pct": 45.059135520496426,
+        "p20_pct": 44.444442448296904,
+        "p80_pct": 45.38871981653228
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 1.9200000291069348,
+          "reference_us": 3.4973332658410072,
+          "saved_us": 1.573333206276099,
+          "gain_pct": 45.059135520496426,
+          "p20_pct": 44.444442448296904,
+          "p80_pct": 45.38871981653228,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 1,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 0.9800000116229057,
+        "reference_us": 1.7893332988023758,
+        "saved_us": 0.8106666306654612,
+        "gain_pct": 45.57823331277455,
+        "p20_pct": 44.359752986558824,
+        "p80_pct": 48.837208908817864
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 0.9800000116229057,
+          "reference_us": 1.7893332988023758,
+          "saved_us": 0.8106666306654612,
+          "gain_pct": 45.57823331277455,
+          "p20_pct": 44.359752986558824,
+          "p80_pct": 48.837208908817864,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 16,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 2.086666723092397,
+        "reference_us": 2.687999978661537,
+        "saved_us": 0.6253331278761225,
+        "gain_pct": 23.0240541383277,
+        "p20_pct": 22.222224147078755,
+        "p80_pct": 24.557950532177
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 2.086666723092397,
+          "reference_us": 2.687999978661537,
+          "saved_us": 0.6253331278761225,
+          "gain_pct": 23.0240541383277,
+          "p20_pct": 22.222224147078755,
+          "p80_pct": 24.557950532177,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 2.086666723092397,
+          "reference_us": 2.4746667283276715,
+          "saved_us": 0.38400012999773026,
+          "gain_pct": 15.517246245809817,
+          "p20_pct": 15.334776707305803,
+          "p80_pct": 17.180851883980743,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 17,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 128,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 4.437333283325036,
+        "reference_us": 5.8453331391016645,
+        "saved_us": 1.4213332906365395,
+        "gain_pct": 24.08758957394541,
+        "p20_pct": 21.24526294436053,
+        "p80_pct": 28.38185001481106
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 4.437333283325036,
+          "reference_us": 5.8453331391016645,
+          "saved_us": 1.4213332906365395,
+          "gain_pct": 24.08758957394541,
+          "p20_pct": 21.24526294436053,
+          "p80_pct": 28.38185001481106,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 4.437333283325036,
+          "reference_us": 5.6306663900613785,
+          "saved_us": 1.167999890943368,
+          "gain_pct": 20.753814795877176,
+          "p20_pct": 18.750000631593526,
+          "p80_pct": 26.152149773925803,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 18,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 128,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 9.088000282645226,
+        "reference_us": 16.255999604860943,
+        "saved_us": 7.186666131019594,
+        "gain_pct": 44.209315364836776,
+        "p20_pct": 41.95723713057381,
+        "p80_pct": 45.233798253529535
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 9.088000282645226,
+          "reference_us": 16.255999604860943,
+          "saved_us": 7.186666131019594,
+          "gain_pct": 44.209315364836776,
+          "p20_pct": 41.95723713057381,
+          "p80_pct": 45.233798253529535,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 19,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 1,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 1.791999985774358,
+        "reference_us": 2.383999992161989,
+        "saved_us": 0.5906666629016402,
+        "gain_pct": 24.7901511203786,
+        "p20_pct": 8.117066112844306,
+        "p80_pct": 26.425441444785598
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 1.791999985774358,
+          "reference_us": 2.383999992161989,
+          "saved_us": 0.5906666629016402,
+          "gain_pct": 24.7901511203786,
+          "p20_pct": 8.117066112844306,
+          "p80_pct": 26.425441444785598,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 1.791999985774358,
+          "reference_us": 2.218666641662518,
+          "saved_us": 0.42666665588816,
+          "gain_pct": 19.230768961687954,
+          "p20_pct": 1.8934849368556945,
+          "p80_pct": 26.809209906969222,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 1,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 1.3226666487753391,
+        "reference_us": 2.005333391328653,
+        "saved_us": 0.6826667425533137,
+        "gain_pct": 34.042555991201354,
+        "p20_pct": 23.913043134406546,
+        "p80_pct": 35.29028270013677
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 1.3226666487753391,
+          "reference_us": 2.005333391328653,
+          "saved_us": 0.6826667425533137,
+          "gain_pct": 34.042555991201354,
+          "p20_pct": 23.913043134406546,
+          "p80_pct": 35.29028270013677,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 21,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 16,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 1.824000074217717,
+        "reference_us": 2.4639999804397426,
+        "saved_us": 0.6333333440124989,
+        "gain_pct": 25.787187489334915,
+        "p20_pct": 23.135968306439842,
+        "p80_pct": 36.9875607735168
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 1.824000074217717,
+          "reference_us": 2.4639999804397426,
+          "saved_us": 0.6333333440124989,
+          "gain_pct": 25.787187489334915,
+          "p20_pct": 23.135968306439842,
+          "p80_pct": 36.9875607735168,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 1.824000074217717,
+          "reference_us": 2.346666684995095,
+          "saved_us": 0.5120000181098778,
+          "gain_pct": 22.22222297077753,
+          "p20_pct": 18.203036470189666,
+          "p80_pct": 34.27884402272248,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 22,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 16,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 1.86000003789862,
+        "reference_us": 2.9866667464375496,
+        "saved_us": 1.1866666997472446,
+        "gain_pct": 38.9638681714331,
+        "p20_pct": 36.83265921427543,
+        "p80_pct": 41.218638927552014
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 1.86000003789862,
+          "reference_us": 2.9866667464375496,
+          "saved_us": 1.1866666997472446,
+          "gain_pct": 38.9638681714331,
+          "p20_pct": 36.83265921427543,
+          "p80_pct": 41.218638927552014,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 128,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 2.5173334094385305,
+        "reference_us": 3.583999971548716,
+        "saved_us": 1.0546664707362652,
+        "gain_pct": 29.525938021158474,
+        "p20_pct": 26.735596462177785,
+        "p80_pct": 34.941417258270725
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 2.5173334094385305,
+          "reference_us": 3.583999971548716,
+          "saved_us": 1.0546664707362652,
+          "gain_pct": 29.525938021158474,
+          "p20_pct": 26.735596462177785,
+          "p80_pct": 34.941417258270725,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 2.5173334094385305,
+          "reference_us": 3.4133332471052804,
+          "saved_us": 0.870666466653347,
+          "gain_pct": 26.07673693582097,
+          "p20_pct": 23.07096116260399,
+          "p80_pct": 28.395058456931046,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 24,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 128,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 6.826666494210561,
+        "reference_us": 10.439999401569366,
+        "saved_us": 3.541332979996999,
+        "gain_pct": 34.29751800243329,
+        "p20_pct": 31.36422335728243,
+        "p80_pct": 35.48387172486553
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 6.826666494210561,
+          "reference_us": 10.439999401569366,
+          "saved_us": 3.541332979996999,
+          "gain_pct": 34.29751800243329,
+          "p20_pct": 31.36422335728243,
+          "p80_pct": 35.48387172486553,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 25,
+      "target": "Gemma-12B",
+      "region": "native_fusion",
+      "rows": 0,
+      "stage": "engine",
+      "status": "done",
+      "attempts": 1,
+      "origin": "whole-model A/B",
+      "error": null,
+      "decision": "token_mismatch",
+      "gain_pct": 2.36749936390398,
+      "token_matches": 312,
+      "token_total": 384,
+      "median_decode_tok_s": {
+        "reference": 55.05346046268536,
+        "candidate": 56.201239146442425
+      }
+    },
+    {
+      "id": 26,
+      "target": "Gemma-12B",
+      "region": "graph_opt",
+      "rows": 0,
+      "stage": "engine",
+      "status": "done",
+      "attempts": 1,
+      "origin": "whole-model A/B",
+      "error": null,
+      "decision": "token_mismatch",
+      "gain_pct": -2.157025336970597,
+      "token_matches": 358,
+      "token_total": 384,
+      "median_decode_tok_s": {
+        "reference": 57.0016468248275,
+        "candidate": 55.28237912698811
+      }
+    },
+    {
+      "id": 27,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 1,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "extend winner #13 upstream",
+      "error": null
+    },
+    {
+      "id": 28,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 16,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "extend winner #16 upstream",
+      "error": null
+    },
+    {
+      "id": 29,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 128,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "extend winner #17 upstream",
+      "error": null
+    },
+    {
+      "id": 30,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 1,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 2.4746667283276715,
+        "reference_us": 3.3706665659944215,
+        "saved_us": 0.89599983766675,
+        "gain_pct": 26.582274458892083,
+        "p20_pct": 25.75158111629218,
+        "p80_pct": 27.12995697523842
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 2.4746667283276715,
+          "reference_us": 3.669333333770434,
+          "saved_us": 1.1946666054427624,
+          "gain_pct": 32.558137862475945,
+          "p20_pct": 31.63265280147709,
+          "p80_pct": 33.0930032543413,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 2.4746667283276715,
+          "reference_us": 3.3706665659944215,
+          "saved_us": 0.89599983766675,
+          "gain_pct": 26.582274458892083,
+          "p20_pct": 25.75158111629218,
+          "p80_pct": 27.12995697523842,
+          "action": "join"
+        }
+      },
+      "cache_audit_id": 32,
+      "replicated_cache_join": false
+    },
+    {
+      "id": 31,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 16,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 2.7693333104252815,
+        "reference_us": 3.583999971548716,
+        "saved_us": 0.9239998956521354,
+        "gain_pct": 25.0,
+        "p20_pct": 22.27204434710491,
+        "p80_pct": 28.71536633669339
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 2.7693333104252815,
+          "reference_us": 3.9680001015464463,
+          "saved_us": 1.1986667911211648,
+          "gain_pct": 31.1111130872971,
+          "p20_pct": 28.057797389308238,
+          "p80_pct": 33.976707793364476,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 2.7693333104252815,
+          "reference_us": 3.583999971548716,
+          "saved_us": 0.9239998956521354,
+          "gain_pct": 25.0,
+          "p20_pct": 22.27204434710491,
+          "p80_pct": 28.71536633669339,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 32,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 128,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 4.992000137766202,
+        "reference_us": 6.4853330453236895,
+        "saved_us": 1.50799968590339,
+        "gain_pct": 23.25246329470693,
+        "p20_pct": 20.88271548847098,
+        "p80_pct": 23.717948239581993
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 4.992000137766202,
+          "reference_us": 7.5519997626543045,
+          "saved_us": 2.497333101928234,
+          "gain_pct": 33.315466901155446,
+          "p20_pct": 32.40223429624741,
+          "p80_pct": 34.926980554107786,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 4.992000137766202,
+          "reference_us": 6.4853330453236895,
+          "saved_us": 1.50799968590339,
+          "gain_pct": 23.25246329470693,
+          "p20_pct": 20.88271548847098,
+          "p80_pct": 23.717948239581993,
+          "action": "join"
+        }
+      },
+      "cache_audit_id": 30,
+      "replicated_cache_join": false
+    },
+    {
+      "id": 33,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 64,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 128 rows",
+      "error": null
+    },
+    {
+      "id": 34,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 64,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 4.897333371142547,
+        "reference_us": 8.832000195980072,
+        "saved_us": 3.925333109994729,
+        "gain_pct": 44.48307163582246,
+        "p20_pct": 43.750930386101395,
+        "p80_pct": 45.41062832497196
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 4.897333371142547,
+          "reference_us": 8.832000195980072,
+          "saved_us": 3.925333109994729,
+          "gain_pct": 44.48307163582246,
+          "p20_pct": 43.750930386101395,
+          "p80_pct": 45.41062832497196,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 35,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 64,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 128 rows",
+      "error": null
+    },
+    {
+      "id": 36,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 64,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 3.826666623353958,
+        "reference_us": 5.930666501323382,
+        "saved_us": 2.1000001579523087,
+        "gain_pct": 35.50724706452024,
+        "p20_pct": 35.25179577443778,
+        "p80_pct": 36.403104777625444
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 3.826666623353958,
+          "reference_us": 5.930666501323382,
+          "saved_us": 2.1000001579523087,
+          "gain_pct": 35.50724706452024,
+          "p20_pct": 35.25179577443778,
+          "p80_pct": 36.403104777625444,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 37,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 64,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 128 rows",
+      "error": null
+    },
+    {
+      "id": 38,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 64,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 4.053333463768165,
+        "reference_us": 5.2906665951013565,
+        "saved_us": 1.2373334417740498,
+        "gain_pct": 23.387093272496934,
+        "p20_pct": 22.76422845985374,
+        "p80_pct": 24.117049676216197
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 4.053333463768165,
+          "reference_us": 5.913333346446355,
+          "saved_us": 1.8639999131361638,
+          "gain_pct": 31.521982677610136,
+          "p20_pct": 31.0476583612219,
+          "p80_pct": 32.17587192057193,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 4.053333463768165,
+          "reference_us": 5.2906665951013565,
+          "saved_us": 1.2373334417740498,
+          "gain_pct": 23.387093272496934,
+          "p20_pct": 22.76422845985374,
+          "p80_pct": 24.117049676216197,
+          "action": "join"
+        }
+      },
+      "cache_audit_id": 31,
+      "replicated_cache_join": false
+    },
+    {
+      "id": 39,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 64,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 128 rows",
+      "error": null
+    },
+    {
+      "id": 40,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 64,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 3.407999873161316,
+        "reference_us": 4.608000007768472,
+        "saved_us": 1.1946667606631913,
+        "gain_pct": 25.904488085270877,
+        "p20_pct": 23.47756809891919,
+        "p80_pct": 31.757483260011988
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 3.407999873161316,
+          "reference_us": 4.608000007768472,
+          "saved_us": 1.1946667606631913,
+          "gain_pct": 25.904488085270877,
+          "p20_pct": 23.47756809891919,
+          "p80_pct": 31.757483260011988,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 3.407999873161316,
+          "reference_us": 4.0960001448790235,
+          "saved_us": 0.7053334265947346,
+          "gain_pct": 17.006199330806083,
+          "p20_pct": 12.903229844443942,
+          "p80_pct": 24.452337955942763,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 41,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 64,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 128 rows",
+      "error": null
+    },
+    {
+      "id": 42,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 64,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 2.175999960551659,
+        "reference_us": 2.885333262383938,
+        "saved_us": 0.8106666306654611,
+        "gain_pct": 28.35820733438237,
+        "p20_pct": 22.388061565460273,
+        "p80_pct": 32.671083493068174
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 2.175999960551659,
+          "reference_us": 2.885333262383938,
+          "saved_us": 0.8106666306654611,
+          "gain_pct": 28.35820733438237,
+          "p20_pct": 22.388061565460273,
+          "p80_pct": 32.671083493068174,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 2.175999960551659,
+          "reference_us": 2.687999978661537,
+          "saved_us": 0.6066666295131049,
+          "gain_pct": 22.58064137567236,
+          "p20_pct": 15.506719348112124,
+          "p80_pct": 27.16927174239679,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 43,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 256,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 128 rows",
+      "error": null
+    },
+    {
+      "id": 44,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 256,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 19.968000551064808,
+        "reference_us": 127.74399916330974,
+        "saved_us": 107.86133259534836,
+        "gain_pct": 84.56219090007073,
+        "p20_pct": 82.53177984866971,
+        "p80_pct": 85.01762269759159
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 19.968000551064808,
+          "reference_us": 127.74399916330974,
+          "saved_us": 107.86133259534836,
+          "gain_pct": 84.56219090007073,
+          "p20_pct": 82.53177984866971,
+          "p80_pct": 85.01762269759159,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 45,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 256,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 128 rows",
+      "error": null
+    },
+    {
+      "id": 46,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 256,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 12.159999459981918,
+        "reference_us": 18.30400029818217,
+        "saved_us": 6.174666186173756,
+        "gain_pct": 33.7426450341436,
+        "p20_pct": 33.0904833568324,
+        "p80_pct": 34.769680244563894
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 12.159999459981918,
+          "reference_us": 18.30400029818217,
+          "saved_us": 6.174666186173756,
+          "gain_pct": 33.7426450341436,
+          "p20_pct": 33.0904833568324,
+          "p80_pct": 34.769680244563894,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 47,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 256,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 128 rows",
+      "error": null
+    },
+    {
+      "id": 48,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 256,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 8.264000217119852,
+        "reference_us": 10.527999450763067,
+        "saved_us": 2.3200002809365596,
+        "gain_pct": 22.053569816405922,
+        "p20_pct": 20.81633036102055,
+        "p80_pct": 22.76887795991809
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 8.264000217119852,
+          "reference_us": 12.714666624863943,
+          "saved_us": 4.480000585317612,
+          "gain_pct": 35.12500385625735,
+          "p20_pct": 34.04549285109936,
+          "p80_pct": 35.979444491865685,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 8.264000217119852,
+          "reference_us": 10.527999450763067,
+          "saved_us": 2.3200002809365596,
+          "gain_pct": 22.053569816405922,
+          "p20_pct": 20.81633036102055,
+          "p80_pct": 22.76887795991809,
+          "action": "join"
+        }
+      },
+      "cache_audit_id": 29,
+      "replicated_cache_join": false
+    },
+    {
+      "id": 49,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 256,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 128 rows",
+      "error": null
+    },
+    {
+      "id": 50,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 256,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 7.125333572427432,
+        "reference_us": 9.296000003814697,
+        "saved_us": 2.1720000853141146,
+        "gain_pct": 23.22868650653837,
+        "p20_pct": 20.23401340836098,
+        "p80_pct": 23.754847352063653
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 7.125333572427432,
+          "reference_us": 9.296000003814697,
+          "saved_us": 2.1720000853141146,
+          "gain_pct": 23.22868650653837,
+          "p20_pct": 20.23401340836098,
+          "p80_pct": 23.754847352063653,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 7.125333572427432,
+          "reference_us": 8.661333471536636,
+          "saved_us": 1.5359998991092043,
+          "gain_pct": 17.821781393632627,
+          "p20_pct": 15.773257385307604,
+          "p80_pct": 18.100525545355353,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 51,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 256,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 128 rows",
+      "error": null
+    },
+    {
+      "id": 52,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 256,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 3.5666668166716895,
+        "reference_us": 4.931999991337459,
+        "saved_us": 1.354666737218698,
+        "gain_pct": 27.668846600621897,
+        "p20_pct": 19.916579137682962,
+        "p80_pct": 28.448278511607565
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 3.5666668166716895,
+          "reference_us": 4.931999991337459,
+          "saved_us": 1.354666737218698,
+          "gain_pct": 27.668846600621897,
+          "p20_pct": 19.916579137682962,
+          "p80_pct": 28.448278511607565,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 3.5666668166716895,
+          "reference_us": 4.565333326657613,
+          "saved_us": 1.0173333187898002,
+          "gain_pct": 22.31646676531495,
+          "p20_pct": 16.953453377617357,
+          "p80_pct": 23.097037280705763,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 53,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 512,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 256 rows",
+      "error": null
+    },
+    {
+      "id": 54,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 512,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 218.14666191736856,
+        "reference_us": 341.63200855255127,
+        "saved_us": 122.92265892028806,
+        "gain_pct": 36.02600902114697,
+        "p20_pct": 31.652800912425498,
+        "p80_pct": 37.07766970338286
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 218.14666191736856,
+          "reference_us": 341.63200855255127,
+          "saved_us": 122.92265892028806,
+          "gain_pct": 36.02600902114697,
+          "p20_pct": 31.652800912425498,
+          "p80_pct": 37.07766970338286,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 55,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 512,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 256 rows",
+      "error": null
+    },
+    {
+      "id": 56,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 512,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 105.19599914550781,
+        "reference_us": 151.23466650644937,
+        "saved_us": 45.76399922370912,
+        "gain_pct": 30.302736291196442,
+        "p20_pct": 29.10638609859074,
+        "p80_pct": 31.510325072813764
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 105.19599914550781,
+          "reference_us": 151.23466650644937,
+          "saved_us": 45.76399922370912,
+          "gain_pct": 30.302736291196442,
+          "p20_pct": 29.10638609859074,
+          "p80_pct": 31.510325072813764,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 57,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 512,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 256 rows",
+      "error": null
+    },
+    {
+      "id": 58,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 512,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 13.821333646774292,
+        "reference_us": 16.71866700053215,
+        "saved_us": 2.909332513809206,
+        "gain_pct": 17.4472105749398,
+        "p20_pct": 16.581633240198588,
+        "p80_pct": 17.988263853638923
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 13.821333646774292,
+          "reference_us": 20.17199993133545,
+          "saved_us": 6.363999098539351,
+          "gain_pct": 31.534086923605695,
+          "p20_pct": 31.16451991099322,
+          "p80_pct": 31.9409377713118,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 13.821333646774292,
+          "reference_us": 16.71866700053215,
+          "saved_us": 2.909332513809206,
+          "gain_pct": 17.4472105749398,
+          "p20_pct": 16.581633240198588,
+          "p80_pct": 17.988263853638923,
+          "action": "join"
+        }
+      },
+      "recheck_id": 114,
+      "disputed_edges": [],
+      "cache_audit_id": 28,
+      "replicated_cache_join": false
+    },
+    {
+      "id": 59,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 512,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 256 rows",
+      "error": null
+    },
+    {
+      "id": 60,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 512,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 12.329333772261938,
+        "reference_us": 15.018666783968607,
+        "saved_us": 2.730666349331539,
+        "gain_pct": 18.217327560632697,
+        "p20_pct": 16.809112367983865,
+        "p80_pct": 18.95147365793097
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 12.329333772261938,
+          "reference_us": 15.018666783968607,
+          "saved_us": 2.730666349331539,
+          "gain_pct": 18.217327560632697,
+          "p20_pct": 16.809112367983865,
+          "p80_pct": 18.95147365793097,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 12.329333772261938,
+          "reference_us": 15.530666957298914,
+          "saved_us": 3.1999995311101284,
+          "gain_pct": 20.527963493708274,
+          "p20_pct": 19.93744742044437,
+          "p80_pct": 21.763082793182008,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 61,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 512,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 256 rows",
+      "error": null
+    },
+    {
+      "id": 62,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 512,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 5.759999776879947,
+        "reference_us": 7.637333124876022,
+        "saved_us": 1.8773333479960757,
+        "gain_pct": 24.858758037569757,
+        "p20_pct": 22.50702191215924,
+        "p80_pct": 26.833046402626294
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 5.759999776879947,
+          "reference_us": 7.637333124876022,
+          "saved_us": 1.8773333479960757,
+          "gain_pct": 24.858758037569757,
+          "p20_pct": 22.50702191215924,
+          "p80_pct": 26.833046402626294,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 5.759999776879947,
+          "reference_us": 7.637333124876022,
+          "saved_us": 1.9199997186660767,
+          "gain_pct": 24.858758037569757,
+          "p20_pct": 21.033657699781994,
+          "p80_pct": 26.01155792221858,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 63,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 1024,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 512 rows",
+      "error": null
+    },
+    {
+      "id": 64,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 1024,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 486.57067616780597,
+        "reference_us": 797.8666623433431,
+        "saved_us": 312.3173316319784,
+        "gain_pct": 38.82696051410959,
+        "p20_pct": 37.0340808510959,
+        "p80_pct": 41.25756501311744
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 486.57067616780597,
+          "reference_us": 797.8666623433431,
+          "saved_us": 312.3173316319784,
+          "gain_pct": 38.82696051410959,
+          "p20_pct": 37.0340808510959,
+          "p80_pct": 41.25756501311744,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 65,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 1024,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 512 rows",
+      "error": null
+    },
+    {
+      "id": 66,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 1024,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 263.0400061607361,
+        "reference_us": 464.3706480662028,
+        "saved_us": 198.5280116399129,
+        "gain_pct": 43.11666643197011,
+        "p20_pct": 41.779890086301876,
+        "p80_pct": 45.55425542336537
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 263.0400061607361,
+          "reference_us": 464.3706480662028,
+          "saved_us": 198.5280116399129,
+          "gain_pct": 43.11666643197011,
+          "p20_pct": 41.779890086301876,
+          "p80_pct": 45.55425542336537,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 67,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 1024,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 512 rows",
+      "error": null
+    },
+    {
+      "id": 68,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 1024,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB|C",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "AB|C",
+        "reference": "AB|C",
+        "candidate_us": 115.41333794593811,
+        "reference_us": 115.41333794593811,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|B|C",
+          "candidate_us": 115.41333794593811,
+          "reference_us": 193.02266836166382,
+          "saved_us": 75.8186678091685,
+          "gain_pct": 39.672938663833754,
+          "p20_pct": 30.858797993535568,
+          "p80_pct": 40.71340437683595,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 152.7733306090037,
+          "reference_us": 115.41333794593811,
+          "saved_us": -25.557339191436768,
+          "gain_pct": -19.2480767156035,
+          "p20_pct": -33.51851417490169,
+          "p80_pct": -13.854929371241537,
+          "action": "cut"
+        }
+      },
+      "recheck_id": 115,
+      "disputed_edges": [],
+      "cache_audit_id": 24,
+      "replicated_cache_join": false
+    },
+    {
+      "id": 69,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 1024,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 512 rows",
+      "error": null
+    },
+    {
+      "id": 70,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 1024,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "A|BC",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "A|BC",
+        "reference": "A|BC",
+        "candidate_us": 132.35200444857279,
+        "reference_us": 132.35200444857279,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|BC",
+          "candidate_us": 131.0693323612213,
+          "reference_us": 132.35200444857279,
+          "saved_us": 2.309332291285216,
+          "gain_pct": 1.7248239988003946,
+          "p20_pct": -14.334607331502792,
+          "p80_pct": 15.63508008600772,
+          "action": "uncertain"
+        },
+        "BC": {
+          "candidate": "A|BC",
+          "reference": "A|B|C",
+          "candidate_us": 132.35200444857279,
+          "reference_us": 118.18533142407735,
+          "saved_us": 1.237332820892334,
+          "gain_pct": 0.9169684663530496,
+          "p20_pct": -14.601767688829135,
+          "p80_pct": 12.676714943579572,
+          "action": "uncertain"
+        }
+      }
+    },
+    {
+      "id": 71,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 1024,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 512 rows",
+      "error": null
+    },
+    {
+      "id": 72,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 1024,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 9.797333429257074,
+        "reference_us": 12.141333272059759,
+        "saved_us": 2.334666748841604,
+        "gain_pct": 19.286265725749445,
+        "p20_pct": 18.7720110520768,
+        "p80_pct": 20.56652694806275
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 9.797333429257074,
+          "reference_us": 12.141333272059759,
+          "saved_us": 2.334666748841604,
+          "gain_pct": 19.286265725749445,
+          "p20_pct": 18.7720110520768,
+          "p80_pct": 20.56652694806275,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 9.797333429257074,
+          "reference_us": 12.50133290886879,
+          "saved_us": 2.7253329753875732,
+          "gain_pct": 21.809643700534664,
+          "p20_pct": 20.399697485983392,
+          "p80_pct": 22.588860275629976,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 73,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 8,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 16 rows",
+      "error": null
+    },
+    {
+      "id": 74,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 8,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 1.5346667108436425,
+        "reference_us": 2.687999978661537,
+        "saved_us": 1.1533332678178947,
+        "gain_pct": 43.10515814582728,
+        "p20_pct": 40.90909341458594,
+        "p80_pct": 44.33399325161425
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 1.5346667108436425,
+          "reference_us": 2.687999978661537,
+          "saved_us": 1.1533332678178947,
+          "gain_pct": 43.10515814582728,
+          "p20_pct": 40.90909341458594,
+          "p80_pct": 44.33399325161425,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 75,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 8,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 16 rows",
+      "error": null
+    },
+    {
+      "id": 76,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 8,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 1.4360000689824421,
+        "reference_us": 2.329333374897639,
+        "saved_us": 0.8919999624292054,
+        "gain_pct": 38.88888851461123,
+        "p20_pct": 33.33333095556936,
+        "p80_pct": 44.02833558485446
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 1.4360000689824421,
+          "reference_us": 2.329333374897639,
+          "saved_us": 0.8919999624292054,
+          "gain_pct": 38.88888851461123,
+          "p20_pct": 33.33333095556936,
+          "p80_pct": 44.02833558485446,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 77,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 8,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 16 rows",
+      "error": null
+    },
+    {
+      "id": 78,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 8,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 2.730666659772396,
+        "reference_us": 3.626666652659575,
+        "saved_us": 0.8893332754572234,
+        "gain_pct": 24.705882252235877,
+        "p20_pct": 12.087915953896015,
+        "p80_pct": 26.506024624470726
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 2.730666659772396,
+          "reference_us": 3.8293333103259406,
+          "saved_us": 1.146666705608368,
+          "gain_pct": 29.57359085619305,
+          "p20_pct": 17.63704406080106,
+          "p80_pct": 31.86736438386712,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 2.730666659772396,
+          "reference_us": 3.626666652659575,
+          "saved_us": 0.8893332754572234,
+          "gain_pct": 24.705882252235877,
+          "p20_pct": 12.087915953896015,
+          "p80_pct": 26.506024624470726,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 79,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 8,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 16 rows",
+      "error": null
+    },
+    {
+      "id": 80,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 8,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 1.6879999699691932,
+        "reference_us": 2.346666684995095,
+        "saved_us": 0.6813333990673225,
+        "gain_pct": 28.83642790423501,
+        "p20_pct": 27.04135898034008,
+        "p80_pct": 29.147730711519188
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 1.6879999699691932,
+          "reference_us": 2.346666684995095,
+          "saved_us": 0.6813333990673225,
+          "gain_pct": 28.83642790423501,
+          "p20_pct": 27.04135898034008,
+          "p80_pct": 29.147730711519188,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 1.6879999699691932,
+          "reference_us": 2.1706667418281236,
+          "saved_us": 0.49866673847039533,
+          "gain_pct": 23.0104901623667,
+          "p20_pct": 20.75471724015513,
+          "p80_pct": 27.230324079887925,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 81,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 8,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 16 rows",
+      "error": null
+    },
+    {
+      "id": 82,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 8,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 2.258666635801395,
+        "reference_us": 2.816000021994114,
+        "saved_us": 0.5506666687627635,
+        "gain_pct": 19.345235414187925,
+        "p20_pct": 15.553337254854624,
+        "p80_pct": 24.24242674791927
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 2.258666635801395,
+          "reference_us": 2.816000021994114,
+          "saved_us": 0.5506666687627635,
+          "gain_pct": 19.345235414187925,
+          "p20_pct": 15.553337254854624,
+          "p80_pct": 24.24242674791927,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 2.258666635801395,
+          "reference_us": 2.4320000472168126,
+          "saved_us": 0.2560000866651535,
+          "gain_pct": 10.407485043740051,
+          "p20_pct": 3.5714297314983283,
+          "p80_pct": 14.853553848631478,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 83,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 32,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 16 rows",
+      "error": null
+    },
+    {
+      "id": 84,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 32,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 3.112000102798144,
+        "reference_us": 5.446666851639748,
+        "saved_us": 2.261333477993806,
+        "gain_pct": 42.0866918626041,
+        "p20_pct": 40.96679628103068,
+        "p80_pct": 45.94859304750053
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 3.112000102798144,
+          "reference_us": 5.446666851639748,
+          "saved_us": 2.261333477993806,
+          "gain_pct": 42.0866918626041,
+          "p20_pct": 40.96679628103068,
+          "p80_pct": 45.94859304750053,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 85,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 32,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 16 rows",
+      "error": null
+    },
+    {
+      "id": 86,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 32,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 2.6853332916895547,
+        "reference_us": 4.0960001448790235,
+        "saved_us": 1.410666697969039,
+        "gain_pct": 35.08376127717213,
+        "p20_pct": 28.865975205635817,
+        "p80_pct": 39.175253672145935
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 2.6853332916895547,
+          "reference_us": 4.0960001448790235,
+          "saved_us": 1.410666697969039,
+          "gain_pct": 35.08376127717213,
+          "p20_pct": 28.865975205635817,
+          "p80_pct": 39.175253672145935,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 87,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 32,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 16 rows",
+      "error": null
+    },
+    {
+      "id": 88,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 32,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 2.9866667464375496,
+        "reference_us": 4.124000047643979,
+        "saved_us": 1.1799999823172884,
+        "gain_pct": 28.42742385025986,
+        "p20_pct": 24.19456111716353,
+        "p80_pct": 34.790310421839486
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 2.9866667464375496,
+          "reference_us": 4.394666602214177,
+          "saved_us": 1.3653331746657686,
+          "gain_pct": 31.771947123513293,
+          "p20_pct": 27.66726352619426,
+          "p80_pct": 33.0097062688804,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 2.9866667464375496,
+          "reference_us": 4.124000047643979,
+          "saved_us": 1.1799999823172884,
+          "gain_pct": 28.42742385025986,
+          "p20_pct": 24.19456111716353,
+          "p80_pct": 34.790310421839486,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 89,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 4,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 8 rows",
+      "error": null
+    },
+    {
+      "id": 90,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 4,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 1.81600001330177,
+        "reference_us": 2.2559999488294125,
+        "saved_us": 0.42666665588816,
+        "gain_pct": 19.230768961687954,
+        "p20_pct": 14.742452648121088,
+        "p80_pct": 22.569641544716816
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 1.81600001330177,
+          "reference_us": 2.2559999488294125,
+          "saved_us": 0.42666665588816,
+          "gain_pct": 19.230768961687954,
+          "p20_pct": 14.742452648121088,
+          "p80_pct": 22.569641544716816,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 1.81600001330177,
+          "reference_us": 2.1186666563153267,
+          "saved_us": 0.29866661255558324,
+          "gain_pct": 14.285712164443773,
+          "p20_pct": 8.163260912062102,
+          "p80_pct": 19.08488723728492,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 91,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 32,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 16 rows",
+      "error": null
+    },
+    {
+      "id": 92,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 32,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 2.3320000618696213,
+        "reference_us": 3.1973334650198617,
+        "saved_us": 0.8533334669967494,
+        "gain_pct": 26.934463246133586,
+        "p20_pct": 22.87526539246779,
+        "p80_pct": 27.90988997902582
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 2.3320000618696213,
+          "reference_us": 3.1973334650198617,
+          "saved_us": 0.8533334669967494,
+          "gain_pct": 26.934463246133586,
+          "p20_pct": 22.87526539246779,
+          "p80_pct": 27.90988997902582,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 2.3320000618696213,
+          "reference_us": 2.9866667464375496,
+          "saved_us": 0.6666666207214198,
+          "gain_pct": 22.44165047668104,
+          "p20_pct": 17.391304577062307,
+          "p80_pct": 24.368378107847843,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 93,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 4,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 8 rows",
+      "error": null
+    },
+    {
+      "id": 94,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 4,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 1.365333329886198,
+        "reference_us": 2.261333322773377,
+        "saved_us": 0.8959999928871789,
+        "gain_pct": 39.622641379922435,
+        "p20_pct": 32.58928655533628,
+        "p80_pct": 46.85646529670371
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 1.365333329886198,
+          "reference_us": 2.261333322773377,
+          "saved_us": 0.8959999928871789,
+          "gain_pct": 39.622641379922435,
+          "p20_pct": 32.58928655533628,
+          "p80_pct": 46.85646529670371,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 95,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 2,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 1 rows",
+      "error": null
+    },
+    {
+      "id": 96,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 2,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 2.730666659772396,
+        "reference_us": 3.4986666093269982,
+        "saved_us": 0.8906666189432144,
+        "gain_pct": 25.249046264161066,
+        "p20_pct": 21.26524645887123,
+        "p80_pct": 28.73311308352704
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 2.730666659772396,
+          "reference_us": 3.9253334204355874,
+          "saved_us": 1.2266666938861213,
+          "gain_pct": 31.46067627000408,
+          "p20_pct": 27.88732341250696,
+          "p80_pct": 34.76045144935293,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 2.730666659772396,
+          "reference_us": 3.4986666093269982,
+          "saved_us": 0.8906666189432144,
+          "gain_pct": 25.249046264161066,
+          "p20_pct": 21.26524645887123,
+          "p80_pct": 28.73311308352704,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 97,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 4,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 8 rows",
+      "error": null
+    },
+    {
+      "id": 98,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 4,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 1.3226666487753391,
+        "reference_us": 2.1333332794408,
+        "saved_us": 0.8066666002074878,
+        "gain_pct": 37.41496353759747,
+        "p20_pct": 33.99999781721266,
+        "p80_pct": 42.96250797090748
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 1.3226666487753391,
+          "reference_us": 2.1333332794408,
+          "saved_us": 0.8066666002074878,
+          "gain_pct": 37.41496353759747,
+          "p20_pct": 33.99999781721266,
+          "p80_pct": 42.96250797090748,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 99,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 32,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 16 rows",
+      "error": null
+    },
+    {
+      "id": 100,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 32,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 1.9093332812190056,
+        "reference_us": 2.6453332975506783,
+        "saved_us": 0.7279999554157259,
+        "gain_pct": 27.822581638886003,
+        "p20_pct": 24.41737308710918,
+        "p80_pct": 33.77082224126239
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 1.9093332812190056,
+          "reference_us": 2.6453332975506783,
+          "saved_us": 0.7279999554157259,
+          "gain_pct": 27.822581638886003,
+          "p20_pct": 24.41737308710918,
+          "p80_pct": 33.77082224126239,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 1.9093332812190056,
+          "reference_us": 2.4746667283276715,
+          "saved_us": 0.565333447108666,
+          "gain_pct": 23.159014947441968,
+          "p20_pct": 17.6672393581489,
+          "p80_pct": 29.31034774748589,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 101,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 4,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 8 rows",
+      "error": null
+    },
+    {
+      "id": 102,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 4,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 2.261333322773377,
+        "reference_us": 2.75599987556537,
+        "saved_us": 0.46933333699901914,
+        "gain_pct": 17.18750017763569,
+        "p20_pct": 14.429867402828153,
+        "p80_pct": 27.66848132925342
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 2.261333322773377,
+          "reference_us": 2.75599987556537,
+          "saved_us": 0.46933333699901914,
+          "gain_pct": 17.18750017763569,
+          "p20_pct": 14.429867402828153,
+          "p80_pct": 27.66848132925342,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 2.261333322773377,
+          "reference_us": 2.5173334094385305,
+          "saved_us": 0.2560000866651535,
+          "gain_pct": 10.169494660711317,
+          "p20_pct": 5.0847473303556585,
+          "p80_pct": 16.972970061314363,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 103,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 4,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "extend winner #102 upstream",
+      "error": null
+    },
+    {
+      "id": 104,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 4,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 2.6453332975506783,
+        "reference_us": 3.5293331990639367,
+        "saved_us": 0.9053332420686879,
+        "gain_pct": 25.876522205779345,
+        "p20_pct": 21.6277301126088,
+        "p80_pct": 31.914895757977508
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 2.6453332975506783,
+          "reference_us": 3.8239999363819757,
+          "saved_us": 1.1893333867192268,
+          "gain_pct": 31.38634919337126,
+          "p20_pct": 27.810652038451337,
+          "p80_pct": 32.95454395124844,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 2.6453332975506783,
+          "reference_us": 3.5293331990639367,
+          "saved_us": 0.9053332420686879,
+          "gain_pct": 25.876522205779345,
+          "p20_pct": 21.6277301126088,
+          "p80_pct": 31.914895757977508,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 105,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 2,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 1 rows",
+      "error": null
+    },
+    {
+      "id": 106,
+      "target": "Gemma-12B",
+      "region": "gate",
+      "rows": 2,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 1.2760000148167212,
+        "reference_us": 2.1333332794408,
+        "saved_us": 0.8799999486654997,
+        "gain_pct": 41.23774241868385,
+        "p20_pct": 40.0,
+        "p80_pct": 44.06268505668599
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 1.2760000148167212,
+          "reference_us": 2.1333332794408,
+          "saved_us": 0.8799999486654997,
+          "gain_pct": 41.23774241868385,
+          "p20_pct": 40.0,
+          "p80_pct": 44.06268505668599,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 107,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 2,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 1 rows",
+      "error": null
+    },
+    {
+      "id": 108,
+      "target": "Qwen-1.5B",
+      "region": "gate",
+      "rows": 2,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "AB",
+        "reference": "A|B",
+        "candidate_us": 1.3546667372186978,
+        "reference_us": 2.0906665983299413,
+        "saved_us": 0.7279999554157255,
+        "gain_pct": 34.87179165717061,
+        "p20_pct": 33.65885916020294,
+        "p80_pct": 38.71408762395207
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB",
+          "reference": "A|B",
+          "candidate_us": 1.3546667372186978,
+          "reference_us": 2.0906665983299413,
+          "saved_us": 0.7279999554157255,
+          "gain_pct": 34.87179165717061,
+          "p20_pct": 33.65885916020294,
+          "p80_pct": 38.71408762395207,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 109,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 2,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 1 rows",
+      "error": null
+    },
+    {
+      "id": 110,
+      "target": "Qwen-1.5B",
+      "region": "residual_norm",
+      "rows": 2,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 1.791999985774358,
+        "reference_us": 2.3880000226199627,
+        "saved_us": 0.5546666992207367,
+        "gain_pct": 23.5294130235221,
+        "p20_pct": 19.471155410188754,
+        "p80_pct": 30.35714622134515
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 1.791999985774358,
+          "reference_us": 2.3880000226199627,
+          "saved_us": 0.5546666992207367,
+          "gain_pct": 23.5294130235221,
+          "p20_pct": 19.471155410188754,
+          "p80_pct": 30.35714622134515,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 1.791999985774358,
+          "reference_us": 2.175999960551659,
+          "saved_us": 0.389333348721266,
+          "gain_pct": 17.308832520657344,
+          "p20_pct": 12.260540158155338,
+          "p80_pct": 25.000001749028293,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 111,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 2,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 1 rows",
+      "error": null
+    },
+    {
+      "id": 112,
+      "target": "Gemma-12B",
+      "region": "residual_norm",
+      "rows": 2,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "A|BC",
+        "candidate_us": 2.2973332864542804,
+        "reference_us": 2.7186665683984756,
+        "saved_us": 0.42933334286014224,
+        "gain_pct": 16.4959023237262,
+        "p20_pct": 10.104165037155278,
+        "p80_pct": 18.225649719873527
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 2.2973332864542804,
+          "reference_us": 2.7186665683984756,
+          "saved_us": 0.42933334286014224,
+          "gain_pct": 16.4959023237262,
+          "p20_pct": 10.104165037155278,
+          "p80_pct": 18.225649719873527,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 2.2973332864542804,
+          "reference_us": 2.4746667283276715,
+          "saved_us": 0.1733334114154177,
+          "gain_pct": 7.386366906034634,
+          "p20_pct": 2.1590941035970683,
+          "p80_pct": 14.646464884022715,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 113,
+      "target": "Gemma-12B",
+      "region": "build/same-backend",
+      "rows": 0,
+      "stage": "engine",
+      "status": "done",
+      "attempts": 1,
+      "origin": "A/A noise control",
+      "error": null,
+      "decision": "control_stable_tokens",
+      "gain_pct": -0.5915634311005835,
+      "token_matches": 384,
+      "token_total": 384,
+      "median_decode_tok_s": {
+        "reference": 52.91399514476106,
+        "candidate": 51.53371664033102
+      }
+    },
+    {
+      "id": 114,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 512,
+      "stage": "repeat",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent boundary check 512..1024",
+      "error": null,
+      "decision": "boundary_recheck",
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 13.550666471322378,
+          "reference_us": 19.993333766857784,
+          "saved_us": 6.444000949462254,
+          "gain_pct": 32.264959523911095,
+          "p20_pct": 31.905781117509797,
+          "p80_pct": 32.45602141198012,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 13.550666471322378,
+          "reference_us": 16.466667254765827,
+          "saved_us": 2.908000101645788,
+          "gain_pct": 17.69480422533199,
+          "p20_pct": 17.37438881012144,
+          "p80_pct": 18.134717408968914,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 115,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 1024,
+      "stage": "repeat",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent boundary check 512..1024",
+      "error": null,
+      "decision": "boundary_recheck",
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|B|C",
+          "candidate_us": 114.04800415039062,
+          "reference_us": 175.22533734639487,
+          "saved_us": 61.11198663711548,
+          "gain_pct": 34.81720478234122,
+          "p20_pct": 34.35835197387967,
+          "p80_pct": 35.278383488440554,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 135.7973317305247,
+          "reference_us": 114.04800415039062,
+          "saved_us": -21.589328845341996,
+          "gain_pct": -18.965512877986534,
+          "p20_pct": -19.85210435497904,
+          "p80_pct": -17.630358716274092,
+          "action": "cut"
+        }
+      }
+    },
+    {
+      "id": 116,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 724,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 512..1024",
+      "error": null
+    },
+    {
+      "id": 117,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 724,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 19.37066639463107,
+        "reference_us": 23.249333103497822,
+        "saved_us": 3.6853340764840468,
+        "gain_pct": 16.0781646847727,
+        "p20_pct": 11.436231879121085,
+        "p80_pct": 21.09091105361369
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 19.37066639463107,
+          "reference_us": 106.58133029937744,
+          "saved_us": 88.33599711457889,
+          "gain_pct": 82.88130469609543,
+          "p20_pct": 81.56421805205694,
+          "p80_pct": 84.19412279569082,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 19.37066639463107,
+          "reference_us": 23.249333103497822,
+          "saved_us": 3.6853340764840468,
+          "gain_pct": 16.0781646847727,
+          "p20_pct": 11.436231879121085,
+          "p80_pct": 21.09091105361369,
+          "action": "join"
+        }
+      },
+      "recheck_id": 118,
+      "disputed_edges": [],
+      "cache_audit_id": 34,
+      "replicated_cache_join": false
+    },
+    {
+      "id": 118,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 724,
+      "stage": "repeat",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent boundary check 724..1024",
+      "error": null,
+      "decision": "boundary_recheck",
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 19.24266666173935,
+          "reference_us": 122.05200393994649,
+          "saved_us": 102.52400115132332,
+          "gain_pct": 84.01686109364933,
+          "p20_pct": 81.28058750804747,
+          "p80_pct": 85.0715030473041,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 19.24266666173935,
+          "reference_us": 23.168000082174938,
+          "saved_us": 3.8399994373321533,
+          "gain_pct": 16.699031255026057,
+          "p20_pct": 11.05176993681453,
+          "p80_pct": 21.178637595566965,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 119,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 861,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 724..1024",
+      "error": null
+    },
+    {
+      "id": 120,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 861,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB|C",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "AB|C",
+        "reference": "AB|C",
+        "candidate_us": 70.44266661008199,
+        "reference_us": 70.44266661008199,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|BC",
+          "candidate_us": 70.44266661008199,
+          "reference_us": 144.79600389798483,
+          "saved_us": 74.37466581662497,
+          "gain_pct": 51.25331685827075,
+          "p20_pct": 42.154171542888854,
+          "p80_pct": 52.61452670312283,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 75.30666887760162,
+          "reference_us": 70.44266661008199,
+          "saved_us": -6.614670157432556,
+          "gain_pct": -8.3443562812457,
+          "p20_pct": -17.25796620679463,
+          "p80_pct": 9.063097512046653,
+          "action": "uncertain"
+        }
+      }
+    },
+    {
+      "id": 121,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 939,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 724..1024",
+      "error": null
+    },
+    {
+      "id": 122,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 939,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB|C",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "AB|C",
+        "reference": "AB|C",
+        "candidate_us": 114.81600006421407,
+        "reference_us": 114.81600006421407,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|B|C",
+          "candidate_us": 114.81600006421407,
+          "reference_us": 171.9813346862793,
+          "saved_us": 56.9173296292623,
+          "gain_pct": 33.23926676481706,
+          "p20_pct": 24.603171578400058,
+          "p80_pct": 41.42718264265158,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 136.78933183352152,
+          "reference_us": 114.81600006421407,
+          "saved_us": -14.488001664479569,
+          "gain_pct": -12.638165427021782,
+          "p20_pct": -32.69036958847547,
+          "p80_pct": -2.064751837229321,
+          "action": "cut"
+        }
+      },
+      "recheck_id": 123,
+      "disputed_edges": []
+    },
+    {
+      "id": 123,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 939,
+      "stage": "repeat",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent boundary check 724..939",
+      "error": null,
+      "decision": "boundary_recheck",
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|B|C",
+          "candidate_us": 103.63466540972392,
+          "reference_us": 151.44667029380798,
+          "saved_us": 47.36000299453737,
+          "gain_pct": 31.303801014505485,
+          "p20_pct": 29.655357782561573,
+          "p80_pct": 31.976251668800675,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 117.88800358772278,
+          "reference_us": 103.63466540972392,
+          "saved_us": -14.033327500025436,
+          "gain_pct": -13.56873368852813,
+          "p20_pct": -15.452265584852142,
+          "p80_pct": -11.787678998067353,
+          "action": "cut"
+        }
+      }
+    },
+    {
+      "id": 124,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 790,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 724..939",
+      "error": null
+    },
+    {
+      "id": 125,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 790,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "inconclusive",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 24.856001138687134,
+        "reference_us": 26.662667592366535,
+        "saved_us": 1.237332820892334,
+        "gain_pct": 4.610490815497637,
+        "p20_pct": -0.0966527194978907,
+        "p80_pct": 11.428574860315479
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|B|C",
+          "candidate_us": 24.856001138687134,
+          "reference_us": 111.35866244633992,
+          "saved_us": 86.87600245078406,
+          "gain_pct": 77.81582607252807,
+          "p20_pct": 77.1230109077732,
+          "p80_pct": 78.7025995754745,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 24.856001138687134,
+          "reference_us": 26.662667592366535,
+          "saved_us": 1.237332820892334,
+          "gain_pct": 4.610490815497637,
+          "p20_pct": -0.0966527194978907,
+          "p80_pct": 11.428574860315479,
+          "action": "uncertain"
+        }
+      }
+    },
+    {
+      "id": 126,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 756,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 724..939",
+      "error": null
+    },
+    {
+      "id": 127,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 756,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 20.00800023476283,
+        "reference_us": 24.106666445732117,
+        "saved_us": 3.834666063388191,
+        "gain_pct": 16.40932153393547,
+        "p20_pct": 13.169251601946954,
+        "p80_pct": 21.43168996836308
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|B|C",
+          "candidate_us": 20.00800023476283,
+          "reference_us": 102.65599687894185,
+          "saved_us": 82.64533430337906,
+          "gain_pct": 80.47358154413267,
+          "p20_pct": 79.9090533581609,
+          "p80_pct": 81.57124948323371,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 20.00800023476283,
+          "reference_us": 24.106666445732117,
+          "saved_us": 3.834666063388191,
+          "gain_pct": 16.40932153393547,
+          "p20_pct": 13.169251601946954,
+          "p80_pct": 21.43168996836308,
+          "action": "join"
+        }
+      },
+      "recheck_id": 128,
+      "disputed_edges": [
+        "BC"
+      ]
+    },
+    {
+      "id": 128,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 756,
+      "stage": "repeat",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent boundary check 756..939",
+      "error": null,
+      "decision": "boundary_recheck",
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|B|C",
+          "candidate_us": 20.682666450738907,
+          "reference_us": 120.40533622105916,
+          "saved_us": 95.38666655619939,
+          "gain_pct": 81.78243148056823,
+          "p20_pct": 79.30848729558699,
+          "p80_pct": 84.22170082743828,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 20.682666450738907,
+          "reference_us": 24.533333877722423,
+          "saved_us": 5.247998982667923,
+          "gain_pct": 21.84724344843287,
+          "p20_pct": -0.9398568222773315,
+          "p80_pct": 24.353099699717628,
+          "action": "uncertain"
+        }
+      }
+    },
+    {
+      "id": 129,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 899,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 756..939",
+      "error": null
+    },
+    {
+      "id": 130,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 899,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB|C",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "AB|C",
+        "reference": "AB|C",
+        "candidate_us": 98.73066345850627,
+        "reference_us": 98.73066345850627,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|B|C",
+          "candidate_us": 98.73066345850627,
+          "reference_us": 159.23200050989786,
+          "saved_us": 61.26933296521504,
+          "gain_pct": 37.19549246100355,
+          "p20_pct": 26.298793843293627,
+          "p80_pct": 44.851318290575755,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 99.90800420443217,
+          "reference_us": 98.73066345850627,
+          "saved_us": -10.752002398173019,
+          "gain_pct": -11.407464305169533,
+          "p20_pct": -24.645722887298678,
+          "p80_pct": 7.042724652678892,
+          "action": "uncertain"
+        }
+      }
+    },
+    {
+      "id": 131,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 825,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 724..939",
+      "error": null
+    },
+    {
+      "id": 132,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 825,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB|C",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "AB|C",
+        "reference": "AB|C",
+        "candidate_us": 44.20266548792521,
+        "reference_us": 44.20266548792521,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|B|C",
+          "candidate_us": 44.20266548792521,
+          "reference_us": 119.72133318583171,
+          "saved_us": 75.73333382606506,
+          "gain_pct": 63.14478910355894,
+          "p20_pct": 62.59459426805344,
+          "p80_pct": 65.43727414340844,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 44.92799937725067,
+          "reference_us": 44.20266548792521,
+          "saved_us": -1.578663786252342,
+          "gain_pct": -3.493855656657703,
+          "p20_pct": -8.46233078254825,
+          "p80_pct": 0.5780390904262191,
+          "action": "uncertain"
+        }
+      }
+    },
+    {
+      "id": 133,
+      "target": "Gemma-12B",
+      "region": "recipe/logit-softcap",
+      "rows": 1,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "declarative recipe",
+      "error": null
+    },
+    {
+      "id": 134,
+      "target": "Gemma-12B",
+      "region": "recipe/logit-softcap",
+      "rows": 4,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "declarative recipe",
+      "error": null
+    },
+    {
+      "id": 135,
+      "target": "Gemma-12B",
+      "region": "recipe/logit-softcap",
+      "rows": 16,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "declarative recipe",
+      "error": null
+    },
+    {
+      "id": 136,
+      "target": "Gemma-12B",
+      "region": "recipe/logit-softcap",
+      "rows": 1,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "ABC",
+        "candidate_us": 1.9200000291069348,
+        "reference_us": 1.9200000291069348,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 1.9200000291069348,
+          "reference_us": 3.4559999282161393,
+          "saved_us": 1.5359998991092045,
+          "gain_pct": 44.444442448296904,
+          "p20_pct": 44.31554225637752,
+          "p80_pct": 44.88701784172868,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 1.9200000291069348,
+          "reference_us": 3.4559999282161393,
+          "saved_us": 1.5359998991092045,
+          "gain_pct": 44.444442448296904,
+          "p20_pct": 43.74999772626318,
+          "p80_pct": 44.598764614232756,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 137,
+      "target": "Gemma-12B",
+      "region": "recipe/logit-softcap",
+      "rows": 4,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "ABC",
+        "candidate_us": 4.3826668212811155,
+        "reference_us": 4.3826668212811155,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 4.3826668212811155,
+          "reference_us": 8.277333031098047,
+          "saved_us": 3.898666550715765,
+          "gain_pct": 47.08440366174207,
+          "p20_pct": 46.92332370556583,
+          "p80_pct": 47.414210704117835,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 4.3826668212811155,
+          "reference_us": 8.266666904091835,
+          "saved_us": 3.8840000828107204,
+          "gain_pct": 47.043658502752294,
+          "p20_pct": 46.821557517507,
+          "p80_pct": 47.35484117608313,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 138,
+      "target": "Gemma-12B",
+      "region": "recipe/logit-softcap",
+      "rows": 16,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "ABC",
+        "candidate_us": 15.530666957298914,
+        "reference_us": 15.530666957298914,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 15.530666957298914,
+          "reference_us": 47.56799836953481,
+          "saved_us": 31.006669004758198,
+          "gain_pct": 66.30070986761254,
+          "p20_pct": 64.24743680156233,
+          "p80_pct": 68.01406057647473,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 15.530666957298914,
+          "reference_us": 46.63466910521189,
+          "saved_us": 30.985335508982338,
+          "gain_pct": 66.35809556102063,
+          "p20_pct": 64.46906276062835,
+          "p80_pct": 67.37353758061539,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 139,
+      "target": "Gemma-12B",
+      "region": "recipe/logit-softcap",
+      "rows": 2,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 1 rows",
+      "error": null
+    },
+    {
+      "id": 140,
+      "target": "Gemma-12B",
+      "region": "recipe/logit-softcap",
+      "rows": 2,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "ABC",
+        "candidate_us": 2.8106666480501494,
+        "reference_us": 2.8106666480501494,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 2.8106666480501494,
+          "reference_us": 5.119999870657921,
+          "saved_us": 2.336000092327595,
+          "gain_pct": 45.3698923606979,
+          "p20_pct": 44.999998181010554,
+          "p80_pct": 45.83333181750879,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 2.8106666480501494,
+          "reference_us": 5.119999870657921,
+          "saved_us": 2.33066671838363,
+          "gain_pct": 45.341615692785034,
+          "p20_pct": 45.018259351104525,
+          "p80_pct": 45.83333181750879,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 141,
+      "target": "Gemma-12B",
+      "region": "recipe/logit-softcap",
+      "rows": 8,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 4 rows",
+      "error": null
+    },
+    {
+      "id": 142,
+      "target": "Gemma-12B",
+      "region": "recipe/logit-softcap",
+      "rows": 8,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "ABC",
+        "candidate_us": 8.01733322441578,
+        "reference_us": 8.01733322441578,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 8.01733322441578,
+          "reference_us": 14.933332800865173,
+          "saved_us": 6.938667347033819,
+          "gain_pct": 46.381458944237096,
+          "p20_pct": 44.919639332015514,
+          "p80_pct": 46.66191555754418,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 8.01733322441578,
+          "reference_us": 15.175999452670416,
+          "saved_us": 6.95466622710228,
+          "gain_pct": 46.571427288484166,
+          "p20_pct": 45.37815290467224,
+          "p80_pct": 47.26123557040687,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 143,
+      "target": "Gemma-12B",
+      "region": "recipe/logit-softcap",
+      "rows": 32,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 16 rows",
+      "error": null
+    },
+    {
+      "id": 144,
+      "target": "Gemma-12B",
+      "region": "recipe/logit-softcap",
+      "rows": 32,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "ABC",
+        "candidate_us": 150.95466375350952,
+        "reference_us": 150.95466375350952,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 150.95466375350952,
+          "reference_us": 264.95999097824097,
+          "saved_us": 113.26799790064496,
+          "gain_pct": 43.58906916792474,
+          "p20_pct": 39.61139033705216,
+          "p80_pct": 44.91522112034073,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 150.95466375350952,
+          "reference_us": 269.3546613057454,
+          "saved_us": 118.18666259447733,
+          "gain_pct": 42.93506053159992,
+          "p20_pct": 42.17420881351517,
+          "p80_pct": 45.798117899704984,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 145,
+      "target": "Gemma-12B",
+      "region": "recipe/logit-softcap",
+      "rows": 64,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "rules: extend neighborhood of 32 rows",
+      "error": null
+    },
+    {
+      "id": 146,
+      "target": "Gemma-12B",
+      "region": "recipe/logit-softcap",
+      "rows": 64,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "ABC",
+        "candidate_us": 314.7520025571187,
+        "reference_us": 314.7520025571187,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 314.7520025571187,
+          "reference_us": 631.6239833831787,
+          "saved_us": 317.1839912732442,
+          "gain_pct": 50.199419372982504,
+          "p20_pct": 49.94679190522106,
+          "p80_pct": 50.390073353975794,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 314.7520025571187,
+          "reference_us": 632.9586505889893,
+          "saved_us": 318.1159893671672,
+          "gain_pct": 50.29977238865273,
+          "p20_pct": 49.986535510733006,
+          "p80_pct": 50.438636445047585,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 147,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 773,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 724..939",
+      "error": null
+    },
+    {
+      "id": 148,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 773,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 21.162666380405426,
+        "reference_us": 25.34399926662445,
+        "saved_us": 4.119999706745148,
+        "gain_pct": 16.226546426744914,
+        "p20_pct": 8.926025166584186,
+        "p80_pct": 21.901526671313402
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|B|C",
+          "candidate_us": 21.162666380405426,
+          "reference_us": 107.56267110506694,
+          "saved_us": 86.74133693178496,
+          "gain_pct": 80.43877228414529,
+          "p20_pct": 79.63339936990043,
+          "p80_pct": 81.68086662972506,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 21.162666380405426,
+          "reference_us": 25.34399926662445,
+          "saved_us": 4.119999706745148,
+          "gain_pct": 16.226546426744914,
+          "p20_pct": 8.926025166584186,
+          "p80_pct": 21.901526671313402,
+          "action": "join"
+        }
+      },
+      "recheck_id": 149,
+      "disputed_edges": []
+    },
+    {
+      "id": 149,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 773,
+      "stage": "repeat",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent boundary check 773..939",
+      "error": null,
+      "decision": "boundary_recheck",
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|B|C",
+          "candidate_us": 20.77866718173027,
+          "reference_us": 107.43467013041179,
+          "saved_us": 86.65600419044495,
+          "gain_pct": 80.88523428799061,
+          "p20_pct": 79.92063524327752,
+          "p80_pct": 81.89234884817978,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 20.77866718173027,
+          "reference_us": 24.91733431816101,
+          "saved_us": 4.522666335105896,
+          "gain_pct": 17.84511705325766,
+          "p20_pct": 10.307910522707017,
+          "p80_pct": 22.34031624979576,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 150,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 919,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 773..939",
+      "error": null
+    },
+    {
+      "id": 151,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 919,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB|C",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "AB|C",
+        "reference": "AB|C",
+        "candidate_us": 97.6639986038208,
+        "reference_us": 97.6639986038208,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|B|C",
+          "candidate_us": 97.6639986038208,
+          "reference_us": 149.9119997024536,
+          "saved_us": 51.56800150871278,
+          "gain_pct": 34.51687071706042,
+          "p20_pct": 33.76466711627067,
+          "p80_pct": 35.4398601885836,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 108.45866799354553,
+          "reference_us": 97.6639986038208,
+          "saved_us": -10.496000448862716,
+          "gain_pct": -10.643889444704511,
+          "p20_pct": -12.78116004343721,
+          "p80_pct": -9.207198582212607,
+          "action": "cut"
+        }
+      },
+      "recheck_id": 152,
+      "disputed_edges": []
+    },
+    {
+      "id": 152,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 919,
+      "stage": "repeat",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent boundary check 773..919",
+      "error": null,
+      "decision": "boundary_recheck",
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|B|C",
+          "candidate_us": 97.65066703160603,
+          "reference_us": 150.0066618124644,
+          "saved_us": 52.27466424306233,
+          "gain_pct": 34.836151310127505,
+          "p20_pct": 33.98336871005381,
+          "p80_pct": 35.18172042511441,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 109.0133289496104,
+          "reference_us": 97.65066703160603,
+          "saved_us": -11.462668577830001,
+          "gain_pct": -11.727957055906794,
+          "p20_pct": -12.314487077942422,
+          "p80_pct": -10.211263059062533,
+          "action": "cut"
+        }
+      }
+    },
+    {
+      "id": 153,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 880,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 773..919",
+      "error": null
+    },
+    {
+      "id": 154,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 880,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB|C",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "AB|C",
+        "reference": "AB|C",
+        "candidate_us": 79.91466422875722,
+        "reference_us": 79.91466422875722,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|B|C",
+          "candidate_us": 79.91466422875722,
+          "reference_us": 139.17866349220276,
+          "saved_us": 59.30666625499727,
+          "gain_pct": 42.60182989083204,
+          "p20_pct": 41.78070166685395,
+          "p80_pct": 43.5919768114089,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 86.85200413068135,
+          "reference_us": 79.91466422875722,
+          "saved_us": -7.029339671134949,
+          "gain_pct": -8.796057318107891,
+          "p20_pct": -11.016959949373627,
+          "p80_pct": -6.710389965406698,
+          "action": "cut"
+        }
+      },
+      "recheck_id": 155,
+      "disputed_edges": [
+        "BC"
+      ]
+    },
+    {
+      "id": 155,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 880,
+      "stage": "repeat",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent boundary check 773..880",
+      "error": null,
+      "decision": "boundary_recheck",
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|B|C",
+          "candidate_us": 80.32933374245961,
+          "reference_us": 150.90399980545044,
+          "saved_us": 67.03867018222807,
+          "gain_pct": 45.729801190230695,
+          "p20_pct": 40.61896144198105,
+          "p80_pct": 47.973348841586734,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 88.48800261815389,
+          "reference_us": 80.32933374245961,
+          "saved_us": -8.422667781511933,
+          "gain_pct": -10.519743405428555,
+          "p20_pct": -20.949172595275858,
+          "p80_pct": 0.3964635349353288,
+          "action": "uncertain"
+        }
+      }
+    },
+    {
+      "id": 156,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 807,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 773..880",
+      "error": null
+    },
+    {
+      "id": 157,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 807,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "inconclusive",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 34.09066547950109,
+        "reference_us": 37.11999952793121,
+        "saved_us": 2.506665885448456,
+        "gain_pct": 6.671159417138332,
+        "p20_pct": -1.2437833096774147,
+        "p80_pct": 10.228318778229825
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|B|C",
+          "candidate_us": 34.09066547950109,
+          "reference_us": 116.26666784286499,
+          "saved_us": 82.03200002511343,
+          "gain_pct": 70.64288295730738,
+          "p20_pct": 69.46856405766034,
+          "p80_pct": 71.50278226136349,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 34.09066547950109,
+          "reference_us": 37.11999952793121,
+          "saved_us": 2.506665885448456,
+          "gain_pct": 6.671159417138332,
+          "p20_pct": -1.2437833096774147,
+          "p80_pct": 10.228318778229825,
+          "action": "uncertain"
+        }
+      }
+    },
+    {
+      "id": 158,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 843,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 773..919",
+      "error": null
+    },
+    {
+      "id": 159,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 843,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB|C",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "AB|C",
+        "reference": "AB|C",
+        "candidate_us": 59.30666625499725,
+        "reference_us": 59.30666625499725,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|B|C",
+          "candidate_us": 59.30666625499725,
+          "reference_us": 127.98532843589783,
+          "saved_us": 68.48000486691794,
+          "gain_pct": 53.63575766104456,
+          "p20_pct": 53.035000051330215,
+          "p80_pct": 54.10647919164735,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 59.263999263445534,
+          "reference_us": 59.30666625499725,
+          "saved_us": -0.4373292128245012,
+          "gain_pct": -0.7627834848356824,
+          "p20_pct": -3.532010059174791,
+          "p80_pct": 1.566402649765963,
+          "action": "uncertain"
+        }
+      }
+    },
+    {
+      "id": 160,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 816,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 773..919",
+      "error": null
+    },
+    {
+      "id": 161,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 816,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "inconclusive",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 40.149333576361336,
+        "reference_us": 42.48533149560293,
+        "saved_us": 1.7573311924934387,
+        "gain_pct": 4.106425893925789,
+        "p20_pct": -0.2627652371993311,
+        "p80_pct": 8.630423805569404
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|B|C",
+          "candidate_us": 40.149333576361336,
+          "reference_us": 118.81732940673828,
+          "saved_us": 78.85333647330603,
+          "gain_pct": 66.29656227064578,
+          "p20_pct": 65.32564173889804,
+          "p80_pct": 67.21396272393903,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 40.149333576361336,
+          "reference_us": 42.48533149560293,
+          "saved_us": 1.7573311924934387,
+          "gain_pct": 4.106425893925789,
+          "p20_pct": -0.2627652371993311,
+          "p80_pct": 8.630423805569404,
+          "action": "uncertain"
+        }
+      }
+    },
+    {
+      "id": 162,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 909,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 773..919",
+      "error": null
+    },
+    {
+      "id": 163,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 909,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB|C",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "AB|C",
+        "reference": "AB|C",
+        "candidate_us": 92.07466244697571,
+        "reference_us": 92.07466244697571,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|B|C",
+          "candidate_us": 92.07466244697571,
+          "reference_us": 145.5359955628713,
+          "saved_us": 53.17866802215575,
+          "gain_pct": 36.77598746065457,
+          "p20_pct": 35.730994279446335,
+          "p80_pct": 37.27127076710092,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 104.49066758155823,
+          "reference_us": 92.07466244697571,
+          "saved_us": -12.202670176823943,
+          "gain_pct": -13.069221103023539,
+          "p20_pct": -15.478422211956712,
+          "p80_pct": -11.15029307677138,
+          "action": "cut"
+        }
+      },
+      "recheck_id": 164,
+      "disputed_edges": []
+    },
+    {
+      "id": 164,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 909,
+      "stage": "repeat",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent boundary check 773..909",
+      "error": null,
+      "decision": "boundary_recheck",
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|B|C",
+          "candidate_us": 92.37333138783772,
+          "reference_us": 145.60932914415994,
+          "saved_us": 53.25866738955179,
+          "gain_pct": 36.55197785715761,
+          "p20_pct": 35.68166154839673,
+          "p80_pct": 37.129764737108076,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 104.18267051378886,
+          "reference_us": 92.37333138783772,
+          "saved_us": -11.441340049107879,
+          "gain_pct": -12.378750616759259,
+          "p20_pct": -14.399883262305432,
+          "p80_pct": -11.285998756019135,
+          "action": "cut"
+        }
+      }
+    },
+    {
+      "id": 165,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 834,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 773..909",
+      "error": null
+    },
+    {
+      "id": 166,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 834,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB|C",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "AB|C",
+        "reference": "AB|C",
+        "candidate_us": 53.76000205675761,
+        "reference_us": 53.76000205675761,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|BC",
+          "candidate_us": 53.76000205675761,
+          "reference_us": 127.44533022244771,
+          "saved_us": 73.5999991496404,
+          "gain_pct": 58.100357603170806,
+          "p20_pct": 57.42904670738209,
+          "p80_pct": 59.5791562251809,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 52.94933418432871,
+          "reference_us": 53.76000205675761,
+          "saved_us": -0.17066796620686375,
+          "gain_pct": -0.3184737580774626,
+          "p20_pct": -3.2851119615443096,
+          "p80_pct": 3.7287120818169353,
+          "action": "uncertain"
+        }
+      }
+    },
+    {
+      "id": 167,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 852,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 773..909",
+      "error": null
+    },
+    {
+      "id": 168,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 852,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB|C",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "AB|C",
+        "reference": "AB|C",
+        "candidate_us": 65.05733231703441,
+        "reference_us": 65.05733231703441,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|B|C",
+          "candidate_us": 65.05733231703441,
+          "reference_us": 138.28266660372415,
+          "saved_us": 68.19599866867067,
+          "gain_pct": 51.31119531217359,
+          "p20_pct": 49.148013312031885,
+          "p80_pct": 53.17929011852382,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 65.92000027497609,
+          "reference_us": 65.05733231703441,
+          "saved_us": 0.2559969822565691,
+          "gain_pct": 0.40540063271728016,
+          "p20_pct": -6.241788971598339,
+          "p80_pct": 4.838808068945479,
+          "action": "uncertain"
+        }
+      }
+    },
+    {
+      "id": 169,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 870,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 773..909",
+      "error": null
+    },
+    {
+      "id": 170,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 870,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "AB|C",
+      "decision": "reference",
+      "versus_reference": {
+        "candidate": "AB|C",
+        "reference": "AB|C",
+        "candidate_us": 74.06933108965556,
+        "reference_us": 74.06933108965556,
+        "saved_us": 0.0,
+        "gain_pct": 0.0,
+        "p20_pct": 0.0,
+        "p80_pct": 0.0
+      },
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|B|C",
+          "candidate_us": 74.06933108965556,
+          "reference_us": 133.0679953098297,
+          "saved_us": 59.349333246548966,
+          "gain_pct": 44.455870480510264,
+          "p20_pct": 43.079069602828845,
+          "p80_pct": 45.01618097616922,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 80.51200211048126,
+          "reference_us": 74.06933108965556,
+          "saved_us": -6.773332754770905,
+          "gain_pct": -9.097420343233715,
+          "p20_pct": -11.025945035356706,
+          "p80_pct": -7.507279624109103,
+          "action": "cut"
+        }
+      },
+      "recheck_id": 171,
+      "disputed_edges": [],
+      "cache_audit_id": 25,
+      "replicated_cache_join": false
+    },
+    {
+      "id": 171,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 870,
+      "stage": "repeat",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent boundary check 773..870",
+      "error": null,
+      "decision": "boundary_recheck",
+      "edges": {
+        "AB": {
+          "candidate": "AB|C",
+          "reference": "A|B|C",
+          "candidate_us": 74.11199808120728,
+          "reference_us": 133.57733686765036,
+          "saved_us": 60.03200014432271,
+          "gain_pct": 45.02809666591539,
+          "p20_pct": 43.93416240860439,
+          "p80_pct": 46.149321494843115,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 81.31999770800273,
+          "reference_us": 74.11199808120728,
+          "saved_us": -7.167999943097428,
+          "gain_pct": -9.691294582864094,
+          "p20_pct": -13.033492004123863,
+          "p80_pct": -7.507160376147562,
+          "action": "cut"
+        }
+      }
+    },
+    {
+      "id": 172,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 781,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 773..870",
+      "error": null
+    },
+    {
+      "id": 173,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 781,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 19.968000551064808,
+        "reference_us": 25.849332412083943,
+        "saved_us": 5.760000397761665,
+        "gain_pct": 22.65100835006479,
+        "p20_pct": 14.825785959857495,
+        "p80_pct": 24.550591916516467
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 19.968000551064808,
+          "reference_us": 109.99466975529988,
+          "saved_us": 89.39333011706671,
+          "gain_pct": 81.6950282666805,
+          "p20_pct": 80.4336576235477,
+          "p80_pct": 82.18657104808933,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 19.968000551064808,
+          "reference_us": 25.849332412083943,
+          "saved_us": 5.760000397761665,
+          "gain_pct": 22.65100835006479,
+          "p20_pct": 14.825785959857495,
+          "p80_pct": 24.550591916516467,
+          "action": "join"
+        }
+      },
+      "recheck_id": 174,
+      "disputed_edges": []
+    },
+    {
+      "id": 174,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 781,
+      "stage": "repeat",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent boundary check 781..870",
+      "error": null,
+      "decision": "boundary_recheck",
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 21.11999938885371,
+          "reference_us": 110.50400137901306,
+          "saved_us": 89.44932868083318,
+          "gain_pct": 81.07074543827765,
+          "p20_pct": 79.99635816742588,
+          "p80_pct": 82.15641635811156,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 21.11999938885371,
+          "reference_us": 25.545333822568256,
+          "saved_us": 4.906666775544487,
+          "gain_pct": 18.881949092599985,
+          "p20_pct": 10.288812950426417,
+          "p80_pct": 22.17588879505526,
+          "action": "join"
+        }
+      }
+    },
+    {
+      "id": 175,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 798,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "transition 781..870",
+      "error": null
+    },
+    {
+      "id": 176,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 798,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "regional_gain",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 28.80000074704488,
+        "reference_us": 32.255999743938446,
+        "saved_us": 2.321332693099972,
+        "gain_pct": 7.222357596018481,
+        "p20_pct": 2.3270277523505523,
+        "p80_pct": 12.980131296440357
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 28.80000074704488,
+          "reference_us": 116.03333552678426,
+          "saved_us": 86.52400473753612,
+          "gain_pct": 75.16583597155487,
+          "p20_pct": 73.82509965991328,
+          "p80_pct": 75.49128603058463,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 28.80000074704488,
+          "reference_us": 32.255999743938446,
+          "saved_us": 2.321332693099972,
+          "gain_pct": 7.222357596018481,
+          "p20_pct": 2.3270277523505523,
+          "p80_pct": 12.980131296440357,
+          "action": "join"
+        }
+      },
+      "recheck_id": 177,
+      "disputed_edges": [],
+      "cache_audit_id": 26,
+      "replicated_cache_join": false
+    },
+    {
+      "id": 177,
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "rows": 798,
+      "stage": "repeat",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent boundary check 798..870",
+      "error": null,
+      "decision": "boundary_recheck",
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 28.82399906714757,
+          "reference_us": 114.89333709081014,
+          "saved_us": 85.41733771562576,
+          "gain_pct": 74.9438576266554,
+          "p20_pct": 73.51353120067421,
+          "p80_pct": 75.51065961130926,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 28.82399906714757,
+          "reference_us": 32.287999987602234,
+          "saved_us": 3.0466665824254378,
+          "gain_pct": 9.395558648390592,
+          "p20_pct": 3.981754843525893,
+          "p80_pct": 12.863754574325293,
+          "action": "join"
+        }
+      }
+    }
+  ],
+  "next_experiments": [],
+  "cache_audits": [
+    {
+      "id": 1,
+      "job_id": 177,
+      "recorded_at": "2026-11-27 11:55:18",
+      "target": "Gemma-12B",
+      "rows": 798,
+      "edge": "BC",
+      "version": "e51089dbf3ca5ed87c73edc6eed9813316246ffde6e7ee9b1388eb062c3e3730",
+      "seed": 131869,
+      "blocks": "{\"ABC\":256,\"AB|C\":512}",
+      "actions": {
+        "reused": "uncertain",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 2,
+      "job_id": 171,
+      "recorded_at": "2026-11-27 11:55:18",
+      "target": "Gemma-12B",
+      "rows": 870,
+      "edge": "BC",
+      "version": "e51089dbf3ca5ed87c73edc6eed9813316246ffde6e7ee9b1388eb062c3e3730",
+      "seed": 131941,
+      "blocks": "{\"ABC\":128,\"AB|C\":512}",
+      "actions": {
+        "reused": "cut",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 3,
+      "job_id": 177,
+      "recorded_at": "2026-11-27 11:56:36",
+      "target": "Gemma-12B",
+      "rows": 798,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 138827,
+      "blocks": "{\"ABC\":256,\"AB|C\":512}",
+      "actions": {
+        "steady24": "uncertain",
+        "reused": "uncertain",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 4,
+      "job_id": 171,
+      "recorded_at": "2026-11-27 11:56:36",
+      "target": "Gemma-12B",
+      "rows": 870,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 138899,
+      "blocks": "{\"ABC\":128,\"AB|C\":512}",
+      "actions": {
+        "steady24": "cut",
+        "reused": "cut",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 5,
+      "job_id": 177,
+      "recorded_at": "2026-11-27 11:56:39",
+      "target": "Gemma-12B",
+      "rows": 798,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 908887,
+      "blocks": "{\"ABC\":256,\"AB|C\":512}",
+      "actions": {
+        "steady24": "uncertain",
+        "reused": "cut",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 6,
+      "job_id": 171,
+      "recorded_at": "2026-11-27 11:56:39",
+      "target": "Gemma-12B",
+      "rows": 870,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 908959,
+      "blocks": "{\"ABC\":128,\"AB|C\":512}",
+      "actions": {
+        "steady24": "cut",
+        "reused": "cut",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 7,
+      "job_id": 32,
+      "recorded_at": "2026-11-27 11:56:57",
+      "target": "Gemma-12B",
+      "rows": 128,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 942067,
+      "blocks": "{\"ABC\":512,\"AB|C\":512}",
+      "actions": {
+        "steady24": "join",
+        "reused": "join",
+        "after_sweep": "join"
+      }
+    },
+    {
+      "id": 8,
+      "job_id": 58,
+      "recorded_at": "2026-11-27 11:56:57",
+      "target": "Gemma-12B",
+      "rows": 512,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 942451,
+      "blocks": "{\"ABC\":512,\"AB|C\":512}",
+      "actions": {
+        "steady24": "join",
+        "reused": "join",
+        "after_sweep": "uncertain"
+      }
+    },
+    {
+      "id": 9,
+      "job_id": 177,
+      "recorded_at": "2026-11-27 11:56:57",
+      "target": "Gemma-12B",
+      "rows": 798,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 942737,
+      "blocks": "{\"ABC\":256,\"AB|C\":512}",
+      "actions": {
+        "steady24": "uncertain",
+        "reused": "uncertain",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 10,
+      "job_id": 171,
+      "recorded_at": "2026-11-27 11:56:57",
+      "target": "Gemma-12B",
+      "rows": 870,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 942809,
+      "blocks": "{\"ABC\":128,\"AB|C\":512}",
+      "actions": {
+        "steady24": "cut",
+        "reused": "cut",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 11,
+      "job_id": 32,
+      "recorded_at": "2026-11-27 11:58:40",
+      "target": "Gemma-12B",
+      "rows": 128,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 602245,
+      "blocks": "{\"ABC\":512,\"AB|C\":512}",
+      "actions": {
+        "steady24": "join",
+        "reused": "join",
+        "after_sweep": "join"
+      }
+    },
+    {
+      "id": 12,
+      "job_id": 58,
+      "recorded_at": "2026-11-27 11:58:40",
+      "target": "Gemma-12B",
+      "rows": 512,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 602629,
+      "blocks": "{\"ABC\":512,\"AB|C\":512}",
+      "actions": {
+        "steady24": "join",
+        "reused": "join",
+        "after_sweep": "uncertain"
+      }
+    },
+    {
+      "id": 13,
+      "job_id": 177,
+      "recorded_at": "2026-11-27 11:58:40",
+      "target": "Gemma-12B",
+      "rows": 798,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 602915,
+      "blocks": "{\"ABC\":256,\"AB|C\":512}",
+      "actions": {
+        "steady24": "cut",
+        "reused": "cut",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 14,
+      "job_id": 171,
+      "recorded_at": "2026-11-27 11:58:40",
+      "target": "Gemma-12B",
+      "rows": 870,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 602987,
+      "blocks": "{\"ABC\":128,\"AB|C\":512}",
+      "actions": {
+        "steady24": "cut",
+        "reused": "cut",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 15,
+      "job_id": 30,
+      "recorded_at": "2026-11-27 15:17:38",
+      "target": "Gemma-12B",
+      "rows": 1,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 2750160,
+      "blocks": "{\"ABC\":1024,\"AB|C\":1024}",
+      "actions": {
+        "steady24": "join",
+        "reused": "uncertain",
+        "after_sweep": "uncertain"
+      }
+    },
+    {
+      "id": 16,
+      "job_id": 38,
+      "recorded_at": "2026-11-27 15:17:38",
+      "target": "Gemma-12B",
+      "rows": 64,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 2750223,
+      "blocks": "{\"ABC\":512,\"AB|C\":512}",
+      "actions": {
+        "steady24": "join",
+        "reused": "join",
+        "after_sweep": "join"
+      }
+    },
+    {
+      "id": 17,
+      "job_id": 32,
+      "recorded_at": "2026-11-27 15:17:38",
+      "target": "Gemma-12B",
+      "rows": 128,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 2750287,
+      "blocks": "{\"ABC\":512,\"AB|C\":512}",
+      "actions": {
+        "steady24": "join",
+        "reused": "join",
+        "after_sweep": "join"
+      }
+    },
+    {
+      "id": 18,
+      "job_id": 48,
+      "recorded_at": "2026-11-27 15:17:38",
+      "target": "Gemma-12B",
+      "rows": 256,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 2750415,
+      "blocks": "{\"ABC\":256,\"AB|C\":256}",
+      "actions": {
+        "steady24": "join",
+        "reused": "join",
+        "after_sweep": "join"
+      }
+    },
+    {
+      "id": 19,
+      "job_id": 58,
+      "recorded_at": "2026-11-27 15:17:38",
+      "target": "Gemma-12B",
+      "rows": 512,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 2750671,
+      "blocks": "{\"ABC\":512,\"AB|C\":512}",
+      "actions": {
+        "steady24": "join",
+        "reused": "join",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 20,
+      "job_id": 117,
+      "recorded_at": "2026-11-27 15:17:38",
+      "target": "Gemma-12B",
+      "rows": 724,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 2750883,
+      "blocks": "{\"ABC\":512,\"AB|C\":512}",
+      "actions": {
+        "steady24": "uncertain",
+        "reused": "join",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 21,
+      "job_id": 177,
+      "recorded_at": "2026-11-27 15:17:38",
+      "target": "Gemma-12B",
+      "rows": 798,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 2750957,
+      "blocks": "{\"ABC\":256,\"AB|C\":512}",
+      "actions": {
+        "steady24": "uncertain",
+        "reused": "uncertain",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 22,
+      "job_id": 171,
+      "recorded_at": "2026-11-27 15:17:38",
+      "target": "Gemma-12B",
+      "rows": 870,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 2751029,
+      "blocks": "{\"ABC\":128,\"AB|C\":512}",
+      "actions": {
+        "steady24": "cut",
+        "reused": "cut",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 23,
+      "job_id": 68,
+      "recorded_at": "2026-11-27 15:17:38",
+      "target": "Gemma-12B",
+      "rows": 1024,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 2751183,
+      "blocks": "{\"ABC\":1024,\"AB|C\":512}",
+      "actions": {
+        "steady24": "cut",
+        "reused": "cut",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 24,
+      "job_id": 68,
+      "recorded_at": "2026-11-27 15:17:44",
+      "target": "Gemma-12B",
+      "rows": 1024,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 8393073,
+      "blocks": "{\"ABC\":1024,\"AB|C\":512}",
+      "actions": {
+        "steady24": "cut",
+        "reused": "cut",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 25,
+      "job_id": 171,
+      "recorded_at": "2026-11-27 15:17:44",
+      "target": "Gemma-12B",
+      "rows": 870,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 8392919,
+      "blocks": "{\"ABC\":128,\"AB|C\":512}",
+      "actions": {
+        "steady24": "uncertain",
+        "reused": "cut",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 26,
+      "job_id": 177,
+      "recorded_at": "2026-11-27 15:17:44",
+      "target": "Gemma-12B",
+      "rows": 798,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 8392847,
+      "blocks": "{\"ABC\":256,\"AB|C\":512}",
+      "actions": {
+        "steady24": "join",
+        "reused": "uncertain",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 27,
+      "job_id": 117,
+      "recorded_at": "2026-11-27 15:17:44",
+      "target": "Gemma-12B",
+      "rows": 724,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 8392773,
+      "blocks": "{\"ABC\":512,\"AB|C\":512}",
+      "actions": {
+        "steady24": "join",
+        "reused": "join",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 28,
+      "job_id": 58,
+      "recorded_at": "2026-11-27 15:17:44",
+      "target": "Gemma-12B",
+      "rows": 512,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 8392561,
+      "blocks": "{\"ABC\":512,\"AB|C\":512}",
+      "actions": {
+        "steady24": "join",
+        "reused": "join",
+        "after_sweep": "uncertain"
+      }
+    },
+    {
+      "id": 29,
+      "job_id": 48,
+      "recorded_at": "2026-11-27 15:17:44",
+      "target": "Gemma-12B",
+      "rows": 256,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 8392305,
+      "blocks": "{\"ABC\":256,\"AB|C\":256}",
+      "actions": {
+        "steady24": "join",
+        "reused": "uncertain",
+        "after_sweep": "join"
+      }
+    },
+    {
+      "id": 30,
+      "job_id": 32,
+      "recorded_at": "2026-11-27 15:17:44",
+      "target": "Gemma-12B",
+      "rows": 128,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 8392177,
+      "blocks": "{\"ABC\":512,\"AB|C\":512}",
+      "actions": {
+        "steady24": "join",
+        "reused": "uncertain",
+        "after_sweep": "join"
+      }
+    },
+    {
+      "id": 31,
+      "job_id": 38,
+      "recorded_at": "2026-11-27 15:17:44",
+      "target": "Gemma-12B",
+      "rows": 64,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 8392113,
+      "blocks": "{\"ABC\":512,\"AB|C\":512}",
+      "actions": {
+        "steady24": "join",
+        "reused": "uncertain",
+        "after_sweep": "join"
+      }
+    },
+    {
+      "id": 32,
+      "job_id": 30,
+      "recorded_at": "2026-11-27 15:17:44",
+      "target": "Gemma-12B",
+      "rows": 1,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 8392050,
+      "blocks": "{\"ABC\":1024,\"AB|C\":1024}",
+      "actions": {
+        "steady24": "join",
+        "reused": "uncertain",
+        "after_sweep": "uncertain"
+      }
+    },
+    {
+      "id": 33,
+      "job_id": 117,
+      "recorded_at": "2026-11-27 15:19:14",
+      "target": "Gemma-12B",
+      "rows": 724,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 3151895,
+      "blocks": "{\"ABC\":512,\"AB|C\":512}",
+      "actions": {
+        "steady24": "join",
+        "reused": "join",
+        "after_sweep": "cut"
+      }
+    },
+    {
+      "id": 34,
+      "job_id": 117,
+      "recorded_at": "2026-11-27 15:19:15",
+      "target": "Gemma-12B",
+      "rows": 724,
+      "edge": "BC",
+      "version": "3ec572b2fbcbe7300c519ecac0229296a17320767e451bef4308b2fd38d11dc6",
+      "seed": 5754035,
+      "blocks": "{\"ABC\":512,\"AB|C\":512}",
+      "actions": {
+        "steady24": "join",
+        "reused": "join",
+        "after_sweep": "cut"
+      }
+    }
+  ],
+  "cache_map": [
+    {
+      "target": "Gemma-12B",
+      "rows": 1,
+      "treatments": {
+        "steady24": {
+          "verdict": "join",
+          "seed_counts": {
+            "join": 2
+          }
+        },
+        "reused": {
+          "verdict": "uncertain",
+          "seed_counts": {
+            "uncertain": 2
+          }
+        },
+        "after_sweep": {
+          "verdict": "uncertain",
+          "seed_counts": {
+            "uncertain": 2
+          }
+        }
+      },
+      "single_call_reversal": false,
+      "audits": [
+        15,
+        32
+      ]
+    },
+    {
+      "target": "Gemma-12B",
+      "rows": 64,
+      "treatments": {
+        "steady24": {
+          "verdict": "join",
+          "seed_counts": {
+            "join": 2
+          }
+        },
+        "reused": {
+          "verdict": "variable",
+          "seed_counts": {
+            "join": 1,
+            "uncertain": 1
+          }
+        },
+        "after_sweep": {
+          "verdict": "join",
+          "seed_counts": {
+            "join": 2
+          }
+        }
+      },
+      "single_call_reversal": false,
+      "audits": [
+        16,
+        31
+      ]
+    },
+    {
+      "target": "Gemma-12B",
+      "rows": 128,
+      "treatments": {
+        "steady24": {
+          "verdict": "join",
+          "seed_counts": {
+            "join": 4
+          }
+        },
+        "reused": {
+          "verdict": "variable",
+          "seed_counts": {
+            "join": 3,
+            "uncertain": 1
+          }
+        },
+        "after_sweep": {
+          "verdict": "join",
+          "seed_counts": {
+            "join": 4
+          }
+        }
+      },
+      "single_call_reversal": false,
+      "audits": [
+        7,
+        11,
+        17,
+        30
+      ]
+    },
+    {
+      "target": "Gemma-12B",
+      "rows": 256,
+      "treatments": {
+        "steady24": {
+          "verdict": "join",
+          "seed_counts": {
+            "join": 2
+          }
+        },
+        "reused": {
+          "verdict": "variable",
+          "seed_counts": {
+            "join": 1,
+            "uncertain": 1
+          }
+        },
+        "after_sweep": {
+          "verdict": "join",
+          "seed_counts": {
+            "join": 2
+          }
+        }
+      },
+      "single_call_reversal": false,
+      "audits": [
+        18,
+        29
+      ]
+    },
+    {
+      "target": "Gemma-12B",
+      "rows": 512,
+      "treatments": {
+        "steady24": {
+          "verdict": "join",
+          "seed_counts": {
+            "join": 4
+          }
+        },
+        "reused": {
+          "verdict": "join",
+          "seed_counts": {
+            "join": 4
+          }
+        },
+        "after_sweep": {
+          "verdict": "variable",
+          "seed_counts": {
+            "cut": 1,
+            "uncertain": 3
+          }
+        }
+      },
+      "single_call_reversal": false,
+      "audits": [
+        8,
+        12,
+        19,
+        28
+      ]
+    },
+    {
+      "target": "Gemma-12B",
+      "rows": 724,
+      "treatments": {
+        "steady24": {
+          "verdict": "variable",
+          "seed_counts": {
+            "join": 3,
+            "uncertain": 1
+          }
+        },
+        "reused": {
+          "verdict": "join",
+          "seed_counts": {
+            "join": 4
+          }
+        },
+        "after_sweep": {
+          "verdict": "cut",
+          "seed_counts": {
+            "cut": 4
+          }
+        }
+      },
+      "single_call_reversal": true,
+      "audits": [
+        20,
+        27,
+        33,
+        34
+      ],
+      "reuse_break_even_fraction_range": [
+        0.594817891105754,
+        0.8460964186631884
+      ]
+    },
+    {
+      "target": "Gemma-12B",
+      "rows": 798,
+      "treatments": {
+        "steady24": {
+          "verdict": "variable",
+          "seed_counts": {
+            "cut": 1,
+            "join": 1,
+            "uncertain": 4
+          }
+        },
+        "reused": {
+          "verdict": "variable",
+          "seed_counts": {
+            "cut": 2,
+            "uncertain": 4
+          }
+        },
+        "after_sweep": {
+          "verdict": "cut",
+          "seed_counts": {
+            "cut": 6
+          }
+        }
+      },
+      "single_call_reversal": false,
+      "audits": [
+        3,
+        5,
+        9,
+        13,
+        21,
+        26
+      ]
+    },
+    {
+      "target": "Gemma-12B",
+      "rows": 870,
+      "treatments": {
+        "steady24": {
+          "verdict": "variable",
+          "seed_counts": {
+            "cut": 5,
+            "uncertain": 1
+          }
+        },
+        "reused": {
+          "verdict": "cut",
+          "seed_counts": {
+            "cut": 6
+          }
+        },
+        "after_sweep": {
+          "verdict": "cut",
+          "seed_counts": {
+            "cut": 6
+          }
+        }
+      },
+      "single_call_reversal": false,
+      "audits": [
+        4,
+        6,
+        10,
+        14,
+        22,
+        25
+      ]
+    },
+    {
+      "target": "Gemma-12B",
+      "rows": 1024,
+      "treatments": {
+        "steady24": {
+          "verdict": "cut",
+          "seed_counts": {
+            "cut": 2
+          }
+        },
+        "reused": {
+          "verdict": "cut",
+          "seed_counts": {
+            "cut": 2
+          }
+        },
+        "after_sweep": {
+          "verdict": "cut",
+          "seed_counts": {
+            "cut": 2
+          }
+        }
+      },
+      "single_call_reversal": false,
+      "audits": [
+        23,
+        24
+      ]
+    }
+  ],
+  "boundary_budget": 20,
+  "boundary_brackets": [
+    {
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "edge": "BC",
+      "low": {
+        "rows": 798,
+        "action": "join",
+        "confirm": 176,
+        "repeat": 177
+      },
+      "high": {
+        "rows": 870,
+        "action": "cut",
+        "confirm": 170,
+        "repeat": 171
+      }
+    }
+  ],
+  "adapter_versions": [
+    {
+      "target": "Gemma-12B",
+      "region": "norm_add_norm",
+      "sha256": "aa6643d4f4042e1e5810b6ffdb89d996a299cda2dbacef1c2a6e125878448634"
+    },
+    {
+      "target": "Gemma-12B",
+      "region": "recipe/logit-softcap",
+      "sha256": "7d18896b363b86a045b10d41cd73db69f7f17b4961982159f9d780c9bed6e334"
+    }
+  ],
+  "recent_events": [
+    {
+      "stamp": "2026-11-27 10:22:45",
+      "message": "#177 norm_add_norm/798 boundary_recheck"
+    },
+    {
+      "stamp": "2026-11-27 10:22:44",
+      "message": "rules selected #177 Gemma-12B/norm_add_norm/798/repeat"
+    },
+    {
+      "stamp": "2026-11-27 10:22:44",
+      "message": "#176 norm_add_norm/798 regional_gain"
+    },
+    {
+      "stamp": "2026-11-27 10:22:43",
+      "message": "rules selected #176 Gemma-12B/norm_add_norm/798/confirm"
+    },
+    {
+      "stamp": "2026-11-27 10:22:43",
+      "message": "#175 norm_add_norm/798 screened"
+    },
+    {
+      "stamp": "2026-11-27 10:22:40",
+      "message": "rules selected #175 Gemma-12B/norm_add_norm/798/screen"
+    },
+    {
+      "stamp": "2026-11-27 10:22:40",
+      "message": "#174 norm_add_norm/781 boundary_recheck"
+    },
+    {
+      "stamp": "2026-11-27 10:22:38",
+      "message": "rules selected #174 Gemma-12B/norm_add_norm/781/repeat"
+    },
+    {
+      "stamp": "2026-11-27 10:22:38",
+      "message": "#173 norm_add_norm/781 regional_gain"
+    },
+    {
+      "stamp": "2026-11-27 10:22:37",
+      "message": "rules selected #173 Gemma-12B/norm_add_norm/781/confirm"
+    },
+    {
+      "stamp": "2026-11-27 10:22:37",
+      "message": "#172 norm_add_norm/781 screened"
+    },
+    {
+      "stamp": "2026-11-27 10:22:34",
+      "message": "rules selected #172 Gemma-12B/norm_add_norm/781/screen"
+    },
+    {
+      "stamp": "2026-11-27 10:22:34",
+      "message": "#171 norm_add_norm/870 boundary_recheck"
+    },
+    {
+      "stamp": "2026-11-27 10:22:33",
+      "message": "rules selected #171 Gemma-12B/norm_add_norm/870/repeat"
+    },
+    {
+      "stamp": "2026-11-27 10:22:33",
+      "message": "#170 norm_add_norm/870 reference"
+    },
+    {
+      "stamp": "2026-11-27 10:22:31",
+      "message": "rules selected #170 Gemma-12B/norm_add_norm/870/confirm"
+    }
+  ],
+  "resume": "python finder.py run",
+  "evidence": "python finder.py show JOB_ID",
+  "extend": "python finder.py run --explore 1",
+  "scope": "local operator measurements and independent whole-engine A/B"
+}

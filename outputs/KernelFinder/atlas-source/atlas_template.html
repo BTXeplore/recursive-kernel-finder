@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>巨核寻找器 · 切点图谱</title>
+<meta name="description" content="交互式离线图谱：Gemma 双 RMSNorm 区域在 s/u/r/t 四个切点下，两个核各做什么、哪些值过界、预热与缓存扫描后的真实耗时。">
+<style>
+:root{
+  --paper:#f6f3ec; --card:#fffdf8; --ink:#1b1d22; --ink2:#3b4049; --muted:#6b7079; --line:#e0dacd; --line2:#cfc7b6;
+  --k1:#2f5bd3; --k1bg:#eaf0ff; --k2:#c2560f; --k2bg:#fff0e3; --cut:#c92a2a;
+  --der:#6741d9; --derbg:#f1ecff; --mea:#0b7285; --meabg:#e3f6f8; --unv:#b35c00; --unvbg:#fff4e0; --hand:#495057; --handbg:#eef0f2;
+  --c-s:#e8590c; --c-r:#3b5bdb; --c-f:#2b2f36;
+  --mono:"Cascadia Code","JetBrains Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif;
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 var(--sans);letter-spacing:.01em}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:32px 32px;mask-image:linear-gradient(#000 0,transparent 420px);-webkit-mask-image:linear-gradient(#000 0,transparent 420px)}
+a{color:var(--k1)}
+code,.mono{font-family:var(--mono);font-size:.92em}
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px;position:relative}
+header.hero{padding:56px 0 28px}
+.kicker{font:600 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 clamp(30px,5.4vw,54px)/1.12 var(--serif);margin:14px 0 14px;letter-spacing:.02em}
+h1 em{font-style:normal;color:var(--cut)}
+.lede{max-width:46em;color:var(--ink2);font-size:17px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font:13px/1.5 var(--mono);color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+.legend .note{font-size:13px;color:var(--muted)}
+.tag{display:inline-flex;align-items:center;gap:5px;font:600 12px/1 var(--sans);padding:5px 9px;border-radius:999px;border:1px solid;white-space:nowrap;vertical-align:middle}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.tag.der{color:var(--der);background:var(--derbg);border-color:#d6cbff}
+.tag.mea{color:var(--mea);background:var(--meabg);border-color:#a9dfe6}
+.tag.unv{color:var(--unv);background:var(--unvbg);border-color:#f0c58a;border-style:dashed}
+.tag.hand{color:var(--hand);background:var(--handbg);border-color:#ced4da}
+.tag.sm{font-size:11px;padding:3px 7px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px}
+.stat .v{font:700 clamp(22px,3.2vw,32px)/1.1 var(--mono);letter-spacing:-.02em}
+.stat .l{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+.stat .tag{margin-top:10px}
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(246,243,236,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:8px;padding-bottom:8px}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink2);font-size:13px;padding:6px 10px;border-radius:8px}
+nav.toc a:hover,nav.toc a.on{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+section{padding:54px 0 10px}
+.sh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sh .no{font:600 13px/1 var(--mono);color:var(--muted)}
+h2{font:700 clamp(23px,3vw,31px)/1.25 var(--serif);margin:0}
+.sub{color:var(--ink2);max-width:48em;margin:6px 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.muted{color:var(--muted)}
+.small{font-size:13.5px;line-height:1.65}
+h3{font:700 17px/1.4 var(--sans);margin:0 0 10px}
+h4{font:700 14px/1.4 var(--sans);margin:0 0 8px;color:var(--ink2)}
+
+/* formula */
+.eqs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.eq{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;position:relative}
+.eq .n{font:700 22px/1 var(--mono)}
+.eq .x{font:13px/1.55 var(--mono);color:var(--ink2);margin-top:8px;word-break:break-word}
+.eq .sh2{font:12px/1.3 var(--mono);color:var(--muted);margin-top:8px}
+.eq .out{position:absolute;top:10px;right:10px;font:600 11px/1 var(--sans);color:#fff;background:var(--ink);padding:4px 6px;border-radius:5px}
+.inputs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font:12.5px/1 var(--mono);padding:6px 9px;border-radius:7px;background:#fff;border:1px solid var(--line2)}
+.chip b{font-weight:700}
+
+/* lab */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:18px}
+.switch{display:flex;gap:8px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid var(--line);background:linear-gradient(#fffdf8,#fbf8f1);position:sticky;top:46px;z-index:10;border-radius:18px 18px 0 0}
+.switch .lbl{font-size:13px;color:var(--muted);align-self:center;margin-right:4px}
+.cutbtn{appearance:none;border:1px solid var(--line2);background:#fff;color:var(--ink);border-radius:10px;padding:9px 14px;font:600 14px/1 var(--sans);cursor:pointer;display:flex;gap:8px;align-items:center;transition:.15s}
+.cutbtn .m{font:700 15px/1 var(--mono)}
+.cutbtn .dot{width:8px;height:8px;border-radius:50%;background:var(--line2)}
+.cutbtn .dot.mea{background:var(--mea)} .cutbtn .dot.unv{background:transparent;border:1.5px dashed var(--unv)}
+.cutbtn:hover{border-color:var(--ink2)}
+.cutbtn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cutbtn.fused{margin-left:auto}
+.labbody{padding:20px 18px 22px}
+.chain{display:flex;align-items:stretch;gap:0;margin:0 0 14px;overflow-x:auto;padding:14px 4px 8px}
+.node{flex:1 1 0;min-width:86px;border-radius:12px;padding:12px 10px;margin:0 4px;border:1.5px solid;transition:background .25s,border-color .25s;position:relative;text-align:center}
+.node.k1{background:var(--k1bg);border-color:#b9c9f5}
+.node.k2{background:var(--k2bg);border-color:#f3c9a4}
+.node.k0{background:#f1f3f5;border-color:#d0d5db}
+.node .n{font:700 20px/1 var(--mono)}
+.node .who{font:600 11px/1 var(--sans);margin-top:6px;letter-spacing:.06em}
+.node.k1 .who{color:var(--k1)} .node.k2 .who{color:var(--k2)} .node.k0 .who{color:var(--hand)}
+.node .el{font:11px/1.3 var(--mono);color:var(--muted);margin-top:6px}
+.node.cross{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--cut)}
+.node .ob{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font:600 10px/1 var(--sans);background:var(--ink);color:#fff;padding:3px 6px;border-radius:4px;white-space:nowrap}
+.cutline{flex:none;width:0;border-left:2.5px dashed var(--cut);margin:-6px 6px;position:relative}
+.cutline span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--cut);color:#fff;font:700 11px/1 var(--sans);padding:5px 6px;border-radius:5px;white-space:nowrap}
+.kernels{display:grid;grid-template-columns:1fr 76px 1fr;gap:0;align-items:stretch}
+.kcard{border-radius:14px;padding:16px;border:1px solid}
+.kcard.k1{background:var(--k1bg);border-color:#c5d3f7}
+.kcard.k2{background:var(--k2bg);border-color:#f5d2b3}
+.kcard.k0{background:#f4f5f6;border-color:#d7dbe0;grid-column:1/-1}
+.kcard h3{display:flex;gap:8px;align-items:center}
+.kcard.k1 h3{color:var(--k1)} .kcard.k2 h3{color:var(--k2)}
+.io{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:14px;margin-top:6px}
+.io dt{color:var(--muted);font-size:13px;white-space:nowrap;padding-top:2px}
+.io dd{margin:0}
+.pill{display:inline-block;font:12.5px/1.2 var(--mono);padding:3px 7px;border-radius:6px;background:#fff;border:1px solid var(--line2);margin:0 4px 4px 0}
+.pill.x{border-color:var(--cut);color:var(--cut);font-weight:700}
+.pill.o{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pill.sh{border-style:dashed;border-color:#7c5cff;color:var(--der)}
+pre.code{margin:10px 0 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:12.5px/1.6 var(--mono);overflow-x:auto;color:var(--ink2);white-space:pre}
+.bridge{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--cut);font:700 12px/1.2 var(--mono);text-align:center}
+.bridge .arr{font-size:22px;line-height:1}
+.labgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:18px}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}
+.bars .row{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:center;margin:9px 0;cursor:pointer;border-radius:8px;padding:2px 4px}
+.bars .row.on{background:#f6f3ec}
+.bars .row .k{font:700 13px/1.2 var(--mono)}
+.bars .row .k small{display:block;font:500 10.5px/1.2 var(--sans);color:var(--muted)}
+.track{position:relative;height:16px;background:#f1efe9;border-radius:5px;overflow:hidden;display:flex}
+.track i{display:block;height:100%}
+.track.thin{height:7px;margin-top:4px}
+.seg-S{background:#8c7ae6}.seg-C2{background:#f08c00}.seg-CO{background:#12b886}.seg-X{background:var(--cut)}
+.bars .num{font:11.5px/1.3 var(--mono);color:var(--muted);margin-top:3px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink2);margin-top:10px}
+.keys span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.formula{font:14px/1.6 var(--mono);background:var(--derbg);border:1px solid #ddd3ff;color:#3f2a99;padding:10px 12px;border-radius:10px;margin:8px 0 4px;overflow-x:auto;white-space:nowrap}
+.verdict{border-radius:12px;padding:14px 14px 12px;margin-bottom:12px}
+.verdict.mea{background:var(--meabg);border:1px solid #a9dfe6}
+.verdict.unv{background:var(--unvbg);border:1px dashed #e8b46c}
+.verdict .big{font:700 24px/1.15 var(--mono);margin:6px 0 2px}
+.verdict .row2{display:flex;gap:16px;flex-wrap:wrap}
+.verdict .row2>div{min-width:120px}
+.verdict .cap{font-size:12.5px;color:var(--muted)}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink2);margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2)}
+.check b.ok{color:#2b8a3e} .check b.bad{color:var(--cut)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12.5px}
+td.n,th.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+.tblwrap{overflow-x:auto}
+
+/* paradox */
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch}
+.vs .side{border-radius:14px;padding:18px;background:#fff;border:1px solid var(--line)}
+.vs .side.s{border-top:4px solid var(--c-s)} .vs .side.r{border-top:4px solid var(--c-r)}
+.vs .mid{display:flex;align-items:center;font:700 14px/1 var(--mono);color:var(--muted)}
+.metric{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.metric:last-child{border-bottom:0}
+.metric .lab2{font-size:13.5px;color:var(--ink2)}
+.metric .val{font:700 16px/1.2 var(--mono);text-align:right}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.steps3 .card{position:relative}
+.steps3 .card .tag{margin-bottom:10px}
+.hyp{margin:0;padding-left:1.2em}
+.hyp li{margin:6px 0}
+
+/* measured */
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{appearance:none;border:0;background:transparent;padding:8px 14px;font:600 13.5px/1 var(--sans);cursor:pointer;color:var(--ink2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.plot{width:100%;min-height:240px}
+.plot svg{display:block;width:100%;height:auto;overflow:visible}
+.plot text{font-family:var(--sans)}
+.lgd{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:8px 0 0}
+.lgd span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
+.gainbar{position:relative;height:12px;background:#f1efe9;border-radius:4px;min-width:90px}
+.gainbar i{position:absolute;top:0;bottom:0;left:0;background:var(--c-s);border-radius:4px;opacity:.85}
+.gainbar u{position:absolute;top:50%;height:2px;background:var(--ink);transform:translateY(-50%)}
+.mix{margin-top:16px}
+.mix input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0 2px}
+.mixrows .r{display:grid;grid-template-columns:118px 1fr 120px;gap:10px;align-items:center;margin:8px 0;font-size:13.5px}
+.mixrows .r .tr{height:14px;background:#f1efe9;border-radius:4px;position:relative;overflow:hidden}
+.mixrows .r .tr i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.mixrows .r .v{font:600 13px/1.2 var(--mono);text-align:right}
+.mixrows .r.win .v{color:#2b8a3e}
+.mixrows .r.win .nm::after{content:" ◀ 期望最快";color:#2b8a3e;font-size:11.5px;font-weight:700}
+.scale{position:relative;height:18px;font:11px/1 var(--mono);color:var(--muted)}
+.scale .band{position:absolute;top:2px;height:6px;background:repeating-linear-gradient(45deg,#f0c58a 0 4px,#fff4e0 4px 8px);border:1px dashed var(--unv);border-radius:3px}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:0;counter-reset:st}
+.st{position:relative;padding:0 10px 0 0}
+.st .hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.st .num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 var(--mono);background:var(--ink);color:#fff;flex:none}
+.st .ln{flex:1;height:2px;background:var(--line2)}
+.st:last-child .ln{display:none}
+.st .body{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;height:calc(100% - 40px)}
+.st .body h3{font-size:16px;margin-bottom:6px}
+.st .body p{margin:8px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink2)}
+.hash{font:11px/1.4 var(--mono);color:var(--muted);word-break:break-all;margin-top:8px}
+
+/* slots */
+.slot{border:2px dashed var(--line2);border-radius:16px;padding:20px;background:repeating-linear-gradient(135deg,transparent 0 14px,rgba(207,199,182,.14) 14px 28px)}
+.slot .slothd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.slot code.id{background:var(--ink);color:#fff;padding:3px 7px;border-radius:6px;font-size:12px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.kv>div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kv .k{font-size:12px;color:var(--muted)} .kv .v{font:600 14.5px/1.4 var(--mono);margin-top:3px;word-break:break-word}
+.kv .tag{margin-top:6px}
+.empty{text-align:center;padding:26px 10px;color:var(--muted)}
+.empty .big{font:700 15px/1.4 var(--sans);color:var(--ink2);margin-bottom:6px}
+
+footer{padding:50px 0 70px;color:var(--muted);font-size:13px}
+footer .card{font-size:13px}
+footer ul{margin:6px 0 0;padding-left:1.2em}
+
+@media (max-width:920px){
+  .stats{grid-template-columns:1fr 1fr}
+  .eqs{grid-template-columns:repeat(2,1fr)} .eq:last-child{grid-column:1/-1}
+  .labgrid,.grid2{grid-template-columns:1fr}
+  .pipe{grid-template-columns:1fr;gap:12px}
+  .st{padding:0} .st .ln{display:none} .st .body{height:auto}
+  .steps3{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  body{font-size:15.5px}
+  .wrap{padding:0 14px}
+  header.hero{padding:34px 0 18px}
+  .switch{position:static;padding:12px;gap:6px}
+  .switch .lbl{width:100%}
+  .cutbtn{padding:8px 10px;font-size:13px;flex:1 1 calc(25% - 6px);justify-content:center}
+  .cutbtn.fused{margin-left:0;flex-basis:100%}
+  .labbody{padding:16px 12px}
+  .kernels{grid-template-columns:1fr}
+  .bridge{flex-direction:row;padding:10px 0}
+  .bridge .arr{transform:rotate(90deg)}
+  .vs{grid-template-columns:1fr}
+  .vs .mid{justify-content:center}
+  .node{min-width:58px;padding:10px 4px;margin:0 2px}
+  .node .n{font-size:17px}
+  .mixrows .r{grid-template-columns:92px 1fr 92px;font-size:12.5px}
+  .card{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.stats>*,.eqs>*,.grid2>*,.labgrid>*,.kernels>*,.vs>*,.steps3>*,.pipe>*,.kv>*,.mixrows .r>*,.io dd{min-width:0}
+@media (max-width:420px){.stat .v{font-size:20px}.stats{gap:8px}.stat{padding:12px}}
+@media print{nav.toc,.switch{position:static}body::before{display:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">KernelFinder · Cut Atlas · 离线交互图谱</div>
+    <h1>只传 <em>724</em> 个系数，<br>为什么反而更慢？</h1>
+    <p class="lede">巨核寻找器把一段计算拆成两个 GPU 核，再逐一试探切在哪里最好。本页用一段真实的 Gemma 计算——两次 RMSNorm 夹一个残差加法——让你切换 <code>s</code> / <code>u</code> / <code>r</code> / <code>t</code> 四个切点，看两个核各自承担什么、哪些值必须跨过边界，以及在 RTX 4070 Ti 上的实测耗时。</p>
+    <div class="meta" id="heroMeta"></div>
+    <div class="legend">
+      <span class="tag der">推导</span><span class="tag mea">实测</span><span class="tag unv">未验证</span><span class="tag hand">手写</span>
+      <span class="note">每个结论都带标签：推导＝由公式和计数模型算出；实测＝本机 GPU 采样或逐位比对；未验证＝没有设备证据或只是假设；手写＝人工实现而非自动生成。</span>
+    </div>
+    <div class="stats" id="heroStats"></div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="目录"><div class="wrap">
+  <a href="#formula">01 公式</a><a href="#lab">02 切点实验台</a><a href="#paradox">03 724 的悖论</a><a href="#measured">04 预热与扫描</a><a href="#pipeline">05 公式→设备</a><a href="#hw">06 硬件档案</a><a href="#gen">07 自动生成</a><a href="#notes">尾注</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="formula">
+  <div class="sh"><span class="no">01</span><h2>公式：五个等式，两个外部输出</h2><span class="tag der">推导</span></div>
+  <p class="sub">来自 <code>norm_formula.json</code>。每行是一个命名等式，按定义顺序执行；<code>r</code>（残差）和 <code>y</code>（第二次归一化结果）会被后续层读取，所以无论怎么切都必须写回显存。下方的形状和元素数由本页浏览器脚本从表达式实时推出，行数绑定为实测使用的 <b id="rowsInline"></b> 行。</p>
+  <div class="eqs" id="eqs"></div>
+  <div class="inputs" id="inputs"></div>
+</section>
+
+<section id="lab">
+  <div class="sh"><span class="no">02</span><h2>切点实验台</h2></div>
+  <p class="sub">切点放在某个等式之后：它之前的等式进核 1，之后的进核 2。核 2 用到的、由核 1 算出的值就是<b>过界值</b>；两边都要读的原始输入是<b>共享输入</b>。用按钮或键盘 ← → 切换。</p>
+  <div class="lab">
+    <div class="switch" role="group" aria-label="选择切点" id="switch"></div>
+    <div class="labbody">
+      <div class="chain" id="chain" aria-live="polite"></div>
+      <div class="kernels" id="kernels"></div>
+      <div class="labgrid">
+        <div class="box">
+          <h3>切开要多搬多少？ <span class="tag der sm">推导 · 计数模型</span></h3>
+          <div class="formula">额外逻辑访问 = |S| + 2·|C∖O| + |C∩O|</div>
+          <p class="small muted" style="margin:4px 0 8px">S＝两核都读的原始输入；C＝过界值；O＝声明的外部输出。普通中间量多一次写＋一次读，本来就要写回的输出只多一次读。按元素计，忽略缓存、布局、片上容量和核启动开销。</p>
+          <div class="bars" id="bars"></div>
+          <div class="keys"><span style="--c:#8c7ae6">|S| 共享输入</span><span style="--c:#f08c00">2·|C∖O| 普通过界值</span><span style="--c:#12b886">|C∩O| 已是输出</span><span style="--c:var(--cut)">细条：过界元素数</span></div>
+        </div>
+        <div class="box" id="evidence"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="paradox">
+  <div class="sh"><span class="no">03</span><h2>724 的悖论：接口最小，不等于搬得最少，更不等于跑得最快</h2></div>
+  <p class="sub">寻找器给出两个“最小”：过界值最少的切点是 <code id="minCross"></code>，额外逻辑访问最少的切点是 <code id="minExtra"></code>。把两者放在一起，同样 512 线程、同样输入、同样两个输出逐位一致：</p>
+  <div class="vs" id="vs"></div>
+  <div class="steps3">
+    <div class="card"><span class="tag der">推导</span><h3>过界值只是账单的一行</h3><p class="small" id="pdx1"></p></div>
+    <div class="card"><span class="tag mea">实测</span><h3>但实测差距远大于账单</h3><p class="small" id="pdx2"></p></div>
+    <div class="card"><span class="tag unv">未验证</span><h3>剩下的差距从哪来？</h3>
+      <ul class="hyp small">
+        <li><b>逻辑访问≠物理流量。</b>切在 s 后，核 2 重读核 1 刚读过的 <code>x</code>；切在 r 后，核 2 读核 1 刚写的 <code>r</code>。两者命中 L2 还是落到显存，本实验没有测。</li>
+        <li><b>两核负担不均。</b>由源码可知：切在 s 后，核 1 只做一次归约、写 724 个数，核 2 要读 x、skip、w1、w2、算第二次归约并写 r 和 y；切在 r 后两核各做一次归约、各写一份大张量。负担不均是否拖慢整体，未测。</li>
+        <li><b>归因需要硬件计数器</b>，例如 Nsight Compute 的显存字节数、L2 命中率和实际占用率。本页不把任何一条假设当作结论。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="measured">
+  <div class="sh"><span class="no">04</span><h2>预热复用 vs 缓存扫描后：真实耗时</h2><span class="tag mea">实测</span></div>
+  <p class="sub" id="measSub"></p>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+      <div class="seg" role="group" aria-label="计时条件" id="modeSeg">
+        <button data-mode="reused" aria-pressed="true">预热后单次</button>
+        <button data-mode="after_sweep" aria-pressed="false">扫过 192 MiB 后单次</button>
+      </div>
+      <div class="lgd"><span style="--c:var(--c-s)">切在 s 后</span><span style="--c:var(--c-r)">切在 r 后（AB|C）</span><span style="--c:var(--c-f)">不切（ABC 全融合）</span></div>
+    </div>
+    <div class="plot" id="plot"></div>
+    <p class="small muted" style="margin:6px 0 0">每个点是一次 CUDA Graph 回放的 CUDA Event 计时；每条泳道内的三行分别是种子 1009 / 3011 / 5011；竖线为该种子中位数。横轴从该条件下的最小样本开始，不从 0 开始。</p>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <h3>逐种子：切在 s 后多花多少 <span class="tag mea sm">实测</span></h3>
+      <p class="small muted" style="margin:0 0 8px">同一轮内配对，取 (候选−参考)/参考 的中位数；横线为第 20–80 百分位，描述波动，不是置信区间。</p>
+      <div class="tblwrap"><table id="gainTbl"></table></div>
+    </div>
+    <div class="card">
+      <h3>全融合与切在 r 后：顺序翻转 <span class="tag mea sm">实测</span></h3>
+      <div class="tblwrap"><table id="flipTbl"></table></div>
+      <div class="mix">
+        <h4>如果真实负载是两种状态的混合…… <span class="tag unv sm">未验证 · 简化模型</span></h4>
+        <label class="small" for="mix">预热复用占比 <b id="mixV"></b></label>
+        <input type="range" id="mix" min="0" max="100" value="70" step="1">
+        <div class="scale" id="mixScale"></div>
+        <div class="mixrows" id="mixRows"></div>
+        <p class="small muted" id="mixNote" style="margin:8px 0 0"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pipeline">
+  <div class="sh"><span class="no">05</span><h2>从公式到设备：每一步凭什么</h2></div>
+  <p class="sub">以切在 <code>s</code> 后的这次实验为主线。每一步注明证据类型，以及它<b>不能</b>说明什么。</p>
+  <div class="pipe" id="pipe"></div>
+</section>
+
+<section id="hw">
+  <div class="sh"><span class="no">06</span><h2>硬件档案</h2></div>
+  <p class="sub">本机硬件校准来自 <code>hardware-profile.json</code>。容量来自驱动，耗时和有效带宽来自设备计时。</p>
+  <div class="slot">
+    <div class="slothd"><b>设备与运行环境</b><code class="id">#hardware-profile</code></div>
+    <div id="hardware-profile" data-slot="hardware-profile" data-source="state/scalar-cut-724.json"></div>
+  </div>
+</section>
+
+<section id="gen">
+  <div class="sh"><span class="no">07</span><h2>自动生成的切点结果</h2></div>
+  <p class="sub">上方的双缓存对照用手写内核测试 s、r 和全融合。下方另用生成器编译并测量连续切分，包含 u 和 t。两项实验的内核和线程块配置各有记录。</p>
+  <div class="slot">
+    <div class="slothd"><b>生成 → 验证 → 实测</b><code class="id">#generated-cuts</code></div>
+    <div id="generated-cuts" data-slot="generated-cuts">
+      <div class="empty"><div class="big">尚未接入自动生成结果</div>
+        <div class="small">待接入：每个切点的生成源码摘要、与参考的逐位或容差比对、预热与扫描后的逐轮耗时。<br>可运行 finder.py atlas 载入实验目录中的生成结果。</div></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer id="notes">
+  <div class="wrap">
+    <div class="card">
+      <h3 style="font-size:15px">尾注与边界</h3>
+      <ul id="footList"></ul>
+    </div>
+    <p style="margin-top:18px">本文件自包含：数据内嵌于页面，不访问网络。<span id="build"></span></p>
+  </div>
+</footer>
+
+<script>
+/* 原样内嵌的本地数据：norm_formula.json 与 state/scalar-cut-724.json */
+const FORMULA = /*__FORMULA__*/null;
+const PROBE = /*__PROBE__*/null;
+</script>
+<script>
+"use strict";
+/* ───────── 推导：只依赖公式与行数的纯函数 ───────── */
+const Atlas = (function(F, P){
+  const sum = a => a.reduce((p, v) => p + v, 0);
+  const AX = Object.keys(F.axes);
+  const size = Object.assign({}, F.axes, { row: P.rows });
+  const INPUTS = F.inputs;
+  const EQ = F.equations.map(([name, expr]) => ({ name, expr }));
+  const OUT = new Set(F.outputs);
+  const KNOWN = new Set([...Object.keys(INPUTS), ...EQ.map(e => e.name)]);
+  const idents = s => [...new Set((s.replace(/'[^']*'/g, '').match(/[A-Za-z_]\w*/g) || []).filter(t => KNOWN.has(t)))];
+  const RED = /\b(mean|sum)\(((?:[^()]|\([^()]*\))*),\s*'(\w+)'\s*\)/g;
+  const shape = {};
+  for (const k in INPUTS) shape[k] = INPUTS[k];
+  for (const e of EQ) {
+    const axes = new Set();
+    e.reduce = [];
+    const outer = e.expr.replace(RED, (m, op, inner, ax) => {
+      e.reduce.push(op + '·' + ax);
+      idents(inner).forEach(v => shape[v].forEach(a => { if (a !== ax) axes.add(a); }));
+      return ' 0 ';
+    });
+    idents(outer).forEach(v => shape[v].forEach(a => axes.add(a)));
+    e.refs = idents(e.expr);
+    shape[e.name] = AX.filter(a => axes.has(a));
+  }
+  const elems = n => shape[n].reduce((p, a) => p * size[a], 1);
+
+  function analyze(i){
+    const pre = EQ.slice(0, i + 1), suf = EQ.slice(i + 1);
+    const preNames = pre.map(e => e.name);
+    const preRefs = new Set(pre.flatMap(e => e.refs));
+    const sufRefs = new Set(suf.flatMap(e => e.refs));
+    const needs = preNames.filter(n => sufRefs.has(n));
+    const produced = preNames.filter(n => OUT.has(n));
+    const inPre = Object.keys(INPUTS).filter(n => preRefs.has(n));
+    const inSuf = Object.keys(INPUTS).filter(n => sufRefs.has(n));
+    const shared = inPre.filter(n => inSuf.includes(n));
+    const cOnly = needs.filter(n => !OUT.has(n)), cOut = needs.filter(n => OUT.has(n));
+    const terms = { S: sum(shared.map(elems)), C2: 2 * sum(cOnly.map(elems)), CO: sum(cOut.map(elems)) };
+    const k1Writes = [...new Set([...needs, ...produced])];
+    const k2Writes = suf.map(e => e.name).filter(n => OUT.has(n));
+    const k1Read = sum(inPre.map(elems)), k1Write = sum(k1Writes.map(elems));
+    const k2Read = sum(needs.map(elems)) + sum(inSuf.map(elems)), k2Write = sum(k2Writes.map(elems));
+    return { after: EQ[i].name, index: i, pre, suf, needs, produced, inPre, inSuf, shared, cOnly, cOut, terms,
+      sharedEl: terms.S, crossing: sum(needs.map(elems)), extra: terms.S + terms.C2 + terms.CO,
+      k1Writes, k2Writes, k1Read, k1Write, k2Read, k2Write, total: k1Read + k1Write + k2Read + k2Write };
+  }
+  const fused = (() => {
+    const read = sum(Object.keys(INPUTS).map(elems)), write = sum(F.outputs.map(elems));
+    return { read, write, total: read + write };
+  })();
+  const cuts = EQ.slice(0, -1).map((_, i) => analyze(i));
+
+  function argminAll(key){ const m = Math.min(...cuts.map(c => c[key])); return cuts.filter(c => c[key] === m).map(c => c.after); }
+  const minimum = { crossing_elements: argminAll('crossing'), extra_logical_access_elements_vs_fused: argminAll('extra') };
+
+  /* 与 finder.py derive 写入 JSON 的推导逐项核对 */
+  const same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
+  const checks = cuts.map(c => {
+    const j = P.cuts.find(x => x.after === c.after);
+    if (!j) return { after: c.after, ok: false, why: 'JSON 中缺少该切点' };
+    const diffs = [];
+    if (!same(c.needs, j.suffix_needs)) diffs.push('suffix_needs');
+    if (c.crossing !== j.crossing_elements) diffs.push('crossing_elements');
+    if (!same(c.produced, j.outputs_already_produced)) diffs.push('outputs_already_produced');
+    if (!same(c.shared, j.inputs_read_on_both_sides)) diffs.push('inputs_read_on_both_sides');
+    if (c.sharedEl !== j.shared_input_elements) diffs.push('shared_input_elements');
+    if (c.extra !== j.extra_logical_access_elements_vs_fused) diffs.push('extra_logical_access');
+    if (c.total - fused.total !== c.extra) diffs.push('分核合计−全融合≠额外访问');
+    return { after: c.after, ok: diffs.length === 0, why: diffs.join('、') };
+  });
+  const minOk = same(minimum.crossing_elements, P.minimum_cuts_after.crossing_elements) &&
+                same(minimum.extra_logical_access_elements_vs_fused, P.minimum_cuts_after.extra_logical_access_elements_vs_fused);
+
+  /* 实测汇总 */
+  const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const LAYOUTS = ['after_s', 'AB|C', 'ABC'];
+  const MODES = ['reused', 'after_sweep'];
+  const seeds = P.trials.map(t => t.seed);
+  const med = (mode, lay) => P.trials.map(t => t.median_us[mode][lay]);
+  const range = a => [Math.min(...a), Math.max(...a)];
+  const gain = (mode, ref) => P.trials.map(t => t.comparisons[mode].find(c => c.reference === ref));
+  const pairedDiff = (mode, a, b) => P.trials.map(t => median(t.samples_us[mode][a].map((v, k) => v - t.samples_us[mode][b][k])));
+  return { F, P, AX, size, EQ, OUT, INPUTS, shape, elems, cuts, fused, minimum, checks, minOk, LAYOUTS, MODES, seeds, med, range, gain, median, pairedDiff };
+})(FORMULA, PROBE);
+if (typeof module !== 'undefined') module.exports = Atlas;
+</script>
+<script>
+"use strict";
+(function(){
+if (typeof document === 'undefined') return;
+const A = Atlas, P = A.P;
+const $ = (s, el = document) => el.querySelector(s);
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const mib = n => (n * 4 / 1048576).toFixed(n * 4 / 1048576 < 0.1 ? 4 : 2) + ' MiB';
+const f1 = v => v.toFixed(1);
+const pctR = ([a, b]) => Math.abs(a).toFixed(1) === Math.abs(b).toFixed(1) ? Math.abs(a).toFixed(1) + '%' : Math.min(Math.abs(a), Math.abs(b)).toFixed(1) + '–' + Math.max(Math.abs(a), Math.abs(b)).toFixed(1) + '%';
+const usR = ([a, b]) => a.toFixed(1) === b.toFixed(1) ? a.toFixed(1) : a.toFixed(1) + '–' + b.toFixed(1);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const tag = (k, t) => `<span class="tag ${k} sm">${t || { der: '推导', mea: '实测', unv: '未验证', hand: '手写' }[k]}</span>`;
+const L = { after_s: '切在 s 后', 'AB|C': '切在 r 后（AB|C）', ABC: '不切（ABC）' };
+const LC = { after_s: 'var(--c-s)', 'AB|C': 'var(--c-r)', ABC: 'var(--c-f)' };
+const LCHEX = { after_s: '#e8590c', 'AB|C': '#3b5bdb', ABC: '#2b2f36' };
+const MODE_L = { reused: '预热后单次', after_sweep: '扫过 192 MiB 后单次' };
+const sweepMiB = P.sweep_bytes / 1048576;
+const MEAS = { s: 'after_s', r: 'AB|C', none: 'ABC' };
+
+/* ── hero ── */
+const gR = m => A.range(A.gain(m, 'AB|C').map(c => c.gain_pct));
+$('#heroMeta').innerHTML = [
+  `<span><b>${P.rows} × ${P.cols}</b> float32</span>`, `<span>GPU <b>${esc(P.gpu)}</b></span>`,
+  `<span>线程块 <b>${P.block}</b></span>`, `<span><b>${A.seeds.length}</b> 种子 × <b>${P.rounds}</b> 轮</span>`,
+  `<span>CuPy <b>${esc(P.cupy)}</b></span>`].join('');
+const sCut = A.cuts.find(c => c.after === 's'), rCut = A.cuts.find(c => c.after === 'r');
+$('#heroStats').innerHTML = `
+  <div class="stat"><div class="v">${fmt(sCut.crossing)}</div><div class="l">切在 s 后跨过边界的元素——四个切点里最少</div>${tag('der')}</div>
+  <div class="stat"><div class="v">+${fmt(sCut.extra - rCut.extra)}</div><div class="l">比切在 r 后多出的逻辑元素读写，占 r 切点额外访问的 ${((sCut.extra / rCut.extra - 1) * 100).toFixed(2)}%</div>${tag('der')}</div>
+  <div class="stat"><div class="v" style="color:var(--c-s)">+${pctR(gR('reused'))}</div><div class="l">预热后单次：切在 s 后比切在 r 后多花的时间</div>${tag('mea')}</div>
+  <div class="stat"><div class="v" style="color:var(--c-s)">+${pctR(gR('after_sweep'))}</div><div class="l">扫过 ${sweepMiB} MiB 独立缓冲区后：同一比较</div>${tag('mea')}</div>`;
+
+/* ── formula ── */
+$('#rowsInline').textContent = P.rows;
+$('#eqs').innerHTML = A.EQ.map(e => `
+  <div class="eq">${A.OUT.has(e.name) ? '<span class="out">输出</span>' : ''}
+    <div class="n">${e.name}</div><div class="x">${esc(e.expr)}</div>
+    <div class="sh2">[${A.shape[e.name].join(', ')}] · ${fmt(A.elems(e.name))} 元素${e.reduce.length ? '<br>含归约 ' + e.reduce.join(', ') : ''}</div>
+  </div>`).join('');
+$('#inputs').innerHTML = '<span class="small muted" style="align-self:center">输入：</span>' + Object.keys(A.INPUTS).map(n =>
+  `<span class="chip"><b>${n}</b> [${A.shape[n].join(', ')}] · ${fmt(A.elems(n))}</span>`).join('');
+
+/* ── lab ── */
+const order = [...A.cuts.map(c => c.after), 'none'];
+const status = k => MEAS[k] ? 'mea' : 'unv';
+$('#switch').innerHTML = '<span class="lbl">切点</span>' + order.map(k => k === 'none'
+  ? `<button class="cutbtn fused" data-cut="none" aria-pressed="false"><span class="dot mea"></span>不切 · ABC 全融合</button>`
+  : `<button class="cutbtn" data-cut="${k}" aria-pressed="false" title="${status(k) === 'mea' ? '有设备实测' : '此切点未参加手写双缓存对照'}"><span class="dot ${status(k)}"></span>切在 <span class="m">${k}</span> 后</button>`).join('');
+
+const CUDA_S = `extern "C" __global__ void scale(const float* x, float* scales) {
+    const int base = blockIdx.x * WIDTH;
+    float sum = 0.0f;
+    for (int j = threadIdx.x; j < WIDTH; j += BLOCK) {
+        const float v = x[base + j];
+        sum = fmaf(v, v, sum);
+    }
+    float s = factor(sum);
+    if (threadIdx.x == 0) scales[blockIdx.x] = s;
+}
+extern "C" __global__ void finish(const float* x, const float* skip,
+        const float* w1, const float* w2, const float* scales, float* r, float* y) {
+    const int base = blockIdx.x * WIDTH;
+    const float s = scales[blockIdx.x];
+    float values[(WIDTH + BLOCK - 1) / BLOCK], sum = 0.0f;
+    for (int j = threadIdx.x, k = 0; j < WIDTH; j += BLOCK, ++k) {
+        float v = ((x[base + j] * s) * w1[j]) + skip[base + j];
+        r[base + j] = values[k] = v;
+        sum = fmaf(v, v, sum);
+    }
+    float t = factor(sum);
+    for (int j = threadIdx.x, k = 0; j < WIDTH; j += BLOCK, ++k)
+        y[base + j] = (values[k] * t) * w2[j];
+}`;
+
+const pills = (arr, cls, c) => arr.length ? arr.map(n => `<span class="pill ${typeof cls === 'function' ? cls(n) : cls}">${n}${c ? ' · ' + fmt(A.elems(n)) : ''}</span>`).join('') : '<span class="muted small">无</span>';
+
+function renderCut(k){
+  document.querySelectorAll('.cutbtn').forEach(b => b.setAttribute('aria-pressed', b.dataset.cut === k));
+  if (history.replaceState) history.replaceState(null, '', '#cut=' + k);
+  const c = A.cuts.find(x => x.after === k);
+  /* chain */
+  let h = '';
+  A.EQ.forEach((e, i) => {
+    const side = !c ? 'k0' : i <= c.index ? 'k1' : 'k2';
+    const cross = c && c.needs.includes(e.name);
+    h += `<div class="node ${side}${cross ? ' cross' : ''}">${A.OUT.has(e.name) ? '<span class="ob">输出</span>' : ''}
+      <div class="n">${e.name}</div><div class="who">${side === 'k0' ? '单核' : side === 'k1' ? '核 1' : '核 2'}</div>
+      <div class="el">${fmt(A.elems(e.name))}</div></div>`;
+    if (c && i === c.index) h += `<div class="cutline"><span>切</span></div>`;
+  });
+  $('#chain').innerHTML = h;
+  /* kernels */
+  if (!c) {
+    $('#kernels').innerHTML = `<div class="kcard k0"><h3>单核：s → u → r → t → y 全部在一个核里 ${tag('mea')}</h3>
+      <dl class="io"><dt>读取</dt><dd>${pills(Object.keys(A.INPUTS), 'sh0', true)}</dd>
+      <dt>写出</dt><dd>${pills(A.F.outputs, 'o', true)}</dd>
+      <dt>逻辑访问</dt><dd class="mono">${fmt(A.fused.total)} 元素（${mib(A.fused.total)}）——这是所有切点的比较基准</dd></dl>
+      <p class="small muted" style="margin:10px 0 0">即使全融合，<code>r</code> 也必须写回：漏写它会得到一个“看似很快、实际少干了活”的候选。实测布局 <code>ABC</code> 来自既有 CUDA 实现（norm_add_norm.py），不是从本公式自动生成的。</p></div>`;
+  } else {
+    const k1Lines = c.pre.map(e => `${e.name} = ${e.expr}`).join('\n');
+    const k2Lines = c.suf.map(e => `${e.name} = ${e.expr}`).join('\n');
+    const xcls = n => c.needs.includes(n) ? 'x' : A.OUT.has(n) ? 'o' : '';
+    const sh = n => c.shared.includes(n) ? 'sh' : '';
+    $('#kernels').innerHTML = `
+      <div class="kcard k1"><h3>核 1 · 算 ${c.pre.map(e => e.name).join(', ')}</h3>
+        <dl class="io"><dt>读取</dt><dd>${pills(c.inPre, sh, true)}</dd>
+        <dt>写出</dt><dd>${pills(c.k1Writes, xcls, true)}</dd>
+        <dt>逻辑访问</dt><dd class="mono small">读 ${fmt(c.k1Read)} · 写 ${fmt(c.k1Write)}</dd></dl>
+        <pre class="code">// 每行一个线程块（数据流示意）\n${esc(k1Lines)}\n写回 → ${c.k1Writes.join(', ')}</pre></div>
+      <div class="bridge"><span class="arr">➜</span>${c.needs.map(n => `<span>${n}</span>`).join('')}<span style="font-weight:500;color:var(--muted)">${fmt(c.crossing)}</span></div>
+      <div class="kcard k2"><h3>核 2 · 算 ${c.suf.map(e => e.name).join(', ')}</h3>
+        <dl class="io"><dt>读取</dt><dd>${pills(c.needs, 'x', true)}${pills(c.inSuf, sh, true)}</dd>
+        <dt>写出</dt><dd>${pills(c.k2Writes, 'o', true)}</dd>
+        <dt>逻辑访问</dt><dd class="mono small">读 ${fmt(c.k2Read)} · 写 ${fmt(c.k2Write)}</dd></dl>
+        <pre class="code">// 核 1 全部完成后启动（数据流示意）\n${esc(k2Lines)}\n写回 → ${c.k2Writes.join(', ')}</pre></div>`;
+  }
+  /* bars */
+  const max = Math.max(...A.cuts.map(x => x.extra));
+  $('#bars').innerHTML = A.cuts.map(x => {
+    const w = v => (v / max * 100).toFixed(3) + '%';
+    const tags = [];
+    if (A.minimum.crossing_elements.includes(x.after)) tags.push('过界最少');
+    if (A.minimum.extra_logical_access_elements_vs_fused.includes(x.after)) tags.push('额外访问最少');
+    return `<div class="row${x.after === k ? ' on' : ''}" data-cut="${x.after}">
+      <div class="k">${x.after} 后<small>${tags.join(' · ') || '&nbsp;'}</small></div>
+      <div><div class="track"><i class="seg-S" style="width:${w(x.terms.S)}"></i><i class="seg-C2" style="width:${w(x.terms.C2)}"></i><i class="seg-CO" style="width:${w(x.terms.CO)}"></i></div>
+      <div class="track thin"><i class="seg-X" style="width:${w(x.crossing)};min-width:${x.crossing ? 2 : 0}px"></i></div>
+      <div class="num"><span>额外 ${fmt(x.extra)}${x.terms.S ? ` = ${fmt(x.terms.S)}` : ''}${x.terms.C2 ? ` ${x.terms.S ? '+' : '='} ${fmt(x.terms.C2)}` : ''}${x.terms.CO ? ` ${x.terms.S || x.terms.C2 ? '+' : '='} ${fmt(x.terms.CO)}` : ''}</span><span>过界 ${fmt(x.crossing)}</span></div></div></div>`;
+  }).join('') + `<p class="small muted" style="margin:6px 0 0">${c ? `当前切点：分核逻辑访问合计 ${fmt(c.total)}，全融合 ${fmt(A.fused.total)}，差值正好等于额外访问 ${fmt(c.extra)}。` : `全融合没有额外访问，合计 ${fmt(A.fused.total)} 元素。`}</p>`;
+  document.querySelectorAll('#bars .row').forEach(r => r.onclick = () => renderCut(r.dataset.cut));
+  /* evidence */
+  $('#evidence').innerHTML = evidence(k, c);
+}
+
+function evidence(k, c){
+  const lay = MEAS[k];
+  let h = `<h3>这个切点在设备上怎么样？</h3>`;
+  if (lay) {
+    const w = A.med('reused', lay), s = A.med('after_sweep', lay);
+    const src = { after_s: `${tag('hand')} 实现：<code>probe_scalar_cut.py</code> 中的 <code>scale</code> + <code>finish</code> 两个核，绑定随附等式的合约摘要。`,
+      'AB|C': `实现：既有布局 <code>kAB</code> → <code>kC</code>（norm_add_norm.py），与“切在 r 后”是同一划分：A＝s,u，B＝r，C＝t,y。`,
+      ABC: `实现：既有布局 <code>kABC</code>（norm_add_norm.py）。` }[lay];
+    h += `<div class="verdict mea">${tag('mea')}<div class="row2" style="margin-top:8px">
+      <div><div class="cap">预热后单次 · 中位数</div><div class="big">${usR(A.range(w))} µs</div></div>
+      <div><div class="cap">扫过 ${sweepMiB} MiB 后 · 中位数</div><div class="big">${usR(A.range(s))} µs</div></div></div>
+      <div class="cap" style="margin-top:4px">区间为 ${A.seeds.length} 个种子各自中位数的范围；每个种子 ${P.rounds} 个样本。</div></div>
+      <p class="small" style="margin:0 0 6px">${src}</p>`;
+    if (lay === 'after_s') {
+      const ga = A.gain('reused', 'AB|C').map(c => c.gain_pct), gb = A.gain('after_sweep', 'AB|C').map(c => c.gain_pct);
+      h += `<p class="small" style="margin:0">对照切在 r 后：多花 <b>${pctR(A.range(ga))}</b>（预热）/ <b>${pctR(A.range(gb))}</b>（扫描后）。数值：<code>r</code>、<code>y</code> 在 ${P.trials.length} 个种子上均与基线逐位一致 ${tag('mea')}。</p>
+      <details style="margin-top:8px"><summary class="small" style="cursor:pointer">查看实测所用 CUDA（手写，摘自 probe_scalar_cut.py）</summary><pre class="code">${esc(CUDA_S)}</pre>
+      <p class="small muted" style="margin:6px 0 0"><code>WIDTH</code>/<code>BLOCK</code>/<code>factor</code> 由 norm_add_norm.py 的公共源码提供；以 <code>--fmad=false</code> 编译。</p></details>`;
+    } else if (lay === 'AB|C') {
+      h += `<p class="small" style="margin:0">它是“切在 s 后”实验的参考布局，在 <code>cache_audit.graphs_for_case</code> 中与 float64 NumPy 参考比对后才作为逐位基线（依据源码，本页未复核该检查的日志）。</p>`;
+    } else {
+      h += `<p class="small" style="margin:0">预热时它最快，扫过缓冲区后反被“切在 r 后”超过——见第 04 节。</p>`;
+    }
+  } else {
+    h += `<div class="verdict unv">${tag('unv')}<div class="big" style="font-size:19px;margin-top:8px">手写双缓存对照未测此切点</div>
+      <div class="cap">此处展示它的数据流与逻辑访问量。自动生成版本的预热计时见下方生成结果。</div></div>
+      <p class="small" style="margin:0">${k === 'u'
+        ? `切在 u 后，核 1 要写出完整的 <code>u</code>（${fmt(c.crossing)} 个元素），核 2 再读回——它是四个切点里额外逻辑访问最多的（${fmt(c.extra)}），因为 <code>u</code> 不是外部输出，要付“一写一读”两次。`
+        : `切在 t 后，核 2 只剩 <code>y = r·t·w2</code>：它要读回 <code>r</code>（本就是输出，只多一次读）和 724 个 <code>t</code>（一写一读）。逻辑账单与切在 s 后完全相同（${fmt(c.extra)}），但两核负担的分布正好相反。`}
+      推导不能预测耗时；第 03 节的 s 切点就是反例。</p>`;
+  }
+  const chk = A.checks.find(x => x.after === k);
+  if (chk) h += `<div class="check">${chk.ok ? '<b class="ok">✓</b>' : '<b class="bad">✗</b>'}<span>浏览器从公式重新推导的过界值、共享输入和额外访问，${chk.ok ? '与 <code>finder.py derive</code> 写入 JSON 的结果逐项一致' : '与 JSON 不一致：' + esc(chk.why)}。</span></div>`;
+  return h;
+}
+
+document.getElementById('switch').addEventListener('click', e => { const b = e.target.closest('.cutbtn'); if (b) renderCut(b.dataset.cut); });
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,select')) return;
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const lab = $('#lab').getBoundingClientRect();
+  if (lab.bottom < 0 || lab.top > innerHeight) return;
+  const cur = document.querySelector('.cutbtn[aria-pressed="true"]').dataset.cut;
+  const i = (order.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : -1) + order.length) % order.length;
+  renderCut(order[i]); e.preventDefault();
+});
+const hashCut = (location.hash.match(/cut=(\w+)/) || [])[1];
+renderCut(order.includes(hashCut) ? hashCut : 's');
+
+/* ── paradox ── */
+$('#minCross').textContent = A.minimum.crossing_elements.join('、') + ' 后';
+$('#minExtra').textContent = A.minimum.extra_logical_access_elements_vs_fused.join('、') + ' 后';
+const side = (c, lay, cls) => `<div class="side ${cls}"><h3>切在 ${c.after} 后</h3>
+  <div class="metric"><span class="lab2">过界值 ${tag('der')}</span><span class="val">${c.needs.join(', ')} · ${fmt(c.crossing)}</span></div>
+  <div class="metric"><span class="lab2">两核都读的输入 ${tag('der')}</span><span class="val">${c.shared.length ? c.shared.join(', ') + ' · ' + fmt(c.sharedEl) : '无'}</span></div>
+  <div class="metric"><span class="lab2">额外逻辑访问 ${tag('der')}</span><span class="val">${fmt(c.extra)}</span></div>
+  <div class="metric"><span class="lab2">预热后单次 ${tag('mea')}</span><span class="val">${usR(A.range(A.med('reused', lay)))} µs</span></div>
+  <div class="metric"><span class="lab2">扫描后单次 ${tag('mea')}</span><span class="val">${usR(A.range(A.med('after_sweep', lay)))} µs</span></div></div>`;
+$('#vs').innerHTML = side(sCut, 'after_s', 's') + '<div class="mid">vs</div>' + side(rCut, 'AB|C', 'r');
+$('#pdx1').innerHTML = `切在 s 后，确实只有 ${fmt(sCut.crossing)} 个系数过界。可是核 2 计算 <code>u = x·s·w1</code> 时还要原始的 <code>x</code>，于是两个核都把 ${fmt(sCut.sharedEl)} 个 <code>x</code> 读一遍——这就是公式里的 |S|。切在 r 后虽然要搬整张 <code>r</code>，但 <code>r</code> 本来就要写回，只多一次读。两本账几乎打平：${fmt(sCut.extra)} 对 ${fmt(rCut.extra)}，只差 ${fmt(sCut.extra - rCut.extra)}。`;
+$('#pdx2').innerHTML = `相对全融合的额外逻辑访问量相差 ${((sCut.extra / rCut.extra - 1) * 100).toFixed(2)}% 的差距。实测中，切在 s 后比切在 r 后多花 <b>${pctR(gR('reused'))}</b>（预热后单次）和 <b>${pctR(gR('after_sweep'))}</b>（扫过 ${sweepMiB} MiB 后单次）。绝对差值分别约 ${usR(A.range(A.gain('reused', 'AB|C').map(c => -c.saved_us)))} µs 和 ${usR(A.range(A.gain('after_sweep', 'AB|C').map(c => -c.saved_us)))} µs。所以接口小不代表搬得少，搬得一样多也不代表跑得一样快。`;
+
+/* ── measured ── */
+$('#measSub').innerHTML = `${P.rows} 行 × ${P.cols} 列，${P.block} 线程块。每轮随机打乱 6 种（布局×条件）组合，先回放一次图预热；“扫描后”条件再对 ${sweepMiB} MiB 独立缓冲区做一次读写，然后用 CUDA Event 只计下一次回放。扫描在计时之外。前 5 轮丢弃，之后保留 ${P.rounds} 轮。共 ${A.seeds.length} 个种子（${A.seeds.join(' / ')}）。`;
+let mode = 'reused';
+function niceStep(span, target){ const raw = span / target, p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p; return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * p; }
+function drawPlot(){
+  const el = $('#plot'); const W = Math.max(300, el.clientWidth || 640);
+  const narrow = W < 560;
+  const all = P.trials.flatMap(t => A.LAYOUTS.flatMap(l => t.samples_us[mode][l]));
+  let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo) * .04; lo -= pad; hi += pad;
+  const padL = 12, padR = narrow ? 12 : 120, top = 18, laneH = 70, H = top + laneH * 3 + 34;
+  const x = v => padL + (v - lo) / (hi - lo) * (W - padL - padR);
+  const step = niceStep(hi - lo, narrow ? 4 : 8);
+  let g = '';
+  for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) g += `<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${H - 26}" stroke="#ece7dc"/><text x="${x(t)}" y="${H - 10}" font-size="11" fill="#6b7079" text-anchor="middle">${+t.toFixed(1)}</text>`;
+  g += `<text x="${W - padR}" y="${H - 10}" font-size="11" fill="#6b7079" text-anchor="${narrow ? 'end' : 'start'}" dx="${narrow ? 0 : 8}">${narrow ? '' : 'µs'}</text>`;
+  A.LAYOUTS.forEach((lay, li) => {
+    const y0 = top + li * laneH, col = LCHEX[lay];
+    g += `<text x="${padL}" y="${y0 + 12}" font-size="12.5" font-weight="700" fill="${col}">${L[lay]}</text>`;
+    P.trials.forEach((t, si) => {
+      const yy = y0 + 28 + si * 12;
+      t.samples_us[mode][lay].forEach((v, k) => {
+        const j = ((k * 7919 + si * 104729) % 9 - 4) * .45;
+        g += `<circle cx="${x(v).toFixed(1)}" cy="${(yy + j).toFixed(1)}" r="2.6" fill="${col}" fill-opacity=".42"><title>种子 ${t.seed} · 第 ${k + 1} 轮 · ${v.toFixed(3)} µs</title></circle>`;
+      });
+      const m = t.median_us[mode][lay];
+      g += `<line x1="${x(m)}" x2="${x(m)}" y1="${yy - 6}" y2="${yy + 6}" stroke="${col}" stroke-width="2.5"/>`;
+    });
+    const mm = A.range(A.med(mode, lay));
+    if (!narrow) g += `<text x="${W - padR + 10}" y="${y0 + 44}" font-size="13" font-weight="700" fill="${col}" font-family="Consolas,monospace">${usR(mm)}</text><text x="${W - padR + 10}" y="${y0 + 59}" font-size="10.5" fill="#6b7079">µs 中位</text>`;
+    else g += `<text x="${W - padR}" y="${y0 + 12}" font-size="12" font-weight="700" fill="${col}" text-anchor="end" font-family="Consolas,monospace">${usR(mm)} µs</text>`;
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${MODE_L[mode]}的逐轮耗时散点">${g}</svg>`;
+}
+$('#modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.mode;
+  document.querySelectorAll('#modeSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawPlot(); });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawPlot, 120); });
+drawPlot();
+
+/* gain table */
+(function(){
+  const rows = [];
+  const maxAbs = Math.max(...A.MODES.flatMap(m => ['AB|C', 'ABC'].flatMap(r => A.gain(m, r).map(c => Math.abs(c.p20_pct)))));
+  for (const m of A.MODES) for (const ref of ['AB|C', 'ABC']) A.gain(m, ref).forEach((c, i) => {
+    const a = Math.abs(c.gain_pct), p80 = Math.abs(c.p80_pct), p20 = Math.abs(c.p20_pct);
+    rows.push(`<tr><td>${i === 0 ? `${MODE_L[m]}<br><span class="muted">对照 ${L[ref]}</span>` : ''}</td><td class="n">${A.seeds[i]}</td>
+      <td class="n">+${a.toFixed(1)}%</td><td style="width:34%"><div class="gainbar"><i style="width:${a / maxAbs * 100}%"></i><u style="left:${Math.min(p80, p20) / maxAbs * 100}%;width:${Math.abs(p20 - p80) / maxAbs * 100}%"></u></div></td></tr>`);
+  });
+  $('#gainTbl').innerHTML = `<thead><tr><th>条件</th><th class="n">种子</th><th class="n">多花</th><th>示意（含 p20–p80）</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+})();
+
+/* flip table + mixture */
+(function(){
+  const rows = A.seeds.map((sd, i) => {
+    const w = [A.med('reused', 'AB|C')[i], A.med('reused', 'ABC')[i]], s = [A.med('after_sweep', 'AB|C')[i], A.med('after_sweep', 'ABC')[i]];
+    const win = (a, b) => a < b ? '<b style="color:var(--c-r)">r 后</b>' : '<b>ABC</b>';
+    return `<tr><td class="n">${sd}</td><td class="n">${f1(w[0])} / ${f1(w[1])}</td><td>${win(w[0], w[1])}</td><td class="n">${f1(s[0])} / ${f1(s[1])}</td><td>${win(s[0], s[1])}</td></tr>`;
+  });
+  $('#flipTbl').innerHTML = `<thead><tr><th class="n">种子</th><th class="n">预热 µs<br><span style="font-weight:400">r 后 / ABC</span></th><th>更快</th><th class="n">扫描后 µs<br><span style="font-weight:400">r 后 / ABC</span></th><th>更快</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+  /* breakeven per seed from medians */
+  const be = A.seeds.map((_, i) => {
+    const dw = A.med('reused', 'AB|C')[i] - A.med('reused', 'ABC')[i];
+    const dc = A.med('after_sweep', 'AB|C')[i] - A.med('after_sweep', 'ABC')[i];
+    return -dc / (dw - dc) * 100;
+  });
+  const [bl, bh] = A.range(be);
+  $('#mixScale').innerHTML = `<div class="band" style="left:${bl}%;width:${Math.max(bh - bl, .6)}%"></div><span style="position:absolute;left:0;top:10px">0%</span><span style="position:absolute;right:0;top:10px">100%</span><span style="position:absolute;left:${(bl + bh) / 2}%;top:10px;transform:translateX(-50%);color:var(--unv)">打平 ${bl.toFixed(0)}–${bh.toFixed(0)}%</span>`;
+  $('#mixNote').innerHTML = `打平点按每个种子的中位数计算：p* = Δ扫描 / (Δ扫描 − Δ预热)，得 ${be.map(v => v.toFixed(0) + '%').join(' / ')}。只假设两种缓存状态线性混合；真实前后算子造成的缓存状态、分派开销和状态占比都没有测量。README 依据另一份记录（cache-audit.json，四组输入、平均值）给出约 59%–85%，口径不同。`;
+  const mixEl = $('#mix');
+  function upd(){
+    const p = mixEl.value / 100; $('#mixV').textContent = mixEl.value + '%';
+    const vals = A.LAYOUTS.map(l => { const per = A.seeds.map((_, i) => p * A.med('reused', l)[i] + (1 - p) * A.med('after_sweep', l)[i]);
+      return { l, mean: per.reduce((a, b) => a + b, 0) / per.length, r: A.range(per) }; });
+    const mx = Math.max(...vals.map(v => v.r[1])), best = Math.min(...vals.map(v => v.mean));
+    $('#mixRows').innerHTML = vals.map(v => `<div class="r${v.mean === best ? ' win' : ''}"><span class="nm" style="color:${LCHEX[v.l]};font-weight:700">${L[v.l]}</span>
+      <div class="tr"><i style="width:${v.mean / mx * 100}%;background:${LCHEX[v.l]};opacity:.75"></i></div><span class="v">${usR(v.r)} µs</span></div>`).join('');
+  }
+  mixEl.addEventListener('input', upd); upd();
+})();
+
+/* ── pipeline ── */
+const fh = P.formula_sha256, srcs = P.sources_sha256;
+const okAll = A.checks.every(c => c.ok) && A.minOk;
+const steps = [
+  { t: '公式', tg: 'der', h: `<code>norm_formula.json</code>：${A.EQ.length} 个等式，输入 ${Object.keys(A.INPUTS).join('、')}，外部输出 ${A.F.outputs.join('、')}。`,
+    n: '它只描述语义；算子是否真等于 Gemma 中的实现，要靠后面的数值比对。', hash: 'sha256 ' + fh },
+  { t: '切分', tg: 'der', h: `<code>finder.py derive --size row=${P.rows}</code> 给出 ${P.cuts.length} 个切点及过界值、共享输入和额外逻辑访问。本页浏览器独立重算：<b>${okAll ? '逐项一致' : '存在不一致'}</b>。`,
+    n: '计数模型忽略缓存、布局、片上容量和启动开销，只能比较逻辑数据流。' },
+  { t: '生成', tg: 'hand', h: `s 切点的 CUDA 为手写的 <code>scale</code> + <code>finish</code>；程序运行前核对公式合约摘要，只接受随附等式。r 切点与全融合沿用 norm_add_norm.py 的既有核。`,
+    n: '这组手写对照只覆盖 s、r 以及全融合。', hash: 'probe_scalar_cut.py ' + srcs['probe_scalar_cut.py'] },
+  { t: '数值验证', tg: 'mea', h: `基线先与 float64 NumPy 参考比对（cache_audit；含一行缩小 1000 倍的输入考验 ε）。新核输出 <code>r</code>、<code>y</code> 按 uint32 位模式与基线逐位相等，${P.trials.length}/${P.trials.length} 个种子通过。`,
+    n: '逐位一致只覆盖这三组随机输入与该形状；不等于对所有输入成立。' },
+  { t: '设备实测', tg: 'mea', h: `${esc(P.gpu)}，每个样本是一次 CUDA Graph 回放；随机顺序，${P.rounds} 轮 × ${A.seeds.length} 种子；两种缓存条件。`,
+    n: '只测了一种 GPU、一个行数、一个线程块；L2 命中率与显存字节数未测。' }
+];
+$('#pipe').innerHTML = steps.map((s, i) => `<div class="st"><div class="hd"><span class="num">${i + 1}</span><span class="ln"></span></div>
+  <div class="body"><h3>${s.t}</h3>${tag(s.tg)}<p>${s.h}</p><p class="muted"><b>不能说明：</b>${s.n}</p>${s.hash ? `<div class="hash">${esc(s.hash)}</div>` : ''}</div></div>`).join('');
+
+/* ── slots: hardware & generated ── */
+function kvHTML(items){ return `<div class="kv">${items.map(([k, v, tg]) => `<div><div class="k">${esc(k)}</div><div class="v">${v}</div>${tg ? tag(tg) : ''}</div>`).join('')}</div>`; }
+function defaultHardware(){
+  return kvHTML([
+    ['GPU', esc(P.gpu) + ` · device ${P.device_id}`, 'mea'], ['CuPy', esc(P.cupy), 'mea'],
+    ['CUDA 驱动 API 版本号', String(P.cuda_driver), 'mea'],
+    ['L2 容量', (P.sweep_bytes / 4 / 1048576) + ' MiB', 'der'],
+    ['扫描缓冲区', `${sweepMiB} MiB（= max(16 MiB, 4×L2)）`, 'mea'],
+    ['形状 / 线程块', `${P.rows}×${P.cols} · ${P.block}`, 'mea'],
+    ['计时', `CUDA Event · ${P.rounds} 轮 × ${A.seeds.length} 种子`, 'mea'],
+    ['范围', esc(P.scope), '']
+  ]) + `<p class="small muted" style="margin:10px 0 0">L2 容量由探针的扫描规则反推（扫描区 = 4×L2），不是直接读取的数值。其余字段原样取自 JSON。</p>`;
+}
+$('#hardware-profile').innerHTML = defaultHardware();
+
+/* ── footer ── */
+$('#footList').innerHTML = [
+  `数据：<code>norm_formula.json</code>（sha256 ${fh.slice(0, 16)}…）与 <code>state/scalar-cut-724.json</code>，在生成本页时原样内嵌。`,
+  `“多花 x%”＝同轮配对的 (参考−候选)/参考 的中位数取相反数；p20/p80 描述波动，不是置信区间。`,
+  `“切在 r 后”的实测来自既有布局 AB|C；它与公式切在 r 后是同一划分，但实现不是由本公式生成。`,
+  `散点中的偶发长尾（如 >140 µs）原样保留，结论均基于中位数。`,
+  `本页任何“为什么更慢”的解释都标为未验证；归因需要硬件计数器。`,
+  `接入：<code>KernelAtlas.setHardwareProfile(obj | html)</code>、<code>KernelAtlas.setGeneratedCuts(rows | html)</code>，或直接替换 <code>#hardware-profile</code>、<code>#generated-cuts</code> 的内容。`
+].map(s => `<li>${s}</li>`).join('');
+$('#build').textContent = '公式源 sha256 ' + fh.slice(0, 12) + '…';
+
+/* ── 接入 API ── */
+function asTable(rows){
+  if (!Array.isArray(rows) || !rows.length) return '<div class="empty"><div class="big">没有可显示的行</div></div>';
+  const cols = [...new Set(rows.flatMap(r => Object.keys(r)))];
+  const cell = v => v == null ? '' : typeof v === 'number' ? `<span class="mono">${+v.toFixed(3)}</span>` : typeof v === 'object' ? `<span class="mono small">${esc(JSON.stringify(v))}</span>` : esc(v);
+  return `<div class="tblwrap"><table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(c => `<td>${cell(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+window.KernelAtlas = {
+  data: { formula: A.F, probe: P }, derived: { cuts: A.cuts, fused: A.fused, minimum: A.minimum, checks: A.checks },
+  setHardwareProfile(x){ const el = $('#hardware-profile');
+    el.innerHTML = typeof x === 'string' ? x : kvHTML(Object.entries(x || {}).map(([k, v]) => [k, esc(typeof v === 'object' ? JSON.stringify(v) : v), ''])); el.dataset.source = 'external'; },
+  setGeneratedCuts(x){ const el = $('#generated-cuts'); el.innerHTML = typeof x === 'string' ? x : asTable(x); el.dataset.source = 'external'; },
+  selectCut: renderCut
+};
+
+/* toc highlight */
+const links = [...document.querySelectorAll('nav.toc a')];
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('main section, footer').forEach(s => io.observe(s));
+}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "description": "Gemma 输出 logits 软截断。llama.cpp b12774 已有这三个操作合并的 CUDA 路径。",
+  "width": "vocab_size",
+  "ops": [
+    {"op": "scale", "inverse_config": "final_logit_softcapping"},
+    {"op": "tanh"},
+    {"op": "scale", "config": "final_logit_softcapping"}
+  ],
+  "live": ["C"],
+  "reference": "ABC"
+}

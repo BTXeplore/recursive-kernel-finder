@@ -1,0 +1,95 @@
+{
+  "model": "Google Gemma 4 12B instruction-tuned QAT",
+  "gpu": "RTX 4070 Ti 12 GB",
+  "driver": "596.21",
+  "dates_local": {
+    "llama.cpp": "2026-11-26",
+    "SGLang": "2026-11-27"
+  },
+  "workload": {
+    "language": "Chinese",
+    "tasks": "physics explanation, Python code, sorting, compiler pipeline",
+    "temperature": 0,
+    "thinking": false,
+    "prompt_cache": false,
+    "concurrency": [
+      1,
+      2,
+      4
+    ],
+    "rounds_each": 3,
+    "output_tokens_per_request": 96,
+    "input_tokens_range": [
+      53,
+      59
+    ],
+    "context_per_request": 1024,
+    "model_residency": "one engine at a time, measured after warm-up"
+  },
+  "metrics": {
+    "ttft_ms": "Request start to first nonempty streamed text at the client, median across requests",
+    "single_decode_tok_s": "(output tokens - 1) / (end of SSE stream - first text), single-request median",
+    "aggregate_tok_s": "Total output tokens / batch wall time including TTFT, median of 3 batches",
+    "vram_free_MiB": "GPU-wide free memory sampled at the end; not a peak or a service quota"
+  },
+  "runtimes": {
+    "llama.cpp": "b12774, Windows native, CUDA 12.4; Google Q4_0 GGUF",
+    "SGLang": "0.5.23, Docker/WSL, CUDA 13.0; Google W4A16 compressed-tensors, BF16 activations, Triton attention, PyTorch sampler"
+  },
+  "SGLang_config": {
+    "official_revision": "1d2c2d7f2466070e69d6fb3fd5ce9a7d75f2f6ee",
+    "audio_projection_compatibility": "bind-mount a copy of config.json with audio_config.output_proj_dims=audio_config.audio_embed_dim (640)",
+    "gpu_resident": "2048 total KV token cap, automatic request cap, SWA:full ratio 1.0, decode CUDA graphs through batch size 4",
+    "offloaded": "2 GB cpu_offload_gb, 4096 total KV token cap, 4 running requests, eager decode"
+  },
+  "results": [
+    {
+      "configuration": "llama.cpp",
+      "raw": "llama.json",
+      "vram_free_MiB": 3187,
+      "single_ttft_ms": 68.26,
+      "single_decode_tok_s": 54.81,
+      "aggregate_tok_s": {
+        "1": 53.66,
+        "2": 99.6,
+        "4": 172.59
+      }
+    },
+    {
+      "configuration": "llama.cpp + MTP draft-3",
+      "raw": "llama-mtp.json",
+      "vram_free_MiB": 2411,
+      "single_ttft_ms": 61.19,
+      "single_decode_tok_s": 74.32,
+      "aggregate_tok_s": {
+        "1": 71.91,
+        "2": 136.42,
+        "4": 209.17
+      }
+    },
+    {
+      "configuration": "SGLang GPU",
+      "raw": "sglang.json",
+      "vram_free_MiB": 823,
+      "single_ttft_ms": 49.45,
+      "single_decode_tok_s": 51.45,
+      "aggregate_tok_s": {
+        "1": 50.49,
+        "2": 98.45,
+        "4": 193.05
+      }
+    },
+    {
+      "configuration": "SGLang 2 GB CPU offload",
+      "raw": "sglang-hybrid-initial.json",
+      "vram_free_MiB": 2210,
+      "single_ttft_ms": 183.36,
+      "single_decode_tok_s": 8.96,
+      "aggregate_tok_s": {
+        "1": 8.91,
+        "2": 17.32,
+        "4": 35.09
+      }
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+[
+  {
+    "target": "Gemma-12B",
+    "rows": 1,
+    "treatments": {
+      "steady24": {
+        "verdict": "join",
+        "seed_counts": {
+          "join": 2
+        }
+      },
+      "reused": {
+        "verdict": "uncertain",
+        "seed_counts": {
+          "uncertain": 2
+        }
+      },
+      "after_sweep": {
+        "verdict": "uncertain",
+        "seed_counts": {
+          "uncertain": 2
+        }
+      }
+    },
+    "single_call_reversal": false,
+    "audits": [
+      15,
+      32
+    ]
+  },
+  {
+    "target": "Gemma-12B",
+    "rows": 64,
+    "treatments": {
+      "steady24": {
+        "verdict": "join",
+        "seed_counts": {
+          "join": 2
+        }
+      },
+      "reused": {
+        "verdict": "variable",
+        "seed_counts": {
+          "join": 1,
+          "uncertain": 1
+        }
+      },
+      "after_sweep": {
+        "verdict": "join",
+        "seed_counts": {
+          "join": 2
+        }
+      }
+    },
+    "single_call_reversal": false,
+    "audits": [
+      16,
+      31
+    ]
+  },
+  {
+    "target": "Gemma-12B",
+    "rows": 128,
+    "treatments": {
+      "steady24": {
+        "verdict": "join",
+        "seed_counts": {
+          "join": 4
+        }
+      },
+      "reused": {
+        "verdict": "variable",
+        "seed_counts": {
+          "join": 3,
+          "uncertain": 1
+        }
+      },
+      "after_sweep": {
+        "verdict": "join",
+        "seed_counts": {
+          "join": 4
+        }
+      }
+    },
+    "single_call_reversal": false,
+    "audits": [
+      7,
+      11,
+      17,
+      30
+    ]
+  },
+  {
+    "target": "Gemma-12B",
+    "rows": 256,
+    "treatments": {
+      "steady24": {
+        "verdict": "join",
+        "seed_counts": {
+          "join": 2
+        }
+      },
+      "reused": {
+        "verdict": "variable",
+        "seed_counts": {
+          "join": 1,
+          "uncertain": 1
+        }
+      },
+      "after_sweep": {
+        "verdict": "join",
+        "seed_counts": {
+          "join": 2
+        }
+      }
+    },
+    "single_call_reversal": false,
+    "audits": [
+      18,
+      29
+    ]
+  },
+  {
+    "target": "Gemma-12B",
+    "rows": 512,
+    "treatments": {
+      "steady24": {
+        "verdict": "join",
+        "seed_counts": {
+          "join": 4
+        }
+      },
+      "reused": {
+        "verdict": "join",
+        "seed_counts": {
+          "join": 4
+        }
+      },
+      "after_sweep": {
+        "verdict": "variable",
+        "seed_counts": {
+          "cut": 1,
+          "uncertain": 3
+        }
+      }
+    },
+    "single_call_reversal": false,
+    "audits": [
+      8,
+      12,
+      19,
+      28
+    ]
+  },
+  {
+    "target": "Gemma-12B",
+    "rows": 724,
+    "treatments": {
+      "steady24": {
+        "verdict": "variable",
+        "seed_counts": {
+          "join": 3,
+          "uncertain": 1
+        }
+      },
+      "reused": {
+        "verdict": "join",
+        "seed_counts": {
+          "join": 4
+        }
+      },
+      "after_sweep": {
+        "verdict": "cut",
+        "seed_counts": {
+          "cut": 4
+        }
+      }
+    },
+    "single_call_reversal": true,
+    "audits": [
+      20,
+      27,
+      33,
+      34
+    ],
+    "reuse_break_even_fraction_range": [
+      0.594817891105754,
+      0.8460964186631884
+    ]
+  },
+  {
+    "target": "Gemma-12B",
+    "rows": 798,
+    "treatments": {
+      "steady24": {
+        "verdict": "variable",
+        "seed_counts": {
+          "cut": 1,
+          "join": 1,
+          "uncertain": 4
+        }
+      },
+      "reused": {
+        "verdict": "variable",
+        "seed_counts": {
+          "cut": 2,
+          "uncertain": 4
+        }
+      },
+      "after_sweep": {
+        "verdict": "cut",
+        "seed_counts": {
+          "cut": 6
+        }
+      }
+    },
+    "single_call_reversal": false,
+    "audits": [
+      3,
+      5,
+      9,
+      13,
+      21,
+      26
+    ]
+  },
+  {
+    "target": "Gemma-12B",
+    "rows": 870,
+    "treatments": {
+      "steady24": {
+        "verdict": "variable",
+        "seed_counts": {
+          "cut": 5,
+          "uncertain": 1
+        }
+      },
+      "reused": {
+        "verdict": "cut",
+        "seed_counts": {
+          "cut": 6
+        }
+      },
+      "after_sweep": {
+        "verdict": "cut",
+        "seed_counts": {
+          "cut": 6
+        }
+      }
+    },
+    "single_call_reversal": false,
+    "audits": [
+      4,
+      6,
+      10,
+      14,
+      22,
+      25
+    ]
+  },
+  {
+    "target": "Gemma-12B",
+    "rows": 1024,
+    "treatments": {
+      "steady24": {
+        "verdict": "cut",
+        "seed_counts": {
+          "cut": 2
+        }
+      },
+      "reused": {
+        "verdict": "cut",
+        "seed_counts": {
+          "cut": 2
+        }
+      },
+      "after_sweep": {
+        "verdict": "cut",
+        "seed_counts": {
+          "cut": 2
+        }
+      }
+    },
+    "single_call_reversal": false,
+    "audits": [
+      23,
+      24
+    ]
+  }
+]

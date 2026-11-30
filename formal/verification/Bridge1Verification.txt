@@ -1,0 +1,511 @@
+桥 1 独立验收记录　2026-11-25
+
+第一期三模块签字基线、桥 1 新增文件及根模块均已核对。此次在新目录内从八个源码和配置文件构建。构建前没有 .lake 缓存。
+原项目为 C:\Users\Administrator\.gemini\antigravity\scratch\recursive-fuser-lean
+工具链为 Lean 4.36.0，x86_64-w64-windows-gnu，提交 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9。Lake 为 5.0.0-src+611c117。
+
+输入 SHA-256
+582A63F8F9C5128067B688778C1051CF1464C3CA9D57B9325025C051C29B774A  lean-toolchain
+462EC44D1D0E698D06F1D700BCC3602D341F2997BC811E7DE0307112B9753A33  lakefile.toml
+446CEEB9601D98CBA63022D978AF422BB8514F43B4655404B21AF8BC1010274C  lake-manifest.json
+C6ADDC6E59093F5A734EA3781DFBB95E50324DBC70B630AE775C58E1B7DF5C97  RecursiveFuser.lean
+FB1189A1B88EABA7A8738122F8612628F84539DB1604F354DD4D6182A52D8ED4  RecursiveFuser/ExecModel.lean
+CDA4F97BDDC9578679EE2EE4275A9B4F5CC0EF553584DB3BB789C756FA18C2A7  RecursiveFuser/CutSummary.lean
+EDC50ADB14F0AFB9C3B572159C1BFDF50B000286B8476D433B8D04F9DF3B32AC  RecursiveFuser/SoundPruning.lean
+05BAFD06807DF103E18674CAB9037E04491E10011E8FCD5AEAA6A9AE35CC5092  RecursiveFuser/Bridge1.lean
+
+重建与内核重放
+$ lake build
+✔ [2/12] Built RecursiveFuser.ExecModel (1.2s)
+✔ [4/12] Built RecursiveFuser.CutSummary (4.8s)
+✔ [6/12] Built RecursiveFuser.SoundPruning (1.6s)
+✔ [8/12] Built RecursiveFuser.Bridge1 (8.6s)
+✔ [10/12] Built RecursiveFuser (505ms)
+Build completed successfully (12 jobs).
+退出码 0
+
+$ lake env leanchecker --verbose RecursiveFuser
+replaying RecursiveFuser
+replaying RecursiveFuser.SoundPruning
+replaying RecursiveFuser.ExecModel
+replaying RecursiveFuser.CutSummary
+replaying RecursiveFuser.Bridge1
+退出码 0
+
+$ lake env lean -DwarningAsError=true 'C:\Users\Administrator\Documents\Codex\2026-11-23\astra-neon-nvidia-hyperkernel-sass-mma\outputs\BridgeSpecWitnesses.lean'
+退出码 0，未产生诊断。
+
+Bridge1.lean 共 6229 行。对该文件执行 rg 词边界扫描，sorry、admit、native_decide、axiom、unsafe、extern、opaque、run_cmd 均无匹配。
+逐一执行 #check 与 #print axioms。新模块 44 个不同公开 theorem。6 条无公理依赖，3 条只依赖 propext，13 条依赖 propext 和 Quot.sound，22 条依赖 propext、Classical.choice、Quot.sound。一期与桥 1 合计 142 个不同公开名称也通过同一公理核查。
+
+逐项核验。行号对应以上哈希的 Bridge1.lean
+  50  statePermEq_refl
+      任一状态与自身重排等价。
+  55  statePermEq_symm
+      重排等价关系的对称性。
+  60  statePermEq_trans
+      重排等价关系的传递性。
+  98  perm_flatMap
+      列表重排经同一 flatMap 映射仍为重排，每条记录的内部顺序保留。
+ 131  memAllocValidBool_perm_existing
+      已有区域列表重排不改变同一批分配的布尔结果。
+ 148  memAllocValidBool_sublist_existing
+      从已有区域列表取子列后，原可通过的分配仍通过。
+ 164  step_perm_congruence
+      固定 h、v 与原子命令。两边可执行性相同，成功后仍重排等价。
+ 239  isGoal_perm_congruence
+      给定重排等价，两边的目标判定相同。
+ 275  exec_perm_congruence
+      同一相对原始命令后缀执行成功性相同，终态仍重排等价。
+ 304  statePermEq_behaviorEq
+      由后缀执行归纳与目标、可观察输出推出 BehaviorEq，忽略绝对时钟。
+ 332  statePermEq_prefix_pruning
+      对从同一初态到达的两个前缀，另假设第一条到达不晚。其可重放所有完成后缀。
+ 373  wf_ctrlReach_done
+      WFState 中已完成动作的传递控制前驱已完成。
+ 379  wf_ctrlReach_started
+      WFState 中在途动作的传递控制前驱已完成。
+ 413  allLeftDoneBool_iff
+      可执行左侧完成测试与对所有左侧动作的命题一致。
+1025  barrier_cut_normalization
+      ValidVariant 与全对全传递屏障下，任一合法计划可等时拆成左侧、零拍释放、右侧。证明按 CopyId 删除后缀中重复的释放。
+1147  barrier_frontier_recovery
+      规范计划在切口处由实际的物理 liveCopies 重构，得到 StatePermEq 与 BehaviorEq。逻辑接口谓词是保守的右侧需求测试。
+1177  barrier_bellman_decomposition
+      双向描述可达成本。相同物理接口的两段可以拼接，每条计划也可等成本分解。独立文件另证带不可行值的数值最小化等式。
+1539  barrier_unique_interface_bellman
+      UniquePagedCutSpec 的物理来源、槽位与必存条件使规范切口等价于一个规范接口，且原后缀能从该接口完成。独立文件另证单接口最小值加法。
+1696  one_producer_two_paged_interfaces
+      一个左侧生产动作有两个同逻辑值的分页输出槽时，槽 ID 对右侧绑定仍可观察。
+1793  PipeSpec.validVariant
+      PipeSpec 生成的变体满足一期准入。准入允许不可行变体。
+1844  expandMacroTrace_exec
+      成功展开宏轨迹可在 ExecModel 重放，其成本等于宏 tick 数。
+1897  isCleaned_initState
+      规范流水初态满足已清理状态不变量。
+1932  pipe_inFlight_stage_unique
+      单位容量与引擎映射单射保证 WFState 中同级的两个在途记录相等。
+2147  cleaned_spaceUsed_eq_formula
+      清理状态的实际分页占用等于中间存活量、在途输出预留及保留的末级输出三项之和。
+2477  macroStep_tickAndClean_cleaned
+      对清理状态，tickAndClean 完成提交与规定释放并保持清理不变量。
+3191  countMacroTicks_traceToMacroOps
+      丢弃显式 free 并转换原子命令后，时间推进命令数相同。
+3411  pipe_eager_free_normalize
+      每条完成原始计划都有成功展开的等时清理宏计划，阶段一用完成性保证必需的旧副本仍存在。
+3461  relabelOps_isEngineMonotone
+      逐级按启动秩重标后的宏命令引擎单调，宏 tick 数保持。
+4108  monotone_pipeline_normalization
+      任意完成的原始计划都有同成本的引擎单调、按策略清理的具体合法计划。P 的池容量无宽松性前提。
+4307  relabelOpsAux_of_isEngineMonotoneAux
+      对已引擎单调的宏命令，给定初始各级计数后按秩重标是恒等映射。
+4671  monotone_pipeline_frontier_recovery
+      从初态成功展开的单调宏前缀可恢复精确物理状态至重排等价，精确计算占用并满足 ValidFrontier。
+4686  monotone_pipeline_same_frontier_behaviorEq
+      两个实际可达的单调清理前缀具有相同前沿时，状态重排等价且对所有相同原始命令后缀行为等价。
+4728  enumFinFun_length
+      各坐标的列表做笛卡尔积后，枚举列表长度等于各坐标列表长度的乘积。
+4738  enumFinFun_complete
+      任一逐坐标属于输入列表的函数出现在函数枚举列表。
+4773  enumFrontierTuples_length
+      前沿枚举列表长度恰等于参数乘积。不同枚举条目可以给出同一个前沿。
+4817  enumFrontierTuples_complete
+      中间缓冲大小为正时，每个 ValidFrontier 被列表覆盖。未断言列表中每项可达。
+5338  triPairs_spec
+      三角索引列表无重复，表内索引有序且满足范围，其长度的两倍为 (n+1)(n+2)。
+5376  unbounded_pool_quadratic_frontiers
+      对 M=4n 的特定三阶段流水，每个 (m,j,0) 均有可达且可完成的清理宏前缀，由此得出至少二次多的不同空闲前沿。
+5608  eager_free_has_two_distinct_microstates
+      及时释放前后的两个原始微状态有相同时间、完成动作和在途状态，可执行后缀不同。
+5627  optional_terminal_needs_a_policy
+      在末级无交付义务时，保留和释放末级副本可导致不同的可观察状态。
+5689  counterexample_4machine_nonperm
+      独立四机模型中，所有共同排列均至少 14 拍，给出的非置换排程合法且为 12 拍。独立文件进一步证明全局下界 12。
+6008  pipelinedCleanTrace_legal
+      一期流水的具体可行工期经值 ID 映射与正规化后，在 PipeSpec 的三阶段变体中有单调且终态占用为零的计划。
+6174  counterexample_barrier_loses_pipelining
+      n≥2、d>0 时，该清理流水计划严格胜过添加跨 tile 控制边后的每条合法计划。
+6202  counterexample_barrier_loses_pipelining_d2
+      d=2 的特化给出合法清理计划的 3n+5 拍以及所有合法屏障排程的 8n 下界。独立文件回放 n=2 的两侧。
+
+复核时新增的独立证明
+文件 Bridge1Acceptance.lean
+SHA-256  740AEFBB27F4C09CF9AC13F3CBD6FA555F90BF53094BD43FAE06A79003DC73CC
+在上述项目或同版本源码副本的根目录执行
+$ lake env lean -DwarningAsError=true 'C:\Users\Administrator\Documents\Codex\2026-11-23\astra-neon-nvidia-hyperkernel-sass-mma\outputs\Bridge1Acceptance.lean'
+[(1, 4), (2, 10), (3, 20), (4, 35), (5, 56)]
+退出码 0
+独立附件中七条公开定理的传递公理依赖
+'Bridge1Acceptance.physical_bellman_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bridge1Acceptance.singleton_bellman_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bridge1Acceptance.locally_valid_goal_is_unreachable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bridge1Acceptance.frontier_enumeration_has_repetitions' depends on axioms: [propext, Quot.sound]
+'Bridge1Acceptance.both_sides_of_tile_barrier_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bridge1Acceptance.right_local_value_passes_interface_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bridge1Acceptance.four_machine_minimum_attained' depends on axioms: [propext, Quot.sound]
+
+验收边界
+不可行成本在独立推论中表示为 none。独立文件证明了对每个物理接口分别最小化前缀、后缀后再对接口取最小值的等式，以及唯一接口的标量等式。
+容量为一的两级一 tile 实例中，每级的单个输出都能放入池。消费动作必须同时保留输入并预留输出，故任何原始轨迹均不可能完成。终点计数却满足 ValidFrontier，重构状态也通过 IsGoal。一旦容量改为二，存在合法两拍计划。这个反例检验的是可达性逆命题。
+相同池规格的枚举列表有 16 项，空闲初始前沿出现两次。复核文件给出独立内核证明。通用乘积是列表长度及不同可达前沿数的上界。
+右侧产生且右侧消费的值可通过 inCutInterface。切口的物理 L 仍只包含已到达切口时的副本，左右拼接保持精确。
+四机独立模型的所有合法排程均至少 12 拍。两 tile 的 d=2 屏障对照中，一条合法屏障计划达到 16 拍，清理流水有 11 拍的合法见证。
+一般 n≥1,d>0 的屏障可行性还有一个直接的数学构造。每个 tile 串行执行 MAT(3)、DMA(d)、VEC(3)，各级完成后释放用毕输入，每次最多占用两个单位。4n 容量足够，总工期为 (6+d)n。模块直接机检的是合法屏障排程的通用下界与比较，独立文件中能达到下界的屏障命令是 n=2,d=2 的实例。
+
+4n 容量实例前沿数的数学推导
+对任意 0≤k≤j≤m≤n，依次串行完成首级的前 m 个、DMA 的前 j 个、末级的前 k 个 tile。每级按 tile 编号递增，每个动作后清理，达空闲前沿 (m,j,k)。继续完成首级、DMA、末级各自剩余的 tile，即可达到目标。全程峰值至多 n+1 个分页单位，因此 n≥1 时可在 4n 的池内执行。
+不同三元组的前沿不同。一共是 (n+1)(n+2)(n+3)/6。单调计数又要求 k≤j≤m，因此这是空闲前沿的精确个数。固定 d 后，模块的列表长度上界为 O(n³)，故此族的不同可达清理前沿数为 Θ(n³)。这一段为数学推导。模块的通用机检下界是 k=0 截面的二次下界。独立文件的 #eval 对 d=2、n=1 到 5 逐一实际回放所有三元组及其完成后缀，得到前列的 4、10、20、35、56。
+
+用于复现原项目公开定理传递公理检查的 PowerShell 命令
+$checks=@('import RecursiveFuser') + @(rg -g '*.lean' --no-filename --only-matching --replace '#print axioms RecursiveFuser.$1' '^theorem ([A-Za-z0-9_.]+)' RecursiveFuser)
+$checks | lake env lean --stdin
+
+新模块的原始公理依赖输出
+'RecursiveFuser.statePermEq_refl' does not depend on any axioms
+'RecursiveFuser.statePermEq_symm' does not depend on any axioms
+'RecursiveFuser.statePermEq_trans' does not depend on any axioms
+'RecursiveFuser.perm_flatMap' depends on axioms: [propext]
+'RecursiveFuser.memAllocValidBool_perm_existing' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.memAllocValidBool_sublist_existing' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.step_perm_congruence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.isGoal_perm_congruence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.exec_perm_congruence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.statePermEq_behaviorEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.statePermEq_prefix_pruning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.wf_ctrlReach_done' does not depend on any axioms
+'RecursiveFuser.wf_ctrlReach_started' does not depend on any axioms
+'RecursiveFuser.allLeftDoneBool_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.barrier_cut_normalization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.barrier_frontier_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.barrier_bellman_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.barrier_unique_interface_bellman' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.one_producer_two_paged_interfaces' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.PipeSpec.validVariant' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.expandMacroTrace_exec' depends on axioms: [propext]
+'RecursiveFuser.isCleaned_initState' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.pipe_inFlight_stage_unique' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.cleaned_spaceUsed_eq_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.macroStep_tickAndClean_cleaned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.countMacroTicks_traceToMacroOps' depends on axioms: [propext]
+'RecursiveFuser.pipe_eager_free_normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.relabelOps_isEngineMonotone' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.monotone_pipeline_normalization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.relabelOpsAux_of_isEngineMonotoneAux' does not depend on any axioms
+'RecursiveFuser.monotone_pipeline_frontier_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.monotone_pipeline_same_frontier_behaviorEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.enumFinFun_length' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.enumFinFun_complete' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.enumFrontierTuples_length' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.enumFrontierTuples_complete' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.triPairs_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.unbounded_pool_quadratic_frontiers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.eager_free_has_two_distinct_microstates' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.optional_terminal_needs_a_policy' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.counterexample_4machine_nonperm' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.pipelinedCleanTrace_legal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.counterexample_barrier_loses_pipelining' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.counterexample_barrier_loses_pipelining_d2' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+新模块的 Lean #check 原始输出
+RecursiveFuser.statePermEq_refl (s : RecursiveFuser.State) : RecursiveFuser.StatePermEq s s
+RecursiveFuser.statePermEq_symm {s₁ s₂ : RecursiveFuser.State} (h : RecursiveFuser.StatePermEq s₁ s₂) :
+  RecursiveFuser.StatePermEq s₂ s₁
+RecursiveFuser.statePermEq_trans {s₁ s₂ s₃ : RecursiveFuser.State} (h12 : RecursiveFuser.StatePermEq s₁ s₂)
+  (h23 : RecursiveFuser.StatePermEq s₂ s₃) : RecursiveFuser.StatePermEq s₁ s₃
+RecursiveFuser.perm_flatMap {α β : Type} {l₁ l₂ : List α} (hp : l₁.Perm l₂) (f : α → List β) :
+  (List.flatMap f l₁).Perm (List.flatMap f l₂)
+RecursiveFuser.memAllocValidBool_perm_existing {h : RecursiveFuser.Hardware} {e₁ e₂ newR : List RecursiveFuser.Region}
+  (hp : e₁.Perm e₂) : RecursiveFuser.memAllocValidBool h e₁ newR = RecursiveFuser.memAllocValidBool h e₂ newR
+RecursiveFuser.memAllocValidBool_sublist_existing {h : RecursiveFuser.Hardware}
+  {e₁ e₂ newR : List RecursiveFuser.Region} (hs : e₁.Sublist e₂)
+  (hv : RecursiveFuser.memAllocValidBool h e₂ newR = true) : RecursiveFuser.memAllocValidBool h e₁ newR = true
+RecursiveFuser.step_perm_congruence {h : RecursiveFuser.Hardware} {v : RecursiveFuser.Variant h}
+  {s₁ s₂ : RecursiveFuser.State} (hp : RecursiveFuser.StatePermEq s₁ s₂) (c : RecursiveFuser.Cmd) :
+  (RecursiveFuser.step h v s₁ c).isSome = (RecursiveFuser.step h v s₂ c).isSome ∧
+    ∀ (s₁' s₂' : RecursiveFuser.State),
+      RecursiveFuser.step h v s₁ c = some s₁' →
+        RecursiveFuser.step h v s₂ c = some s₂' → RecursiveFuser.StatePermEq s₁' s₂'
+RecursiveFuser.isGoal_perm_congruence {h : RecursiveFuser.Hardware} (v : RecursiveFuser.Variant h)
+  {s₁ s₂ : RecursiveFuser.State} (hp : RecursiveFuser.StatePermEq s₁ s₂) :
+  RecursiveFuser.isGoalBool v s₁ = RecursiveFuser.isGoalBool v s₂
+RecursiveFuser.exec_perm_congruence {h : RecursiveFuser.Hardware} {v : RecursiveFuser.Variant h}
+  (suf : List RecursiveFuser.Cmd) {s₁ s₂ : RecursiveFuser.State} :
+  RecursiveFuser.StatePermEq s₁ s₂ →
+    (RecursiveFuser.exec h v s₁ suf).isSome = (RecursiveFuser.exec h v s₂ suf).isSome ∧
+      ∀ (s₁' s₂' : RecursiveFuser.State),
+        RecursiveFuser.exec h v s₁ suf = some s₁' →
+          RecursiveFuser.exec h v s₂ suf = some s₂' → RecursiveFuser.StatePermEq s₁' s₂'
+RecursiveFuser.statePermEq_behaviorEq {h : RecursiveFuser.Hardware} {v : RecursiveFuser.Variant h}
+  {s₁ s₂ : RecursiveFuser.State} (hp : RecursiveFuser.StatePermEq s₁ s₂) : RecursiveFuser.BehaviorEq h v s₁ s₂
+RecursiveFuser.statePermEq_prefix_pruning {h : RecursiveFuser.Hardware} {v : RecursiveFuser.Variant h}
+  (p₁ p₂ : List RecursiveFuser.Cmd) (s₁ s₂ : RecursiveFuser.State)
+  (hp₁ : RecursiveFuser.exec h v (RecursiveFuser.initState v) p₁ = some s₁)
+  (hp₂ : RecursiveFuser.exec h v (RecursiveFuser.initState v) p₂ = some s₂) (heq : RecursiveFuser.StatePermEq s₁ s₂)
+  (hclk : s₁.clock ≤ s₂.clock) (suf : List RecursiveFuser.Cmd) :
+  RecursiveFuser.CompletesFrom h v s₂ suf →
+    RecursiveFuser.CompletesFrom h v s₁ suf ∧
+      RecursiveFuser.deltaTime (p₁ ++ suf) ≤ RecursiveFuser.deltaTime (p₂ ++ suf)
+RecursiveFuser.wf_ctrlReach_done {h : RecursiveFuser.Hardware} {v : RecursiveFuser.Variant h} {s : RecursiveFuser.State}
+  (hwf : RecursiveFuser.WFState v s) {a b : Nat} (hreach : RecursiveFuser.CtrlReach v a b) (hbdone : b ∈ s.done) :
+  a ∈ s.done
+RecursiveFuser.wf_ctrlReach_started {h : RecursiveFuser.Hardware} {v : RecursiveFuser.Variant h}
+  {s : RecursiveFuser.State} (hwf : RecursiveFuser.WFState v s) {a : Nat} {inf : RecursiveFuser.InFlight}
+  (hinf : inf ∈ s.inFlight) (hreach : RecursiveFuser.CtrlReach v a inf.act) : a ∈ s.done
+RecursiveFuser.allLeftDoneBool_iff {h : RecursiveFuser.Hardware} (v : RecursiveFuser.Variant h)
+  (cut : RecursiveFuser.BarrierCut v) (s : RecursiveFuser.State) :
+  RecursiveFuser.allLeftDoneBool v cut s = true ↔ ∀ (a : Fin v.numActs), cut.isLeft a = true → ↑a ∈ s.done
+RecursiveFuser.barrier_cut_normalization {h : RecursiveFuser.Hardware} {v : RecursiveFuser.Variant h}
+  (hv : RecursiveFuser.ValidVariant v) (cut : RecursiveFuser.BarrierCut v) (t : List RecursiveFuser.Cmd)
+  (hleg : RecursiveFuser.LegalPlan h v t) :
+  ∃ tA tFree tB,
+    RecursiveFuser.IsBarrierNormPlan h v cut tA tFree tB ∧
+      RecursiveFuser.LegalPlan h v (tA ++ tFree ++ tB) ∧
+        RecursiveFuser.deltaTime tFree = 0 ∧ RecursiveFuser.deltaTime (tA ++ tFree ++ tB) = RecursiveFuser.deltaTime t
+RecursiveFuser.barrier_frontier_recovery {h : RecursiveFuser.Hardware} {v : RecursiveFuser.Variant h}
+  (cut : RecursiveFuser.BarrierCut v) {tA tFree tB : List RecursiveFuser.Cmd}
+  (hnorm : RecursiveFuser.IsBarrierNormPlan h v cut tA tFree tB) :
+  ∃ sCut,
+    RecursiveFuser.exec h v (RecursiveFuser.initState v) (tA ++ tFree) = some sCut ∧
+      (∀ (c : RecursiveFuser.LiveCopy),
+          c ∈ sCut.liveCopies → RecursiveFuser.inCutInterface v cut c.val c.reg.space = true) ∧
+        RecursiveFuser.StatePermEq sCut (RecursiveFuser.reconstructBarrierState v cut sCut.liveCopies) ∧
+          RecursiveFuser.BehaviorEq h v sCut (RecursiveFuser.reconstructBarrierState v cut sCut.liveCopies)
+RecursiveFuser.barrier_bellman_decomposition {h : RecursiveFuser.Hardware} {v : RecursiveFuser.Variant h}
+  (hv : RecursiveFuser.ValidVariant v) (cut : RecursiveFuser.BarrierCut v) :
+  (∀ (L : List RecursiveFuser.LiveCopy) (pA pB : List RecursiveFuser.Cmd) (sA : RecursiveFuser.State),
+      RecursiveFuser.exec h v (RecursiveFuser.initState v) pA = some sA →
+        RecursiveFuser.StatePermEq sA (RecursiveFuser.reconstructBarrierState v cut L) →
+          RecursiveFuser.CompletesFrom h v (RecursiveFuser.reconstructBarrierState v cut L) pB →
+            RecursiveFuser.LegalPlan h v (pA ++ pB) ∧
+              RecursiveFuser.deltaTime (pA ++ pB) = RecursiveFuser.deltaTime pA + RecursiveFuser.deltaTime pB) ∧
+    ∀ (t : List RecursiveFuser.Cmd),
+      RecursiveFuser.LegalPlan h v t →
+        ∃ L pA pB sA,
+          (∀ (c : RecursiveFuser.LiveCopy), c ∈ L → RecursiveFuser.inCutInterface v cut c.val c.reg.space = true) ∧
+            RecursiveFuser.exec h v (RecursiveFuser.initState v) pA = some sA ∧
+              RecursiveFuser.StatePermEq sA (RecursiveFuser.reconstructBarrierState v cut L) ∧
+                RecursiveFuser.CompletesFrom h v (RecursiveFuser.reconstructBarrierState v cut L) pB ∧
+                  RecursiveFuser.deltaTime pA + RecursiveFuser.deltaTime pB = RecursiveFuser.deltaTime t
+RecursiveFuser.barrier_unique_interface_bellman {h : RecursiveFuser.Hardware} {v : RecursiveFuser.Variant h}
+  (hv : RecursiveFuser.ValidVariant v) (cut : RecursiveFuser.BarrierCut v)
+  (spec : RecursiveFuser.UniquePagedCutSpec v cut) (tA tFree tB : List RecursiveFuser.Cmd) :
+  RecursiveFuser.IsBarrierNormPlan h v cut tA tFree tB →
+    ∃ sCut,
+      RecursiveFuser.exec h v (RecursiveFuser.initState v) (tA ++ tFree) = some sCut ∧
+        RecursiveFuser.StatePermEq sCut (RecursiveFuser.reconstructBarrierState v cut spec.canonicalCopies) ∧
+          RecursiveFuser.CompletesFrom h v (RecursiveFuser.reconstructBarrierState v cut spec.canonicalCopies) tB
+RecursiveFuser.one_producer_two_paged_interfaces :
+  let h := RecursiveFuser.H0 0 2;
+  have page := { space := 1, base := 0, len := 1 };
+  have cutPrefix := fun dropSlot =>
+    [RecursiveFuser.Cmd.launch 0 [] [page, page] [], RecursiveFuser.Cmd.tick1,
+      RecursiveFuser.Cmd.free (RecursiveFuser.CopyId.prod 0 dropSlot), RecursiveFuser.Cmd.launch 1 [] [] [],
+      RecursiveFuser.Cmd.tick1];
+  have cutState := fun keptSlot =>
+    { clock := 2, done := [1, 0],
+      liveCopies := [{ cid := RecursiveFuser.CopyId.prod 0 keptSlot, val := 7, reg := page }], inFlight := [] };
+  have right := fun slot =>
+    [RecursiveFuser.Cmd.launch 2 [RecursiveFuser.CopyId.prod 0 slot] [] [], RecursiveFuser.Cmd.tick1];
+  RecursiveFuser.ValidVariant RecursiveFuser.pagedTwoSlotBarrier ∧
+    RecursiveFuser.exec h RecursiveFuser.pagedTwoSlotBarrier
+          (RecursiveFuser.initState RecursiveFuser.pagedTwoSlotBarrier) (cutPrefix 1) =
+        some (cutState 0) ∧
+      RecursiveFuser.exec h RecursiveFuser.pagedTwoSlotBarrier
+            (RecursiveFuser.initState RecursiveFuser.pagedTwoSlotBarrier) (cutPrefix 0) =
+          some (cutState 1) ∧
+        List.map (fun c => (c.val, c.reg.space)) (cutState 0).liveCopies =
+            List.map (fun c => (c.val, c.reg.space)) (cutState 1).liveCopies ∧
+          (RecursiveFuser.observe h RecursiveFuser.pagedTwoSlotBarrier (cutState 0) (right 0)).reachesGoal = true ∧
+            (RecursiveFuser.observe h RecursiveFuser.pagedTwoSlotBarrier (cutState 1) (right 1)).reachesGoal = true ∧
+              (RecursiveFuser.observe h RecursiveFuser.pagedTwoSlotBarrier (cutState 1) (right 0)).legal = false
+RecursiveFuser.PipeSpec.validVariant {h : RecursiveFuser.Hardware} (P : RecursiveFuser.PipeSpec h) :
+  RecursiveFuser.ValidVariant P.toVariant
+RecursiveFuser.expandMacroTrace_exec {h : RecursiveFuser.Hardware} (P : RecursiveFuser.PipeSpec h)
+  (ops : List RecursiveFuser.MacroOp) (s sEnd : RecursiveFuser.State) (cmds : List RecursiveFuser.Cmd) :
+  P.expandMacroTrace s ops = some (cmds, sEnd) →
+    RecursiveFuser.exec h P.toVariant s cmds = some sEnd ∧
+      RecursiveFuser.deltaTime cmds = RecursiveFuser.countMacroTicks ops
+RecursiveFuser.isCleaned_initState {h : RecursiveFuser.Hardware} (P : RecursiveFuser.PipeSpec h) :
+  RecursiveFuser.IsCleanedPipeState P (RecursiveFuser.initState P.toVariant)
+RecursiveFuser.pipe_inFlight_stage_unique {h : RecursiveFuser.Hardware} (P : RecursiveFuser.PipeSpec h)
+  {s : RecursiveFuser.State} (hwf : RecursiveFuser.WFState P.toVariant s) {inf₁ inf₂ : RecursiveFuser.InFlight}
+  (h1 : inf₁ ∈ s.inFlight) (h2 : inf₂ ∈ s.inFlight) (hstage : inf₁.act % P.K = inf₂.act % P.K) : inf₁ = inf₂
+RecursiveFuser.cleaned_spaceUsed_eq_formula {h : RecursiveFuser.Hardware} (P : RecursiveFuser.PipeSpec h)
+  {s : RecursiveFuser.State} (hcl : RecursiveFuser.IsCleanedPipeState P s) :
+  RecursiveFuser.spaceUsed (RecursiveFuser.occupiedRegions s) ↑P.pool =
+    (List.map
+            (fun r =>
+              if hr : ↑r + 1 < P.K then
+                (RecursiveFuser.doneCntStage P s r - RecursiveFuser.doneCntStage P s ⟨↑r + 1, hr⟩) * P.outSize r
+              else 0)
+            (List.finRange P.K)).sum +
+        (List.map (fun r => if (s.inFlight.any fun inf => inf.act % P.K == ↑r) = true then P.outSize r else 0)
+            (List.finRange P.K)).sum +
+      if P.keepFinal = true then RecursiveFuser.doneCntStage P s ⟨P.K - 1, ⋯⟩ * P.outSize ⟨P.K - 1, ⋯⟩ else 0
+RecursiveFuser.macroStep_tickAndClean_cleaned {h : RecursiveFuser.Hardware} (P : RecursiveFuser.PipeSpec h)
+  {s : RecursiveFuser.State} (hcl : RecursiveFuser.IsCleanedPipeState P s) :
+  have fin :=
+    List.filter (fun inf => inf.rem == 0)
+      (List.map
+        (fun inf =>
+          { act := inf.act, rem := inf.rem - 1, pinned := inf.pinned, outRes := inf.outRes, scratch := inf.scratch })
+        s.inFlight);
+  have run :=
+    List.filter (fun inf => inf.rem != 0)
+      (List.map
+        (fun inf =>
+          { act := inf.act, rem := inf.rem - 1, pinned := inf.pinned, outRes := inf.outRes, scratch := inf.scratch })
+        s.inFlight);
+  have cids := P.cleanupCidsForFinished fin;
+  have sMid :=
+    { clock := s.clock + 1, done := List.map (fun x => x.act) fin ++ s.done,
+      liveCopies := List.flatMap (fun inf => RecursiveFuser.makeProdCopies inf.act inf.outRes) fin ++ s.liveCopies,
+      inFlight := run };
+  have s' :=
+    { clock := sMid.clock, done := sMid.done, liveCopies := List.filter (fun c => !cids.contains c.cid) sMid.liveCopies,
+      inFlight := sMid.inFlight };
+  P.macroStep s RecursiveFuser.MacroOp.tickAndClean = some s' ∧ RecursiveFuser.IsCleanedPipeState P s'
+RecursiveFuser.countMacroTicks_traceToMacroOps (t : List RecursiveFuser.Cmd) :
+  RecursiveFuser.countMacroTicks (RecursiveFuser.traceToMacroOps t) = RecursiveFuser.deltaTime t
+RecursiveFuser.pipe_eager_free_normalize {h : RecursiveFuser.Hardware} (P : RecursiveFuser.PipeSpec h)
+  (t : List RecursiveFuser.Cmd) (hleg : RecursiveFuser.LegalPlan h P.toVariant t) :
+  ∃ ops cmds sEnd,
+    P.expandMacroTrace (RecursiveFuser.initState P.toVariant) ops = some (cmds, sEnd) ∧
+      RecursiveFuser.LegalPlan h P.toVariant cmds ∧
+        RecursiveFuser.IsCleanedPipeState P sEnd ∧ RecursiveFuser.deltaTime cmds = RecursiveFuser.deltaTime t
+RecursiveFuser.relabelOps_isEngineMonotone {h : RecursiveFuser.Hardware} (P : RecursiveFuser.PipeSpec h)
+  (ops : List RecursiveFuser.MacroOp) :
+  P.isEngineMonotone (P.relabelOps ops) ∧
+    RecursiveFuser.countMacroTicks (P.relabelOps ops) = RecursiveFuser.countMacroTicks ops
+RecursiveFuser.monotone_pipeline_normalization {h : RecursiveFuser.Hardware} (P : RecursiveFuser.PipeSpec h)
+  (t : List RecursiveFuser.Cmd) (hleg : RecursiveFuser.LegalPlan h P.toVariant t) :
+  ∃ opsMono tMono sEnd,
+    P.isEngineMonotone opsMono ∧
+      P.expandMacroTrace (RecursiveFuser.initState P.toVariant) opsMono = some (tMono, sEnd) ∧
+        RecursiveFuser.LegalPlan h P.toVariant tMono ∧
+          RecursiveFuser.IsCleanedPipeState P sEnd ∧ RecursiveFuser.deltaTime tMono = RecursiveFuser.deltaTime t
+RecursiveFuser.relabelOpsAux_of_isEngineMonotoneAux {h : RecursiveFuser.Hardware} (P : RecursiveFuser.PipeSpec h)
+  (ops : List RecursiveFuser.MacroOp) (cnt : Fin P.K → Nat) (hm : P.isEngineMonotoneAux cnt ops) :
+  P.relabelOpsAux cnt ops = ops
+RecursiveFuser.monotone_pipeline_frontier_recovery {h : RecursiveFuser.Hardware} (P : RecursiveFuser.PipeSpec h)
+  (ops : List RecursiveFuser.MacroOp) (cmds : List RecursiveFuser.Cmd) (s : RecursiveFuser.State)
+  (hmono : P.isEngineMonotone ops)
+  (hex : P.expandMacroTrace (RecursiveFuser.initState P.toVariant) ops = some (cmds, s)) :
+  have F := RecursiveFuser.extractFrontier P s;
+  have sRec := RecursiveFuser.reconstructPipeState P F;
+  RecursiveFuser.IsCleanedPipeState P s ∧
+    RecursiveFuser.ValidFrontier P F ∧
+      RecursiveFuser.spaceUsed (RecursiveFuser.occupiedRegions s) ↑P.pool = RecursiveFuser.frontierMemUsed P F ∧
+        RecursiveFuser.StatePermEq s sRec ∧ RecursiveFuser.BehaviorEq h P.toVariant s sRec
+RecursiveFuser.monotone_pipeline_same_frontier_behaviorEq {h : RecursiveFuser.Hardware} (P : RecursiveFuser.PipeSpec h)
+  {ops₁ ops₂ : List RecursiveFuser.MacroOp} {cmds₁ cmds₂ : List RecursiveFuser.Cmd} {s₁ s₂ : RecursiveFuser.State}
+  (hm₁ : P.isEngineMonotone ops₁) (hm₂ : P.isEngineMonotone ops₂)
+  (hex₁ : P.expandMacroTrace (RecursiveFuser.initState P.toVariant) ops₁ = some (cmds₁, s₁))
+  (hex₂ : P.expandMacroTrace (RecursiveFuser.initState P.toVariant) ops₂ = some (cmds₂, s₂))
+  (hF : RecursiveFuser.extractFrontier P s₁ = RecursiveFuser.extractFrontier P s₂) :
+  RecursiveFuser.StatePermEq s₁ s₂ ∧ RecursiveFuser.BehaviorEq h P.toVariant s₁ s₂
+RecursiveFuser.enumFinFun_length {α : Type} {m : Nat} (dom : Fin m → List α) :
+  (RecursiveFuser.enumFinFun dom).length =
+    RecursiveFuser.listProd (List.map (fun i => (dom i).length) (List.finRange m))
+RecursiveFuser.enumFinFun_complete {α : Type} {m : Nat} (dom : Fin m → List α) (f : Fin m → α) :
+  (∀ (i : Fin m), f i ∈ dom i) → f ∈ RecursiveFuser.enumFinFun dom
+RecursiveFuser.enumFrontierTuples_length {h : RecursiveFuser.Hardware} (P : RecursiveFuser.PipeSpec h) :
+  (RecursiveFuser.enumFrontierTuples P).length =
+    (P.n + 1) *
+        RecursiveFuser.listProd (List.map (fun r => 1 + P.poolCap / P.outSize ⟨↑r, ⋯⟩) (List.finRange (P.K - 1))) *
+      RecursiveFuser.listProd (List.map (fun r => 1 + P.dur r) (List.finRange P.K))
+RecursiveFuser.enumFrontierTuples_complete {h : RecursiveFuser.Hardware} (P : RecursiveFuser.PipeSpec h)
+  (hpos : ∀ (r : Fin P.K), ↑r + 1 < P.K → 0 < P.outSize r) (F : RecursiveFuser.PipeFrontier P)
+  (hval : RecursiveFuser.ValidFrontier P F) : F ∈ RecursiveFuser.enumFrontierTuples P
+RecursiveFuser.triPairs_spec (n : Nat) :
+  (RecursiveFuser.triPairs n).Nodup ∧
+    (∀ (p : Nat × Nat), p ∈ RecursiveFuser.triPairs n → p.snd ≤ p.fst ∧ p.fst ≤ n) ∧
+      2 * (RecursiveFuser.triPairs n).length = (n + 1) * (n + 2)
+RecursiveFuser.unbounded_pool_quadratic_frontiers (n d : Nat) (hn : 1 ≤ n) (hd : 0 < d) :
+  let P := RecursiveFuser.pipelinedPipeSpec n d (4 * n) hd;
+  (∀ (p : Nat × Nat),
+      p ∈ RecursiveFuser.triPairs n →
+        ∃ opsPre opsSuf cmdsPre cmdsSuf sMid sEnd,
+          P.isEngineMonotone (opsPre ++ opsSuf) ∧
+            P.expandMacroTrace (RecursiveFuser.initState P.toVariant) opsPre = some (cmdsPre, sMid) ∧
+              P.expandMacroTrace sMid opsSuf = some (cmdsSuf, sEnd) ∧
+                RecursiveFuser.IsCleanedPipeState P sMid ∧
+                  RecursiveFuser.IsGoal P.toVariant sEnd ∧
+                    (RecursiveFuser.extractFrontier P sMid).doneCnt RecursiveFuser.pipeStage0✝ = p.fst ∧
+                      (RecursiveFuser.extractFrontier P sMid).doneCnt RecursiveFuser.pipeStage1✝ = p.snd ∧
+                        (RecursiveFuser.extractFrontier P sMid).doneCnt RecursiveFuser.pipeStage2✝ = 0 ∧
+                          ∀ (r : Fin P.K), (RecursiveFuser.extractFrontier P sMid).inFlightRem r = none) ∧
+    (RecursiveFuser.triPairs n).Nodup ∧ 2 * (RecursiveFuser.triPairs n).length = (n + 1) * (n + 2)
+RecursiveFuser.eager_free_has_two_distinct_microstates :
+  let h := RecursiveFuser.H0 0 2;
+  have v := RecursiveFuser.twoStages true;
+  have before :=
+    RecursiveFuser.finishedTwoStage✝ [RecursiveFuser.twoStageFinalCopy✝, RecursiveFuser.twoStageInputCopy✝];
+  have after := RecursiveFuser.finishedTwoStage✝ [RecursiveFuser.twoStageFinalCopy✝];
+  RecursiveFuser.ValidVariant v ∧
+    RecursiveFuser.LegalPlan h v (RecursiveFuser.untilCompletion✝ ++ [RecursiveFuser.releaseInput✝]) ∧
+      RecursiveFuser.exec h v (RecursiveFuser.initState v) RecursiveFuser.untilCompletion✝ = some before ∧
+        RecursiveFuser.step h v before RecursiveFuser.releaseInput✝ = some after ∧
+          before.clock = after.clock ∧
+            before.done = after.done ∧
+              before.inFlight = after.inFlight ∧
+                RecursiveFuser.spaceUsed (RecursiveFuser.occupiedRegions before) 1 = 2 ∧
+                  RecursiveFuser.spaceUsed (RecursiveFuser.occupiedRegions after) 1 = 1 ∧
+                    (RecursiveFuser.observe h v before [RecursiveFuser.releaseInput✝]).legal = true ∧
+                      (RecursiveFuser.observe h v after [RecursiveFuser.releaseInput✝]).legal = false
+RecursiveFuser.optional_terminal_needs_a_policy :
+  let h := RecursiveFuser.H0 0 2;
+  have v := RecursiveFuser.twoStages false;
+  have clean := RecursiveFuser.untilCompletion✝ ++ [RecursiveFuser.releaseInput✝];
+  RecursiveFuser.ValidVariant v ∧
+    RecursiveFuser.LegalPlan h v clean ∧
+      RecursiveFuser.LegalPlan h v (clean ++ [RecursiveFuser.releaseFinal✝]) ∧
+        RecursiveFuser.exec h v (RecursiveFuser.initState v) clean =
+            some (RecursiveFuser.finishedTwoStage✝ [RecursiveFuser.twoStageFinalCopy✝]) ∧
+          RecursiveFuser.exec h v (RecursiveFuser.initState v) (clean ++ [RecursiveFuser.releaseFinal✝]) =
+              some (RecursiveFuser.finishedTwoStage✝ []) ∧
+            (RecursiveFuser.observe h v (RecursiveFuser.finishedTwoStage✝ [RecursiveFuser.twoStageFinalCopy✝])
+                    [RecursiveFuser.releaseFinal✝]).legal =
+                true ∧
+              (RecursiveFuser.observe h v (RecursiveFuser.finishedTwoStage✝ []) [RecursiveFuser.releaseFinal✝]).legal =
+                false
+RecursiveFuser.counterexample_4machine_nonperm :
+  (∀ (st : Fin 2 → Fin 4 → Nat),
+      RecursiveFuser.ValidFlowShop4 st → RecursiveFuser.IsPermSchedule4 st → 14 ≤ RecursiveFuser.makespan4 st) ∧
+    RecursiveFuser.ValidFlowShop4 RecursiveFuser.nonPermSt4 ∧ RecursiveFuser.makespan4 RecursiveFuser.nonPermSt4 = 12
+RecursiveFuser.pipelinedCleanTrace_legal (n d : Nat) (hn : 1 ≤ n) (hd : 0 < d) :
+  have P := RecursiveFuser.pipelinedPipeSpec n d (4 * n) hd;
+  ∃ opsClean tClean sEnd,
+    P.isEngineMonotone opsClean ∧
+      P.expandMacroTrace (RecursiveFuser.initState P.toVariant) opsClean = some (tClean, sEnd) ∧
+        RecursiveFuser.LegalPlan (RecursiveFuser.H0 0 (4 * n)) P.toVariant tClean ∧
+          RecursiveFuser.IsCleanedPipeState P sEnd ∧
+            RecursiveFuser.spaceUsed (RecursiveFuser.occupiedRegions sEnd) 1 = 0 ∧
+              RecursiveFuser.deltaTime tClean = RecursiveFuser.pipelinedMakespan n d
+RecursiveFuser.counterexample_barrier_loses_pipelining (n d : Nat) (hn : 2 ≤ n) (hd : 0 < d) :
+  have P := RecursiveFuser.pipelinedPipeSpec n d (4 * n) hd;
+  ∃ opsClean tClean sEnd,
+    P.isEngineMonotone opsClean ∧
+      P.expandMacroTrace (RecursiveFuser.initState P.toVariant) opsClean = some (tClean, sEnd) ∧
+        RecursiveFuser.LegalPlan (RecursiveFuser.H0 0 (4 * n)) P.toVariant tClean ∧
+          RecursiveFuser.IsCleanedPipeState P sEnd ∧
+            RecursiveFuser.spaceUsed (RecursiveFuser.occupiedRegions sEnd) 1 = 0 ∧
+              RecursiveFuser.deltaTime tClean = 6 + d + (n - 1) * max 3 d ∧
+                ∀ (tBar : List RecursiveFuser.Cmd),
+                  RecursiveFuser.LegalPlan (RecursiveFuser.H0 0 (4 * n)) (RecursiveFuser.barrieredPipeVariant n d hd)
+                      tBar →
+                    RecursiveFuser.deltaTime tClean < RecursiveFuser.deltaTime tBar
+RecursiveFuser.counterexample_barrier_loses_pipelining_d2 (n : Nat) (hn : 2 ≤ n) :
+  have P := RecursiveFuser.pipelinedPipeSpec n 2 (4 * n) ⋯;
+  ∃ opsClean tClean sEnd,
+    P.isEngineMonotone opsClean ∧
+      P.expandMacroTrace (RecursiveFuser.initState P.toVariant) opsClean = some (tClean, sEnd) ∧
+        RecursiveFuser.LegalPlan (RecursiveFuser.H0 0 (4 * n)) P.toVariant tClean ∧
+          RecursiveFuser.IsCleanedPipeState P sEnd ∧
+            RecursiveFuser.spaceUsed (RecursiveFuser.occupiedRegions sEnd) 1 = 0 ∧
+              RecursiveFuser.deltaTime tClean = 3 * n + 5 ∧
+                ∀ (tBar : List RecursiveFuser.Cmd),
+                  RecursiveFuser.LegalPlan (RecursiveFuser.H0 0 (4 * n)) (RecursiveFuser.barrieredPipeVariant n 2 ⋯)
+                      tBar →
+                    8 * n ≤ RecursiveFuser.deltaTime tBar ∧
+                      RecursiveFuser.deltaTime tClean < RecursiveFuser.deltaTime tBar

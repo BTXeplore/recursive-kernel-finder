@@ -1,0 +1,12 @@
+{
+  "axes": {"row": 1, "feature": 3840},
+  "inputs": {"x": ["row", "feature"], "skip": ["row", "feature"], "w1": ["feature"], "w2": ["feature"]},
+  "equations": [
+    ["s", "rsqrt(mean(x * x, 'feature') + 1e-6)"],
+    ["u", "x * s * w1"],
+    ["r", "u + skip"],
+    ["t", "rsqrt(mean(r * r, 'feature') + 1e-6)"],
+    ["y", "r * t * w2"]
+  ],
+  "outputs": ["r", "y"]
+}

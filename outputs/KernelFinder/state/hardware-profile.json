@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "utc": "2026-11-28T12:19:33.461293+00:00",
+  "os": "Windows-11-10.0.26200-SP0",
+  "pci_inventory": {
+    "source": "Windows PnP",
+    "status": "queried",
+    "candidates": [
+      {
+        "platform": "nvidia",
+        "vendor_device": "10de:2782",
+        "class": "Display",
+        "name": "NVIDIA GeForce RTX 4070 Ti"
+      }
+    ]
+  },
+  "platforms": {
+    "nvidia": {
+      "tools": {
+        "nvidia-smi": "C:\\Windows\\system32\\nvidia-smi.EXE",
+        "ncu": null
+      },
+      "pci_candidates": [
+        {
+          "platform": "nvidia",
+          "vendor_device": "10de:2782",
+          "class": "Display",
+          "name": "NVIDIA GeForce RTX 4070 Ti"
+        }
+      ],
+      "kernel_execution": "measured",
+      "tool_checks": {}
+    },
+    "amd": {
+      "tools": {
+        "rocminfo": null,
+        "amd-smi": null,
+        "rocprofv3": null
+      },
+      "pci_candidates": [],
+      "kernel_execution": "not_measured",
+      "tool_checks": {}
+    },
+    "ascend": {
+      "tools": {
+        "npu-smi": null,
+        "msprof": null
+      },
+      "pci_candidates": [],
+      "kernel_execution": "not_measured",
+      "tool_checks": {}
+    }
+  },
+  "reported": {
+    "memory_bytes": 12878086144,
+    "l2_bytes": 50331648,
+    "sm_count": 60,
+    "warp_size": 32,
+    "max_threads_per_block": 1024,
+    "shared_bytes_per_block": 49152,
+    "registers_per_block": 65536,
+    "source": "cudaGetDeviceProperties",
+    "device": 0,
+    "name": "NVIDIA GeForce RTX 4070 Ti",
+    "compute_capability": "8.9",
+    "cupy": "13.6.0",
+    "driver_api_version": 13020,
+    "runtime_version": 12090,
+    "pci_bus": "0000:01:00.0"
+  },
+  "measured": {
+    "status": "measured",
+    "method": "CUDA events around steady-state graph replays; one stream",
+    "empty_graph_node": {
+      "samples_us": [
+        0.6880000000819564,
+        0.7440000190399587,
+        0.7097499910742044,
+        0.7110000005923212,
+        0.623999978415668,
+        0.6215000175870955,
+        0.7120000082068145,
+        0.623999978415668,
+        0.7040000054985285,
+        0.7120000082068145,
+        0.623999978415668,
+        0.7317499839700758,
+        0.5520000122487545,
+        0.7112500024959445,
+        0.7174999918788671,
+        0.7914999732747674,
+        0.6217500194907188
+      ],
+      "median_us": 0.7097499910742044,
+      "nodes_per_replay": 128
+    },
+    "copy": [
+      {
+        "samples_us": [
+          4.100000020116568,
+          1.8720000516623259,
+          1.9199999514967203,
+          1.7920000245794654,
+          1.7920000245794654,
+          1.8759999657049775,
+          1.9160000374540687,
+          1.9160000374540687,
+          1.7920000245794654,
+          1.9120000069960952,
+          1.9039999460801482,
+          1.7920000245794654,
+          1.7920000245794654,
+          1.7920000245794654,
+          1.8759999657049775,
+          1.9199999514967203,
+          1.7920000245794654
+        ],
+        "median_us": 1.8759999657049775,
+        "nodes_per_replay": 8,
+        "array_bytes": 1048576,
+        "working_set_bytes": 2097152,
+        "effective_GB_s": 1117.8848818432234
+      },
+      {
+        "samples_us": [
+          567.1679973602295,
+          568.3199763298035,
+          567.5519704818726,
+          569.8559880256653,
+          503.55201959609985,
+          529.2800068855286,
+          568.9120292663574,
+          571.3919997215271,
+          569.0799951553345,
+          570.0920224189758,
+          564.3159747123718,
+          569.0360069274902,
+          569.4720149040222,
+          582.0159912109375,
+          565.0799870491028,
+          499.83999133110046,
+          524.5440006256104
+        ],
+        "median_us": 568.3199763298035,
+        "nodes_per_replay": 8,
+        "array_bytes": 100663296,
+        "working_set_bytes": 201326592,
+        "effective_GB_s": 354.24866340289884
+      }
+    ],
+    "bandwidth_definition": "effective GB/s = logical read plus write bytes / elapsed time; cache may serve transfers"
+  },
+  "counters": {
+    "nvidia": {
+      "status": "tool_not_found",
+      "tool": "ncu",
+      "values": {}
+    },
+    "amd": {
+      "tool": "rocprofv3",
+      "status": "tool_not_found",
+      "values": {}
+    },
+    "ascend": {
+      "tool": "msprof",
+      "status": "tool_not_found",
+      "values": {}
+    }
+  },
+  "telemetry_after_run": {
+    "source": "nvidia-smi",
+    "return_code": 0,
+    "fields": [
+      "name",
+      "driver_version",
+      "power.draw",
+      "temperature.gpu",
+      "utilization.gpu",
+      "clocks.current.sm"
+    ],
+    "units": [
+      "",
+      "",
+      "W",
+      "C",
+      "%",
+      "MHz"
+    ],
+    "values": [
+      "NVIDIA GeForce RTX 4070 Ti",
+      "596.21",
+      "44.70",
+      "54",
+      "17",
+      "2730"
+    ],
+    "detail": ""
+  }
+}

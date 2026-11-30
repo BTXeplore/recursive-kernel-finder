@@ -1,0 +1,6 @@
+name = "recursive-fuser"
+version = "0.1.0"
+defaultTargets = ["RecursiveFuser"]
+
+[[lean_lib]]
+name = "RecursiveFuser"

@@ -1,0 +1,35 @@
+{
+  "api_base": "http://127.0.0.1:30000/v1",
+  "sglang": "0.5.23",
+  "model": "qwen2.5-1.5b-local",
+  "context_length": 4096,
+  "requests_sent_concurrently": 2,
+  "results": [
+    {
+      "prompt": "7 乘以 8 等于多少？请只输出数字。",
+      "answer": "56",
+      "usage": {
+        "prompt_tokens": 46,
+        "total_tokens": 49,
+        "completion_tokens": 3,
+        "prompt_tokens_details": null,
+        "reasoning_tokens": 0,
+        "completion_tokens_details": null
+      }
+    },
+    {
+      "prompt": "中国的首都是哪里？请只写城市名称。",
+      "answer": "北京",
+      "usage": {
+        "prompt_tokens": 40,
+        "total_tokens": 42,
+        "completion_tokens": 2,
+        "prompt_tokens_details": null,
+        "reasoning_tokens": 0,
+        "completion_tokens_details": null
+      }
+    }
+  ],
+  "total_vram_reported_used_MiB": 2373,
+  "vram_reported_free_MiB": 9624
+}

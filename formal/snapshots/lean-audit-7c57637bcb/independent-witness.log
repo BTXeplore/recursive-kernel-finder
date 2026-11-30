@@ -1,0 +1,10 @@
+(4,
+ true,
+ [RecursiveFuser.Cmd.launch 0 [] [] [],
+  RecursiveFuser.Cmd.tick1,
+  RecursiveFuser.Cmd.launch 1 [] [] [],
+  RecursiveFuser.Cmd.tick1,
+  RecursiveFuser.Cmd.launch 2 [] [] [],
+  RecursiveFuser.Cmd.tick1,
+  RecursiveFuser.Cmd.launch 3 [] [] [],
+  RecursiveFuser.Cmd.tick1])

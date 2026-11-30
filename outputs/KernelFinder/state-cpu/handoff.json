@@ -1,0 +1,416 @@
+{
+  "schema": 1,
+  "targets": {
+    "Gemma-12B-CPU": {
+      "config": "C:\\Users\\Administrator\\Documents\\Codex\\2026-11-26\\c\\outputs\\SGLang\\gemma-4-12b\\config.json",
+      "config_sha256": "aa3ba82096a857e8b9a157df21a50df15a67e889a84b7580a4eb4f2b86c28d78",
+      "model_type": "gemma4_unified_text",
+      "hidden_size": 3840,
+      "intermediate_size": 15360,
+      "activation": "gelu_pytorch_tanh",
+      "epsilon": 1e-06,
+      "dtype": "float32",
+      "environment": {
+        "backend": "cpu-c99",
+        "cpu": "13th Gen Intel(R) Core(TM) i5-13600KF",
+        "arch": "AMD64",
+        "os": "Windows",
+        "compiler": "clang version 19.1.7 (https://github.com/ziglang/zig-bootstrap de1b01a8c1dddf75a560123ac1c2ab182b4830da)",
+        "compiler_sha256": "1ddf230367e07738c4a769eae66c1db7469e37bd520e81c86356453d0db2b9fd",
+        "flags": [
+          "-O3",
+          "-std=c99",
+          "-ffp-contract=off",
+          "-fPIC",
+          "-shared"
+        ],
+        "numpy": "2.5.3",
+        "source_sha256": "e510434e3d72ff3903a23280b936e2f207345fd88e0208b4e8c60d80d3f671c3",
+        "adapter_sha256": "060985eefb0e4069f0648228ae38eaf493161fe90328fce71f45a9d99da9e8b3",
+        "threads": 1
+      },
+      "backend": "cpu"
+    }
+  },
+  "jobs": [
+    {
+      "id": 1,
+      "target": "Gemma-12B-CPU",
+      "region": "norm_add_norm",
+      "rows": 1,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "initial",
+      "error": null
+    },
+    {
+      "id": 2,
+      "target": "Gemma-12B-CPU",
+      "region": "norm_add_norm",
+      "rows": 128,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "initial",
+      "error": null
+    },
+    {
+      "id": 3,
+      "target": "Gemma-12B-CPU",
+      "region": "norm_add_norm",
+      "rows": 798,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "initial",
+      "error": null
+    },
+    {
+      "id": 4,
+      "target": "Gemma-12B-CPU",
+      "region": "norm_add_norm",
+      "rows": 870,
+      "stage": "screen",
+      "status": "done",
+      "attempts": 1,
+      "origin": "initial",
+      "error": null
+    },
+    {
+      "id": 5,
+      "target": "Gemma-12B-CPU",
+      "region": "norm_add_norm",
+      "rows": 1,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "inconclusive",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 9.147058823529411,
+        "reference_us": 8.994117647058824,
+        "saved_us": -0.01764705882352935,
+        "gain_pct": -0.19607843137254832,
+        "p20_pct": -5.0879396984924625,
+        "p80_pct": 2.1582733812949564
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|B|C",
+          "candidate_us": 9.147058823529411,
+          "reference_us": 9.770588235294118,
+          "saved_us": 0.5705882352941174,
+          "gain_pct": 6.190172303765154,
+          "p20_pct": 2.380952380952391,
+          "p80_pct": 10.348977135980745,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 9.147058823529411,
+          "reference_us": 8.994117647058824,
+          "saved_us": -0.01764705882352935,
+          "gain_pct": -0.19607843137254832,
+          "p20_pct": -5.0879396984924625,
+          "p80_pct": 2.1582733812949564,
+          "action": "uncertain"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "target": "Gemma-12B-CPU",
+      "region": "norm_add_norm",
+      "rows": 128,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "inconclusive",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 1218.8,
+        "reference_us": 1214.5,
+        "saved_us": -1.7000000000000455,
+        "gain_pct": -0.13178294573643765,
+        "p20_pct": -5.415312838457052,
+        "p80_pct": 3.2515141855275704
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 1218.8,
+          "reference_us": 1374.0,
+          "saved_us": 143.4000000000001,
+          "gain_pct": 10.443286458705131,
+          "p20_pct": 5.382244606479735,
+          "p80_pct": 13.879184861717615,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 1218.8,
+          "reference_us": 1214.5,
+          "saved_us": -1.7000000000000455,
+          "gain_pct": -0.13178294573643765,
+          "p20_pct": -5.415312838457052,
+          "p80_pct": 3.2515141855275704,
+          "action": "uncertain"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "target": "Gemma-12B-CPU",
+      "region": "norm_add_norm",
+      "rows": 798,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "inconclusive",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 8797.5,
+        "reference_us": 8891.3,
+        "saved_us": 119.29999999999927,
+        "gain_pct": 0.975543966912438,
+        "p20_pct": -1.700763848085046,
+        "p80_pct": 2.7287062641405866
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|BC",
+          "candidate_us": 8797.5,
+          "reference_us": 12243.2,
+          "saved_us": 3401.5,
+          "gain_pct": 28.15088843094901,
+          "p20_pct": 24.719865250638556,
+          "p80_pct": 29.915958086050367,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 8797.5,
+          "reference_us": 8891.3,
+          "saved_us": 119.29999999999927,
+          "gain_pct": 0.975543966912438,
+          "p20_pct": -1.700763848085046,
+          "p80_pct": 2.7287062641405866,
+          "action": "uncertain"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "target": "Gemma-12B-CPU",
+      "region": "norm_add_norm",
+      "rows": 870,
+      "stage": "confirm",
+      "status": "done",
+      "attempts": 1,
+      "origin": "independent holdout",
+      "error": null,
+      "selected": "ABC",
+      "decision": "inconclusive",
+      "versus_reference": {
+        "candidate": "ABC",
+        "reference": "AB|C",
+        "candidate_us": 9627.9,
+        "reference_us": 9750.4,
+        "saved_us": 161.60000000000036,
+        "gain_pct": 1.5577667855362551,
+        "p20_pct": 0.3791549058431984,
+        "p80_pct": 3.0429520840170547
+      },
+      "edges": {
+        "AB": {
+          "candidate": "ABC",
+          "reference": "A|B|C",
+          "candidate_us": 9627.9,
+          "reference_us": 13565.4,
+          "saved_us": 3975.6000000000004,
+          "gain_pct": 29.296573048183458,
+          "p20_pct": 27.39140271493213,
+          "p80_pct": 30.450948488234566,
+          "action": "join"
+        },
+        "BC": {
+          "candidate": "ABC",
+          "reference": "AB|C",
+          "candidate_us": 9627.9,
+          "reference_us": 9750.4,
+          "saved_us": 161.60000000000036,
+          "gain_pct": 1.5577667855362551,
+          "p20_pct": 0.3791549058431984,
+          "p80_pct": 3.0429520840170547,
+          "action": "uncertain"
+        }
+      }
+    }
+  ],
+  "next_experiments": [
+    {
+      "id": 1,
+      "target": "Gemma-12B-CPU",
+      "region": "norm_add_norm",
+      "rows": 1024,
+      "stage": "screen",
+      "origin": "extend neighborhood of 870 rows"
+    },
+    {
+      "id": 2,
+      "target": "Gemma-12B-CPU",
+      "region": "norm_add_norm",
+      "rows": 512,
+      "stage": "screen",
+      "origin": "extend neighborhood of 798 rows"
+    },
+    {
+      "id": 3,
+      "target": "Gemma-12B-CPU",
+      "region": "norm_add_norm",
+      "rows": 2,
+      "stage": "screen",
+      "origin": "extend neighborhood of 1 rows"
+    },
+    {
+      "id": 4,
+      "target": "Gemma-12B-CPU",
+      "region": "norm_add_norm",
+      "rows": 4,
+      "stage": "screen",
+      "origin": "extend neighborhood of 1 rows"
+    },
+    {
+      "id": 5,
+      "target": "Gemma-12B-CPU",
+      "region": "norm_add_norm",
+      "rows": 8,
+      "stage": "screen",
+      "origin": "extend neighborhood of 1 rows"
+    },
+    {
+      "id": 6,
+      "target": "Gemma-12B-CPU",
+      "region": "norm_add_norm",
+      "rows": 64,
+      "stage": "screen",
+      "origin": "extend neighborhood of 128 rows"
+    },
+    {
+      "id": 7,
+      "target": "Gemma-12B-CPU",
+      "region": "norm_add_norm",
+      "rows": 256,
+      "stage": "screen",
+      "origin": "extend neighborhood of 128 rows"
+    },
+    {
+      "id": 8,
+      "target": "Gemma-12B-CPU",
+      "region": "norm_add_norm",
+      "rows": 32,
+      "stage": "screen",
+      "origin": "extend neighborhood of 128 rows"
+    }
+  ],
+  "cache_audits": [],
+  "cache_map": [],
+  "boundary_budget": 7,
+  "boundary_brackets": [],
+  "adapter_versions": [
+    {
+      "target": "Gemma-12B-CPU",
+      "region": "norm_add_norm",
+      "sha256": "060985eefb0e4069f0648228ae38eaf493161fe90328fce71f45a9d99da9e8b3"
+    }
+  ],
+  "recent_events": [
+    {
+      "stamp": "2026-11-27 11:54:23",
+      "message": "#8 norm_add_norm/870 inconclusive"
+    },
+    {
+      "stamp": "2026-11-27 11:54:20",
+      "message": "rules selected #8 Gemma-12B-CPU/norm_add_norm/870/confirm"
+    },
+    {
+      "stamp": "2026-11-27 11:54:20",
+      "message": "#4 norm_add_norm/870 screened"
+    },
+    {
+      "stamp": "2026-11-27 11:54:16",
+      "message": "rules selected #4 Gemma-12B-CPU/norm_add_norm/870/screen"
+    },
+    {
+      "stamp": "2026-11-27 11:54:16",
+      "message": "#7 norm_add_norm/798 inconclusive"
+    },
+    {
+      "stamp": "2026-11-27 11:54:14",
+      "message": "rules selected #7 Gemma-12B-CPU/norm_add_norm/798/confirm"
+    },
+    {
+      "stamp": "2026-11-27 11:54:14",
+      "message": "#3 norm_add_norm/798 screened"
+    },
+    {
+      "stamp": "2026-11-27 11:54:09",
+      "message": "rules selected #3 Gemma-12B-CPU/norm_add_norm/798/screen"
+    },
+    {
+      "stamp": "2026-11-27 11:54:09",
+      "message": "#6 norm_add_norm/128 inconclusive"
+    },
+    {
+      "stamp": "2026-11-27 11:54:09",
+      "message": "rules selected #6 Gemma-12B-CPU/norm_add_norm/128/confirm"
+    },
+    {
+      "stamp": "2026-11-27 11:54:09",
+      "message": "#2 norm_add_norm/128 screened"
+    },
+    {
+      "stamp": "2026-11-27 11:54:09",
+      "message": "rules selected #2 Gemma-12B-CPU/norm_add_norm/128/screen"
+    },
+    {
+      "stamp": "2026-11-27 11:54:09",
+      "message": "#5 norm_add_norm/1 inconclusive"
+    },
+    {
+      "stamp": "2026-11-27 11:54:08",
+      "message": "rules selected #5 Gemma-12B-CPU/norm_add_norm/1/confirm"
+    },
+    {
+      "stamp": "2026-11-27 11:54:08",
+      "message": "#1 norm_add_norm/1 screened"
+    },
+    {
+      "stamp": "2026-11-27 11:53:51",
+      "message": "rules selected #1 Gemma-12B-CPU/norm_add_norm/1/screen"
+    }
+  ],
+  "resume": "python finder.py run",
+  "evidence": "python finder.py show JOB_ID",
+  "extend": "python finder.py run --explore 1",
+  "scope": "local operator measurements and independent whole-engine A/B"
+}

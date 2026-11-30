@@ -1,0 +1,187 @@
+第一期修订版复核与桥 1 规格见证　2026-11-25
+
+原项目 C:\Users\Administrator\.gemini\antigravity\scratch\recursive-fuser-lean
+七个文件复制到新目录后逐项比对 SHA-256，未复制 .lake 缓存。构建后再与原始七个文件比较，哈希相同。
+582A63F8F9C5128067B688778C1051CF1464C3CA9D57B9325025C051C29B774A  lean-toolchain
+462EC44D1D0E698D06F1D700BCC3602D341F2997BC811E7DE0307112B9753A33  lakefile.toml
+446CEEB9601D98CBA63022D978AF422BB8514F43B4655404B21AF8BC1010274C  lake-manifest.json
+908BEB836DDA2CC429E11FD2407CE991A9252AE5677E22623E4CB62570679C52  RecursiveFuser.lean
+FB1189A1B88EABA7A8738122F8612628F84539DB1604F354DD4D6182A52D8ED4  RecursiveFuser/ExecModel.lean
+CDA4F97BDDC9578679EE2EE4275A9B4F5CC0EF553584DB3BB789C756FA18C2A7  RecursiveFuser/CutSummary.lean
+EDC50ADB14F0AFB9C3B572159C1BFDF50B000286B8476D433B8D04F9DF3B32AC  RecursiveFuser/SoundPruning.lean
+
+工具链
+Lean 4.36.0，x86_64-w64-windows-gnu，提交 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9
+Lake 5.0.0-src+611c117
+
+从零构建
+$ lake build
+✔ [2/10] Built RecursiveFuser.ExecModel (1.2s)
+✔ [4/10] Built RecursiveFuser.CutSummary (5.3s)
+✔ [6/10] Built RecursiveFuser.SoundPruning (1.7s)
+✔ [8/10] Built RecursiveFuser (477ms)
+Build completed successfully (10 jobs).
+退出码 0
+
+模块重放
+$ lake env leanchecker --verbose RecursiveFuser.ExecModel RecursiveFuser.CutSummary RecursiveFuser.SoundPruning
+replaying RecursiveFuser.SoundPruning
+replaying RecursiveFuser.CutSummary
+replaying RecursiveFuser.ExecModel
+退出码 0
+
+四动作求解器与回放
+初解为 fourActSuboptTrace，成本为 6。调用 searchVariant 并以 checkLegalPlan 检查返回的变体与轨迹。
+(4,
+ true,
+ [RecursiveFuser.Cmd.launch 0 [] [] [],
+  RecursiveFuser.Cmd.tick1,
+  RecursiveFuser.Cmd.launch 1 [] [] [],
+  RecursiveFuser.Cmd.tick1,
+  RecursiveFuser.Cmd.launch 2 [] [] [],
+  RecursiveFuser.Cmd.tick1,
+  RecursiveFuser.Cmd.launch 3 [] [] [],
+  RecursiveFuser.Cmd.tick1])
+退出码 0
+
+公开 theorem 声明的传递公理
+ExecModel 31 条，CutSummary 33 条，SoundPruning 34 条。98 个不同的公开名称。
+5 条无公理依赖，18 条依赖 propext，25 条依赖 propext 与 Quot.sound，50 条还依赖 Classical.choice。
+复现所用 PowerShell 命令
+$queries = @('import RecursiveFuser') + @(rg -g '*.lean' --no-filename --only-matching --replace '#print axioms RecursiveFuser.$1' '^theorem ([A-Za-z0-9_.]+)' RecursiveFuser)
+$queries | lake env lean --stdin
+
+'RecursiveFuser.remWorkSubset_init' does not depend on any axioms
+'RecursiveFuser.remWorkSubset_goal' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.actRem_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.remWorkSubset_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.active_subset_le_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.remWorkSubset_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.work_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.remWorkLB_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.isChain_valid' depends on axioms: [propext]
+'RecursiveFuser.active_chain_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.remChain_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.chain_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.remHeadBodyTail_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.head_body_tail_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.counterexample_empty_body_hbt' depends on axioms: [propext]
+'RecursiveFuser.validVariant_fourActVar' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.four_action_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.mem_cartesian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.enumBindings_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.enumRegion_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.enumRegions_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.enumNextCmds_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.step_measure_decreases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.searchVariant_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.searchVariant_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.searchAllVariants_origin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.searchAllVariants_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.searchAllVariants_optimal_in_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.searchVariant_fourAct_finds_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.counterexample_coord_descent_2x2' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.pipeline_dma_work' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.local_mat_work' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.slow_dma_no_reversal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.fast_dma_crossover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.step_with_clock' depends on axioms: [propext]
+'RecursiveFuser.step_congruence' depends on axioms: [propext]
+'RecursiveFuser.isGoal_congruence' depends on axioms: [propext]
+'RecursiveFuser.exec_congruence' depends on axioms: [propext]
+'RecursiveFuser.suffix_congruence' depends on axioms: [propext]
+'RecursiveFuser.prefix_pruning_sound' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.counterexample_fifo_dominance' does not depend on any axioms
+'RecursiveFuser.counterexample_comm_nonmonotone_guard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.counterexample_coresidency_deadlock' does not depend on any axioms
+'RecursiveFuser.h0_sim_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.h0_earlier_completion_dominance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.validVariant_of_nil_init' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.empty_region_disjoint_ok' does not depend on any axioms
+'RecursiveFuser.validVariant_rejects_misplaced' depends on axioms: [propext]
+'RecursiveFuser.validVariant_rejects_duplicate_cid' depends on axioms: [propext]
+'RecursiveFuser.counterexample_ctrl_pred' depends on axioms: [propext]
+'RecursiveFuser.counterexample_fragmentation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.validVariant_fragReachVar' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.reachable_fragmentation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.counterexample_graph_cut_makespan' does not depend on any axioms
+'RecursiveFuser.counterexample_graph_cut_backfill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.counterexample_time_frontier_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.deltaTime_ticks' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.deltaTime_localTrace' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.localTrace_legal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.validVariant_localVariant' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.validVariant_pipelinedVariant' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.deltaTime_pipelinedTickCmds' depends on axioms: [propext]
+'RecursiveFuser.deltaTime_pipelinedTrace' depends on axioms: [propext]
+'RecursiveFuser.pipelinedTrace_legal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.boundary_reversal_exec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.persistent_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.persistent_threshold_exec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.Region.disjointBool_iff_halfOpen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.Region.disjointBool_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.nodup_of_nodupBool' depends on axioms: [propext]
+'RecursiveFuser.validVariant_of_check' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.legalPlan_of_check' depends on axioms: [propext]
+'RecursiveFuser.exec_append' depends on axioms: [propext]
+'RecursiveFuser.deltaTime_append' depends on axioms: [propext]
+'RecursiveFuser.step_clock' depends on axioms: [propext]
+'RecursiveFuser.exec_clock' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.foldl_add_init' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.spaceUsed_append' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.spaceUsed_cons' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.spaceUsed_perm' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.spaceUsed_sublist' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.pairwiseDisjointBool_iff_pairwise' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.pairwiseDisjointBool_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.pairwiseDisjointBool_sublist' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.pairwiseDisjointBool_append' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.memAllocValid_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.memAllocValid_sublist' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.memAllocValid_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.makeProdCopies_map_reg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.makeProdCopies_cid' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.makeProdCopies_nodup_cid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.flatMap_makeProdCopies_nodup_cid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.nodup_map_filter_copy' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.wf_initState' depends on axioms: [propext]
+'RecursiveFuser.nodup_map_act_unique' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.nodup_map_filter_act' depends on axioms: [propext, Quot.sound]
+'RecursiveFuser.step_wf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RecursiveFuser.exec_wf' depends on axioms: [propext, Classical.choice, Quot.sound]
+退出码 0
+
+独立规格反例
+文件 BridgeSpecWitnesses.lean
+SHA-256  30D060C80957713A8A400616A886E5C399D9CE99FDB595015016DDFCF8CEE658
+在含已构建 RecursiveFuser 的目录运行
+$ lake env lean -DwarningAsError=true 'C:\Users\Administrator\Documents\Codex\2026-11-23\astra-neon-nvidia-hyperkernel-sass-mma\outputs\BridgeSpecWitnesses.lean'
+退出码 0，标准输出为空。
+'BridgeSpecWitnesses.admission_and_raw_replay' depends on axioms: [propext]
+'BridgeSpecWitnesses.one_producer_two_paged_interfaces' depends on axioms: [propext, Quot.sound]
+'BridgeSpecWitnesses.eager_free_has_two_distinct_microstates' depends on axioms: [propext, Quot.sound]
+'BridgeSpecWitnesses.optional_terminal_needs_a_policy' depends on axioms: [propext, Quot.sound]
+'BridgeSpecWitnesses.original_pipeline_keeps_intermediates' depends on axioms: [propext, Classical.choice, Quot.sound]
+退出码 0
+
+四级流水算术复核
+每个工序正时长，机器间缓冲不受限，目标为 makespan。作业 A 的工时为 (4,1,1,4)，B 为 (1,4,4,1)。
+固定每台机器的顺序后，逐机器、按该机器的作业顺序，用开始时间 max(同作业前级完成时间, 同机器前序完成时间) 提前排满。得到各组次序的最早完工时间如下。
+AB/AB/AB/AB     14
+BA/AB/AB/AB     15
+AB/BA/AB/AB     16
+BA/BA/AB/AB     12
+AB/AB/BA/AB     19
+BA/AB/BA/AB     20
+AB/BA/BA/AB     19
+BA/BA/BA/AB     15
+AB/AB/AB/BA     18
+BA/AB/AB/BA     19
+AB/BA/AB/BA     20
+BA/BA/AB/BA     16
+AB/AB/BA/BA     18
+BA/AB/BA/BA     19
+AB/BA/BA/BA     18
+BA/BA/BA/BA     14
+最短排程中 A 的区间依次为 [1,5)、[5,6)、[6,7)、[7,11)。B 的区间依次为 [0,1)、[1,5)、[7,11)、[11,12)。
+四台机器属于独立的经典流水模型。该枚举是有限算术验算。以上五条独立 Lean 定理使用的是包含三个 Engine 构造子的第一期模型。
