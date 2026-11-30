@@ -1,0 +1,649 @@
+{
+  "analysis": {
+    "axis_sizes": {
+      "row": 724,
+      "feature": 128
+    },
+    "input_axes": {
+      "x": [
+        "row",
+        "feature"
+      ],
+      "skip": [
+        "row",
+        "feature"
+      ],
+      "w1": [
+        "feature"
+      ],
+      "w2": [
+        "feature"
+      ]
+    },
+    "output_reads": {
+      "r": {
+        "x": [
+          [
+            "row"
+          ]
+        ],
+        "w1": [
+          [
+            "feature"
+          ]
+        ],
+        "skip": [
+          [
+            "row",
+            "feature"
+          ]
+        ]
+      },
+      "y": {
+        "x": [
+          [
+            "row"
+          ]
+        ],
+        "w1": [
+          []
+        ],
+        "skip": [
+          [
+            "row"
+          ]
+        ],
+        "w2": [
+          [
+            "feature"
+          ]
+        ]
+      }
+    },
+    "steps": [
+      {
+        "name": "s",
+        "axes": [
+          "row"
+        ],
+        "uses": [
+          "x"
+        ]
+      },
+      {
+        "name": "u",
+        "axes": [
+          "row",
+          "feature"
+        ],
+        "uses": [
+          "x",
+          "s",
+          "w1"
+        ]
+      },
+      {
+        "name": "r",
+        "axes": [
+          "row",
+          "feature"
+        ],
+        "uses": [
+          "u",
+          "skip"
+        ]
+      },
+      {
+        "name": "t",
+        "axes": [
+          "row"
+        ],
+        "uses": [
+          "r"
+        ]
+      },
+      {
+        "name": "y",
+        "axes": [
+          "row",
+          "feature"
+        ],
+        "uses": [
+          "r",
+          "t",
+          "w2"
+        ]
+      }
+    ],
+    "reductions": [
+      {
+        "in": "s",
+        "op": "mean",
+        "axis": "feature",
+        "group_axes": [
+          "row"
+        ],
+        "depth": 1
+      },
+      {
+        "in": "t",
+        "op": "mean",
+        "axis": "feature",
+        "group_axes": [
+          "row"
+        ],
+        "depth": 2
+      }
+    ],
+    "reduction_depth": {
+      "r": 1,
+      "y": 2
+    },
+    "cuts": [
+      {
+        "after": "s",
+        "suffix_needs": [
+          "s"
+        ],
+        "crossing_elements": 724,
+        "outputs_already_produced": [],
+        "inputs_read_on_both_sides": [
+          "x"
+        ],
+        "shared_input_elements": 92672,
+        "extra_logical_access_elements_vs_fused": 94120
+      },
+      {
+        "after": "u",
+        "suffix_needs": [
+          "u"
+        ],
+        "crossing_elements": 92672,
+        "outputs_already_produced": [],
+        "inputs_read_on_both_sides": [],
+        "shared_input_elements": 0,
+        "extra_logical_access_elements_vs_fused": 185344
+      },
+      {
+        "after": "r",
+        "suffix_needs": [
+          "r"
+        ],
+        "crossing_elements": 92672,
+        "outputs_already_produced": [
+          "r"
+        ],
+        "inputs_read_on_both_sides": [],
+        "shared_input_elements": 0,
+        "extra_logical_access_elements_vs_fused": 92672
+      },
+      {
+        "after": "t",
+        "suffix_needs": [
+          "r",
+          "t"
+        ],
+        "crossing_elements": 93396,
+        "outputs_already_produced": [
+          "r"
+        ],
+        "inputs_read_on_both_sides": [],
+        "shared_input_elements": 0,
+        "extra_logical_access_elements_vs_fused": 94120
+      }
+    ],
+    "minimum_cuts_after": {
+      "crossing_elements": [
+        "s"
+      ],
+      "extra_logical_access_elements_vs_fused": [
+        "r"
+      ]
+    }
+  },
+  "stages": [
+    {
+      "name": "stage_0_1",
+      "equations": [
+        "s"
+      ],
+      "reads": [
+        "x"
+      ],
+      "writes": [
+        "s"
+      ]
+    },
+    {
+      "name": "stage_0_2",
+      "equations": [
+        "s",
+        "u"
+      ],
+      "reads": [
+        "x",
+        "w1"
+      ],
+      "writes": [
+        "u"
+      ]
+    },
+    {
+      "name": "stage_0_3",
+      "equations": [
+        "s",
+        "u",
+        "r"
+      ],
+      "reads": [
+        "x",
+        "w1",
+        "skip"
+      ],
+      "writes": [
+        "r"
+      ]
+    },
+    {
+      "name": "stage_0_4",
+      "equations": [
+        "s",
+        "u",
+        "r",
+        "t"
+      ],
+      "reads": [
+        "x",
+        "w1",
+        "skip"
+      ],
+      "writes": [
+        "r",
+        "t"
+      ]
+    },
+    {
+      "name": "stage_0_5",
+      "equations": [
+        "s",
+        "u",
+        "r",
+        "t",
+        "y"
+      ],
+      "reads": [
+        "x",
+        "w1",
+        "skip",
+        "w2"
+      ],
+      "writes": [
+        "r",
+        "y"
+      ]
+    },
+    {
+      "name": "stage_1_2",
+      "equations": [
+        "u"
+      ],
+      "reads": [
+        "x",
+        "s",
+        "w1"
+      ],
+      "writes": [
+        "u"
+      ]
+    },
+    {
+      "name": "stage_1_3",
+      "equations": [
+        "u",
+        "r"
+      ],
+      "reads": [
+        "x",
+        "s",
+        "w1",
+        "skip"
+      ],
+      "writes": [
+        "r"
+      ]
+    },
+    {
+      "name": "stage_1_4",
+      "equations": [
+        "u",
+        "r",
+        "t"
+      ],
+      "reads": [
+        "x",
+        "s",
+        "w1",
+        "skip"
+      ],
+      "writes": [
+        "r",
+        "t"
+      ]
+    },
+    {
+      "name": "stage_1_5",
+      "equations": [
+        "u",
+        "r",
+        "t",
+        "y"
+      ],
+      "reads": [
+        "x",
+        "s",
+        "w1",
+        "skip",
+        "w2"
+      ],
+      "writes": [
+        "r",
+        "y"
+      ]
+    },
+    {
+      "name": "stage_2_3",
+      "equations": [
+        "r"
+      ],
+      "reads": [
+        "u",
+        "skip"
+      ],
+      "writes": [
+        "r"
+      ]
+    },
+    {
+      "name": "stage_2_4",
+      "equations": [
+        "r",
+        "t"
+      ],
+      "reads": [
+        "u",
+        "skip"
+      ],
+      "writes": [
+        "r",
+        "t"
+      ]
+    },
+    {
+      "name": "stage_2_5",
+      "equations": [
+        "r",
+        "t",
+        "y"
+      ],
+      "reads": [
+        "u",
+        "skip",
+        "w2"
+      ],
+      "writes": [
+        "r",
+        "y"
+      ]
+    },
+    {
+      "name": "stage_3_4",
+      "equations": [
+        "t"
+      ],
+      "reads": [
+        "r"
+      ],
+      "writes": [
+        "t"
+      ]
+    },
+    {
+      "name": "stage_3_5",
+      "equations": [
+        "t",
+        "y"
+      ],
+      "reads": [
+        "r",
+        "w2"
+      ],
+      "writes": [
+        "y"
+      ]
+    },
+    {
+      "name": "stage_4_5",
+      "equations": [
+        "y"
+      ],
+      "reads": [
+        "r",
+        "t",
+        "w2"
+      ],
+      "writes": [
+        "y"
+      ]
+    }
+  ],
+  "plans": {
+    "stage_0_5": [
+      [
+        "s",
+        "u",
+        "r",
+        "t",
+        "y"
+      ]
+    ],
+    "stage_0_1/stage_1_5": [
+      [
+        "s"
+      ],
+      [
+        "u",
+        "r",
+        "t",
+        "y"
+      ]
+    ],
+    "stage_0_1/stage_1_2/stage_2_5": [
+      [
+        "s"
+      ],
+      [
+        "u"
+      ],
+      [
+        "r",
+        "t",
+        "y"
+      ]
+    ],
+    "stage_0_1/stage_1_2/stage_2_3/stage_3_5": [
+      [
+        "s"
+      ],
+      [
+        "u"
+      ],
+      [
+        "r"
+      ],
+      [
+        "t",
+        "y"
+      ]
+    ],
+    "stage_0_1/stage_1_2/stage_2_3/stage_3_4/stage_4_5": [
+      [
+        "s"
+      ],
+      [
+        "u"
+      ],
+      [
+        "r"
+      ],
+      [
+        "t"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "stage_0_1/stage_1_2/stage_2_4/stage_4_5": [
+      [
+        "s"
+      ],
+      [
+        "u"
+      ],
+      [
+        "r",
+        "t"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "stage_0_1/stage_1_3/stage_3_5": [
+      [
+        "s"
+      ],
+      [
+        "u",
+        "r"
+      ],
+      [
+        "t",
+        "y"
+      ]
+    ],
+    "stage_0_1/stage_1_3/stage_3_4/stage_4_5": [
+      [
+        "s"
+      ],
+      [
+        "u",
+        "r"
+      ],
+      [
+        "t"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "stage_0_1/stage_1_4/stage_4_5": [
+      [
+        "s"
+      ],
+      [
+        "u",
+        "r",
+        "t"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "stage_0_2/stage_2_5": [
+      [
+        "s",
+        "u"
+      ],
+      [
+        "r",
+        "t",
+        "y"
+      ]
+    ],
+    "stage_0_2/stage_2_3/stage_3_5": [
+      [
+        "s",
+        "u"
+      ],
+      [
+        "r"
+      ],
+      [
+        "t",
+        "y"
+      ]
+    ],
+    "stage_0_2/stage_2_3/stage_3_4/stage_4_5": [
+      [
+        "s",
+        "u"
+      ],
+      [
+        "r"
+      ],
+      [
+        "t"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "stage_0_2/stage_2_4/stage_4_5": [
+      [
+        "s",
+        "u"
+      ],
+      [
+        "r",
+        "t"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "stage_0_3/stage_3_5": [
+      [
+        "s",
+        "u",
+        "r"
+      ],
+      [
+        "t",
+        "y"
+      ]
+    ],
+    "stage_0_3/stage_3_4/stage_4_5": [
+      [
+        "s",
+        "u",
+        "r"
+      ],
+      [
+        "t"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "stage_0_4/stage_4_5": [
+      [
+        "s",
+        "u",
+        "r",
+        "t"
+      ],
+      [
+        "y"
+      ]
+    ]
+  }
+}
