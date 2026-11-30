@@ -1,0 +1,135 @@
+.version 8.0
+.target sm_89
+.address_size 64
+
+.visible .entry stage_0_5(.param .u64 arg0, .param .u64 arg1, .param .u64 arg2, .param .u64 arg3, .param .u64 arg4, .param .u64 arg5)
+.reqntid 32, 1, 1
+{
+    .reg .b32 %r<32>;
+    .reg .b64 %rd<18>;
+    .reg .f32 %f<76>;
+    .reg .pred %p0;
+    ld.param.u64 %rd0, [arg0];
+    ld.param.u64 %rd1, [arg1];
+    ld.param.u64 %rd2, [arg2];
+    ld.param.u64 %rd3, [arg3];
+    ld.param.u64 %rd4, [arg4];
+    ld.param.u64 %rd5, [arg5];
+    mov.u32 %r0, %ctaid.x;
+    mov.u32 %r1, %tid.x;
+    setp.eq.u32 %p0, %r1, 0;
+    // s = rsqrt(mean(x * x, 'feature') + 1e-06)
+    shl.b32 %r2, %r1, 2;
+    mad.lo.u32 %r3, %r0, 128, %r2;
+    mul.wide.u32 %rd6, %r3, 4;
+    add.u64 %rd7, %rd0, %rd6;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd7];
+    mul.rn.f32 %f4, %f0, %f0;
+    mul.rn.f32 %f5, %f1, %f1;
+    add.rn.f32 %f6, %f4, %f5;
+    mul.rn.f32 %f7, %f2, %f2;
+    add.rn.f32 %f8, %f6, %f7;
+    mul.rn.f32 %f9, %f3, %f3;
+    add.rn.f32 %f10, %f8, %f9;
+    mov.b32 %r4, %f10;
+    shfl.sync.bfly.b32 %r5, %r4, 16, 31, 0xffffffff;
+    mov.b32 %f11, %r5;
+    add.rn.f32 %f12, %f10, %f11;
+    mov.b32 %r6, %f12;
+    shfl.sync.bfly.b32 %r7, %r6, 8, 31, 0xffffffff;
+    mov.b32 %f13, %r7;
+    add.rn.f32 %f14, %f12, %f13;
+    mov.b32 %r8, %f14;
+    shfl.sync.bfly.b32 %r9, %r8, 4, 31, 0xffffffff;
+    mov.b32 %f15, %r9;
+    add.rn.f32 %f16, %f14, %f15;
+    mov.b32 %r10, %f16;
+    shfl.sync.bfly.b32 %r11, %r10, 2, 31, 0xffffffff;
+    mov.b32 %f17, %r11;
+    add.rn.f32 %f18, %f16, %f17;
+    mov.b32 %r12, %f18;
+    shfl.sync.bfly.b32 %r13, %r12, 1, 31, 0xffffffff;
+    mov.b32 %f19, %r13;
+    add.rn.f32 %f20, %f18, %f19;
+    mul.rn.f32 %f21, %f20, 0f3c000000;
+    add.rn.f32 %f22, %f21, 0f358637bd;
+    rsqrt.approx.f32 %f23, %f22;
+    // u = x * s * w1
+    mul.rn.f32 %f24, %f0, %f23;
+    shl.b32 %r14, %r1, 2;
+    mul.wide.u32 %rd8, %r14, 4;
+    add.u64 %rd9, %rd1, %rd8;
+    ld.global.v4.f32 {%f25, %f26, %f27, %f28}, [%rd9];
+    mul.rn.f32 %f29, %f24, %f25;
+    mul.rn.f32 %f30, %f1, %f23;
+    mul.rn.f32 %f31, %f30, %f26;
+    mul.rn.f32 %f32, %f2, %f23;
+    mul.rn.f32 %f33, %f32, %f27;
+    mul.rn.f32 %f34, %f3, %f23;
+    mul.rn.f32 %f35, %f34, %f28;
+    // r = u + skip
+    shl.b32 %r15, %r1, 2;
+    mad.lo.u32 %r16, %r0, 128, %r15;
+    mul.wide.u32 %rd10, %r16, 4;
+    add.u64 %rd11, %rd2, %rd10;
+    ld.global.v4.f32 {%f36, %f37, %f38, %f39}, [%rd11];
+    add.rn.f32 %f40, %f29, %f36;
+    add.rn.f32 %f41, %f31, %f37;
+    add.rn.f32 %f42, %f33, %f38;
+    add.rn.f32 %f43, %f35, %f39;
+    shl.b32 %r17, %r1, 2;
+    mad.lo.u32 %r18, %r0, 128, %r17;
+    mul.wide.u32 %rd12, %r18, 4;
+    add.u64 %rd13, %rd4, %rd12;
+    st.global.v4.f32 [%rd13], {%f40, %f41, %f42, %f43};
+    // t = rsqrt(mean(r * r, 'feature') + 1e-06)
+    mul.rn.f32 %f44, %f40, %f40;
+    mul.rn.f32 %f45, %f41, %f41;
+    add.rn.f32 %f46, %f44, %f45;
+    mul.rn.f32 %f47, %f42, %f42;
+    add.rn.f32 %f48, %f46, %f47;
+    mul.rn.f32 %f49, %f43, %f43;
+    add.rn.f32 %f50, %f48, %f49;
+    mov.b32 %r19, %f50;
+    shfl.sync.bfly.b32 %r20, %r19, 16, 31, 0xffffffff;
+    mov.b32 %f51, %r20;
+    add.rn.f32 %f52, %f50, %f51;
+    mov.b32 %r21, %f52;
+    shfl.sync.bfly.b32 %r22, %r21, 8, 31, 0xffffffff;
+    mov.b32 %f53, %r22;
+    add.rn.f32 %f54, %f52, %f53;
+    mov.b32 %r23, %f54;
+    shfl.sync.bfly.b32 %r24, %r23, 4, 31, 0xffffffff;
+    mov.b32 %f55, %r24;
+    add.rn.f32 %f56, %f54, %f55;
+    mov.b32 %r25, %f56;
+    shfl.sync.bfly.b32 %r26, %r25, 2, 31, 0xffffffff;
+    mov.b32 %f57, %r26;
+    add.rn.f32 %f58, %f56, %f57;
+    mov.b32 %r27, %f58;
+    shfl.sync.bfly.b32 %r28, %r27, 1, 31, 0xffffffff;
+    mov.b32 %f59, %r28;
+    add.rn.f32 %f60, %f58, %f59;
+    mul.rn.f32 %f61, %f60, 0f3c000000;
+    add.rn.f32 %f62, %f61, 0f358637bd;
+    rsqrt.approx.f32 %f63, %f62;
+    // y = r * t * w2
+    mul.rn.f32 %f64, %f40, %f63;
+    shl.b32 %r29, %r1, 2;
+    mul.wide.u32 %rd14, %r29, 4;
+    add.u64 %rd15, %rd3, %rd14;
+    ld.global.v4.f32 {%f65, %f66, %f67, %f68}, [%rd15];
+    mul.rn.f32 %f69, %f64, %f65;
+    mul.rn.f32 %f70, %f41, %f63;
+    mul.rn.f32 %f71, %f70, %f66;
+    mul.rn.f32 %f72, %f42, %f63;
+    mul.rn.f32 %f73, %f72, %f67;
+    mul.rn.f32 %f74, %f43, %f63;
+    mul.rn.f32 %f75, %f74, %f68;
+    shl.b32 %r30, %r1, 2;
+    mad.lo.u32 %r31, %r0, 128, %r30;
+    mul.wide.u32 %rd16, %r31, 4;
+    add.u64 %rd17, %rd5, %rd16;
+    st.global.v4.f32 [%rd17], {%f69, %f71, %f73, %f75};
+    ret;
+}
