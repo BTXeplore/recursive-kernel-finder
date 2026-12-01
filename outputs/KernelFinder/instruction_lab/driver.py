@@ -34,8 +34,8 @@ SIGNATURES = {
     "cuModuleGetFunction": (Ref(Handle), Handle, C.c_char_p),
     "cuMemAlloc_v2": (Ref(DevicePtr), Size),
     "cuMemFree_v2": (DevicePtr,),
-    "cuMemcpyHtoD_v2": (DevicePtr, Handle, Size),
-    "cuMemcpyDtoH_v2": (Handle, DevicePtr, Size),
+    "cuMemcpyHtoDAsync_v2": (DevicePtr, Handle, Size, Handle),
+    "cuMemcpyDtoHAsync_v2": (Handle, DevicePtr, Size, Handle),
     "cuMemsetD32Async": (DevicePtr, UInt, Size, Handle),
     "cuStreamCreate": (Ref(Handle), UInt),
     "cuStreamDestroy_v2": (Handle,),
@@ -132,13 +132,15 @@ class GPU:
         return self.resource("cuMemAlloc_v2", "cuMemFree_v2", nbytes, result_type=DevicePtr)
 
     def upload(self, pointer, host):
-        self.call("cuMemcpyHtoD_v2", pointer, C.addressof(C.c_char.from_buffer(host)),
-                  len(host) * host.itemsize)
+        self.call("cuMemcpyHtoDAsync_v2", pointer, C.addressof(C.c_char.from_buffer(host)),
+                  len(host) * host.itemsize, self.stream)
+        self.sync()
 
     def download(self, pointer, count, typecode="f"):
         host = array(typecode, [0]) * count
-        self.call("cuMemcpyDtoH_v2", C.addressof(C.c_char.from_buffer(host)), pointer,
-                  len(host) * host.itemsize)
+        self.call("cuMemcpyDtoHAsync_v2", C.addressof(C.c_char.from_buffer(host)), pointer,
+                  len(host) * host.itemsize, self.stream)
+        self.sync()
         return host
 
     def poison(self, pointer, count):
