@@ -1,0 +1,21 @@
+{
+  "axes": {"row": 1, "feature": 3840},
+  "inputs": {
+    "x": ["row", "feature"],
+    "skip": ["row", "feature"],
+    "gate_in": ["row", "feature"],
+    "w1": ["feature"],
+    "w2": ["feature"]
+  },
+  "equations": [
+    ["s1", "rsqrt(mean(x * x, 'feature') + 1e-6)"],
+    ["u1", "x * s1 * w1"],
+    ["r", "u1 + skip"],
+    ["s2", "rsqrt(mean(r * r, 'feature') + 1e-6)"],
+    ["h", "r * s2 * w2"],
+    ["g", "gate_in / (1.0 + exp(-gate_in))"],
+    ["m", "h * g"],
+    ["y", "tanh(m)"]
+  ],
+  "outputs": ["r", "y"]
+}

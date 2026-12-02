@@ -43,9 +43,9 @@ def stage_args(stage, buffers):
     return tuple(buffers[name] for name in (*stage.reads, *stage.writes))
 
 
-def launch_plan(gpu, chain, kernels, rows, buffers):
+def launch_plan(gpu, chain, kernels, rows, buffers, block=WARP):
     for stage in chain:
-        gpu.launch(kernels[stage.name], rows, stage_args(stage, buffers))
+        gpu.launch(kernels[stage.name], rows, stage_args(stage, buffers), block=block)
 
 
 def contrast_plans(plans, after):

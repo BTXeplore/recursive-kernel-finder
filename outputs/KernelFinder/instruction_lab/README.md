@@ -4,6 +4,30 @@
 
 [后续实验](WINDOW-AND-HANDOFF.md)记录了 128 位读写的实测、16 条计划的 Lean 回放和双槽交接模型。
 
+## 升级后的确定性基座（`pipeline.py`）
+
+为支撑真实 LLM 隐藏维度（3840 / 4096 / 5120）与后续昇腾 910C 后端对接，基座新增了一套不依赖大模型的确定性端到端管线：
+
+- **精确 Bellman-DP 递归规划（[`planner.py`](planner.py)）**：利用阶段逻辑访存 `reads(i,j) + writes(i,j)` 在切点处严格可加的数学性质，提供 `pareto_plan_dp` 与 `plan_auto`——小图走全枚举，超出预算或存在片上资源上限时自动切到 `O(N²·K)` 的精确帕累托前沿规划，不再被 `2^(N-1)` 爆炸卡死。
+- **多 Warp CTA + 128 位向量化 + FMA PTX 后端（[`ptx.py`](ptx.py)）**：打破此前单 warp、宽度 ≤ 256 的限制，支持 `block ∈ {32, 64, 128, 256, 512}`、两级无分支 warp-shuffle + 共享内存归约（每次归约最多 1~2 次 `bar.sync 0`）、任意 `width % 4 == 0` 的带尾谓词 128 位 `ld.global.v4.f32`/`st.global.v4.f32`、显式 `fma.rn.f32`（`FFMA`）以及 `exp`/`tanh` 发射。
+- **广义向量布局形式化证明（[`lean/GeneralizedVectorLayout.lean`](lean/GeneralizedVectorLayout.lean)）**：在 Lean 4.36.0 下零公理证明了任意 `block` 与 `width = 4 * vecCols` 的坐标双射、尾谓词防越界与 16 字节对齐（含 3840 与 5120 特化检查）。
+- **细粒度 SASS 审计与昇腾 910C 规划契约（[`evidence.py`](evidence.py)、[`targets.py`](targets.py)）**：从 `nvdisasm` 输出自动提取每阶段寄存器数（`SHI_REGISTERS`）、局部栈帧（`EIATTR_FRAME_SIZE`）、`LDG.128`/`STG.128`/`FFMA`/`SHFL`/`BAR` 与溢出指令数（严格区分静态 SASS 与动态 DRAM/L2 硬件计数器）；同时为 `ascend_910c` 导出分块行数、L2/UB 槽位和 mode 2 核间同步规划（显式标明 `planning_only_no_ascend_npu`，绝不伪造 NPU 计时）。
+
+### 真实 3840 宽度实测（RTX 4060 Laptop，SM89）
+
+| 实验与规划模式 | 形状 | 独立复核胜出方案 | 相对全拆分基线中位收益（两 holdout 种子，胜率均为 100%） | 相对单核全融合对比 | 静态 SASS 关键指标（单核全融合 `vec4+fma@b256`） | Lean 4.36.0 核验 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [双 RMSNorm (`evidence-3840-gemma`)](evidence-3840-gemma/summary.md) · `exhaustive` (16 plans) | 724×3840 | `stage_0_4/stage_4_5`（2 核） | **+36.01% / +35.97%**（239.4 → 153.2 µs） | 比全融合 `stage_0_5`（178.2 µs）**快 14.0%** | 48 regs, 0 B frame, 16 `LDG.128`, 8 `STG.128`, 30 `FFMA`, 3 `BAR`, 0 spill | 16 合法 + 4 负例通过 |
+| [8 等式 MoE 门控归一化 (`evidence-3840-moe-gate`)](evidence-3840-moe-gate/summary.md) · `bellman_dp` (128→16 plans) | 724×3840 | `stage_0_4/stage_4_8`（2 核） | **+53.26% / +53.29%**（466.4 → 217.8 µs） | 比全融合 `stage_0_8`（231.8 µs）**快 6.1%** | 59 regs, 0 B frame, 20 `LDG.128`, 8 `STG.128`, 110 `FFMA`, 3 `BAR`, 0 spill | 16 合法 + 4 负例通过 |
+
+在同形状的调度矩阵对照中，128 位向量化相比同 block 标量版在两组独立复核种子上均确认提速（双 RMSNorm **+12.02% / +12.05%**，8 等式门控 **+13.35% / +13.32%**，寄存器压力由 94 降至 48/59，静态 `LDG`/`STG` 数量压缩近 4 倍）。
+
+```powershell
+# 一键运行：数学依赖推导 -> Bellman DP -> 多 warp 向量化 PTX -> cubin/SASS -> 独立复核 -> Lean 4
+py -m instruction_lab.pipeline run --formula norm_formula.json --rows 724 --width 3840 --block 256 --vector-io --fma --explore-schedules --tools <nvdisasm_dir> --lean <lean.exe> --out replay-3840-gemma
+py -m instruction_lab.pipeline run --formula instruction_lab/moe_norm_gate_formula.json --rows 724 --width 3840 --block 256 --vector-io --fma --max-plans 16 --explore-schedules --tools <nvdisasm_dir> --lean <lean.exe> --out replay-3840-moe
+```
+
 ## 整条链
 
 ```text

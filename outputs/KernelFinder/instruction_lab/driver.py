@@ -149,9 +149,10 @@ class GPU:
     def sync(self):
         self.call("cuStreamSynchronize", self.stream)
 
-    def launch(self, kernel, rows, arguments):
+    def launch(self, kernel, rows, arguments, block=32, shared_bytes=0):
         pointers = (Handle * len(arguments))(*(C.addressof(value) for value in arguments))
-        self.call("cuLaunchKernel", kernel, rows, 1, 1, 32, 1, 1, 0, self.stream, pointers, None)
+        self.call("cuLaunchKernel", kernel, rows, 1, 1, block, 1, 1, shared_bytes,
+                  self.stream, pointers, None)
 
     def capture(self, launch):
         self.call("cuStreamBeginCapture_v2", self.stream, 0)
