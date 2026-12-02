@@ -1,0 +1,11 @@
+{
+  "axes": {"row": 1, "feature": 1024},
+  "inputs": {"gate": ["row", "feature"], "up": ["row", "feature"]},
+  "equations": [
+    ["g3", "gate * gate * gate"],
+    ["inner", "0.7978845608028654 * (gate + 0.044715 * g3)"],
+    ["act", "0.5 * gate * (1.0 + tanh(inner))"],
+    ["y", "act * up"]
+  ],
+  "outputs": ["y"]
+}

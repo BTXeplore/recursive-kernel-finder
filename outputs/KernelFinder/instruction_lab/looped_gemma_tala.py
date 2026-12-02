@@ -18,7 +18,30 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .torch_bridge import load_dual_rmsnorm_runner
+from .torch_bridge import load_dual_rmsnorm_runner, load_geglu_runner
+
+
+E2M1_POS_VALS = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0)
+
+
+def fake_quant_e2m1_group32(x: torch.Tensor) -> torch.Tensor:
+    """OCP MXFP4 E2M1 group-32 quantization with Straight-Through Estimator for training."""
+    orig_shape = x.shape
+    last = orig_shape[-1]
+    if last % 32 != 0:
+        raise ValueError(f"E2M1 group-32 quantization requires last dim % 32 == 0, got {last}")
+    g = x.reshape(-1, 32)
+    amax = g.abs().amax(dim=-1, keepdim=True)
+    scale = torch.where(amax > 0, amax / 6.0, torch.ones_like(amax))
+    inv_scale = torch.where(amax > 0, 6.0 / amax, torch.zeros_like(amax))
+    scaled = g * inv_scale
+    sign = torch.sign(scaled)
+    abs_s = scaled.abs()
+    grid = torch.tensor(E2M1_POS_VALS, device=x.device, dtype=x.dtype)
+    idx = (abs_s.unsqueeze(-1) - grid).abs().argmin(dim=-1)
+    q = sign * grid[idx] * scale
+    q = q.reshape(orig_shape)
+    return x + (q - x).detach()
 
 
 @dataclass(frozen=True)
@@ -53,6 +76,7 @@ class LoopedGemmaConfig:
     tala_global_base_dim: int = 96
     tala_global_stage_dim: int = 32
     tala_reuse_stage_bank: bool = True
+    use_fp4_tala_base: bool = False
 
     def to_dict(self):
         data = asdict(self)
@@ -83,7 +107,11 @@ def kv_cache_analysis(cfg: LoopedGemmaConfig, seq_len: int = 8192, dtype_bytes: 
     # Base KV covers both SWA heads (capped at swa_eff or full seq_len) and Global head (seq_len).
     tala_base_swa_elems = 2 * cfg.num_kv_heads * cfg.tala_base_dim * swa_eff
     tala_base_full_elems = full_mult * cfg.num_global_kv_heads * cfg.tala_global_base_dim * seq_len
-    tala_base_bytes = (tala_base_swa_elems + tala_base_full_elems) * dtype_bytes
+    if cfg.use_fp4_tala_base:
+        # 32 FP4 values = 16 bytes + 4 bytes FP32 half_scale = 20 bytes / 32 elems = 0.625 B/elem.
+        tala_base_bytes = int(((tala_base_swa_elems + tala_base_full_elems) * 20) // 32)
+    else:
+        tala_base_bytes = (tala_base_swa_elems + tala_base_full_elems) * dtype_bytes
 
     # Compact per-layer contextual Stage KV:
     stage_cycle_swa_elems = n_swa * 2 * cfg.num_kv_heads * cfg.tala_stage_dim * swa_eff
@@ -221,6 +249,11 @@ class TALAGlobalBaseProjector(nn.Module):
         full_v = full_k if self.full_v_base is None else (
             self.full_v_base(token_embeds).view(b, t, c.num_global_kv_heads, c.tala_global_base_dim).transpose(1, 2)
         )
+        if c.use_fp4_tala_base:
+            swa_k = fake_quant_e2m1_group32(swa_k.reshape(b, t, -1)).view(b, t, c.num_kv_heads, c.tala_base_dim).transpose(1, 2)
+            swa_v = fake_quant_e2m1_group32(swa_v.reshape(b, t, -1)).view(b, t, c.num_kv_heads, c.tala_base_dim).transpose(1, 2)
+            full_k = fake_quant_e2m1_group32(full_k)
+            full_v = full_k if self.full_v_base is None else fake_quant_e2m1_group32(full_v)
         return {"swa": (swa_k, swa_v), "full": (full_k, full_v)}
 
 
@@ -300,12 +333,22 @@ class Gemma4GeGLUMLP(nn.Module):
         self.up_proj = nn.Linear(cfg.hidden_size, cfg.intermediate_size, bias=False)
         self.down_proj = nn.Linear(cfg.intermediate_size, cfg.hidden_size, bias=False)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.down_proj(F.gelu(self.gate_proj(x), approximate="tanh") * self.up_proj(x))
+    def forward(self, x: torch.Tensor, ptx_geglu=None) -> torch.Tensor:
+        gate = self.gate_proj(x)
+        up = self.up_proj(x)
+        if ptx_geglu is not None and not torch.is_grad_enabled() and x.is_cuda and x.dtype == torch.float32:
+            b, t, d = gate.shape
+            act = ptx_geglu.run({
+                "gate": gate.contiguous().view(b * t, d),
+                "up": up.contiguous().view(b * t, d),
+            })["y"].view(b, t, d)
+        else:
+            act = F.gelu(gate, approximate="tanh") * up
+        return self.down_proj(act)
 
 
 class Gemma4CycleLayer(nn.Module):
-    """Single Gemma-4 layer whose post_attn_norm + residual + pre_mlp_norm maps to norm_formula.json."""
+    """Single Gemma-4 layer whose post_attn_norm+res+pre_mlp_norm and GeGLU map to recursive PTX."""
 
     def __init__(self, cfg: LoopedGemmaConfig, layer_type: str):
         super().__init__()
@@ -316,7 +359,7 @@ class Gemma4CycleLayer(nn.Module):
         self.mlp = Gemma4GeGLUMLP(cfg)
         self.post_mlp_norm = GemmaRMSNorm(cfg.hidden_size, cfg.rms_norm_eps)
 
-    def forward(self, h: torch.Tensor, tala_base=None, ptx_dual_norm=None) -> torch.Tensor:
+    def forward(self, h: torch.Tensor, tala_base=None, ptx_dual_norm=None, ptx_geglu=None) -> torch.Tensor:
         attn_out = self.attn(self.pre_attn_norm(h), tala_base=tala_base)
         if ptx_dual_norm is not None and not torch.is_grad_enabled() and h.is_cuda and h.dtype == torch.float32:
             b, t, d = h.shape
@@ -331,7 +374,7 @@ class Gemma4CycleLayer(nn.Module):
         else:
             r = self.post_attn_norm(attn_out) + h
             y = self.pre_mlp_norm(r)
-        mlp_out = self.mlp(y)
+        mlp_out = self.mlp(y, ptx_geglu=ptx_geglu)
         return self.post_mlp_norm(mlp_out) + r
 
 
@@ -365,12 +408,15 @@ class LoopedGemmaTALA(nn.Module):
         )
         self.final_norm = GemmaRMSNorm(cfg.hidden_size, cfg.rms_norm_eps)
         self.ptx_dual_norm = None
+        self.ptx_geglu = None
 
-    def attach_recursive_ptx(self, runner):
-        self.ptx_dual_norm = runner
+    def attach_recursive_ptx(self, dual_norm_runner, geglu_runner=None):
+        self.ptx_dual_norm = dual_norm_runner
+        self.ptx_geglu = geglu_runner
 
     def detach_recursive_ptx(self):
         self.ptx_dual_norm = None
+        self.ptx_geglu = None
 
     def parameter_count(self):
         return sum(p.numel() for p in self.parameters())
@@ -383,7 +429,7 @@ class LoopedGemmaTALA(nn.Module):
             if self.loop_adapters is not None:
                 h = self.loop_adapters[step](h)
             for layer in self.layers:
-                h = layer(h, tala_base=tala_base, ptx_dual_norm=self.ptx_dual_norm)
+                h = layer(h, tala_base=tala_base, ptx_dual_norm=self.ptx_dual_norm, ptx_geglu=self.ptx_geglu)
         h = self.final_norm(h)
         logits = F.linear(h, self.embed.weight)
         cap = self.cfg.final_logit_softcapping

@@ -245,3 +245,14 @@ def load_dual_rmsnorm_runner(width, plan_key=None, block=128, vector_io=True, us
         recipe, width=width, plan_key=plan_key, block=block,
         vector_io=vector_io, use_fma=use_fma, tools_dir=tools_dir, save_dir=save_dir,
     )
+
+
+def load_geglu_runner(width, plan_key=None, block=128, vector_io=True, use_fma=True,
+                      tools_dir=None, save_dir=None):
+    """Build a zero-copy RecursivePTXRunner for Gemma-4's GeGLU (gelu_tanh(gate) * up) formula."""
+    formula_path = Path(__file__).resolve().parent / "geglu_formula.json"
+    recipe = json.loads(formula_path.read_text(encoding="utf-8-sig"))
+    return RecursivePTXRunner(
+        recipe, width=width, plan_key=plan_key, block=block,
+        vector_io=vector_io, use_fma=use_fma, tools_dir=tools_dir, save_dir=save_dir,
+    )

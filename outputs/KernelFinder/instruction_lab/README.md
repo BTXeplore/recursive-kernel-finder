@@ -29,7 +29,21 @@ py -m instruction_lab.pipeline run --formula instruction_lab/moe_norm_gate_formu
 
 # Looped-Gemma (5 SWA + 1 Full 周期 × 4 轮循环) + TALA 共享 Base KV + 零拷贝递归 PTX 桥接（含笔记本温控护栏）
 py -m instruction_lab.looped_gemma_tala --steps 120 --cooldown-ms 25 --max-temp 72 --tools <nvdisasm_dir> --out replay-looped-gemma
+
+# SM89 原生零查表 PRMT E2M1 FP4 KV-Dot 基准（Gemma-4 global_head_dim=512，64K 上下文）
+py -m instruction_lab.fp4_e2m1 --seq-len 65536 --rounds 31 --replays 16 --tools <nvdisasm_dir> --out replay-fp4
+
+# 标准化评测基线（冻结 Hugging Face ARC-Challenge/GSM8K 切片 + 多跳深度基线 + 双递归 PTX 验证）
+py -m instruction_lab.eval_harness fetch-hf --arc-count 50 --gsm8k-count 30
+py -m instruction_lab.eval_harness eval-loop-suite --steps 300 --cooldown-ms 10 --max-temp 74 --tools <nvdisasm_dir>
+py -m instruction_lab.eval_harness eval-openai --url http://127.0.0.1:18126/v1 --model gemma-4-12b --suite both
 ```
+
+### SM89 原生 E2M1 FP4（零查表 `PRMT`）与标准化评测基线
+
+- **零查表 E2M1 FP4 寄存器解包（[`fp4_e2m1.py`](fp4_e2m1.py)、[`lean/FP4E2M1.lean`](lean/FP4E2M1.lean)）**：利用单周期 `prmt.b32` 配合常量 `(0x03020100, 0x0c080604)` 直接把 3-bit 幅值解包成精确 `2 × E2M1` 整数 `{0,1,2,3,4,6,8,12}`，将 `0.5` 折入每 32 元素一份的 `half_scale`（并在 Lean 4.36.0 零公理证毕 16 码字往返、8×4-bit 打包及 16B 对齐）。
+- **Gemma-4 全局头（`head_dim=512`, `seq_len=65536`）实测（[report.json](evidence-fp4-e2m1/report.json)）**：在 RTX 4060 Laptop 上，三组独立种子全部跑出 **FP32 542.5 µs (247.9 GB/s) → BF16 272.6 µs (247.2 GB/s) → E2M1 FP4 `PRMT` 72.0 µs (294.9 GB/s)**，相对 BF16 确认 **3.785× 提速（+73.58%，100% 胜率）**、相对 FP32 确认 **7.532× 提速（+86.72%，100% 胜率）**；静态 SASS 仅用 68 regs、0 B 栈帧、每 128 个 FP4 元素恰好 128 `PRMT` + 128 `FFMA` + 4 `LDG.128`（不含查表访存）。
+- **标准化基线与持续回归（[`eval_harness.py`](eval_harness.py)、[`geglu_formula.json`](geglu_formula.json)）**：冻结了 Hugging Face `allenai/ai2_arc` (`ARC-Challenge` 50 题) 与 `openai/gsm8k` (`test` 30 题) 切片，以及 2/4/6-hop 多跳深度基线并写入 [`benchmarks/bench_history.jsonl`](benchmarks/bench_history.jsonl)。在 300 步控制对照（峰值 55°C / 29.6 W）中，`gemma_6L_4loop_tala_fp4base` 相对 8K 朴素循环 KV 压缩 **8.38×**（共享槽）并将 6-hop `all_hops_acc` 拉升至 **76.56%**（`avg_eval_loss = 1.4803` vs 单遍 `2.7452`）；同时接入 `dual_rmsnorm` + `geglu` 共 48 次零拷贝递归 PTX 调用，端到端 logits 最大误差 `≤ 1.14e-5`（top-1 100% 一致）。
 
 ### PyTorch 零拷贝递归 PTX 桥接与 Looped-Gemma + TALA 原型
 
