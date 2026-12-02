@@ -1,0 +1,546 @@
+{
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "torch_version": "2.11.0+cu128",
+  "thermal_guard": {
+    "status": "monitored",
+    "start_temp_c": 42.0,
+    "peak_temp_c": 58.0,
+    "end_temp_c": 54.0,
+    "peak_power_w": 41.54,
+    "peak_vram_mib": 1211.0,
+    "cooldown_pauses": 0,
+    "thermal_limit_c": 72
+  },
+  "variants": {
+    "gemma_6L_1loop_baseline": {
+      "label": "gemma_6L_1loop_baseline",
+      "params": 14529024,
+      "effective_depth": 6,
+      "elapsed_s": 9.61,
+      "kv_cache_at_8k_bf16": {
+        "seq_len": 8192,
+        "dtype_bytes": 2,
+        "effective_depth": 6,
+        "stored_layers": 6,
+        "parameter_reuse_factor": 1,
+        "standard_equivalent_depth_bytes": 2260992,
+        "looped_naive_kv_bytes": 2260992,
+        "tala_per_loop_stage_kv_bytes": 2162688,
+        "tala_shared_bank_kv_bytes": 2162688,
+        "compression_vs_naive_per_loop_stage": 1.045,
+        "compression_vs_naive_shared_bank": 1.045
+      },
+      "history": [
+        {
+          "step": 1,
+          "train_loss": 30.3381,
+          "eval_loss": 18.5016,
+          "eval_acc": 0.0312,
+          "hop4_acc": 0.0312
+        },
+        {
+          "step": 60,
+          "train_loss": 4.0165,
+          "eval_loss": 3.9367,
+          "eval_acc": 0.0625,
+          "hop4_acc": 0.0625
+        },
+        {
+          "step": 120,
+          "train_loss": 3.9597,
+          "eval_loss": 3.9384,
+          "eval_acc": 0.1094,
+          "hop4_acc": 0.0938
+        }
+      ]
+    },
+    "gemma_6L_4loop_naive_kv": {
+      "label": "gemma_6L_4loop_naive_kv",
+      "params": 14598656,
+      "effective_depth": 24,
+      "elapsed_s": 22.85,
+      "kv_cache_at_8k_bf16": {
+        "seq_len": 8192,
+        "dtype_bytes": 2,
+        "effective_depth": 24,
+        "stored_layers": 6,
+        "parameter_reuse_factor": 4,
+        "standard_equivalent_depth_bytes": 9043968,
+        "looped_naive_kv_bytes": 9043968,
+        "tala_per_loop_stage_kv_bytes": 3858432,
+        "tala_shared_bank_kv_bytes": 2162688,
+        "compression_vs_naive_per_loop_stage": 2.344,
+        "compression_vs_naive_shared_bank": 4.182
+      },
+      "history": [
+        {
+          "step": 1,
+          "train_loss": 28.4471,
+          "eval_loss": 25.1441,
+          "eval_acc": 0.0234,
+          "hop4_acc": 0.0
+        },
+        {
+          "step": 60,
+          "train_loss": 4.1591,
+          "eval_loss": 4.1372,
+          "eval_acc": 0.0391,
+          "hop4_acc": 0.0625
+        },
+        {
+          "step": 120,
+          "train_loss": 4.1917,
+          "eval_loss": 4.173,
+          "eval_acc": 0.0547,
+          "hop4_acc": 0.0625
+        }
+      ]
+    },
+    "gemma_6L_4loop_tala": {
+      "label": "gemma_6L_4loop_tala",
+      "params": 13812224,
+      "effective_depth": 24,
+      "elapsed_s": 23.55,
+      "kv_cache_at_8k_bf16": {
+        "seq_len": 8192,
+        "dtype_bytes": 2,
+        "effective_depth": 24,
+        "stored_layers": 6,
+        "parameter_reuse_factor": 4,
+        "standard_equivalent_depth_bytes": 9043968,
+        "looped_naive_kv_bytes": 9043968,
+        "tala_per_loop_stage_kv_bytes": 3858432,
+        "tala_shared_bank_kv_bytes": 2162688,
+        "compression_vs_naive_per_loop_stage": 2.344,
+        "compression_vs_naive_shared_bank": 4.182
+      },
+      "history": [
+        {
+          "step": 1,
+          "train_loss": 30.0936,
+          "eval_loss": 23.995,
+          "eval_acc": 0.0625,
+          "hop4_acc": 0.0312
+        },
+        {
+          "step": 60,
+          "train_loss": 3.7751,
+          "eval_loss": 3.6877,
+          "eval_acc": 0.1016,
+          "hop4_acc": 0.1562
+        },
+        {
+          "step": 120,
+          "train_loss": 4.3973,
+          "eval_loss": 3.4541,
+          "eval_acc": 0.0547,
+          "hop4_acc": 0.0625
+        }
+      ]
+    }
+  },
+  "recursive_ptx_bridge": {
+    "dual_norm_calls_per_forward": 24,
+    "batch_size": 8,
+    "seq_len": 32,
+    "parity": {
+      "pytorch_eager": [
+        {
+          "seed": 1009,
+          "max_abs_logit_diff": 0.0,
+          "top1_match_rate": 1.0
+        },
+        {
+          "seed": 3011,
+          "max_abs_logit_diff": 0.0,
+          "top1_match_rate": 1.0
+        },
+        {
+          "seed": 5011,
+          "max_abs_logit_diff": 0.0,
+          "top1_match_rate": 1.0
+        }
+      ],
+      "recursive_ptx_fused": [
+        {
+          "seed": 1009,
+          "max_abs_logit_diff": 1.239776611328125e-05,
+          "top1_match_rate": 1.0
+        },
+        {
+          "seed": 3011,
+          "max_abs_logit_diff": 1.239776611328125e-05,
+          "top1_match_rate": 1.0
+        },
+        {
+          "seed": 5011,
+          "max_abs_logit_diff": 1.1444091796875e-05,
+          "top1_match_rate": 1.0
+        }
+      ],
+      "recursive_ptx_split_0_4": [
+        {
+          "seed": 1009,
+          "max_abs_logit_diff": 1.239776611328125e-05,
+          "top1_match_rate": 1.0
+        },
+        {
+          "seed": 3011,
+          "max_abs_logit_diff": 1.239776611328125e-05,
+          "top1_match_rate": 1.0
+        },
+        {
+          "seed": 5011,
+          "max_abs_logit_diff": 1.1444091796875e-05,
+          "top1_match_rate": 1.0
+        }
+      ]
+    },
+    "static_sass_fused": {
+      "stage_0_5": {
+        "registers": 27,
+        "frame_size_bytes": 0,
+        "min_stack_size_bytes": 0,
+        "total_instructions": 117,
+        "opcodes": {
+          "MOV": 4,
+          "S2R": 2,
+          "ULDC": 1,
+          "LEA": 1,
+          "IMAD": 5,
+          "LDG": 4,
+          "LOP3": 1,
+          "FMUL": 24,
+          "FFMA": 6,
+          "SHFL": 20,
+          "FADD": 26,
+          "SHF": 3,
+          "IADD3": 4,
+          "STS": 2,
+          "BAR": 3,
+          "ISETP": 1,
+          "LDS": 2,
+          "FSETP": 2,
+          "MUFU": 2,
+          "STG": 2,
+          "EXIT": 1,
+          "BRA": 1
+        },
+        "detailed_io": {
+          "LDG.128": 4,
+          "STS.32": 2,
+          "LDS.32": 2,
+          "STG.128": 2
+        },
+        "static_ldg_total": 4,
+        "static_stg_total": 2,
+        "static_ldg_128": 4,
+        "static_stg_128": 2,
+        "static_ffma": 6,
+        "static_bar": 3,
+        "static_shfl": 20,
+        "static_local_spill_ops": 0
+      }
+    },
+    "static_sass_split": {
+      "stage_4_5": {
+        "registers": 20,
+        "frame_size_bytes": 0,
+        "min_stack_size_bytes": 0,
+        "total_instructions": 25,
+        "opcodes": {
+          "MOV": 3,
+          "S2R": 2,
+          "ULDC": 1,
+          "LEA": 1,
+          "IMAD": 4,
+          "LDG": 3,
+          "FMUL": 8,
+          "STG": 1,
+          "EXIT": 1,
+          "BRA": 1
+        },
+        "detailed_io": {
+          "LDG.32": 1,
+          "LDG.128": 2,
+          "STG.128": 1
+        },
+        "static_ldg_total": 3,
+        "static_stg_total": 1,
+        "static_ldg_128": 2,
+        "static_stg_128": 1,
+        "static_ffma": 0,
+        "static_bar": 0,
+        "static_shfl": 0,
+        "static_local_spill_ops": 0
+      },
+      "stage_0_4": {
+        "registers": 27,
+        "frame_size_bytes": 0,
+        "min_stack_size_bytes": 0,
+        "total_instructions": 107,
+        "opcodes": {
+          "MOV": 5,
+          "S2R": 2,
+          "ULDC": 1,
+          "LEA": 1,
+          "IMAD": 5,
+          "LDG": 3,
+          "LOP3": 1,
+          "SHF": 3,
+          "ISETP": 2,
+          "FMUL": 16,
+          "FFMA": 6,
+          "SHFL": 20,
+          "FADD": 26,
+          "STS": 2,
+          "BAR": 3,
+          "LDS": 2,
+          "FSETP": 2,
+          "MUFU": 2,
+          "STG": 2,
+          "EXIT": 2,
+          "BRA": 1
+        },
+        "detailed_io": {
+          "LDG.128": 3,
+          "STS.32": 2,
+          "LDS.32": 2,
+          "STG.128": 1,
+          "STG.32": 1
+        },
+        "static_ldg_total": 3,
+        "static_stg_total": 2,
+        "static_ldg_128": 3,
+        "static_stg_128": 1,
+        "static_ffma": 6,
+        "static_bar": 3,
+        "static_shfl": 20,
+        "static_local_spill_ops": 0
+      }
+    },
+    "timings": {
+      "pytorch_eager": [
+        {
+          "seed": 1009,
+          "median_ms": 54.2308,
+          "samples_ms": [
+            54.6548,
+            54.2308,
+            57.4957,
+            53.3668,
+            56.5463,
+            52.3439,
+            50.1658,
+            53.5235,
+            53.4437,
+            53.1395,
+            52.3039,
+            54.358,
+            63.8157,
+            59.988,
+            56.0948
+          ]
+        },
+        {
+          "seed": 3011,
+          "median_ms": 57.4781,
+          "samples_ms": [
+            53.3955,
+            52.225,
+            53.0043,
+            50.3871,
+            54.5556,
+            63.4993,
+            57.4781,
+            80.6799,
+            62.4998,
+            68.309,
+            57.0749,
+            58.6857,
+            58.6086,
+            63.2718,
+            52.315
+          ]
+        },
+        {
+          "seed": 5011,
+          "median_ms": 55.9267,
+          "samples_ms": [
+            52.7575,
+            52.1296,
+            53.8307,
+            61.8342,
+            56.41,
+            53.9781,
+            54.3744,
+            59.264,
+            59.6449,
+            59.5515,
+            58.8605,
+            52.3334,
+            55.9072,
+            61.44,
+            55.9267
+          ]
+        }
+      ],
+      "recursive_ptx_fused": [
+        {
+          "seed": 1009,
+          "median_ms": 53.1036,
+          "samples_ms": [
+            53.205,
+            53.1036,
+            53.2603,
+            52.098,
+            49.4776,
+            50.2567,
+            47.6755,
+            51.6383,
+            53.162,
+            53.7693,
+            52.2219,
+            57.6092,
+            57.7915,
+            52.1421,
+            60.3035
+          ]
+        },
+        {
+          "seed": 3011,
+          "median_ms": 54.6982,
+          "samples_ms": [
+            54.1749,
+            50.431,
+            49.7818,
+            51.1959,
+            52.0385,
+            54.3631,
+            56.6824,
+            56.9159,
+            56.5268,
+            54.7541,
+            55.1412,
+            54.6982,
+            55.8621,
+            52.9459,
+            54.8198
+          ]
+        },
+        {
+          "seed": 5011,
+          "median_ms": 53.756,
+          "samples_ms": [
+            48.3604,
+            51.0175,
+            51.7274,
+            59.7484,
+            56.3907,
+            51.369,
+            61.7422,
+            59.0164,
+            57.7792,
+            57.5447,
+            73.0808,
+            51.7714,
+            53.756,
+            51.5369,
+            49.4285
+          ]
+        }
+      ],
+      "recursive_ptx_split_0_4": [
+        {
+          "seed": 1009,
+          "median_ms": 52.6807,
+          "samples_ms": [
+            53.3905,
+            51.4764,
+            52.5507,
+            52.3909,
+            50.8539,
+            50.6501,
+            48.0543,
+            52.6807,
+            52.9459,
+            54.0979,
+            52.3274,
+            61.7021,
+            58.802,
+            58.0054,
+            55.5817
+          ]
+        },
+        {
+          "seed": 3011,
+          "median_ms": 52.5987,
+          "samples_ms": [
+            51.9772,
+            55.1904,
+            51.7714,
+            51.3322,
+            50.6327,
+            54.6201,
+            56.3783,
+            58.8913,
+            56.5975,
+            52.5353,
+            55.9533,
+            52.5987,
+            57.3041,
+            51.8472,
+            51.7184
+          ]
+        },
+        {
+          "seed": 5011,
+          "median_ms": 54.5002,
+          "samples_ms": [
+            51.4172,
+            49.6005,
+            54.5002,
+            58.6875,
+            58.5574,
+            57.6765,
+            62.715,
+            54.4041,
+            53.3639,
+            60.6106,
+            55.4281,
+            50.1524,
+            51.3976,
+            52.5578,
+            57.0204
+          ]
+        }
+      ]
+    },
+    "confirmation_vs_pytorch_eager": {
+      "recursive_ptx_fused": [
+        {
+          "seed": 3011,
+          "median_gain_pct": 4.69,
+          "faster_fraction": 0.8
+        },
+        {
+          "seed": 5011,
+          "median_gain_pct": 3.37,
+          "faster_fraction": 0.867
+        }
+      ],
+      "recursive_ptx_split_0_4": [
+        {
+          "seed": 3011,
+          "median_gain_pct": 2.66,
+          "faster_fraction": 0.867
+        },
+        {
+          "seed": 5011,
+          "median_gain_pct": 4.17,
+          "faster_fraction": 0.6
+        }
+      ]
+    }
+  }
+}

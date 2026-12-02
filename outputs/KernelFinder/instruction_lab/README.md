@@ -26,7 +26,16 @@
 # 一键运行：数学依赖推导 -> Bellman DP -> 多 warp 向量化 PTX -> cubin/SASS -> 独立复核 -> Lean 4
 py -m instruction_lab.pipeline run --formula norm_formula.json --rows 724 --width 3840 --block 256 --vector-io --fma --explore-schedules --tools <nvdisasm_dir> --lean <lean.exe> --out replay-3840-gemma
 py -m instruction_lab.pipeline run --formula instruction_lab/moe_norm_gate_formula.json --rows 724 --width 3840 --block 256 --vector-io --fma --max-plans 16 --explore-schedules --tools <nvdisasm_dir> --lean <lean.exe> --out replay-3840-moe
+
+# Looped-Gemma (5 SWA + 1 Full 周期 × 4 轮循环) + TALA 共享 Base KV + 零拷贝递归 PTX 桥接（含笔记本温控护栏）
+py -m instruction_lab.looped_gemma_tala --steps 120 --cooldown-ms 25 --max-temp 72 --tools <nvdisasm_dir> --out replay-looped-gemma
 ```
+
+### PyTorch 零拷贝递归 PTX 桥接与 Looped-Gemma + TALA 原型
+
+- [`torch_bridge.py`](torch_bridge.py) 直接在 PyTorch 当前 CUDA 上下文与流上通过 `nvcuda.dll` / `cuLink` 加载并启动递归生成的 PTX 巨核（零拷贝读写 `torch.Tensor.data_ptr()`）。
+- [`looped_gemma_tala.py`](looped_gemma_tala.py) 基于 Gemma-4 的「5 层 SWA + 1 层 Full (`k_eq_v=True`)」6 层周期实现了 4 轮轻量循环适配器 + TALA 共享 Token Base KV，并内置 `nvidia-smi` 温控与步间冷却。
+- 在 RTX 4060 Laptop（峰值 58 °C、41.5 W、1211 MiB 显存）的[实测档案](evidence-looped-gemma-tala/report.json)中：TALA 将 8K BF16 KV 相对朴素 6×4 循环压缩 **2.34×（逐轮 Stage）至 4.18×（共享 Stage 槽）**；将递归生成的 `stage_0_5`（27 regs, 0 B frame, 4 `LDG.128`, 2 `STG.128`, 6 `FFMA`, 3 `BAR`）零拷贝接入全部 24 有效层双 RMSNorm 后，端到端 logits 最大误差 `≤ 1.24e-5`（top-1 100% 一致），并在两组独立复核种子上取得 **+4.69% / +3.37%** 的端到端前向中位提速（胜率 `80.0% / 86.7%`）。
 
 ## 整条链
 
