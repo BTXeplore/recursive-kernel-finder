@@ -1,4 +1,5 @@
 """Build the offline interactive Recursive Megakernel Lab dashboard from live archived artifacts."""
+import argparse
 from datetime import datetime
 import json
 from pathlib import Path
@@ -257,6 +258,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .panel { display: none; animation: fadeIn 0.18s ease; }
   .panel.active { display: block; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .search-controls { display:flex; flex-wrap:wrap; gap:12px; margin:12px 0; align-items:center }
+  .search-controls label { display:flex; gap:8px; align-items:center; color:var(--muted) }
+  .search-controls select { max-width:100%; color:var(--text); background:var(--card-hi); border:1px solid var(--border); border-radius:6px; padding:7px }
+  .search-table { overflow-x:auto; margin-top:12px }
+  .search-table table { min-width:730px; width:100%; border-collapse:collapse; text-align:left }
+  .search-table th, .search-table td { padding:8px; border-bottom:1px solid var(--border); vertical-align:middle }
+  .search-table th { color:var(--muted); font-size:12px }
+  .search-table td:first-child { overflow-wrap:anywhere }
+  .search-table tr.search-selected { background:rgba(96,165,250,0.10) }
+  .search-plan { border:0; padding:0; background:none; color:var(--cyan); font:inherit; cursor:pointer; text-align:left }
+  .search-meter { display:block; height:4px; margin-top:5px; border-radius:4px; background:var(--cyan) }
+  .search-details { margin-top:16px; }
+  .search-details p { margin:8px 0; white-space:pre-wrap }
+  .search-summary { margin:9px 0; color:var(--muted); overflow-wrap:anywhere }
 
   /* Grid & Cards */
   .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px; }
@@ -362,6 +377,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <button class="tab" onclick="showTab('fp4', this)">🧊 FP4 E2M1 (PRMT) 实验室</button>
     <button class="tab" onclick="showTab('loop', this)">🔁 Looped-Gemma + TALA & 榜单</button>
     <button class="tab" onclick="showTab('formal', this)">🛡️ 昇腾 910C 规划 & Lean 4</button>
+    <button class="tab" id="searchTab" onclick="showTab('search', this)">搜索复盘</button>
   </div>
 
   <!-- TAB 1: OVERVIEW -->
@@ -494,6 +510,25 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
     </div>
   </section>
+  <section id="tab-search" class="panel">
+    <div class="analogy-box">每轮先用同一份数据测试所有候选。复核时换两份输入，和这一轮的现用方案逐次计时。只在两份数据都通过门槛时更新选择。</div>
+    <div class="card">
+      <h2>巨核搜索轨迹</h2>
+      <div class="search-controls">
+        <label>实验 <select id="searchRun"></select></label>
+        <label>搜索轮次 <select id="searchWave"></select></label>
+        <label>打开本地记录 <input id="searchFile" type="file" accept=".json,application/json"></label>
+      </div>
+      <p id="searchSummary" class="search-summary" aria-live="polite"></p>
+      <div id="searchTable" class="search-table"></div>
+      <div id="searchDetails" class="search-details" aria-live="polite"></div>
+    </div>
+    <div class="card search-details">
+      <h2>模型评审</h2>
+      <div id="searchReviews"></div>
+      <p class="search-summary">候选晋级由同机样本决定。指令数量来自静态 SASS，动态访存与占用率需要计数器实测。</p>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -501,6 +536,135 @@ const DATA = __DATA_JSON__;
 
 function esc(s) {
   return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function setupSearch() {
+  const runs = [...(DATA.search || [])];
+  const byId = id => document.getElementById(id);
+  const runSelect = byId("searchRun");
+  const waveSelect = byId("searchWave");
+  const summary = byId("searchSummary");
+  const tableBox = byId("searchTable");
+  const detail = byId("searchDetails");
+  const labels = {cut:"切分", cta:"CTA 大小", io:"读写与 FMA", reduction:"归约顺序"};
+  const statuses = {running:"搜索中", frontier_unchanged:"最后两轮未晋级", neighborhood_finished:"本次候选已测完"};
+  const pct = v => (v * 100).toFixed(2) + "%";
+  const us = v => Number.isFinite(v) ? v.toFixed(2) + " µs" : "—";
+  const add = (parent, tag, value) => {
+    const el = document.createElement(tag);
+    if (value !== undefined) el.textContent = value;
+    parent.appendChild(el);
+    return el;
+  };
+  function describe(run, wave, name) {
+    detail.replaceChildren();
+    add(detail, "h3", name);
+    const candidate = run.candidates[name];
+    const comparison = wave.comparisons[name];
+    if (comparison) {
+      for (const check of comparison.checks) {
+        const records = wave.holdouts.find(r => r.seed === check.seed)?.timings;
+        const base = records?.[wave.anchor];
+        const trial = records?.[name];
+        add(detail, "p", `种子 ${check.seed} · p50 ${us(base?.p50_us_per_launch)} → ${us(trial?.p50_us_per_launch)} · 配对中位收益 ${pct(check.median_gain)} · 更快轮次 ${pct(check.faster_fraction)} · p95 比值 ${check.p95_ratio.toFixed(3)}`);
+      }
+    } else {
+      add(detail, "p", wave.screening.rejected[name] || (name === wave.anchor ? "本轮同机对照" : "本轮已筛选，尚未进入独立复核"));
+    }
+    for (const segment of candidate?.segments || []) {
+      const sass = candidate.static_sass?.[segment.stage];
+      const stats = sass ? ` · ${sass.registers} 寄存器 · ${sass.static_ldg_128} 条 LDG.128 · ${sass.static_bar} 条 BAR` : "";
+      add(detail, "p", `${segment.stage} · 读 ${segment.reads.join("、")} · 写 ${segment.writes.join("、")}${stats}`);
+    }
+  }
+  function renderWave() {
+    tableBox.replaceChildren();
+    detail.replaceChildren();
+    const run = runs[runSelect.selectedIndex];
+    const final = Boolean(run?.audit && waveSelect.selectedIndex === run.waves.length);
+    const wave = final ? {
+      anchor: run.initial, attempted: [run.audit.candidate], screening: run.audit.runs[0],
+      holdouts: run.audit.runs, comparisons: {[run.audit.candidate]:run.audit}, selected: run.selected,
+    } : run?.waves[waveSelect.selectedIndex];
+    if (!wave) {
+      summary.textContent = run ? "本轮正在生成首批候选。" : "打开 search.json 即可查看本机搜索结果。";
+      return;
+    }
+    const count = run.waves.reduce((total, w) => total + w.attempted.length, 0);
+    const audit = run.audit ? (run.audit.confirmed ? " · 最终独立复核通过" : " · 最终复核保留起始方案") : "";
+    summary.textContent = `${run.shape.row} × ${run.shape.feature} · ${run.device} · ${count} 个候选 · ${statuses[run.status] || run.status}${audit}。当前选择 ${run.selected || wave.selected}。`;
+    const table = add(tableBox, "table");
+    const head = add(add(table, "thead"), "tr");
+    const timingLabel = final ? `复核 ${wave.screening.seed}` : "筛选";
+    for (const label of ["计划", timingLabel + " p50", timingLabel + " p95", "状态"]) add(head, "th", label);
+    const body = add(table, "tbody");
+    const timings = wave.screening.timings;
+    const names = [wave.anchor, ...wave.attempted];
+    const maxTime = Math.max(...Object.values(timings).map(t => t.p50_us_per_launch));
+    for (const name of names) {
+      const row = add(body, "tr");
+      if (name === wave.selected) row.className = "search-selected";
+      const button = add(add(row, "td"), "button", name);
+      button.type = "button";
+      button.className = "search-plan";
+      button.addEventListener("click", () => describe(run, wave, name));
+      const timing = timings[name];
+      const elapsed = add(row, "td", us(timing?.p50_us_per_launch));
+      if (timing && maxTime > 0) {
+        const bar = add(elapsed, "span");
+        bar.className = "search-meter";
+        bar.style.width = pct(timing.p50_us_per_launch / maxTime);
+        bar.setAttribute("aria-hidden", "true");
+      }
+      add(row, "td", us(timing?.p95_us_per_launch));
+      const comparison = wave.comparisons[name];
+      const status = name === wave.anchor ? "对照" : !timing ? "数值未通过"
+        : comparison?.confirmed ? "复核通过" : comparison ? "复核未晋级" : "已筛选";
+      add(row, "td", status);
+    }
+    describe(run, wave, wave.selected);
+  }
+  function updateWaves() {
+    waveSelect.replaceChildren();
+    const run = runs[runSelect.selectedIndex];
+    for (const wave of run?.waves || []) add(waveSelect, "option", labels[wave.family] || wave.family);
+    if (run?.audit) add(waveSelect, "option", "最终留出复核");
+    waveSelect.disabled = !waveSelect.options.length;
+    renderWave();
+  }
+  function addRun(run) {
+    add(runSelect, "option", `${run.shape.row} × ${run.shape.feature}`);
+    runSelect.disabled = false;
+  }
+  for (const run of runs) addRun(run);
+  runSelect.disabled = !runs.length;
+  runSelect.addEventListener("change", updateWaves);
+  waveSelect.addEventListener("change", renderWave);
+  byId("searchFile").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      const run = JSON.parse(await file.text());
+      if (!run.shape || !Array.isArray(run.waves) || !run.candidates) throw new Error("缺少搜索字段");
+      runs.push(run);
+      addRun(run);
+      runSelect.selectedIndex = runs.length - 1;
+      updateWaves();
+    } catch (error) {
+      summary.textContent = "这个文件无法读取为搜索报告。" + error.message;
+    } finally {
+      event.target.value = "";
+    }
+  });
+  const review = byId("searchReviews");
+  const notes = DATA.search_reviews || [];
+  if (!notes.length) add(review, "p", "暂无已收录的模型评审。");
+  for (const item of notes) {
+    add(review, "h3", item.reviewer + " · " + item.status);
+    for (const note of item.notes || []) add(review, "p", note);
+  }
+  updateWaves();
+  if (location.hash === "#search") showTab("search", byId("searchTab"));
 }
 
 function highlightSass(text) {
@@ -852,20 +1016,32 @@ renderSplitDataset("gemma_3840", null);
 renderFP4();
 renderLoop();
 renderFormal();
+setupSearch();
 </script>
 </body>
 </html>
 """
 
 
-def build(out_path: Path = HERE / "dashboard.html"):
+def build(out_path: Path = HERE / "dashboard.html", search_reports=None, reviews=None):
     payload = collect_data()
+    if search_reports is None:
+        search_reports = sorted((HERE / "search-runs").glob("rows-*.json"))
+    payload["search"] = [_read_json(path) for path in search_reports]
+    if any(not report or not {"shape", "waves", "candidates"} <= report.keys() for report in payload["search"]):
+        raise ValueError("each search report must contain shape, waves, and candidates")
+    payload["search_reviews"] = _read_json(reviews) if reviews else []
     serialized = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
     html = HTML_TEMPLATE.replace("__DATA_JSON__", serialized)
-    out_path.write_text(html, encoding="utf-8")
+    out_path.write_text(html, encoding="utf-8", newline="\n")
     return out_path, len(html)
 
 
 if __name__ == "__main__":
-    path, size = build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=HERE / "dashboard.html")
+    parser.add_argument("--search-report", type=Path, action="append")
+    parser.add_argument("--reviews", type=Path)
+    args = parser.parse_args()
+    path, size = build(args.out, args.search_report, args.reviews)
     print(f"Built {path} ({size:,} bytes)")
