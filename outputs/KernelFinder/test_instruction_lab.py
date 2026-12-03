@@ -147,6 +147,22 @@ class InstructionLabTests(unittest.TestCase):
         nv_prof = stage_resource_profile(plans[split_key][0], steps_by_name, shapes, sizes, NVIDIA_SM89)
         self.assertGreater(nv_prof["logical_io_bytes"], 0)
 
+    def test_dashboard_builder_generates_offline_html(self):
+        from tempfile import TemporaryDirectory
+        from instruction_lab.build_dashboard import build, collect_data
+
+        data = collect_data()
+        self.assertIn("generated_at", data)
+        self.assertIn("FP4E2M1.lean", data["lean"])
+        with TemporaryDirectory(prefix="dash-test-") as tmp:
+            out_file = Path(tmp) / "dashboard.html"
+            path, size = build(out_file)
+            self.assertTrue(path.is_file())
+            self.assertGreater(size, 10000)
+            html = path.read_text(encoding="utf-8")
+            self.assertIn("Recursive Kernel Finder", html)
+            self.assertIn("E2M1 FP4", html)
+
 
 if __name__ == "__main__":
     unittest.main()
