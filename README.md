@@ -17,6 +17,10 @@
 
 [自动生成记录与独立确认](outputs/KernelFinder/state/generated-cuts-gemma.json) · [生成的 CUDA](outputs/KernelFinder/state/generated-cuts-gemma.cu) · [缓存对照原始样本](outputs/KernelFinder/state/scalar-cut-724.json) · [硬件校准](outputs/KernelFinder/state/hardware-profile.json)
 
+## 昇腾实验
+
+GLM-5.3-Flash 的 RMSNorm 公式已在 910B2 上完成与 TorchNPU 厂商算子的 A/B。当前候选保留厂商路径。实验包含三个输入行数、完整测量样本、离线预算回放和 vLLM-Ascend 调度入口。[昇腾实验与复现](outputs/KernelFinder/ascend/README.md)
+
 ## 复现
 
 在 Python 3.12 下进入 `outputs/KernelFinder`。公式推导只用标准库。GPU 生成和测试需要 NumPy、与驱动匹配的 CuPy/CUDA 和 NVIDIA 设备。
@@ -29,7 +33,9 @@ python portable_trial.py --backend numpy-control --rows 4 --cut-after r --input-
 python -m unittest discover
 ```
 
-在配置了 ROCm PyTorch 或 Ascend TorchNPU 的机器上，将控制组命令的后端改为 `rocm` 或 `ascend`。设备入口会验证输出、同步设备并记录整段耗时。本轮没有这两类芯片的实测。一次逻辑分段可能调度多个物理内核。
+在配置了 ROCm PyTorch 或 Ascend TorchNPU 的机器上，将控制组命令的后端改为 `rocm` 或 `ascend`。设备入口会验证输出、同步设备并记录整段耗时。一次逻辑分段可能调度多个物理内核。
+
+Kernel Finder 的自有实现和实验采用 [MIT 许可](LICENSE)。
 
 ## 研究档案
 
