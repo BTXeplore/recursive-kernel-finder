@@ -35,7 +35,7 @@ python -m unittest discover
 
 在配置了 ROCm PyTorch 或 Ascend TorchNPU 的机器上，将控制组命令的后端改为 `rocm` 或 `ascend`。设备入口会验证输出、同步设备并记录整段耗时。一次逻辑分段可能调度多个物理内核。
 
-Kernel Finder 的自有实现和实验采用 [MIT 许可](LICENSE)。
+`outputs/KernelFinder/` 下的项目自有实现和实验采用 [MIT 许可](LICENSE)。第三方材料按各自的上游许可使用。
 
 ## 研究档案
 
