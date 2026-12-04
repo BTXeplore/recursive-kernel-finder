@@ -1,0 +1,11 @@
+{
+  "axes": {"row": 1, "feature": 64},
+  "inputs": {"x": ["row", "feature"]},
+  "equations": [
+    ["m", "mean(x, 'feature')"],
+    ["d", "x - m"],
+    ["v", "mean(d * d, 'feature') + 1e-5"],
+    ["y", "d * rsqrt(v)"]
+  ],
+  "outputs": ["m", "y"]
+}

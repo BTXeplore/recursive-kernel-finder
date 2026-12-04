@@ -2,7 +2,28 @@
 import ast
 from dataclasses import dataclass
 from keyword import iskeyword
-from math import isfinite, prod
+from math import comb, isfinite, prod
+
+
+def partitions(length, max_kernels, max_plans):
+    """Each increasing sequence of proper boundaries is visited exactly once."""
+    if length < 1:
+        raise ValueError("no live equations to compile")
+    limit = length if max_kernels is None else min(length, max_kernels)
+    if limit < 1 or max_plans < 1:
+        raise ValueError("plan limits must be positive")
+    count = sum(comb(length - 1, k - 1) for k in range(1, limit + 1))
+    if count > max_plans:
+        raise ValueError(f"{count} candidates exceed --max-plans {max_plans}, narrow --max-kernels or increase the budget")
+
+    def visit(start, budget):
+        yield ((start, length),)
+        if budget > 1:
+            for stop in range(start + 1, length):
+                for rest in visit(stop, budget - 1):
+                    yield ((start, stop), *rest)
+
+    return list(visit(0, limit))
 
 
 def insert(terms, fixed):

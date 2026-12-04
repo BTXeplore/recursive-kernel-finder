@@ -1,0 +1,8 @@
+{
+  "generated_plans": 16,
+  "negative_traces": 4,
+  "lean_checked": true,
+  "matches_archived_gpu_plan": true,
+  "lean_version": "Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "proof_mode": "Lean kernel reduction via decide, no native code generation for the model"
+}

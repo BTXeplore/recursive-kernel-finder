@@ -1,0 +1,221 @@
+"""Turn formula dependencies into ordered, device-independent stages and Bellman-DP plans."""
+from dataclasses import dataclass
+from math import comb, prod
+
+from cut_contract import verify_interfaces
+from formula import derive, partitions
+
+
+@dataclass(frozen=True)
+class Stage:
+    name: str
+    equations: tuple
+    reads: tuple
+    writes: tuple
+
+
+def buffer_shapes(recipe, report):
+    return {**recipe["inputs"], **{step["name"]: step["axes"] for step in report["steps"]}}
+
+
+def element_count(axes, dimensions):
+    return prod(dimensions[axis] for axis in axes)
+
+
+def stage_catalog(recipe, report):
+    """Build all O(N^2) contiguous SSA stages and their exact additive logical I/O costs."""
+    steps = report["steps"]
+    dims = report["axis_sizes"]
+    shapes = buffer_shapes(recipe, report)
+    n = len(steps)
+    if n < 1:
+        raise ValueError("no live equations to compile")
+
+    # Suffix liveness: values needed by outputs or any equation in steps[stop:].
+    suffix_needed = [set(recipe["outputs"]) for _ in range(n + 1)]
+    for stop in range(n - 1, -1, -1):
+        suffix_needed[stop] = suffix_needed[stop + 1] | set(steps[stop]["uses"])
+
+    elem_sizes = {name: element_count(axes, dims) for name, axes in shapes.items()}
+    stages = {}
+    metrics = {}
+    for first in range(n):
+        for stop in range(first + 1, n + 1):
+            group = steps[first:stop]
+            names = tuple(step["name"] for step in group)
+            name_set = set(names)
+            reads = tuple(dict.fromkeys(
+                value for step in group for value in step["uses"] if value not in name_set
+            ))
+            needed = suffix_needed[stop]
+            writes = tuple(name for name in names if name in needed)
+            stage = Stage(f"stage_{first}_{stop}", names, reads, writes)
+            stages[first, stop] = stage
+
+            # Peak live feature-axis tensors inside this stage (used for optional resource pruning).
+            live = {v for v in reads if "feature" in shapes[v]}
+            peak_live = len(live)
+            for idx, step in enumerate(group):
+                if "feature" in shapes[step["name"]]:
+                    live.add(step["name"])
+                    peak_live = max(peak_live, len(live))
+                later_uses = {u for s in group[idx + 1:] for u in s["uses"]}
+                live = {v for v in live if v in later_uses}
+
+            io_elems = sum(elem_sizes[v] for v in reads) + sum(elem_sizes[v] for v in writes)
+            metrics[first, stop] = {
+                "logical_io_elements": io_elems,
+                "peak_live_features": peak_live,
+            }
+    return stages, metrics
+
+
+def plan(recipe, sizes, max_plans=256):
+    report = derive(recipe, sizes)
+    steps = report["steps"]
+    intervals_by_plan = partitions(len(steps), None, max_plans)
+    stages, _ = stage_catalog(recipe, report)
+
+    plans = {}
+    for intervals in intervals_by_plan:
+        chain = tuple(stages[interval] for interval in intervals)
+        verify_interfaces(steps, recipe["inputs"], recipe["outputs"],
+                          ((stage.equations, stage.reads, stage.writes) for stage in chain))
+        plans["/".join(stage.name for stage in chain)] = chain
+    return report, list(stages.values()), plans
+
+
+def pareto_plan_dp(recipe, sizes, max_plans=64, max_kernels=None,
+                   launch_penalty_elements=0, max_stage_live_features=None,
+                   top_k_per_depth=4):
+    """Exact Bellman-DP planner over additive stage logical I/O.
+
+    Because reads(stage[i, j)) and writes(stage[i, j)) depend only on the boundary (i, j)
+    and external outputs, total logical memory traffic is strictly additive across cuts.
+    This scales in O(N^2 * K * top_k) to large graphs where 2^(N-1) enumeration explodes.
+    """
+    if max_plans < 1 or top_k_per_depth < 1 or launch_penalty_elements < 0:
+        raise ValueError("DP limits must be positive and launch penalty nonnegative")
+    report = derive(recipe, sizes)
+    steps = report["steps"]
+    n = len(steps)
+    limit = n if max_kernels is None else min(n, max_kernels)
+    if limit < 1:
+        raise ValueError("max_kernels must be positive")
+    stages, metrics = stage_catalog(recipe, report)
+
+    # dp[pos][k] = sorted list of up to top_k_per_depth entries: (score, logical_io, intervals_tuple)
+    dp = [{} for _ in range(n + 1)]
+    dp[0][0] = [(0, 0, ())]
+
+    for stop in range(1, n + 1):
+        buckets = {}
+        for first in range(stop):
+            stage_info = metrics[first, stop]
+            if (max_stage_live_features is not None
+                    and stage_info["peak_live_features"] > max_stage_live_features):
+                continue
+            stage_io = stage_info["logical_io_elements"]
+            for prev_k, entries in dp[first].items():
+                next_k = prev_k + 1
+                if next_k > limit:
+                    continue
+                penalty = launch_penalty_elements if prev_k > 0 else 0
+                target = buckets.setdefault(next_k, [])
+                for prev_score, prev_io, prev_intervals in entries:
+                    target.append((
+                        prev_score + stage_io + penalty,
+                        prev_io + stage_io,
+                        (*prev_intervals, (first, stop)),
+                    ))
+        for k, candidates in buckets.items():
+            candidates.sort(key=lambda item: (item[0], item[1], item[2]))
+            dp[stop][k] = candidates[:top_k_per_depth]
+
+    # Collect Pareto frontier across kernel counts plus top candidates up to max_plans.
+    all_final = []
+    for k in sorted(dp[n]):
+        for score, io_elems, intervals in dp[n][k]:
+            all_final.append((score, k, io_elems, intervals))
+    if not all_final:
+        raise ValueError("no legal partition satisfies the stage resource constraint")
+
+    # Always include the single best plan for every reachable kernel count k (exact per-k optimum),
+    # plus the fully fused and fully split anchors if feasible, then fill by lowest score.
+    chosen = []
+    seen = set()
+
+    def add_entry(entry):
+        intervals = entry[3]
+        if intervals not in seen and len(chosen) < max_plans:
+            seen.add(intervals)
+            chosen.append(entry)
+
+    # First guarantee the exact optimal plan at every kernel depth k.
+    best_by_k = []
+    for k in sorted(dp[n]):
+        score, io_elems, intervals = dp[n][k][0]
+        best_by_k.append((score, k, io_elems, intervals))
+    for entry in sorted(best_by_k, key=lambda e: (e[0], e[1], e[3])):
+        add_entry(entry)
+
+    # Always include the fully split baseline (k == n) if feasible so plan_selection has its control.
+    if n in dp[n]:
+        score, io_elems, intervals = dp[n][n][0]
+        add_entry((score, n, io_elems, intervals))
+
+    for entry in sorted(all_final, key=lambda e: (e[0], e[1], e[3])):
+        add_entry(entry)
+
+    plans = {}
+    plan_costs = {}
+    used_stages = {}
+    for score, k, io_elems, intervals in chosen:
+        chain = tuple(stages[interval] for interval in intervals)
+        verify_interfaces(steps, recipe["inputs"], recipe["outputs"],
+                          ((stage.equations, stage.reads, stage.writes) for stage in chain))
+        key = "/".join(stage.name for stage in chain)
+        plans[key] = chain
+        plan_costs[key] = {
+            "kernels": k,
+            "logical_io_elements": io_elems,
+            "score": score,
+            "intervals": [list(iv) for iv in intervals],
+        }
+        for iv in intervals:
+            used_stages[iv] = stages[iv]
+
+    ordered_stages = [used_stages[iv] for iv in sorted(used_stages)]
+    return report, ordered_stages, plans, plan_costs
+
+
+def plan_auto(recipe, sizes, max_plans=256, max_kernels=None,
+              launch_penalty_elements=0, max_stage_live_features=None,
+              top_k_per_depth=4):
+    """Use exhaustive enumeration when small, and exact Bellman DP when above budget or constrained."""
+    report = derive(recipe, sizes)
+    n = len(report["steps"])
+    limit = n if max_kernels is None else min(n, max_kernels)
+    exhaustive_count = sum(comb(n - 1, k - 1) for k in range(1, limit + 1))
+    if max_stage_live_features is None and exhaustive_count <= max_plans:
+        report, stages, plans = plan(recipe, sizes, max_plans=max_plans)
+        stages_map, metrics = stage_catalog(recipe, report)
+        stage_by_name = {s.name: iv for iv, s in stages_map.items()}
+        plan_costs = {}
+        for key, chain in plans.items():
+            ivs = [stage_by_name[s.name] for s in chain]
+            io_elems = sum(metrics[iv]["logical_io_elements"] for iv in ivs)
+            plan_costs[key] = {
+                "kernels": len(chain),
+                "logical_io_elements": io_elems,
+                "score": io_elems + launch_penalty_elements * (len(chain) - 1),
+                "intervals": [list(iv) for iv in ivs],
+            }
+        return report, stages, plans, plan_costs, "exhaustive"
+    report, stages, plans, plan_costs = pareto_plan_dp(
+        recipe, sizes, max_plans=max_plans, max_kernels=max_kernels,
+        launch_penalty_elements=launch_penalty_elements,
+        max_stage_live_features=max_stage_live_features,
+        top_k_per_depth=top_k_per_depth,
+    )
+    return report, stages, plans, plan_costs, "bellman_dp"
