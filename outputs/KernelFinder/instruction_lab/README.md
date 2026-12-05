@@ -15,20 +15,32 @@
 2. **精度格相变与二维 Pareto 联合搜索（[`lean/PrecisionLattice.lean`](lean/PrecisionLattice.lean)、[`joint_planner.py`](joint_planner.py)）**
    - 形式化 6 档精度格（`fp32 / bf16 / fp8_e4m3 / bfp8 / fp4_e2m1 / bfp4`）与芯片解码指令代价，证明片上容量单调性、三端芯片容量相变定理、2D `(hwCost, err)` Pareto 前缀剪枝同余 `paretoDom_add_right` 与拉格朗日扫描可靠性 `lagrangian_respects_paretoDom`。
    - 通过自动二阶微扰（`estimate_hessian_sensitivity`，零人工特判）自动识别 `r`（逆 RMS，`H=42`）的高敏感度，并在三芯片上自动捕获“降精度解锁片上融合”的相变前沿；自动生成并通过 Lean 4.36.0 验真的 [`lean/JointFrontierCerts.lean`](lean/JointFrontierCerts.lean)。
-3. **Hong-Kung 收缩分块、精确 A* 分支定界与拉格朗日对偶（[`lean/ContractionTiling.lean`](lean/ContractionTiling.lean)、[`combinatorial_solver.py`](combinatorial_solver.py)）**
-   - 在 Lean 4 中证明强制冷访存下界 `tiledTraffic_ge_coldLB`、容量约束 Hong-Kung 条带下界 `tiledTraffic_ge_capacityLB`、A* 分支定界剪枝可靠性 `branch_and_bound_fathom_sound` 及弱拉格朗日对偶 `weak_lagrangian_duality`。
+3. **收缩分块、精确 A* 分支定界与拉格朗日对偶**。固定输出驻留在片上的调度方式后，`tiledTraffic_ge_coldLB` 给出冷访存下界，`tiledTraffic_ge_capacityLB` 在给定分块行列上限时给出条带重读下界。[分块模型](lean/ContractionTiling.lean) · [求解器](combinatorial_solver.py)
    - **G42 MHC Stage-2 零落盘融合收缩（`BF16 [4096, 20480] × [24, 20480]^T`）**：在 CPU K-分块零落盘参考上相对 FP64 最大绝对误差 `3.008e-6`（同步输出 Triton-Ascend 融合核 [`g42_stage2_fused_triton.py`](g42_stage2_fused_triton.py)），在昇腾 910C 与 Blackhole 上即便保留精确 `BF16×FP32` 权重也可将片外流量相对 Stage-1 压缩 **4.57×**（相对 G42 原版 **6.40×**），量化后最高压缩至 **18.99×**（Blackhole 原生 `BFP4`）。
-   - **8-Contraction 完整 LLM 层精确求解（[`combinatorial-atlas.json`](combinatorial-atlas.json)）**：
 
-| 芯片目标 | 原始组合空间 | A* 展开节点 | 精确剪枝率 | 最优总流量 | 拉格朗日对偶下界 | 认证对偶间隙 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `nvidia_sm89` | `8,235,430` | `8,656` | **99.8949%** | `3061.8 MB` | `3021.9 MB` | `1.3020%` (`proved_optimal`) |
-| `ascend_910c` | `47,829,690` | `9,154` | **99.9809%** | `1559.1 MB` | `1557.6 MB` | **`0.0929%`** (`proved_optimal`) |
-| `tenstorrent_blackhole` | `8,235,430` | `5,217` | **99.9367%** | **`722.2 MB`** | `712.9 MB` | `1.2806%` (`proved_optimal`) |
+### 八个收缩算子的最优性证书
+
+在固定的候选分块、精度格式和整数误差预算下，Lean 从网格重新计算每种格式组合的流量下界，逐块核对所选 tile 的容量、流量和误差，然后排除所有至少便宜一个字节的可行方案。表中的组合数是八个局部 Pareto 前沿大小的乘积，节点数是 A* 展开的前缀数。[图谱数据](combinatorial-atlas.json) · [三组实例定理](lean/AtlasPipelineCerts.lean)
+
+| 目标 | 前沿组合数 | 展开节点（0d4d995 → 本版） | 方案误差 / 预算 | 最优模型流量（B） | 对偶下界（B） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| NVIDIA SM89 | 8,235,430 | 8,656 → 82 | 4,812 / 4,821 | 3,061,809,152 | 3,021,944,020 |
+| Ascend 910C | 47,829,690 | 9,154 → 24 | 4,812 / 4,821 | 1,559,068,672 | 1,557,620,923 |
+| Tenstorrent Blackhole | 8,235,430 | 5,217 → 64 | 5,544 / 5,624 | 722,173,952 | 712,926,095 |
+
+`floor_footprint` 证明在固定行列分块下，缩小 K 分块或减少缓冲只会降低或保持片上占用。这个模型的片外流量只取决于行列分块，因此用最小 K 和单缓冲扫描就能覆盖原网格。证书另外回放获选方案实际使用的 K 和缓冲数。[网格覆盖与方案回放](lean/ContractionPipeline.lean)
+
+A* 对每个后缀使用有理乘子 `p/q`。它逐块取 `q × 字节 + p × 误差` 的最小值，求和，再用剩余误差预算换算出字节下界。所有参与剪枝和零间隙判定的运算都使用整数或精确分数。910C 的对偶下界比最优值低 1,447,749 B（0.0929%），离散搜索的独立核验排除了这段区间里的可行解。[后缀下界与排除证明](lean/PipelineBounds.lean)
+
+这里借鉴了可认证优化中分开求解与检查的方法，以及 PBLean 用布尔检查器和可靠性定理连接搜索结果与原问题的做法。本仓库的检查器直接针对分块与精度模型，通过 Lean 内核归约具体实例。对三个 `optimal` 和三个 `dual` 定理运行 `#print axioms`，结果均为标准公理 `propext`、`Classical.choice`、`Quot.sound`。[CP 2025 的可认证优化研究](https://doi.org/10.4230/LIPIcs.CP.2025.21) · [PBLean，2026](https://arxiv.org/abs/2602.08692)
+
+表中流量按输出驻留模型的逻辑字节计，误差按各块 Hessian 权重与格式误差单位累加。Blackhole 的 BFP 格式每 16 个值共享一个指数字节。以 32×32 的 BFP4 tile 为例，当前模型计 512 B 的数据，还应另计 64 B 的指数。实际布局也可能需要补齐。设备延迟与任务精度需要另外测量。[Tenstorrent 的 BFP 编码](https://docs.tenstorrent.com/tt-metal/latest/ttnn/ttnn/api/ttnn.from_torch.html) · [tile 布局](https://github.com/tenstorrent/tt-metal/blob/main/docs/source/tt-metalium/tt_metal/advanced_topics/tiles.rst)
+
+在 `outputs/KernelFinder` 运行以下命令。第二条会检查图谱与证书的一致性，再用 Lean 4.36.0 从空的构建目录编译四个依赖模块并核验证书。可用 `--lean` 指定可执行文件。
 
 ```powershell
-# 一键复现跨芯片组合优化图谱、G42 Stage-2 对拍与 Lean 4 证书，并刷新离线交互大屏
 py -m instruction_lab.run_combinatorial_atlas
+py -m instruction_lab.pipeline_certificates
 py -m instruction_lab.build_dashboard
 py -m unittest discover -v
 ```

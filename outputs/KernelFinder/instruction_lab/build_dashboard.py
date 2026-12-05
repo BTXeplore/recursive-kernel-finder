@@ -150,6 +150,9 @@ def collect_data():
 
     lean_files = {}
     for fname in (
+        "AtlasPipelineCerts.lean",
+        "ContractionPipeline.lean",
+        "PipelineBounds.lean",
         "ContractionTiling.lean",
         "PrecisionLattice.lean",
         "HardwareWitness.lean",
@@ -501,7 +504,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div id="ascendPlanBox"></div>
       </div>
       <div class="card">
-        <h2>📜 Lean 4.36.0 零公理形式化证明源码浏览器（8 模块全部证毕）</h2>
+        <h2>Lean 4.36.0 证明源码</h2>
         <div class="sub-switch" id="leanButtons"></div>
         <div class="code-box" id="leanCodeBox"></div>
       </div>
@@ -511,7 +514,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <!-- TAB 6: COMBINATORIAL OPTIMALITY MACHINE & TENSTORRENT BATTLEFIELD -->
   <section id="tab-combinatorial" class="panel">
     <div class="analogy-box">
-      <b>🍳 终极总调度机（P vs NP 精确剪枝 + 拉格朗日对偶）：</b> 面对 <b>4,783 万种</b>“算子切分 × 矩阵分块 × 混合精度”组合，我们靠 <b>Hong-Kung 流量下界 + A* 分支定界 + 二维 Pareto 剪枝</b> 直接剪掉 <b>99.98%</b> 的废枝，并用拉格朗日对偶证明距离全局理论最优只差 <b>0.09%</b>！拖动下面的 λ 滑块，亲眼看“降精度解锁巨核融合”的物理相变！
+      <b>八个收缩算子的分块与精度搜索。</b> A* 用剩余误差预算给每个后缀计算流量下界。Lean 从各芯片的候选网格独立回放最优方案，并排除预算内更低的模型流量。
     </div>
     <div class="card">
       <h2>⚔️ 开源主战场永久收藏夹（一键直达）</h2>
@@ -549,9 +552,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
     </div>
     <div class="card">
-      <h2>🏛️ 8-Contraction 完整 LLM 层：精确 A* 分支定界 + 拉格朗日对偶全局最优证明</h2>
+      <h2>八个收缩算子的最优模型流量</h2>
       <div id="bnbTableBox"></div>
-      <p class="note">注：所有下界剪枝均受 <code>ContractionTiling.lean</code>（Hong-Kung 下界、<code>branch_and_bound_fathom_sound</code>、<code>weak_lagrangian_duality</code>）与 <code>PrecisionLattice.lean</code>（<code>paretoDom_add_right</code>）Lean 4.36.0 零 <code>sorry</code> 形式化证明背书。</p>
+      <p class="note">组合数是各算子前沿大小的乘积。误差预算使用整数代理分数。对偶间隙衡量下界与最优模型流量之间的距离。完整证明可在「形式化与跨卡」的 <code>AtlasPipelineCerts.lean</code> 中查看。</p>
     </div>
   </section>
 </div>
@@ -992,7 +995,7 @@ function renderCombinatorial() {
   const bnb = comb.exact_pipeline_bnb;
   document.getElementById("bnbTableBox").innerHTML = `
     <table>
-      <thead><tr><th>芯片目标</th><th>原始组合空间</th><th>A* 实际展开节点</th><th>精确剪枝率</th><th>全局最优流量</th><th>拉格朗日对偶下界</th><th>认证对偶间隙</th><th>最优性证书</th></tr></thead>
+      <thead><tr><th>芯片目标</th><th>前沿组合数</th><th>A* 展开节点</th><th>方案误差 / 预算</th><th>最优模型流量</th><th>对偶下界</th><th>对偶间隙</th><th>Lean 定理</th></tr></thead>
       <tbody>${Object.entries(bnb).map(([chip, item]) => {
         const b = item.branch_and_bound;
         const d = item.lagrangian_dual;
@@ -1000,11 +1003,11 @@ function renderCombinatorial() {
           <td class="mono"><b>${esc(chip)}</b></td>
           <td class="mono">${b.stats.raw_combinatorial_space.toLocaleString()}</td>
           <td class="mono">${b.stats.nodes_expanded.toLocaleString()}</td>
-          <td><span class="tag t-green">${b.stats.effective_pruning_pct.toFixed(4)}%</span></td>
+          <td class="mono">${b.optimal_err} / ${b.error_budget}</td>
           <td class="mono"><b>${(b.optimal_cost/1e6).toFixed(1)} MB</b></td>
           <td class="mono">${(d.dual_lower_bound/1e6).toFixed(1)} MB</td>
           <td><span class="tag t-blue">${d.certified_duality_gap_pct.toFixed(4)}%</span></td>
-          <td><span class="tag t-purple">${b.proved_optimal ? "PROVED OPTIMAL" : "BOUNDED"}</span></td>
+          <td class="mono">${esc(item.lean_theorem || "—")}</td>
         </tr>`;
       }).join("")}</tbody>
     </table>`;

@@ -1,4 +1,4 @@
-/- Formal Theory of Contraction Tiling, Hong-Kung I/O Lower Bounds, Exact A*/Branch-and-Bound
+/- Formal Theory of Contraction Tiling, Output-Stationary Strip Bounds, Exact A*/Branch-and-Bound
    Fathoming, Lagrangian Duality, and G42 Stage-2 Zero-Materialization Fusion.
    Verified in standalone Lean 4 with zero `sorry`. -/
 
@@ -84,10 +84,7 @@ theorem tiledTraffic_ge_coldLB (c : Contraction) (t : TileSpec)
     simpa using Nat.mul_le_mul_right (packedBytes (c.n * c.k) c.bitsB) h2
   omega
 
-/-- Admissibility Theorem 2 (Loomis-Whitney / Capacity-Constrained Strip Reuse Lower Bound):
-    If `t.tm ≤ maxTm` and `t.tn ≤ maxTn` (forced by on-chip fast memory capacity),
-    then `ceilDiv c.n maxTn * bytes(A) + ceilDiv c.m maxTm * bytes(B) + bytes(C)` is a
-    strictly tighter, 100% sound lower bound for A* / Branch-and-Bound fathoming! -/
+/-- Increasing a positive strip width can only reduce or preserve the number of strips. -/
 theorem ceilDiv_anti (a b₁ b₂ : Nat) (hb1 : b₁ ≥ 1) (hle : b₁ ≤ b₂) :
     ceilDiv a b₂ ≤ ceilDiv a b₁ := by
   unfold ceilDiv
@@ -116,6 +113,7 @@ def capacityTrafficLB (c : Contraction) (maxTm maxTn : Nat) : Nat :=
   + ceilDiv c.m maxTm * packedBytes (c.n * c.k) c.bitsB
   + packedBytes (c.m * c.n) c.bitsC
 
+/-- Given upper bounds on tile rows and columns, bound strip rereads in the output-stationary model. -/
 theorem tiledTraffic_ge_capacityLB (c : Contraction) (t : TileSpec) (maxTm maxTn : Nat)
     (htm : t.tm ≥ 1) (htn : t.tn ≥ 1)
     (hcapM : t.tm ≤ maxTm) (hcapN : t.tn ≤ maxTn) :

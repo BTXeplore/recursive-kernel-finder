@@ -3031,23 +3031,27 @@
         "stats": {
           "blocks": 8,
           "raw_combinatorial_space": 8235430,
-          "nodes_expanded": 8656,
-          "fathomed_by_bound": 37194,
-          "fathomed_by_budget": 12522,
-          "fathomed_by_dominance": 2220,
-          "effective_pruning_pct": 99.894893
+          "nodes_expanded": 82,
+          "fathomed_by_bound": 417,
+          "fathomed_by_budget": 64,
+          "fathomed_by_dominance": 7,
+          "effective_pruning_pct": 99.999004
         }
       },
       "lagrangian_dual": {
         "best_lambda": 221053.968254,
+        "lambda_numerator": 13926400,
+        "lambda_denominator": 63,
+        "dual_status": "maximized",
         "dual_lower_bound": 3021944020,
-        "dual_primal_cost_at_lam": 2975301632,
-        "dual_primal_err_at_lam": 5032,
+        "dual_primal_cost_at_lam": 3198124032,
+        "dual_primal_err_at_lam": 4024,
         "error_budget": 4821,
         "primal_cost": 3061809152,
         "certified_duality_gap_pct": 1.302,
         "zero_gap_global_optimum": false
-      }
+      },
+      "lean_theorem": "AtlasPipelineCerts.nvidia_sm89.optimal"
     },
     "ascend_910c": {
       "branch_and_bound": {
@@ -3173,15 +3177,18 @@
         "stats": {
           "blocks": 8,
           "raw_combinatorial_space": 47829690,
-          "nodes_expanded": 9154,
-          "fathomed_by_bound": 49195,
-          "fathomed_by_budget": 16278,
-          "fathomed_by_dominance": 7756,
-          "effective_pruning_pct": 99.980861
+          "nodes_expanded": 24,
+          "fathomed_by_bound": 184,
+          "fathomed_by_budget": 8,
+          "fathomed_by_dominance": 0,
+          "effective_pruning_pct": 99.99995
         }
       },
       "lagrangian_dual": {
         "best_lambda": 160861.090909,
+        "lambda_numerator": 1769472,
+        "lambda_denominator": 11,
+        "dual_status": "maximized",
         "dual_lower_bound": 1557620923,
         "dual_primal_cost_at_lam": 1559068672,
         "dual_primal_err_at_lam": 4812,
@@ -3189,7 +3196,8 @@
         "primal_cost": 1559068672,
         "certified_duality_gap_pct": 0.0929,
         "zero_gap_global_optimum": false
-      }
+      },
+      "lean_theorem": "AtlasPipelineCerts.ascend_910c.optimal"
     },
     "tenstorrent_blackhole": {
       "branch_and_bound": {
@@ -3315,23 +3323,27 @@
         "stats": {
           "blocks": 8,
           "raw_combinatorial_space": 8235430,
-          "nodes_expanded": 5217,
-          "fathomed_by_bound": 20285,
-          "fathomed_by_budget": 6505,
-          "fathomed_by_dominance": 4512,
-          "effective_pruning_pct": 99.936652
+          "nodes_expanded": 64,
+          "fathomed_by_bound": 305,
+          "fathomed_by_budget": 55,
+          "fathomed_by_dominance": 21,
+          "effective_pruning_pct": 99.999223
         }
       },
       "lagrangian_dual": {
         "best_lambda": 36408.888889,
+        "lambda_numerator": 327680,
+        "lambda_denominator": 9,
+        "dual_status": "maximized",
         "dual_lower_bound": 712926095,
-        "dual_primal_cost_at_lam": 705789952,
-        "dual_primal_err_at_lam": 5820,
+        "dual_primal_cost_at_lam": 747732992,
+        "dual_primal_err_at_lam": 4668,
         "error_budget": 5624,
         "primal_cost": 722173952,
         "certified_duality_gap_pct": 1.2806,
         "zero_gap_global_optimum": false
-      }
+      },
+      "lean_theorem": "AtlasPipelineCerts.tenstorrent_blackhole.optimal"
     }
   }
 }

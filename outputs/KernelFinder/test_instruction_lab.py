@@ -283,6 +283,68 @@ class InstructionLabTests(unittest.TestCase):
             self.assertIn("paretoDom_add_right", text)
             self.assertIn("lagrangian_respects_paretoDom", text)
 
+    def test_integer_dual_bounds_and_display_rounding(self):
+        from instruction_lab.combinatorial_solver import lagrangian_dual_certificate
+
+        base = 2**53 + 3
+        blocks = [[{"cost": base, "err": 3}, {"cost": base + 2, "err": 0}]]
+        dual = lagrangian_dual_certificate(blocks, error_budget=1, primal_cost=base + 2)
+        self.assertEqual((dual["lambda_numerator"], dual["lambda_denominator"]), (2, 3))
+        self.assertEqual(dual["dual_lower_bound"], base + 2)
+        self.assertTrue(dual["zero_gap_global_optimum"])
+
+        blocks = [[{"cost": base, "err": 0}, {"cost": base + 1, "err": 0}]]
+        dual = lagrangian_dual_certificate(blocks, error_budget=0, primal_cost=base + 1)
+        self.assertEqual(dual["dual_lower_bound"], base)
+        self.assertEqual(dual["certified_duality_gap_pct"], 0.0)
+        self.assertFalse(dual["zero_gap_global_optimum"])
+
+        empty_cost = lagrangian_dual_certificate([[{"cost": 0, "err": 0}]], 0, primal_cost=0)
+        self.assertTrue(empty_cost["zero_gap_global_optimum"])
+
+    def test_suffix_pruning_and_dual_match_exhaustive_small_pipelines(self):
+        from fractions import Fraction
+        from itertools import combinations, product
+        from random import Random
+        from instruction_lab.combinatorial_solver import branch_and_bound_pipeline, lagrangian_dual_certificate
+
+        rng = Random(3011)
+        for _ in range(40):
+            blocks = [[{"cost": rng.randrange(30), "err": rng.randrange(8)}
+                       for _ in range(rng.randint(1, 4))] for _ in range(rng.randint(1, 4))]
+            budget = rng.randrange(17)
+            feasible = [sum(o["cost"] for o in plan) for plan in product(*blocks)
+                        if sum(o["err"] for o in plan) <= budget]
+            bnb = branch_and_bound_pipeline(blocks, budget)
+            dual = lagrangian_dual_certificate(blocks, budget)
+            if not feasible:
+                self.assertEqual(bnb["status"], "infeasible")
+                self.assertEqual(dual["dual_status"], "unbounded_infeasible")
+                continue
+            self.assertTrue(bnb["proved_optimal"])
+            self.assertEqual(bnb["optimal_cost"], min(feasible))
+            self.assertLessEqual(bnb["optimal_err"], budget)
+
+            # A finite dual maximum is attained at zero or at a per-block line intersection.
+            multipliers = {Fraction(0)}
+            for block in blocks:
+                for a, b in combinations(block, 2):
+                    if a["err"] != b["err"]:
+                        lam = Fraction(b["cost"] - a["cost"], a["err"] - b["err"])
+                        if lam >= 0:
+                            multipliers.add(lam)
+
+            def value(lam):
+                return sum(min(o["cost"] + lam * o["err"] for o in block) for block in blocks) - lam * budget
+
+            best = max(map(value, multipliers))
+            self.assertEqual(dual["dual_status"], "maximized")
+            self.assertEqual(value(Fraction(dual["lambda_numerator"], dual["lambda_denominator"])), best)
+            self.assertEqual(dual["dual_lower_bound"], -(-best.numerator // best.denominator))
+            self.assertLessEqual(dual["dual_lower_bound"], min(feasible))
+            capped = lagrangian_dual_certificate(blocks, budget, steps=0)
+            self.assertLessEqual(capped["dual_lower_bound"], min(feasible))
+
     def test_contraction_tiling_branch_and_bound_and_lagrangian_duality(self):
         import itertools
         import torch

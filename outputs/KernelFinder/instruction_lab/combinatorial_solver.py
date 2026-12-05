@@ -1,20 +1,17 @@
 """Exact Combinatorial Co-Search Engine: Contraction Tiling, A* Branch-and-Bound, & Lagrangian Duality.
 
 Brings classic exact combinatorial optimization algorithms into Recursive Kernel Finder:
-1. Hong-Kung / Loomis-Whitney capacity-constrained I/O lower bounds (`ContractionTiling.lean`).
-2. Exact A* / Branch-and-Bound search with admissible suffix bounds (fathoms >99.9% of exponential
-   `(fusion x tiling x precision)` spaces with mathematically guaranteed zero optimality loss).
-3. Concave Lagrangian Dual maximization (`max_{lam >= 0} D(lam)`) producing an independent
-   optimality lower bound and certified duality gap (`weak_lagrangian_duality`).
+1. Cold and capacity-constrained strip traffic bounds for output-stationary tiles.
+2. Budget-constrained A* over a finite pipeline, with exact rational suffix bounds.
+3. Kernel-checkable atlas witnesses and integer dual bounds (AtlasPipelineCerts.lean).
 4. Stage-2 G42 MHC zero-materialization K-tiled fused contraction planner, parity verifier,
    and Triton-Ascend kernel emitter.
 """
 from dataclasses import asdict, dataclass
+from fractions import Fraction
 import heapq
-import math
-from pathlib import Path
 
-from .joint_planner import DTYPES, DEFAULT_DTYPES_BY_TARGET, packed_bytes
+from .joint_planner import DTYPES, DEFAULT_DTYPES_BY_TARGET
 from .targets import get_target
 
 
@@ -82,26 +79,35 @@ def _candidate_dims(limit: int, base_grid=(1, 4, 8, 16, 24, 32, 48, 64, 96, 128,
     return vals
 
 
+DEFAULT_BUFFERS = (2, 1)
+
+
+def contraction_grid(op: ContractionOp) -> tuple[list[int], list[int], list[int]]:
+    return (
+        _candidate_dims(min(op.m, 512)),
+        _candidate_dims(min(op.n, 512)),
+        _candidate_dims(min(op.k, 4096), base_grid=(64, 128, 256, 512, 1024, 2048, 4096)),
+    )
+
+
 def solve_contraction_tiling(
     op: ContractionOp,
     target_name: str,
     allowed_dtypes_a: tuple | None = None,
     allowed_dtypes_b: tuple | None = None,
-    bufs_options: tuple = (2, 1),
+    bufs_options: tuple = DEFAULT_BUFFERS,
 ) -> dict:
     """Exact capacity-constrained `(tm, tn, tk, bufs, dtype_a, dtype_b)` contraction co-optimizer.
 
-    Applies `ContractionTiling.tiledTraffic_ge_capacityLB` to compute exact admissible lower bounds
-    and prunes dominated `(traffic, error)` pairs to return the exact 2D Pareto frontier.
+    Enumerate the candidate grid, report the capacity strip bound for each
+    surviving dtype pair, and return the non-dominated (traffic, error) scores.
     """
     target = get_target(target_name)
     fast_cap = target.onchip_fast_bytes
     dtypes_a = tuple(allowed_dtypes_a or DEFAULT_DTYPES_BY_TARGET[target_name])
     dtypes_b = tuple(allowed_dtypes_b or DEFAULT_DTYPES_BY_TARGET[target_name])
 
-    tm_grid = _candidate_dims(min(op.m, 512))
-    tn_grid = _candidate_dims(min(op.n, 512))
-    tk_grid = _candidate_dims(min(op.k, 4096), base_grid=(64, 128, 256, 512, 1024, 2048, 4096))
+    tm_grid, tn_grid, tk_grid = contraction_grid(op)
 
     evaluated = 0
     infeasible_cap = 0
@@ -196,11 +202,8 @@ def branch_and_bound_pipeline(
     """Exact A* / Branch-and-Bound solver over a multi-block neural pipeline under an error budget.
 
     Each block `i` has a Pareto-pruned list of feasible `(cost, err, option)` choices.
-    Uses admissible suffix lower bounds for BOTH `cost` and `err`:
-      - `min_rem_cost[i]` = sum_{j >= i} min_opt cost_j
-      - `min_rem_err[i]`  = sum_{j >= i} min_opt err_j
-    Any partial state with `g_err + min_rem_err[i] > error_budget` or
-    `g_cost + min_rem_cost[i] >= incumbent` is fathomed with 100% mathematical optimality guarantee.
+    Bound each suffix by its minimum cost, minimum error, and a separable
+    Lagrangian evaluated at the remaining error budget (PipelineBounds.lean).
     """
     n = len(block_options)
     if n == 0:
@@ -228,7 +231,18 @@ def branch_and_bound_pipeline(
             "raw_combinatorial_space": raw_space,
         }
 
-    # First obtain a tight feasible upper bound via greedy lowest-error completion or Lagrangian warm-start.
+    dual = lagrangian_dual_certificate(sorted_blocks, error_budget)
+    p, q = dual["lambda_numerator"], dual["lambda_denominator"]
+    min_rem_weight = [0] * (n + 1)
+    for i in range(n - 1, -1, -1):
+        block_min = min(q * o["cost"] + p * o["err"] for o in sorted_blocks[i])
+        min_rem_weight[i] = block_min + min_rem_weight[i + 1]
+
+    def lower_bound(depth: int, cost: int, err: int) -> int:
+        residual = min_rem_weight[depth] - p * (error_budget - err)
+        return cost + max(min_rem_cost[depth], ceil_div(residual, q))
+
+    # Start from a feasible minimum-error completion.
     incumbent_cost = sum(min(opts, key=lambda o: (o["err"], o["cost"]))["cost"] for opts in sorted_blocks)
     incumbent_err = min_rem_err[0]
     incumbent_choice = tuple(
@@ -238,7 +252,7 @@ def branch_and_bound_pipeline(
 
     # A* min-heap: (f_cost_lb, -depth, tie_id, depth, g_cost, g_err, choice_tuple)
     # Also keep per-depth 2D dominance table to prune dominated partial states immediately.
-    pq = [(min_rem_cost[0], 0, 0, 0, 0, 0, ())]
+    pq = [(lower_bound(0, 0, 0), 0, 0, 0, 0, 0, ())]
     best_err_seen_at = {}  # (depth, g_cost) -> min g_err
     tie = 1
     nodes_expanded = 0
@@ -278,7 +292,7 @@ def branch_and_bound_pipeline(
             if next_err + min_rem_err[depth + 1] > error_budget:
                 fathomed_by_budget += 1
                 continue
-            next_f = next_cost + min_rem_cost[depth + 1]
+            next_f = lower_bound(depth + 1, next_cost, next_err)
             if next_f >= incumbent_cost:
                 fathomed_by_bound += 1
                 continue
@@ -295,6 +309,7 @@ def branch_and_bound_pipeline(
         proved_optimal = True
 
     selected = [sorted_blocks[i][idx] for i, idx in enumerate(incumbent_choice)]
+    # Retained for older reports. This compares expanded prefixes with the product of leaf counts.
     pruning_pct = round(100.0 * (1.0 - nodes_expanded / max(1, raw_space)), 6)
     return {
         "status": "optimal" if proved_optimal else "feasible_budget_cap",
@@ -321,66 +336,66 @@ def lagrangian_dual_certificate(
     primal_cost: int | None = None,
     steps: int = 80,
 ) -> dict:
-    """Maximize the concave Lagrangian dual `D(lam) = sum_i min_o (cost + lam*err) - lam*budget`.
+    """Certify ceil(D(lambda)) using integers. primal_cost is a supplied feasible upper bound.
 
-    By `ContractionTiling.weak_lagrangian_duality`, `ceil(D(lam*))` is a mathematically valid
-    global lower bound on the true discrete optimum. Comparing against `primal_cost` yields a
-    certified optimality gap (0.00% = provable global optimum even without branch-and-bound!).
+    D is the lower envelope of lines c + lambda * (e - budget). Two plans
+    with opposite slopes give a tent-shaped upper bound. Query its apex
+    exactly and replace one line until the bound is tight or steps runs out.
+    Each queried value is a valid dual bound even at the iteration limit.
     """
-    def eval_dual(lam: float):
-        total_cost = 0
-        total_err = 0
-        for opts in block_options:
-            best = min(opts, key=lambda o: (o["cost"] + lam * o["err"], o["cost"], o["err"]))
-            total_cost += best["cost"]
-            total_err += best["err"]
-        dual_val = total_cost + lam * (total_err - error_budget)
-        subgrad = total_err - error_budget  # derivative dD/dlam
-        return dual_val, subgrad, total_cost, total_err
+    def totals(key):
+        chosen = [min(opts, key=key) for opts in block_options]
+        return sum(o["cost"] for o in chosen), sum(o["err"] for o in chosen)
 
-    # Bracket maximum of concave 1D function D(lam) over lam >= 0 via exact subgradient + bisection.
-    lo = 0.0
-    d0, g0, c0, e0 = eval_dual(0.0)
-    if g0 <= 0:
-        best_lam, best_dual, best_c, best_e = 0.0, d0, c0, e0
+    left_c, left_e = totals(lambda o: (o["cost"], o["err"]))
+    right_c, right_e = totals(lambda o: (o["err"], o["cost"]))
+    best_lam, best_dual = Fraction(0), Fraction(left_c)
+    best_c, best_e = left_c, left_e
+    if left_e <= error_budget:
+        status = "maximized"
+    elif right_e > error_budget:
+        status = "unbounded_infeasible"
     else:
-        hi = 1.0
-        while hi < 1e12:
-            _, ghi, _, _ = eval_dual(hi)
-            if ghi <= 0:
-                break
-            hi *= 2.0
-        best_lam, best_dual, best_c, best_e = 0.0, d0, c0, e0
+        status = "iteration_limit"
         for _ in range(steps):
-            mid = 0.5 * (lo + hi)
-            dm, gm, cm, em = eval_dual(mid)
-            if dm > best_dual:
-                best_lam, best_dual, best_c, best_e = mid, dm, cm, em
-            if gm > 0:
-                lo = mid
-            elif gm < 0:
-                hi = mid
-            else:
+            lam = Fraction(right_c - left_c, left_e - right_e)
+            p, q = lam.numerator, lam.denominator
+            cost, err = totals(lambda o: (q * o["cost"] + p * o["err"], o["err"]))
+            value = cost + lam * (err - error_budget)
+            if value >= best_dual:
+                best_lam, best_dual, best_c, best_e = lam, value, cost, err
+            if err == error_budget or q * cost + p * err == q * left_c + p * left_e:
+                status = "maximized"
                 break
-        for edge in (lo, hi):
-            de, _, ce, ee = eval_dual(edge)
-            if de > best_dual:
-                best_lam, best_dual, best_c, best_e = edge, de, ce, ee
+            if err > error_budget:
+                left_c, left_e = cost, err
+            else:
+                right_c, right_e = cost, err
 
-    dual_lb = int(math.ceil(best_dual - 1e-9))
+    dual_lb = ceil_div(best_dual.numerator, best_dual.denominator)
     gap_pct = None
-    if primal_cost is not None and primal_cost > 0:
-        gap_pct = round(max(0.0, (primal_cost - dual_lb) / primal_cost) * 100.0, 4)
+    zero_gap = None
+    if primal_cost is not None and status != "unbounded_infeasible":
+        if primal_cost < dual_lb:
+            raise ValueError("supplied primal cost is below the certified lower bound")
+        zero_gap = primal_cost == dual_lb
+        if zero_gap:
+            gap_pct = 0.0
+        elif primal_cost > 0:
+            gap_pct = round(100 * (primal_cost - dual_lb) / primal_cost, 4)
 
     return {
-        "best_lambda": round(best_lam, 6),
+        "best_lambda": round(float(best_lam), 6) if best_lam < 2**53 else round(best_lam),
+        "lambda_numerator": best_lam.numerator,
+        "lambda_denominator": best_lam.denominator,
+        "dual_status": status,
         "dual_lower_bound": dual_lb,
         "dual_primal_cost_at_lam": best_c,
         "dual_primal_err_at_lam": best_e,
         "error_budget": error_budget,
         "primal_cost": primal_cost,
         "certified_duality_gap_pct": gap_pct,
-        "zero_gap_global_optimum": gap_pct == 0.0 if gap_pct is not None else None,
+        "zero_gap_global_optimum": zero_gap,
     }
 
 

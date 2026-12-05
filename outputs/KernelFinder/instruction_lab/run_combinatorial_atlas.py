@@ -19,6 +19,7 @@ from .joint_planner import (
     joint_pareto_dp,
 )
 from .witness_feedback import WitnessFeedbackStore
+from .pipeline_certificates import ATLAS_LAYER, ATLAS_TARGETS, render_case, render_certificates
 
 
 HERE = Path(__file__).resolve().parent
@@ -104,22 +105,15 @@ def build_atlas() -> dict:
     triton_path = HERE / "g42_stage2_fused_triton.py"
     triton_path.write_text(triton_src, encoding="utf-8")
 
-    # 4. Exact A* Branch-and-Bound + Lagrangian Dual Optimality Proof across an 8-Contraction LLM Layer!
-    layer_ops = [
-        ContractionOp("G42_MHC_Proj", m=1024, n=24, k=20480, hessian_a=14, hessian_b=32),
-        ContractionOp("Attn_Q_Proj",  m=1024, n=3840, k=3840, hessian_a=18, hessian_b=24),
-        ContractionOp("Attn_K_Proj",  m=1024, n=1024, k=3840, hessian_a=22, hessian_b=28),
-        ContractionOp("Attn_V_Proj",  m=1024, n=1024, k=3840, hessian_a=16, hessian_b=20),
-        ContractionOp("Attn_O_Proj",  m=1024, n=3840, k=3840, hessian_a=15, hessian_b=18),
-        ContractionOp("MLP_Gate_GeGLU", m=1024, n=10240, k=3840, hessian_a=10, hessian_b=12),
-        ContractionOp("MLP_Up_GeGLU",   m=1024, n=10240, k=3840, hessian_a=10, hessian_b=12),
-        ContractionOp("MLP_Down_Proj",  m=1024, n=3840, k=10240, hessian_a=12, hessian_b=16),
-    ]
+    # 4. Eight-contraction pipeline and its Lean certificate.
     bnb_by_chip = {}
-    for target in ("nvidia_sm89", "ascend_910c", "tenstorrent_blackhole"):
+    certificate_cases = []
+    for target in ATLAS_TARGETS:
         block_opts = []
-        for op in layer_ops:
+        tilings = []
+        for op in ATLAS_LAYER:
             res = solve_contraction_tiling(op, target)
+            tilings.append(res)
             opts = [
                 {
                     "op": op.name,
@@ -135,14 +129,19 @@ def build_atlas() -> dict:
             block_opts.append(opts)
         min_e = sum(min(o["err"] for o in b) for b in block_opts)
         max_e = sum(max(o["err"] for o in b) for b in block_opts)
-        budget = min_e + int(0.18 * (max_e - min_e))
+        budget = min_e + 18 * (max_e - min_e) // 100
         bnb = branch_and_bound_pipeline(block_opts, error_budget=budget)
         dual = lagrangian_dual_certificate(block_opts, error_budget=budget, primal_cost=bnb["optimal_cost"])
         bnb_by_chip[target] = {
             "branch_and_bound": bnb,
             "lagrangian_dual": dual,
+            "lean_theorem": f"AtlasPipelineCerts.{target}.optimal",
         }
+        certificate_cases.append(render_case(target, tilings, bnb, dual))
 
+    (HERE / "lean" / "AtlasPipelineCerts.lean").write_text(
+        render_certificates(ATLAS_LAYER, certificate_cases), encoding="utf-8"
+    )
     atlas = {
         "witness_store": wstore.to_dict(),
         "hessian_gemma_3840": hess,
@@ -177,8 +176,8 @@ if __name__ == "__main__":
         d = info["lagrangian_dual"]
         st = b["stats"]
         print(
-            f"  {chip:22s}: raw_space={st['raw_combinatorial_space']:>10,d} | expanded={st['nodes_expanded']:>5d} "
-            f"(pruned {st['effective_pruning_pct']:.4f}%) | optimal={b['optimal_cost']/1e6:.1f} MB | "
+            f"  {chip:22s}: frontier_product={st['raw_combinatorial_space']:>10,d} | expanded={st['nodes_expanded']:>5d} "
+            f"| optimal={b['optimal_cost']/1e6:.1f} MB | "
             f"dual_LB={d['dual_lower_bound']/1e6:.1f} MB | certified_gap={d['certified_duality_gap_pct']:.4f}% | "
             f"proved_opt={b['proved_optimal']}"
         )
