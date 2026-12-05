@@ -5,8 +5,9 @@ namespace ContractionPipeline
 open ContractionTiling PrecisionLattice PipelineBounds
 
 structure Device where
-  capacity : Nat
-  formats : List DType
+  capacity  : Nat
+  formats   : List DType
+  tileAlign : Nat := 1
 
 structure Grid where
   m : Nat
@@ -25,41 +26,49 @@ structure Choice where
   b : DType
   tile : TileSpec
 
-def Grid.contraction (g : Grid) (a b : DType) : Contraction :=
-  ⟨g.m, g.n, g.k, bits a, bits b, g.bitsC⟩
+def Grid.contraction (d : Device) (g : Grid) (a b : DType) : Contraction :=
+  { m := g.m
+    n := g.n
+    k := g.k
+    bitsA := bits a
+    bitsB := bits b
+    bitsC := g.bitsC
+    scaleA := scaleGroup a
+    scaleB := scaleGroup b
+    scaleC := 0
+    tileAlign := d.tileAlign }
 
 def Grid.error (g : Grid) (a b : DType) := weightedErr g.hessianA a + weightedErr g.hessianB b
 
-def Grid.score (g : Grid) (x : Choice) : JointScore :=
-  ⟨tiledTraffic (g.contraction x.a x.b) x.tile, g.error x.a x.b⟩
+def Grid.score (d : Device) (g : Grid) (x : Choice) : JointScore :=
+  ⟨tiledTraffic (g.contraction d x.a x.b) x.tile, g.error x.a x.b⟩
 
 def Legal (d : Device) (g : Grid) (x : Choice) : Prop :=
   x.a ∈ d.formats ∧ x.b ∈ d.formats ∧ x.tile.tm ∈ g.rows ∧ x.tile.tn ∈ g.cols ∧
   x.tile.tk ∈ g.depths ∧ x.tile.bufs ∈ g.buffers ∧
-  TileFits (g.contraction x.a x.b) x.tile d.capacity
+  TileFits (g.contraction d x.a x.b) x.tile d.capacity
 
 instance (d : Device) (g : Grid) (x : Choice) : Decidable (Legal d g x) := by
   unfold Legal TileFits
   infer_instance
 
-def Offers (d : Device) (g : Grid) (s : JointScore) := ∃ x, Legal d g x ∧ g.score x = s
+def Offers (d : Device) (g : Grid) (s : JointScore) := ∃ x, Legal d g x ∧ g.score d x = s
 
-private theorem packed_mono {lo hi : Nat} (bits : Nat) (h : lo ≤ hi) :
-    ContractionTiling.packedBytes lo bits ≤ ContractionTiling.packedBytes hi bits :=
-  Nat.div_le_div_right (Nat.add_le_add_right (Nat.mul_le_mul_right bits h) 7)
-
-/-- At fixed (tm, tn), reducing the K tile and the buffer count preserves the capacity bound.
+/-- At fixed (tm, tn), reducing the K tile and the buffer count preserves the calibrated capacity
+    bound (including 2D tile padding and shared block-exponent overhead).
     The output-stationary traffic formula depends only on (tm, tn). -/
 theorem floor_footprint (c : Contraction) (t : TileSpec) {k : Nat}
     (hk : k ≤ t.tk) (hb : 1 ≤ t.bufs) :
     tileOnChipBytes c ⟨t.tm, t.tn, k, 1⟩ ≤ tileOnChipBytes c t := by
-  have ha := packed_mono c.bitsA (Nat.mul_le_mul_left t.tm hk)
-  have hb' := packed_mono c.bitsB (Nat.mul_le_mul_left t.tn hk)
+  have ha := matrixBytes_mono_dims (bits := c.bitsA) (scaleGroup := c.scaleA) (align := c.tileAlign)
+    (Nat.le_refl t.tm) hk
+  have hb' := matrixBytes_mono_dims (bits := c.bitsB) (scaleGroup := c.scaleB) (align := c.tileAlign)
+    (Nat.le_refl t.tn) hk
   exact Nat.add_le_add_right (Nat.mul_le_mul hb (Nat.add_le_add ha hb')) _
 
 /-- Scan each (tm, tn) once per dtype pair at its smallest possible footprint. -/
 def Grid.stripCosts (g : Grid) (d : Device) (a b : DType) : List Nat :=
-  let c := g.contraction a b
+  let c := g.contraction d a b
   let k := g.depths.min?.getD 0
   g.rows.flatMap fun m => g.cols.filterMap fun n =>
     let t : TileSpec := ⟨m, n, k, 1⟩
@@ -74,7 +83,7 @@ theorem options_cover (d : Device) (g : Grid) (s : JointScore) (h : Offers d g s
   obtain ⟨x, ⟨ha, hb, hm, hn, hk, _, _, _, _, hbuf, hcap⟩, rfl⟩ := h
   obtain ⟨k, hmin, hle⟩ := min_le_member hk
   have cap := Nat.le_trans (floor_footprint _ x.tile hle hbuf) hcap
-  have mem : (g.score x).hwCost ∈ g.stripCosts d x.a x.b := by
+  have mem : (g.score d x).hwCost ∈ g.stripCosts d x.a x.b := by
     apply List.mem_flatMap.mpr
     refine ⟨x.tile.tm, hm, List.mem_filterMap.mpr ⟨x.tile.tn, hn, ?_⟩⟩
     simp only [hmin, Option.getD_some, cap, ↓reduceIte]
@@ -87,7 +96,7 @@ theorem options_cover (d : Device) (g : Grid) (s : JointScore) (h : Offers d g s
 def replay (d : Device) : List Grid → List Choice → Option JointScore
   | [], [] => some ⟨0, 0⟩
   | g :: gs, x :: xs =>
-    if Legal d g x then (replay d gs xs).map ((g.score x).add ·) else none
+    if Legal d g x then (replay d gs xs).map ((g.score d x).add ·) else none
   | _, _ => none
 
 theorem replay_sound {d gs xs s} (h : replay d gs xs = some s) : Attains (Offers d) gs s := by

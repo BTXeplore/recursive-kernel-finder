@@ -236,7 +236,8 @@
         "onchip_fast_bytes": 49152,
         "l2_bytes": 33554432,
         "sync_protocol": "warp_shfl_and_cta_bar_sync",
-        "notes": "Ada Lovelace SM89: 32-lane warp, 128-bit LDG.E.128/STG.E.128, shfl.sync + bar.sync."
+        "notes": "Ada Lovelace SM89: 32-lane warp, 128-bit LDG.E.128/STG.E.128, shfl.sync + bar.sync.",
+        "tile_align": 1
       },
       "tile_rows": 2,
       "allowed_dtypes": [
@@ -279,7 +280,7 @@
         {
           "stage": "stage_0_2",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 11520,
+          "onchip_bytes": 12240,
           "cap_bytes": 49152
         },
         {
@@ -291,7 +292,7 @@
         {
           "stage": "stage_0_3",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 15360,
+          "onchip_bytes": 16320,
           "cap_bytes": 49152
         },
         {
@@ -303,7 +304,7 @@
         {
           "stage": "stage_0_4",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 15360,
+          "onchip_bytes": 16320,
           "cap_bytes": 49152
         },
         {
@@ -315,7 +316,7 @@
         {
           "stage": "stage_0_5",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 19200,
+          "onchip_bytes": 20400,
           "cap_bytes": 49152
         },
         {
@@ -333,7 +334,7 @@
         {
           "stage": "stage_1_2",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 11520,
+          "onchip_bytes": 12240,
           "cap_bytes": 49152
         },
         {
@@ -345,7 +346,7 @@
         {
           "stage": "stage_1_3",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 15360,
+          "onchip_bytes": 16320,
           "cap_bytes": 49152
         },
         {
@@ -357,7 +358,7 @@
         {
           "stage": "stage_1_4",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 15360,
+          "onchip_bytes": 16320,
           "cap_bytes": 49152
         },
         {
@@ -369,7 +370,7 @@
         {
           "stage": "stage_1_5",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 19200,
+          "onchip_bytes": 20400,
           "cap_bytes": 49152
         },
         {
@@ -387,7 +388,7 @@
         {
           "stage": "stage_2_3",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 11520,
+          "onchip_bytes": 12240,
           "cap_bytes": 49152
         },
         {
@@ -405,7 +406,7 @@
         {
           "stage": "stage_2_4",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 11520,
+          "onchip_bytes": 12240,
           "cap_bytes": 49152
         },
         {
@@ -417,7 +418,7 @@
         {
           "stage": "stage_2_5",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 15360,
+          "onchip_bytes": 16320,
           "cap_bytes": 49152
         },
         {
@@ -435,7 +436,7 @@
         {
           "stage": "stage_3_5",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 11520,
+          "onchip_bytes": 12240,
           "cap_bytes": 49152
         },
         {
@@ -453,7 +454,7 @@
         {
           "stage": "stage_4_5",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 11520,
+          "onchip_bytes": 12240,
           "cap_bytes": 49152
         }
       ],
@@ -583,7 +584,7 @@
         {
           "plan_id": "stage_0_5:fp4_e2m1",
           "kernels": 1,
-          "hw_cost": 13910400,
+          "hw_cost": 14258160,
           "err": 7392,
           "stages": [
             {
@@ -594,8 +595,8 @@
               ],
               "dtype": "fp4_e2m1",
               "bits": 4,
-              "onchip_bytes": 19200,
-              "io_bytes": 5564160,
+              "onchip_bytes": 20400,
+              "io_bytes": 5911920,
               "decode_cost": 8346240,
               "err": 7392
             }
@@ -835,7 +836,7 @@
       "sample_dominated_pairs": [
         {
           "dominator": {
-            "hw_cost": 3478096,
+            "hw_cost": 3564976,
             "err": 0
           },
           "dominated": {
@@ -845,7 +846,7 @@
         },
         {
           "dominator": {
-            "hw_cost": 3478096,
+            "hw_cost": 3564976,
             "err": 0
           },
           "dominated": {
@@ -855,7 +856,7 @@
         },
         {
           "dominator": {
-            "hw_cost": 3478096,
+            "hw_cost": 3564976,
             "err": 0
           },
           "dominated": {
@@ -865,37 +866,37 @@
         },
         {
           "dominator": {
-            "hw_cost": 16005664,
+            "hw_cost": 16092544,
             "err": 780
           },
           "dominated": {
-            "hw_cost": 17388992,
+            "hw_cost": 17823512,
             "err": 6240
           }
         },
         {
           "dominator": {
-            "hw_cost": 16005664,
+            "hw_cost": 16092544,
             "err": 780
           },
           "dominated": {
-            "hw_cost": 18780032,
+            "hw_cost": 19040672,
             "err": 4308
           }
         },
         {
           "dominator": {
-            "hw_cost": 16005664,
+            "hw_cost": 16092544,
             "err": 780
           },
           "dominated": {
-            "hw_cost": 19474112,
+            "hw_cost": 19647992,
             "err": 2712
           }
         },
         {
           "dominator": {
-            "hw_cost": 16005664,
+            "hw_cost": 16092544,
             "err": 780
           },
           "dominated": {
@@ -905,11 +906,11 @@
         },
         {
           "dominator": {
-            "hw_cost": 16005664,
+            "hw_cost": 16092544,
             "err": 780
           },
           "dominated": {
-            "hw_cost": 22953152,
+            "hw_cost": 23213792,
             "err": 4078
           }
         }
@@ -917,18 +918,18 @@
       "lagrangian_sweep": [
         {
           "lambda": 0,
-          "objective": 13910400,
+          "objective": 14258160,
           "plan_id": "stage_0_5:fp4_e2m1",
           "kernels": 1,
-          "hw_cost": 13910400,
+          "hw_cost": 14258160,
           "err": 7392
         },
         {
           "lambda": 64,
-          "objective": 14383488,
+          "objective": 14731248,
           "plan_id": "stage_0_5:fp4_e2m1",
           "kernels": 1,
-          "hw_cost": 13910400,
+          "hw_cost": 14258160,
           "err": 7392
         },
         {
@@ -987,7 +988,8 @@
         "onchip_fast_bytes": 262144,
         "l2_bytes": 201326592,
         "sync_protocol": "mode2_cross_core_event_flags",
-        "notes": "DaVinci AIC:AIV 1:2, 256 KiB AIV UB, 512 KiB AIC L1, GM/L2 tile handoff via mode 2 flags."
+        "notes": "DaVinci AIC:AIV 1:2, 256 KiB AIV UB, 512 KiB AIC L1, GM/L2 tile handoff via mode 2 flags.",
+        "tile_align": 1
       },
       "tile_rows": 12,
       "allowed_dtypes": [
@@ -1024,7 +1026,7 @@
         {
           "stage": "stage_0_2",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 69120,
+          "onchip_bytes": 73440,
           "cap_bytes": 262144
         },
         {
@@ -1036,7 +1038,7 @@
         {
           "stage": "stage_0_3",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 92160,
+          "onchip_bytes": 97920,
           "cap_bytes": 262144
         },
         {
@@ -1048,7 +1050,7 @@
         {
           "stage": "stage_0_4",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 92160,
+          "onchip_bytes": 97920,
           "cap_bytes": 262144
         },
         {
@@ -1060,7 +1062,7 @@
         {
           "stage": "stage_0_5",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 115200,
+          "onchip_bytes": 122400,
           "cap_bytes": 262144
         },
         {
@@ -1072,7 +1074,7 @@
         {
           "stage": "stage_1_2",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 69120,
+          "onchip_bytes": 73440,
           "cap_bytes": 262144
         },
         {
@@ -1084,7 +1086,7 @@
         {
           "stage": "stage_1_3",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 92160,
+          "onchip_bytes": 97920,
           "cap_bytes": 262144
         },
         {
@@ -1096,7 +1098,7 @@
         {
           "stage": "stage_1_4",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 92160,
+          "onchip_bytes": 97920,
           "cap_bytes": 262144
         },
         {
@@ -1108,7 +1110,7 @@
         {
           "stage": "stage_1_5",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 115200,
+          "onchip_bytes": 122400,
           "cap_bytes": 262144
         },
         {
@@ -1120,7 +1122,7 @@
         {
           "stage": "stage_2_3",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 69120,
+          "onchip_bytes": 73440,
           "cap_bytes": 262144
         },
         {
@@ -1132,7 +1134,7 @@
         {
           "stage": "stage_2_4",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 69120,
+          "onchip_bytes": 73440,
           "cap_bytes": 262144
         },
         {
@@ -1144,7 +1146,7 @@
         {
           "stage": "stage_2_5",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 92160,
+          "onchip_bytes": 97920,
           "cap_bytes": 262144
         },
         {
@@ -1156,7 +1158,7 @@
         {
           "stage": "stage_3_5",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 69120,
+          "onchip_bytes": 73440,
           "cap_bytes": 262144
         },
         {
@@ -1168,7 +1170,7 @@
         {
           "stage": "stage_4_5",
           "unlocked_by": "fp4_e2m1",
-          "onchip_bytes": 69120,
+          "onchip_bytes": 73440,
           "cap_bytes": 262144
         }
       ],
@@ -1360,7 +1362,7 @@
             "err": 0
           },
           "dominated": {
-            "hw_cost": 4173136,
+            "hw_cost": 4260016,
             "err": 0
           }
         },
@@ -1390,7 +1392,7 @@
             "err": 276
           },
           "dominated": {
-            "hw_cost": 8346240,
+            "hw_cost": 8520120,
             "err": 2208
           }
         },
@@ -1400,7 +1402,7 @@
             "err": 276
           },
           "dominated": {
-            "hw_cost": 12530464,
+            "hw_cost": 12704344,
             "err": 2208
           }
         },
@@ -1410,7 +1412,7 @@
             "err": 780
           },
           "dominated": {
-            "hw_cost": 12516480,
+            "hw_cost": 12777240,
             "err": 6240
           }
         },
@@ -1420,7 +1422,7 @@
             "err": 780
           },
           "dominated": {
-            "hw_cost": 16700704,
+            "hw_cost": 16961464,
             "err": 6240
           }
         },
@@ -1508,7 +1510,8 @@
         "onchip_fast_bytes": 1572864,
         "l2_bytes": 188743680,
         "sync_protocol": "l1_circular_buffer_and_2d_noc",
-        "notes": "Blackhole Tensix: 1.5 MiB software-managed L1 SRAM per core, 5 RISC-V baby cores, 32x32 tile FPU+SFPU, dual 2D Mesh NoC."
+        "notes": "Blackhole Tensix: 1.5 MiB software-managed L1 SRAM per core, 5 RISC-V baby cores, 32x32 tile FPU+SFPU (BFP8=1088B, BFP4=576B), dual 2D Mesh NoC.",
+        "tile_align": 32
       },
       "tile_rows": 64,
       "allowed_dtypes": [
@@ -1530,7 +1533,7 @@
       },
       "stats": {
         "pareto_frontier_size": 8,
-        "pareto_pruned_states": 185,
+        "pareto_pruned_states": 177,
         "capacity_rejected_stage_dtypes": 20,
         "witness_hard_pruned": 0,
         "phase_transition_unlocks": 32
@@ -1545,49 +1548,49 @@
         {
           "stage": "stage_0_2",
           "unlocked_by": "bfp8",
-          "onchip_bytes": 737280,
+          "onchip_bytes": 783360,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_0_2",
           "unlocked_by": "bfp4",
-          "onchip_bytes": 368640,
+          "onchip_bytes": 414720,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_0_3",
           "unlocked_by": "bfp8",
-          "onchip_bytes": 983040,
+          "onchip_bytes": 1044480,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_0_3",
           "unlocked_by": "bfp4",
-          "onchip_bytes": 491520,
+          "onchip_bytes": 552960,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_0_4",
           "unlocked_by": "bfp8",
-          "onchip_bytes": 983040,
+          "onchip_bytes": 1044480,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_0_4",
           "unlocked_by": "bfp4",
-          "onchip_bytes": 491520,
+          "onchip_bytes": 552960,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_0_5",
           "unlocked_by": "bfp8",
-          "onchip_bytes": 1228800,
+          "onchip_bytes": 1305600,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_0_5",
           "unlocked_by": "bfp4",
-          "onchip_bytes": 614400,
+          "onchip_bytes": 691200,
           "cap_bytes": 1572864
         },
         {
@@ -1599,49 +1602,49 @@
         {
           "stage": "stage_1_2",
           "unlocked_by": "bfp8",
-          "onchip_bytes": 737280,
+          "onchip_bytes": 783360,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_1_2",
           "unlocked_by": "bfp4",
-          "onchip_bytes": 368640,
+          "onchip_bytes": 414720,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_1_3",
           "unlocked_by": "bfp8",
-          "onchip_bytes": 983040,
+          "onchip_bytes": 1044480,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_1_3",
           "unlocked_by": "bfp4",
-          "onchip_bytes": 491520,
+          "onchip_bytes": 552960,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_1_4",
           "unlocked_by": "bfp8",
-          "onchip_bytes": 983040,
+          "onchip_bytes": 1044480,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_1_4",
           "unlocked_by": "bfp4",
-          "onchip_bytes": 491520,
+          "onchip_bytes": 552960,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_1_5",
           "unlocked_by": "bfp8",
-          "onchip_bytes": 1228800,
+          "onchip_bytes": 1305600,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_1_5",
           "unlocked_by": "bfp4",
-          "onchip_bytes": 614400,
+          "onchip_bytes": 691200,
           "cap_bytes": 1572864
         },
         {
@@ -1653,13 +1656,13 @@
         {
           "stage": "stage_2_3",
           "unlocked_by": "bfp8",
-          "onchip_bytes": 737280,
+          "onchip_bytes": 783360,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_2_3",
           "unlocked_by": "bfp4",
-          "onchip_bytes": 368640,
+          "onchip_bytes": 414720,
           "cap_bytes": 1572864
         },
         {
@@ -1671,25 +1674,25 @@
         {
           "stage": "stage_2_4",
           "unlocked_by": "bfp8",
-          "onchip_bytes": 737280,
+          "onchip_bytes": 783360,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_2_4",
           "unlocked_by": "bfp4",
-          "onchip_bytes": 368640,
+          "onchip_bytes": 414720,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_2_5",
           "unlocked_by": "bfp8",
-          "onchip_bytes": 983040,
+          "onchip_bytes": 1044480,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_2_5",
           "unlocked_by": "bfp4",
-          "onchip_bytes": 491520,
+          "onchip_bytes": 552960,
           "cap_bytes": 1572864
         },
         {
@@ -1701,13 +1704,13 @@
         {
           "stage": "stage_3_5",
           "unlocked_by": "bfp8",
-          "onchip_bytes": 737280,
+          "onchip_bytes": 783360,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_3_5",
           "unlocked_by": "bfp4",
-          "onchip_bytes": 368640,
+          "onchip_bytes": 414720,
           "cap_bytes": 1572864
         },
         {
@@ -1719,13 +1722,13 @@
         {
           "stage": "stage_4_5",
           "unlocked_by": "bfp8",
-          "onchip_bytes": 737280,
+          "onchip_bytes": 783360,
           "cap_bytes": 1572864
         },
         {
           "stage": "stage_4_5",
           "unlocked_by": "bfp4",
-          "onchip_bytes": 368640,
+          "onchip_bytes": 414720,
           "cap_bytes": 1572864
         }
       ],
@@ -1855,7 +1858,7 @@
         {
           "plan_id": "stage_0_5:bfp4",
           "kernels": 1,
-          "hw_cost": 5564160,
+          "hw_cost": 6497280,
           "err": 8624,
           "stages": [
             {
@@ -1866,8 +1869,8 @@
               ],
               "dtype": "bfp4",
               "bits": 4,
-              "onchip_bytes": 614400,
-              "io_bytes": 5564160,
+              "onchip_bytes": 691200,
+              "io_bytes": 6497280,
               "decode_cost": 0,
               "err": 8624
             }
@@ -1876,7 +1879,7 @@
         {
           "plan_id": "stage_0_3:bfp4/stage_3_5:bfp8",
           "kernels": 2,
-          "hw_cost": 9744512,
+          "hw_cost": 10982912,
           "err": 7472,
           "stages": [
             {
@@ -1887,8 +1890,8 @@
               ],
               "dtype": "bfp4",
               "bits": 4,
-              "onchip_bytes": 491520,
-              "io_bytes": 4172160,
+              "onchip_bytes": 552960,
+              "io_bytes": 4838400,
               "decode_cost": 0,
               "err": 7280
             },
@@ -1900,8 +1903,8 @@
               ],
               "dtype": "bfp8",
               "bits": 8,
-              "onchip_bytes": 737280,
-              "io_bytes": 5564160,
+              "onchip_bytes": 783360,
+              "io_bytes": 6136320,
               "decode_cost": 0,
               "err": 192
             }
@@ -1910,7 +1913,7 @@
         {
           "plan_id": "stage_0_5:bfp8",
           "kernels": 1,
-          "hw_cost": 11128320,
+          "hw_cost": 12272640,
           "err": 1232,
           "stages": [
             {
@@ -1921,8 +1924,8 @@
               ],
               "dtype": "bfp8",
               "bits": 8,
-              "onchip_bytes": 1228800,
-              "io_bytes": 11128320,
+              "onchip_bytes": 1305600,
+              "io_bytes": 12272640,
               "decode_cost": 0,
               "err": 1232
             }
@@ -1931,7 +1934,7 @@
         {
           "plan_id": "stage_0_3:bfp8/stage_3_5:bf16",
           "kernels": 2,
-          "hw_cost": 19480832,
+          "hw_cost": 20698112,
           "err": 1064,
           "stages": [
             {
@@ -1942,8 +1945,8 @@
               ],
               "dtype": "bfp8",
               "bits": 8,
-              "onchip_bytes": 983040,
-              "io_bytes": 8344320,
+              "onchip_bytes": 1044480,
+              "io_bytes": 9139200,
               "decode_cost": 0,
               "err": 1040
             },
@@ -1956,7 +1959,7 @@
               "dtype": "bf16",
               "bits": 16,
               "onchip_bytes": 1474560,
-              "io_bytes": 11128320,
+              "io_bytes": 11550720,
               "decode_cost": 0,
               "err": 24
             }
@@ -1965,7 +1968,7 @@
         {
           "plan_id": "stage_0_2:bf16/stage_2_5:bfp8",
           "kernels": 2,
-          "hw_cost": 22260992,
+          "hw_cost": 23700992,
           "err": 910,
           "stages": [
             {
@@ -1977,7 +1980,7 @@
               "dtype": "bf16",
               "bits": 16,
               "onchip_bytes": 1474560,
-              "io_bytes": 11128320,
+              "io_bytes": 11550720,
               "decode_cost": 0,
               "err": 46
             },
@@ -1989,8 +1992,8 @@
               ],
               "dtype": "bfp8",
               "bits": 8,
-              "onchip_bytes": 983040,
-              "io_bytes": 11124480,
+              "onchip_bytes": 1044480,
+              "io_bytes": 12142080,
               "decode_cost": 0,
               "err": 864
             }
@@ -1999,7 +2002,7 @@
         {
           "plan_id": "stage_0_2:bfp8/stage_2_3:bf16/stage_3_5:bfp8",
           "kernels": 3,
-          "hw_cost": 27825664,
+          "hw_cost": 29246464,
           "err": 644,
           "stages": [
             {
@@ -2010,8 +2013,8 @@
               ],
               "dtype": "bfp8",
               "bits": 8,
-              "onchip_bytes": 737280,
-              "io_bytes": 5564160,
+              "onchip_bytes": 783360,
+              "io_bytes": 6136320,
               "decode_cost": 0,
               "err": 368
             },
@@ -2024,7 +2027,7 @@
               "dtype": "bf16",
               "bits": 16,
               "onchip_bytes": 1474560,
-              "io_bytes": 16680960,
+              "io_bytes": 16957440,
               "decode_cost": 0,
               "err": 84
             },
@@ -2036,8 +2039,8 @@
               ],
               "dtype": "bfp8",
               "bits": 8,
-              "onchip_bytes": 737280,
-              "io_bytes": 5564160,
+              "onchip_bytes": 783360,
+              "io_bytes": 6136320,
               "decode_cost": 0,
               "err": 192
             }
@@ -2046,7 +2049,7 @@
         {
           "plan_id": "stage_0_2:bf16/stage_2_3:bf16/stage_3_5:bfp8",
           "kernels": 3,
-          "hw_cost": 33389824,
+          "hw_cost": 34660864,
           "err": 322,
           "stages": [
             {
@@ -2058,7 +2061,7 @@
               "dtype": "bf16",
               "bits": 16,
               "onchip_bytes": 1474560,
-              "io_bytes": 11128320,
+              "io_bytes": 11550720,
               "decode_cost": 0,
               "err": 46
             },
@@ -2071,7 +2074,7 @@
               "dtype": "bf16",
               "bits": 16,
               "onchip_bytes": 1474560,
-              "io_bytes": 16680960,
+              "io_bytes": 16957440,
               "decode_cost": 0,
               "err": 84
             },
@@ -2083,8 +2086,8 @@
               ],
               "dtype": "bfp8",
               "bits": 8,
-              "onchip_bytes": 737280,
-              "io_bytes": 5564160,
+              "onchip_bytes": 783360,
+              "io_bytes": 6136320,
               "decode_cost": 0,
               "err": 192
             }
@@ -2093,7 +2096,7 @@
         {
           "plan_id": "stage_0_2:bf16/stage_2_3:bf16/stage_3_5:bf16",
           "kernels": 3,
-          "hw_cost": 38953984,
+          "hw_cost": 40075264,
           "err": 154,
           "stages": [
             {
@@ -2105,7 +2108,7 @@
               "dtype": "bf16",
               "bits": 16,
               "onchip_bytes": 1474560,
-              "io_bytes": 11128320,
+              "io_bytes": 11550720,
               "decode_cost": 0,
               "err": 46
             },
@@ -2118,7 +2121,7 @@
               "dtype": "bf16",
               "bits": 16,
               "onchip_bytes": 1474560,
-              "io_bytes": 16680960,
+              "io_bytes": 16957440,
               "decode_cost": 0,
               "err": 84
             },
@@ -2131,7 +2134,7 @@
               "dtype": "bf16",
               "bits": 16,
               "onchip_bytes": 1474560,
-              "io_bytes": 11128320,
+              "io_bytes": 11550720,
               "decode_cost": 0,
               "err": 24
             }
@@ -2141,132 +2144,132 @@
       "sample_dominated_pairs": [
         {
           "dominator": {
-            "hw_cost": 1392976,
+            "hw_cost": 1592656,
             "err": 0
           },
           "dominated": {
-            "hw_cost": 2783056,
+            "hw_cost": 3005776,
             "err": 0
           }
         },
         {
           "dominator": {
-            "hw_cost": 1392976,
+            "hw_cost": 1592656,
             "err": 0
           },
           "dominated": {
-            "hw_cost": 5563216,
+            "hw_cost": 5655376,
             "err": 0
           }
         },
         {
           "dominator": {
-            "hw_cost": 1392976,
+            "hw_cost": 1592656,
             "err": 0
           },
           "dominated": {
-            "hw_cost": 11123536,
+            "hw_cost": 11307856,
             "err": 0
           }
         },
         {
           "dominator": {
-            "hw_cost": 5576224,
+            "hw_cost": 6442144,
             "err": 7280
           },
           "dominated": {
-            "hw_cost": 6960512,
+            "hw_cost": 8026112,
             "err": 7280
           }
         },
         {
           "dominator": {
-            "hw_cost": 9748384,
+            "hw_cost": 10742944,
             "err": 1040
           },
           "dominated": {
-            "hw_cost": 11130752,
+            "hw_cost": 10913792,
+            "err": 5072
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 10742944,
+            "err": 1040
+          },
+          "dominated": {
+            "hw_cost": 12265472,
             "err": 3248
           }
         },
         {
           "dominator": {
-            "hw_cost": 9748384,
+            "hw_cost": 10742944,
             "err": 1040
           },
           "dominated": {
-            "hw_cost": 13912832,
+            "hw_cost": 15153152,
             "err": 1040
           }
         },
         {
           "dominator": {
-            "hw_cost": 9748384,
+            "hw_cost": 10742944,
             "err": 1040
           },
           "dominated": {
-            "hw_cost": 15306752,
+            "hw_cost": 16328192,
             "err": 4750
-          }
-        },
-        {
-          "dominator": {
-            "hw_cost": 9748384,
-            "err": 1040
-          },
-          "dominated": {
-            "hw_cost": 19471232,
-            "err": 2660
           }
         }
       ],
       "lagrangian_sweep": [
         {
           "lambda": 0,
-          "objective": 5564160,
+          "objective": 6497280,
           "plan_id": "stage_0_5:bfp4",
           "kernels": 1,
-          "hw_cost": 5564160,
+          "hw_cost": 6497280,
           "err": 8624
         },
         {
           "lambda": 64,
-          "objective": 6116096,
+          "objective": 7049216,
           "plan_id": "stage_0_5:bfp4",
           "kernels": 1,
-          "hw_cost": 5564160,
+          "hw_cost": 6497280,
           "err": 8624
         },
         {
           "lambda": 1024,
-          "objective": 12389888,
+          "objective": 13534208,
           "plan_id": "stage_0_5:bfp8",
           "kernels": 1,
-          "hw_cost": 11128320,
+          "hw_cost": 12272640,
           "err": 1232
         },
         {
           "lambda": 16384,
-          "objective": 31313408,
+          "objective": 32457728,
           "plan_id": "stage_0_5:bfp8",
           "kernels": 1,
-          "hw_cost": 11128320,
+          "hw_cost": 12272640,
           "err": 1232
         },
         {
           "lambda": 65536,
-          "objective": 49046528,
+          "objective": 50167808,
           "plan_id": "stage_0_2:bf16/stage_2_3:bf16/stage_3_5:bf16",
           "kernels": 3,
-          "hw_cost": 38953984,
+          "hw_cost": 40075264,
           "err": 154
         },
         {
           "lambda": 1048576,
-          "objective": 200434688,
+          "objective": 201555968,
           "plan_id": "stage_0_2:bf16/stage_2_3:bf16/stage_3_5:bf16",
           "kernels": 3,
-          "hw_cost": 38953984,
+          "hw_cost": 40075264,
           "err": 154
         }
       ]
@@ -2309,11 +2312,11 @@
             "tk": 128,
             "bufs": 1
           },
-          "onchip_bytes": 42496,
+          "onchip_bytes": 43616,
           "cap_bytes": 49152,
-          "traffic_bytes": 46268416,
-          "cold_lb_bytes": 42582016,
-          "capacity_lb_bytes": 44302336,
+          "traffic_bytes": 49135616,
+          "cold_lb_bytes": 45218816,
+          "capacity_lb_bytes": 47046656,
           "lb_efficiency": 0.9575,
           "err": 4032
         },
@@ -2321,7 +2324,7 @@
         "native_traffic_bytes": 1176764416,
         "stage2_exact_vs_stage1_reduction": 3.64,
         "stage2_exact_vs_native_reduction": 5.09,
-        "stage2_quant_vs_stage1_reduction": 18.18,
+        "stage2_quant_vs_stage1_reduction": 17.12,
         "frontier": [
           {
             "op": "g42_mhc_proj",
@@ -2335,11 +2338,11 @@
               "tk": 128,
               "bufs": 1
             },
-            "onchip_bytes": 42496,
+            "onchip_bytes": 43616,
             "cap_bytes": 49152,
-            "traffic_bytes": 46268416,
-            "cold_lb_bytes": 42582016,
-            "capacity_lb_bytes": 44302336,
+            "traffic_bytes": 49135616,
+            "cold_lb_bytes": 45218816,
+            "capacity_lb_bytes": 47046656,
             "lb_efficiency": 0.9575,
             "err": 4032
           },
@@ -2355,12 +2358,12 @@
               "tk": 128,
               "bufs": 1
             },
-            "onchip_bytes": 44032,
+            "onchip_bytes": 45056,
             "cap_bytes": 49152,
-            "traffic_bytes": 50200576,
-            "cold_lb_bytes": 42827776,
-            "capacity_lb_bytes": 46268416,
-            "lb_efficiency": 0.9217,
+            "traffic_bytes": 52822016,
+            "cold_lb_bytes": 45449216,
+            "capacity_lb_bytes": 48889856,
+            "lb_efficiency": 0.9256,
             "err": 1512
           },
           {
@@ -2375,12 +2378,12 @@
               "tk": 128,
               "bufs": 1
             },
-            "onchip_bytes": 47104,
+            "onchip_bytes": 48128,
             "cap_bytes": 49152,
-            "traffic_bytes": 58064896,
-            "cold_lb_bytes": 43319296,
-            "capacity_lb_bytes": 50200576,
-            "lb_efficiency": 0.8646,
+            "traffic_bytes": 60686336,
+            "cold_lb_bytes": 45940736,
+            "capacity_lb_bytes": 52822016,
+            "lb_efficiency": 0.8704,
             "err": 1212
           },
           {
@@ -2395,12 +2398,12 @@
               "tk": 64,
               "bufs": 1
             },
-            "onchip_bytes": 38912,
+            "onchip_bytes": 39424,
             "cap_bytes": 49152,
-            "traffic_bytes": 73793536,
-            "cold_lb_bytes": 44302336,
-            "capacity_lb_bytes": 58064896,
-            "lb_efficiency": 0.7869,
+            "traffic_bytes": 76414976,
+            "cold_lb_bytes": 46923776,
+            "capacity_lb_bytes": 60686336,
+            "lb_efficiency": 0.7942,
             "err": 1152
           },
           {
@@ -2505,8 +2508,8 @@
           }
         ],
         "stats": {
-          "evaluated_tiles": 5534,
-          "capacity_rejected": 5142,
+          "evaluated_tiles": 5538,
+          "capacity_rejected": 5146,
           "dtype_pairs_feasible": 12,
           "pareto_frontier_size": 9,
           "pareto_pruned_pairs": 3
@@ -2681,11 +2684,11 @@
             "tk": 1024,
             "bufs": 1
           },
-          "onchip_bytes": 1196032,
+          "onchip_bytes": 1245184,
           "cap_bytes": 1572864,
-          "traffic_bytes": 183894016,
-          "cold_lb_bytes": 170131456,
-          "capacity_lb_bytes": 183894016,
+          "traffic_bytes": 189267968,
+          "cold_lb_bytes": 170917888,
+          "capacity_lb_bytes": 189267968,
           "lb_efficiency": 1.0,
           "err": 24
         },
@@ -2701,19 +2704,19 @@
             "tk": 4096,
             "bufs": 1
           },
-          "onchip_bytes": 1146880,
+          "onchip_bytes": 1318912,
           "cap_bytes": 1572864,
-          "traffic_bytes": 44302336,
-          "cold_lb_bytes": 42582016,
-          "capacity_lb_bytes": 44302336,
+          "traffic_bytes": 50659328,
+          "cold_lb_bytes": 48078848,
+          "capacity_lb_bytes": 50659328,
           "lb_efficiency": 1.0,
           "err": 4704
         },
         "stage1_traffic_bytes": 841220096,
         "native_traffic_bytes": 1176764416,
-        "stage2_exact_vs_stage1_reduction": 4.57,
-        "stage2_exact_vs_native_reduction": 6.4,
-        "stage2_quant_vs_stage1_reduction": 18.99,
+        "stage2_exact_vs_stage1_reduction": 4.44,
+        "stage2_exact_vs_native_reduction": 6.22,
+        "stage2_quant_vs_stage1_reduction": 16.61,
         "frontier": [
           {
             "op": "g42_mhc_proj",
@@ -2727,11 +2730,11 @@
               "tk": 4096,
               "bufs": 1
             },
-            "onchip_bytes": 1146880,
+            "onchip_bytes": 1318912,
             "cap_bytes": 1572864,
-            "traffic_bytes": 44302336,
-            "cold_lb_bytes": 42582016,
-            "capacity_lb_bytes": 44302336,
+            "traffic_bytes": 50659328,
+            "cold_lb_bytes": 48078848,
+            "capacity_lb_bytes": 50659328,
             "lb_efficiency": 1.0,
             "err": 4704
           },
@@ -2747,11 +2750,11 @@
               "tk": 4096,
               "bufs": 1
             },
-            "onchip_bytes": 1196032,
+            "onchip_bytes": 1384448,
             "cap_bytes": 1572864,
-            "traffic_bytes": 46268416,
-            "cold_lb_bytes": 42827776,
-            "capacity_lb_bytes": 46268416,
+            "traffic_bytes": 53280768,
+            "cold_lb_bytes": 48406528,
+            "capacity_lb_bytes": 53280768,
             "lb_efficiency": 1.0,
             "err": 1824
           },
@@ -2767,11 +2770,11 @@
               "tk": 4096,
               "bufs": 1
             },
-            "onchip_bytes": 1294336,
+            "onchip_bytes": 1507328,
             "cap_bytes": 1572864,
-            "traffic_bytes": 50200576,
-            "cold_lb_bytes": 43319296,
-            "capacity_lb_bytes": 50200576,
+            "traffic_bytes": 58195968,
+            "cold_lb_bytes": 49020928,
+            "capacity_lb_bytes": 58195968,
             "lb_efficiency": 1.0,
             "err": 1404
           },
@@ -2784,14 +2787,14 @@
             "tile": {
               "tm": 512,
               "tn": 24,
-              "tk": 4096,
+              "tk": 2048,
               "bufs": 1
             },
-            "onchip_bytes": 1490944,
+            "onchip_bytes": 917504,
             "cap_bytes": 1572864,
-            "traffic_bytes": 58064896,
-            "cold_lb_bytes": 44302336,
-            "capacity_lb_bytes": 58064896,
+            "traffic_bytes": 68681728,
+            "cold_lb_bytes": 50331648,
+            "capacity_lb_bytes": 68681728,
             "lb_efficiency": 1.0,
             "err": 1344
           },
@@ -2807,11 +2810,11 @@
               "tk": 2048,
               "bufs": 1
             },
-            "onchip_bytes": 1146880,
+            "onchip_bytes": 1249280,
             "cap_bytes": 1572864,
-            "traffic_bytes": 88211456,
-            "cold_lb_bytes": 84770816,
-            "capacity_lb_bytes": 88211456,
+            "traffic_bytes": 95223808,
+            "cold_lb_bytes": 90349568,
+            "capacity_lb_bytes": 95223808,
             "lb_efficiency": 1.0,
             "err": 672
           },
@@ -2827,11 +2830,11 @@
               "tk": 2048,
               "bufs": 1
             },
-            "onchip_bytes": 1196032,
+            "onchip_bytes": 1310720,
             "cap_bytes": 1572864,
-            "traffic_bytes": 92143616,
-            "cold_lb_bytes": 85262336,
-            "capacity_lb_bytes": 92143616,
+            "traffic_bytes": 100139008,
+            "cold_lb_bytes": 90963968,
+            "capacity_lb_bytes": 100139008,
             "lb_efficiency": 1.0,
             "err": 252
           },
@@ -2847,11 +2850,11 @@
               "tk": 2048,
               "bufs": 1
             },
-            "onchip_bytes": 1294336,
+            "onchip_bytes": 1441792,
             "cap_bytes": 1572864,
-            "traffic_bytes": 100007936,
-            "cold_lb_bytes": 86245376,
-            "capacity_lb_bytes": 100007936,
+            "traffic_bytes": 110624768,
+            "cold_lb_bytes": 92274688,
+            "capacity_lb_bytes": 110624768,
             "lb_efficiency": 1.0,
             "err": 192
           },
@@ -2867,11 +2870,11 @@
               "tk": 1024,
               "bufs": 1
             },
-            "onchip_bytes": 1146880,
+            "onchip_bytes": 1179648,
             "cap_bytes": 1572864,
-            "traffic_bytes": 176029696,
-            "cold_lb_bytes": 169148416,
-            "capacity_lb_bytes": 176029696,
+            "traffic_bytes": 178782208,
+            "cold_lb_bytes": 169607168,
+            "capacity_lb_bytes": 178782208,
             "lb_efficiency": 1.0,
             "err": 84
           },
@@ -2887,18 +2890,18 @@
               "tk": 1024,
               "bufs": 1
             },
-            "onchip_bytes": 1196032,
+            "onchip_bytes": 1245184,
             "cap_bytes": 1572864,
-            "traffic_bytes": 183894016,
-            "cold_lb_bytes": 170131456,
-            "capacity_lb_bytes": 183894016,
+            "traffic_bytes": 189267968,
+            "cold_lb_bytes": 170917888,
+            "capacity_lb_bytes": 189267968,
             "lb_efficiency": 1.0,
             "err": 24
           }
         ],
         "stats": {
-          "evaluated_tiles": 1748,
-          "capacity_rejected": 308,
+          "evaluated_tiles": 1860,
+          "capacity_rejected": 420,
           "dtype_pairs_feasible": 12,
           "pareto_frontier_size": 9,
           "pareto_pruned_pairs": 3
@@ -2912,7 +2915,7 @@
         "status": "optimal",
         "proved_optimal": true,
         "error_budget": 4821,
-        "optimal_cost": 3061809152,
+        "optimal_cost": 3120791552,
         "optimal_err": 4812,
         "selected": [
           {
@@ -2987,13 +2990,13 @@
           },
           {
             "op": "MLP_Gate_GeGLU",
-            "label": "fp4_e2m1xfp8_e4m3@(128,64,128)",
-            "cost": 671088640,
+            "label": "fp4_e2m1xfp8_e4m3@(128,64,64)",
+            "cost": 690749440,
             "err": 1104,
             "tile": {
               "tm": 128,
               "tn": 64,
-              "tk": 128,
+              "tk": 64,
               "bufs": 1
             },
             "dtype_a": "fp4_e2m1",
@@ -3001,13 +3004,13 @@
           },
           {
             "op": "MLP_Up_GeGLU",
-            "label": "fp4_e2m1xfp8_e4m3@(128,64,128)",
-            "cost": 671088640,
+            "label": "fp4_e2m1xfp8_e4m3@(128,64,64)",
+            "cost": 690749440,
             "err": 1104,
             "tile": {
               "tm": 128,
               "tn": 64,
-              "tk": 128,
+              "tk": 64,
               "bufs": 1
             },
             "dtype_a": "fp4_e2m1",
@@ -3015,13 +3018,13 @@
           },
           {
             "op": "MLP_Down_Proj",
-            "label": "fp4_e2m1xfp8_e4m3@(128,64,128)",
-            "cost": 644874240,
+            "label": "fp4_e2m1xfp8_e4m3@(128,64,64)",
+            "cost": 664535040,
             "err": 1344,
             "tile": {
               "tm": 128,
               "tn": 64,
-              "tk": 128,
+              "tk": 64,
               "bufs": 1
             },
             "dtype_a": "fp4_e2m1",
@@ -3031,24 +3034,24 @@
         "stats": {
           "blocks": 8,
           "raw_combinatorial_space": 8235430,
-          "nodes_expanded": 82,
-          "fathomed_by_bound": 417,
-          "fathomed_by_budget": 64,
-          "fathomed_by_dominance": 7,
-          "effective_pruning_pct": 99.999004
+          "nodes_expanded": 126,
+          "fathomed_by_bound": 639,
+          "fathomed_by_budget": 98,
+          "fathomed_by_dominance": 17,
+          "effective_pruning_pct": 99.99847
         }
       },
       "lagrangian_dual": {
-        "best_lambda": 221053.968254,
-        "lambda_numerator": 13926400,
+        "best_lambda": 201549.206349,
+        "lambda_numerator": 12697600,
         "lambda_denominator": 63,
         "dual_status": "maximized",
-        "dual_lower_bound": 3021944020,
-        "dual_primal_cost_at_lam": 3198124032,
-        "dual_primal_err_at_lam": 4024,
+        "dual_lower_bound": 3076191964,
+        "dual_primal_cost_at_lam": 3208609792,
+        "dual_primal_err_at_lam": 4164,
         "error_budget": 4821,
-        "primal_cost": 3061809152,
-        "certified_duality_gap_pct": 1.302,
+        "primal_cost": 3120791552,
+        "certified_duality_gap_pct": 1.4291,
         "zero_gap_global_optimum": false
       },
       "lean_theorem": "AtlasPipelineCerts.nvidia_sm89.optimal"
@@ -3058,7 +3061,7 @@
         "status": "optimal",
         "proved_optimal": true,
         "error_budget": 4821,
-        "optimal_cost": 1559068672,
+        "optimal_cost": 1598472192,
         "optimal_err": 4812,
         "selected": [
           {
@@ -3134,7 +3137,7 @@
           {
             "op": "MLP_Gate_GeGLU",
             "label": "fp4_e2m1xfp8_e4m3@(512,96,128)",
-            "cost": 330956800,
+            "cost": 344104960,
             "err": 1104,
             "tile": {
               "tm": 512,
@@ -3148,7 +3151,7 @@
           {
             "op": "MLP_Up_GeGLU",
             "label": "fp4_e2m1xfp8_e4m3@(512,96,128)",
-            "cost": 330956800,
+            "cost": 344104960,
             "err": 1104,
             "tile": {
               "tm": 512,
@@ -3162,7 +3165,7 @@
           {
             "op": "MLP_Down_Proj",
             "label": "fp4_e2m1xfp8_e4m3@(512,96,128)",
-            "cost": 304087040,
+            "cost": 317194240,
             "err": 1344,
             "tile": {
               "tm": 512,
@@ -3189,12 +3192,12 @@
         "lambda_numerator": 1769472,
         "lambda_denominator": 11,
         "dual_status": "maximized",
-        "dual_lower_bound": 1557620923,
-        "dual_primal_cost_at_lam": 1559068672,
+        "dual_lower_bound": 1597024443,
+        "dual_primal_cost_at_lam": 1598472192,
         "dual_primal_err_at_lam": 4812,
         "error_budget": 4821,
-        "primal_cost": 1559068672,
-        "certified_duality_gap_pct": 0.0929,
+        "primal_cost": 1598472192,
+        "certified_duality_gap_pct": 0.0906,
         "zero_gap_global_optimum": false
       },
       "lean_theorem": "AtlasPipelineCerts.ascend_910c.optimal"
@@ -3204,13 +3207,13 @@
         "status": "optimal",
         "proved_optimal": true,
         "error_budget": 5624,
-        "optimal_cost": 722173952,
+        "optimal_cost": 763084800,
         "optimal_err": 5544,
         "selected": [
           {
             "op": "G42_MHC_Proj",
             "label": "bfp8xbf16@(512,24,2048)",
-            "cost": 23035904,
+            "cost": 25034752,
             "err": 288,
             "tile": {
               "tm": 512,
@@ -3223,13 +3226,13 @@
           },
           {
             "op": "Attn_Q_Proj",
-            "label": "bfp8xbfp8@(512,512,512)",
-            "cost": 76677120,
+            "label": "bfp8xbfp8@(512,512,256)",
+            "cost": 80486400,
             "err": 672,
             "tile": {
               "tm": 512,
               "tn": 512,
-              "tk": 512,
+              "tk": 256,
               "bufs": 1
             },
             "dtype_a": "bfp8",
@@ -3238,7 +3241,7 @@
           {
             "op": "Attn_K_Proj",
             "label": "bfp8xbf16@(512,512,256)",
-            "cost": 27787264,
+            "cost": 28278784,
             "err": 408,
             "tile": {
               "tm": 512,
@@ -3251,13 +3254,13 @@
           },
           {
             "op": "Attn_V_Proj",
-            "label": "bfp8xbfp8@(512,512,512)",
-            "cost": 19922944,
+            "label": "bfp8xbfp8@(512,512,256)",
+            "cost": 20905984,
             "err": 576,
             "tile": {
               "tm": 512,
               "tn": 512,
-              "tk": 512,
+              "tk": 256,
               "bufs": 1
             },
             "dtype_a": "bfp8",
@@ -3265,13 +3268,13 @@
           },
           {
             "op": "Attn_O_Proj",
-            "label": "bfp8xbfp8@(512,512,512)",
-            "cost": 76677120,
+            "label": "bfp8xbfp8@(512,512,256)",
+            "cost": 80486400,
             "err": 528,
             "tile": {
               "tm": 512,
               "tn": 512,
-              "tk": 512,
+              "tk": 256,
               "bufs": 1
             },
             "dtype_a": "bfp8",
@@ -3280,7 +3283,7 @@
           {
             "op": "MLP_Gate_GeGLU",
             "label": "bfp4xbfp8@(512,512,512)",
-            "cost": 159907840,
+            "cost": 169738240,
             "err": 1312,
             "tile": {
               "tm": 512,
@@ -3294,7 +3297,7 @@
           {
             "op": "MLP_Up_GeGLU",
             "label": "bfp4xbfp8@(512,512,512)",
-            "cost": 159907840,
+            "cost": 169738240,
             "err": 1312,
             "tile": {
               "tm": 512,
@@ -3307,13 +3310,13 @@
           },
           {
             "op": "MLP_Down_Proj",
-            "label": "bfp8xbfp8@(512,512,512)",
-            "cost": 178257920,
+            "label": "bfp8xbfp8@(512,512,256)",
+            "cost": 188416000,
             "err": 448,
             "tile": {
               "tm": 512,
               "tn": 512,
-              "tk": 512,
+              "tk": 256,
               "bufs": 1
             },
             "dtype_a": "bfp8",
@@ -3323,11 +3326,11 @@
         "stats": {
           "blocks": 8,
           "raw_combinatorial_space": 8235430,
-          "nodes_expanded": 64,
-          "fathomed_by_bound": 305,
-          "fathomed_by_budget": 55,
+          "nodes_expanded": 63,
+          "fathomed_by_bound": 304,
+          "fathomed_by_budget": 53,
           "fathomed_by_dominance": 21,
-          "effective_pruning_pct": 99.999223
+          "effective_pruning_pct": 99.999235
         }
       },
       "lagrangian_dual": {
@@ -3335,12 +3338,12 @@
         "lambda_numerator": 327680,
         "lambda_denominator": 9,
         "dual_status": "maximized",
-        "dual_lower_bound": 712926095,
-        "dual_primal_cost_at_lam": 747732992,
-        "dual_primal_err_at_lam": 4668,
+        "dual_lower_bound": 752726472,
+        "dual_primal_cost_at_lam": 785203200,
+        "dual_primal_err_at_lam": 4732,
         "error_budget": 5624,
-        "primal_cost": 722173952,
-        "certified_duality_gap_pct": 1.2806,
+        "primal_cost": 763084800,
+        "certified_duality_gap_pct": 1.3574,
         "zero_gap_global_optimum": false
       },
       "lean_theorem": "AtlasPipelineCerts.tenstorrent_blackhole.optimal"

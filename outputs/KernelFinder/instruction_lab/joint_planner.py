@@ -27,15 +27,16 @@ class DTypeSpec:
     lean_ctor: str
     bits: int
     err_unit: int
+    scale_group: int = 0
 
 
 DTYPES = {
-    "fp32": DTypeSpec("fp32", ".fp32", 32, 0),
-    "bf16": DTypeSpec("bf16", ".bf16", 16, 2),
-    "fp8_e4m3": DTypeSpec("fp8_e4m3", ".fp8_e4m3", 8, 12),
-    "bfp8": DTypeSpec("bfp8", ".bfp8", 8, 16),
-    "fp4_e2m1": DTypeSpec("fp4_e2m1", ".fp4_e2m1", 4, 96),
-    "bfp4": DTypeSpec("bfp4", ".bfp4", 4, 112),
+    "fp32": DTypeSpec("fp32", ".fp32", 32, 0, 0),
+    "bf16": DTypeSpec("bf16", ".bf16", 16, 2, 0),
+    "fp8_e4m3": DTypeSpec("fp8_e4m3", ".fp8_e4m3", 8, 12, 0),
+    "bfp8": DTypeSpec("bfp8", ".bfp8", 8, 16, 16),       # Tenstorrent bfloat8_b: +1 exponent B / 16 elems -> 1088 B/tile
+    "fp4_e2m1": DTypeSpec("fp4_e2m1", ".fp4_e2m1", 4, 96, 32),  # OCP MXFP4: +1 E8M0 scale B / 32 elems -> 544 B/1024
+    "bfp4": DTypeSpec("bfp4", ".bfp4", 4, 112, 16),      # Tenstorrent bfloat4_b: +1 exponent B / 16 elems -> 576 B/tile
 }
 
 ARCH_LEAN_CTOR = {
@@ -58,9 +59,18 @@ DEFAULT_DTYPES_BY_TARGET = {
 
 
 def packed_bytes(elems: int, dtype_name: str) -> int:
-    """Exact Python mirror of `PrecisionLattice.packedBytes`."""
-    bits = DTYPES[dtype_name].bits
-    return (elems * bits + 7) // 8
+    """Exact Python mirror of calibrated `PrecisionLattice.packedBytes`."""
+    spec = DTYPES[dtype_name]
+    payload = (elems * spec.bits + 7) // 8
+    scales = 0 if spec.scale_group == 0 else (elems + spec.scale_group - 1) // spec.scale_group
+    return payload + scales
+
+
+def pad_up(x: int, align: int) -> int:
+    """Exact Python mirror of `ContractionTiling.padUp`."""
+    if align <= 1:
+        return x
+    return ((x + align - 1) // align) * align
 
 
 def pareto_dominates_2d(a_cost: int, a_err: int, b_cost: int, b_err: int) -> bool:
@@ -249,7 +259,9 @@ def joint_pareto_dp(
         fp32_blocked = False
         for dname in dtypes:
             dspec = DTYPES[dname]
-            onchip_bytes = peak_live * packed_bytes(tile_rows * width, dname)
+            onchip_bytes = peak_live * packed_bytes(
+                pad_up(tile_rows, target.tile_align) * pad_up(width, target.tile_align), dname
+            )
             if onchip_bytes > target.onchip_fast_bytes:
                 capacity_rejected.append({
                     "stage": stage.name,
@@ -269,12 +281,14 @@ def joint_pareto_dp(
             feature_elems_io = 0
             stage_err = 0
             for buf in (*stage.reads, *stage.writes):
-                elems = element_count(shapes[buf], dims)
-                if "feature" in shapes[buf]:
-                    io_bytes += packed_bytes(elems, dname)
-                    feature_elems_io += elems
+                axes = shapes[buf]
+                if "feature" in axes:
+                    row_dim = dims["row"] if "row" in axes else 1
+                    padded_elems = pad_up(row_dim, target.tile_align) * pad_up(dims["feature"], target.tile_align)
+                    io_bytes += packed_bytes(padded_elems, dname)
+                    feature_elems_io += element_count(axes, dims)
                 else:
-                    io_bytes += packed_bytes(elems, "fp32")
+                    io_bytes += packed_bytes(element_count(axes, dims), "fp32")
 
             # Additive Hessian error over tensors written or compressed inside this stage.
             for eq_name in stage.equations:

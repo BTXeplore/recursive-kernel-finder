@@ -22,19 +22,22 @@
 
 在固定的候选分块、精度格式和整数误差预算下，Lean 从网格重新计算每种格式组合的流量下界，逐块核对所选 tile 的容量、流量和误差，然后排除所有至少便宜一个字节的可行方案。表中的组合数是八个局部 Pareto 前沿大小的乘积，节点数是 A* 展开的前缀数。[图谱数据](combinatorial-atlas.json) · [三组实例定理](lean/AtlasPipelineCerts.lean)
 
-| 目标 | 前沿组合数 | 展开节点（0d4d995 → 本版） | 方案误差 / 预算 | 最优模型流量（B） | 对偶下界（B） |
+| 目标 | 前沿组合数 | A* 展开节点 | 方案误差 / 预算 | 校准后最优模型流量（B） | 对偶下界（B） |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| NVIDIA SM89 | 8,235,430 | 8,656 → 82 | 4,812 / 4,821 | 3,061,809,152 | 3,021,944,020 |
-| Ascend 910C | 47,829,690 | 9,154 → 24 | 4,812 / 4,821 | 1,559,068,672 | 1,557,620,923 |
-| Tenstorrent Blackhole | 8,235,430 | 5,217 → 64 | 5,544 / 5,624 | 722,173,952 | 712,926,095 |
+| NVIDIA SM89 | 8,235,430 | 126 | 4,812 / 4,821 | 3,120,791,552 | 3,076,191,964 |
+| Ascend 910C | 47,829,690 | 24 | 4,812 / 4,821 | 1,598,472,192 | 1,597,024,443 |
+| Tenstorrent Blackhole | 8,235,430 | 63 | 5,544 / 5,624 | 763,084,800 | 752,726,472 |
 
-`floor_footprint` 证明在固定行列分块下，缩小 K 分块或减少缓冲只会降低或保持片上占用。这个模型的片外流量只取决于行列分块，因此用最小 K 和单缓冲扫描就能覆盖原网格。证书另外回放获选方案实际使用的 K 和缓冲数。[网格覆盖与方案回放](lean/ContractionPipeline.lean)
+`floor_footprint` 证明在固定行列分块下，缩小 K 分块或减少缓冲只会降低或保持片上占用（含 2D tile 补齐与块共享指数字节）。这个模型的片外流量只取决于行列分块，因此用最小 K 和单缓冲扫描就能覆盖原网格。证书另外回放获选方案实际使用的 K 和缓冲数。[网格覆盖与方案回放](lean/ContractionPipeline.lean)
 
-A* 对每个后缀使用有理乘子 `p/q`。它逐块取 `q × 字节 + p × 误差` 的最小值，求和，再用剩余误差预算换算出字节下界。所有参与剪枝和零间隙判定的运算都使用整数或精确分数。910C 的对偶下界比最优值低 1,447,749 B（0.0929%），离散搜索的独立核验排除了这段区间里的可行解。[后缀下界与排除证明](lean/PipelineBounds.lean)
+A* 对每个后缀使用有理乘子 `p/q`。它逐块取 `q × 字节 + p × 误差` 的最小值，求和，再用剩余误差预算换算出字节下界。所有参与剪枝和零间隙判定的运算都使用整数或精确分数。910C 的对偶下界比最优值低 1,447,749 B（0.0906%），离散搜索的独立核验排除了这段区间里的可行解。[后缀下界与排除证明](lean/PipelineBounds.lean)
 
 这里借鉴了可认证优化中分开求解与检查的方法，以及 PBLean 用布尔检查器和可靠性定理连接搜索结果与原问题的做法。本仓库的检查器直接针对分块与精度模型，通过 Lean 内核归约具体实例。对三个 `optimal` 和三个 `dual` 定理运行 `#print axioms`，结果均为标准公理 `propext`、`Classical.choice`、`Quot.sound`。[CP 2025 的可认证优化研究](https://doi.org/10.4230/LIPIcs.CP.2025.21) · [PBLean，2026](https://arxiv.org/abs/2602.08692)
 
-表中流量按输出驻留模型的逻辑字节计，误差按各块 Hessian 权重与格式误差单位累加。Blackhole 的 BFP 格式每 16 个值共享一个指数字节。以 32×32 的 BFP4 tile 为例，当前模型计 512 B 的数据，还应另计 64 B 的指数。实际布局也可能需要补齐。设备延迟与任务精度需要另外测量。[Tenstorrent 的 BFP 编码](https://docs.tenstorrent.com/tt-metal/latest/ttnn/ttnn/api/ttnn.from_torch.html) · [tile 布局](https://github.com/tenstorrent/tt-metal/blob/main/docs/source/tt-metalium/tt_metal/advanced_topics/tiles.rst)
+**物理字节模型已完成块浮点与 tile 对齐校准**（见 [`PrecisionLattice.lean`](lean/PrecisionLattice.lean) 与 [`ContractionTiling.lean`](lean/ContractionTiling.lean)）：
+- **Tenstorrent Blackhole**：计入每 16 个值 1 字节共享指数（`32×32` BFP4 = **576 B**，BFP8 = **1,088 B**）及 `32×32` 硬件 tile 对齐填充（`G42` 的 `N=24` 补齐到 `32`）。校准后原贴边选出的 `bfp8×bfp8@(512,512,512)` 占用 `1,605,632 B` 溢出 1.5 MiB L1 共 32 KiB，4 个算子（`Attn_Q/V/O`、`MLP_Down`）自动退守合法的 `tk=256`，而 `bfp4×bfp8@(512,512,512)`（`1,474,560 B`）仍可驻留片上。
+- **NVIDIA SM89 / OCP MXFP4**：计入每 32 个值 1 字节 E8M0 块缩放因子（1024 元素 = **544 B**）。原贴边选出的 `fp4_e2m1×fp8_e4m3@(128,64,128)` 占用 `49,664 B` 溢出 48 KiB SMEM 共 512 B，3 个 MLP 算子（`MLP_Gate/Up/Down`）自动退守合法的 `tk=64`。
+- 设备实测延迟与任务精度仍需在真实硬件上另行测量。[Tenstorrent 的 BFP 编码](https://docs.tenstorrent.com/tt-metal/latest/ttnn/ttnn/api/ttnn.from_torch.html) · [tile 布局](https://github.com/tenstorrent/tt-metal/blob/main/docs/source/tt-metalium/tt_metal/advanced_topics/tiles.rst)
 
 在 `outputs/KernelFinder` 运行以下命令。第二条会检查图谱与证书的一致性，再用 Lean 4.36.0 从空的构建目录编译四个依赖模块并核验证书。可用 `--lean` 指定可执行文件。
 

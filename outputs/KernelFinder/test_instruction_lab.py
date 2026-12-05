@@ -404,6 +404,46 @@ class InstructionLabTests(unittest.TestCase):
         self.assertIn("g42_stage2_fused_rms_proj_kernel", src)
         self.assertIn("tl.dot", src)
 
+    def test_block_float_shared_exponent_and_tile32_calibration(self):
+        from instruction_lab.combinatorial_solver import (
+            ContractionOp,
+            matrix_bytes,
+            solve_contraction_tiling,
+            tile_onchip_bytes,
+        )
+        from instruction_lab.joint_planner import packed_bytes
+
+        # Tenstorrent BFP4/BFP8 32x32 tile sizes (+64 B shared exponents) & OCP MXFP4 (+32 B E8M0 scales).
+        self.assertEqual(packed_bytes(32 * 32, "bfp4"), 576)
+        self.assertEqual(packed_bytes(32 * 32, "bfp8"), 1088)
+        self.assertEqual(packed_bytes(32 * 32, "fp4_e2m1"), 544)
+        self.assertEqual(matrix_bytes(32, 32, 4, scale_group=16, tile_align=32), 576)
+        self.assertEqual(matrix_bytes(32, 32, 8, scale_group=16, tile_align=32), 1088)
+        # G42 N=24 pads up to 32 columns on Tenstorrent 32x32 tile architecture.
+        self.assertEqual(
+            matrix_bytes(24, 32, 8, scale_group=16, tile_align=32),
+            matrix_bytes(32, 32, 8, scale_group=16, tile_align=32),
+        )
+
+        # Calibrated Blackhole L1 boundary: BFP8xBFP8@(512,512,512) overflows 1.5 MiB by 32 KiB; BFP4xBFP8 still fits.
+        bfp8_512 = tile_onchip_bytes(512, 512, 512, 8, 8, 32, bufs=1, scale_a=16, scale_b=16, tile_align=32)
+        bfp4_bfp8_512 = tile_onchip_bytes(512, 512, 512, 4, 8, 32, bufs=1, scale_a=16, scale_b=16, tile_align=32)
+        self.assertEqual(bfp8_512, 1605632)
+        self.assertGreater(bfp8_512, 1572864)
+        self.assertEqual(bfp4_bfp8_512, 1474560)
+        self.assertLessEqual(bfp4_bfp8_512, 1572864)
+
+        # Calibrated SM89 SMEM boundary: MXFP4xFP8@(128,64,128) overflows 48 KiB by 512 B due to E8M0 scales.
+        mxfp4_128 = tile_onchip_bytes(128, 64, 128, 4, 8, 32, bufs=1, scale_a=32, scale_b=0, tile_align=1)
+        self.assertEqual(mxfp4_128, 49664)
+        self.assertGreater(mxfp4_128, 49152)
+
+        # Verify solver rejects tk=512 on Blackhole Attn_Q_Proj BFP8xBFP8 and selects tk=256.
+        q_op = ContractionOp("Attn_Q_Proj", 1024, 3840, 3840, hessian_a=18, hessian_b=24)
+        res_q = solve_contraction_tiling(q_op, "tenstorrent_blackhole", ("bfp8",), ("bfp8",))
+        self.assertEqual(res_q["frontier"][0]["tile"]["tk"], 256)
+        self.assertLessEqual(res_q["frontier"][0]["onchip_bytes"], 1572864)
+
 
 if __name__ == "__main__":
     unittest.main()

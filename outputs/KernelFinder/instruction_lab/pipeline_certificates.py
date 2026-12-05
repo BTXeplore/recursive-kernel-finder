@@ -28,6 +28,7 @@ ATLAS_TARGETS = ("nvidia_sm89", "ascend_910c", "tenstorrent_blackhole")
 def render_case(target, tilings, bnb, dual):
     formats = DEFAULT_DTYPES_BY_TARGET[target]
     capacity = tilings[0]["target"]["onchip_fast_bytes"]
+    tile_align = tilings[0]["target"].get("tile_align", 1)
     p, q = dual["lambda_numerator"], dual["lambda_denominator"]
     budget = bnb["error_budget"]
     if dual["error_budget"] != budget or dual["primal_cost"] != bnb["optimal_cost"]:
@@ -53,7 +54,7 @@ def render_case(target, tilings, bnb, dual):
         selected_scores.append(f"⟨{option['cost']}, {option['err']}⟩")
     return [
         f"namespace {target}",
-        f"def device : Device := ⟨{capacity}, {lean_list(DTYPES[a].lean_ctor for a in formats)}⟩",
+        f"def device : Device := ⟨{capacity}, {lean_list(DTYPES[a].lean_ctor for a in formats)}, {tile_align}⟩",
         "def table : List (List JointScore) := [",
         "  " + ",\n  ".join(table) + "]",
         "",
@@ -62,7 +63,7 @@ def render_case(target, tilings, bnb, dual):
         "def selected : List Choice := [",
         "  " + ",\n  ".join(selected) + "]",
         "",
-        "theorem stage_scores : List.zipWith Grid.score layer selected =",
+        "theorem stage_scores : List.zipWith (Grid.score device) layer selected =",
         f"    {lean_list(selected_scores)} := by decide +kernel",
         "",
         f"theorem selected_score : replay device layer selected = some {score} := by decide +kernel",

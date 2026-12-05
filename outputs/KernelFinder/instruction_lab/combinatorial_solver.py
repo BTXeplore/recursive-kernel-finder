@@ -41,36 +41,94 @@ class TileSpec:
     bufs: int = 2
 
 
-def tile_onchip_bytes(m_tile: int, n_tile: int, k_tile: int, bits_a: int, bits_b: int, bits_c: int, bufs: int = 2) -> int:
+def pad_up(x: int, align: int) -> int:
+    """Exact Python mirror of `ContractionTiling.padUp`."""
+    if align <= 1:
+        return x
+    return ceil_div(x, align) * align
+
+
+def storage_bytes(elems: int, bits: int, scale_group: int = 0) -> int:
+    """Exact Python mirror of `ContractionTiling.storageBytes`."""
+    payload = (elems * bits + 7) // 8
+    scales = 0 if scale_group == 0 else ceil_div(elems, scale_group)
+    return payload + scales
+
+
+def matrix_bytes(rows: int, cols: int, bits: int, scale_group: int = 0, tile_align: int = 1) -> int:
+    """Exact Python mirror of `ContractionTiling.matrixBytes`."""
+    return storage_bytes(pad_up(rows, tile_align) * pad_up(cols, tile_align), bits, scale_group)
+
+
+def tile_onchip_bytes(
+    m_tile: int,
+    n_tile: int,
+    k_tile: int,
+    bits_a: int,
+    bits_b: int,
+    bits_c: int,
+    bufs: int = 2,
+    scale_a: int = 0,
+    scale_b: int = 0,
+    scale_c: int = 0,
+    tile_align: int = 1,
+) -> int:
     """Exact Python mirror of `ContractionTiling.tileOnChipBytes`."""
-    pa = (m_tile * k_tile * bits_a + 7) // 8
-    pb = (n_tile * k_tile * bits_b + 7) // 8
-    pc = (m_tile * n_tile * bits_c + 7) // 8
+    pa = matrix_bytes(m_tile, k_tile, bits_a, scale_a, tile_align)
+    pb = matrix_bytes(n_tile, k_tile, bits_b, scale_b, tile_align)
+    pc = matrix_bytes(m_tile, n_tile, bits_c, scale_c, tile_align)
     return bufs * (pa + pb) + pc
 
 
-def tiled_traffic_bytes(op: ContractionOp, tile: TileSpec, bits_a: int, bits_b: int) -> int:
+def tiled_traffic_bytes(
+    op: ContractionOp,
+    tile: TileSpec,
+    bits_a: int,
+    bits_b: int,
+    scale_a: int = 0,
+    scale_b: int = 0,
+    scale_c: int = 0,
+    tile_align: int = 1,
+) -> int:
     """Exact Python mirror of `ContractionTiling.tiledTraffic`."""
-    bytes_a = (op.m * op.k * bits_a + 7) // 8
-    bytes_b = (op.n * op.k * bits_b + 7) // 8
-    bytes_c = (op.m * op.n * op.bits_c + 7) // 8
+    bytes_a = matrix_bytes(op.m, op.k, bits_a, scale_a, tile_align)
+    bytes_b = matrix_bytes(op.n, op.k, bits_b, scale_b, tile_align)
+    bytes_c = matrix_bytes(op.m, op.n, op.bits_c, scale_c, tile_align)
     return ceil_div(op.n, tile.tn) * bytes_a + ceil_div(op.m, tile.tm) * bytes_b + bytes_c
 
 
-def cold_traffic_lb(op: ContractionOp, bits_a: int, bits_b: int) -> int:
+def cold_traffic_lb(
+    op: ContractionOp,
+    bits_a: int,
+    bits_b: int,
+    scale_a: int = 0,
+    scale_b: int = 0,
+    scale_c: int = 0,
+    tile_align: int = 1,
+) -> int:
     """Exact Python mirror of `ContractionTiling.coldTrafficLB`."""
     return (
-        (op.m * op.k * bits_a + 7) // 8
-        + (op.n * op.k * bits_b + 7) // 8
-        + (op.m * op.n * op.bits_c + 7) // 8
+        matrix_bytes(op.m, op.k, bits_a, scale_a, tile_align)
+        + matrix_bytes(op.n, op.k, bits_b, scale_b, tile_align)
+        + matrix_bytes(op.m, op.n, op.bits_c, scale_c, tile_align)
     )
 
 
-def capacity_traffic_lb(op: ContractionOp, max_tm: int, max_tn: int, bits_a: int, bits_b: int) -> int:
-    """Exact Python mirror of `ContractionTiling.capacityTrafficLB` (Hong-Kung strip lower bound)."""
-    bytes_a = (op.m * op.k * bits_a + 7) // 8
-    bytes_b = (op.n * op.k * bits_b + 7) // 8
-    bytes_c = (op.m * op.n * op.bits_c + 7) // 8
+def capacity_traffic_lb(
+    op: ContractionOp,
+    max_tm: int,
+    max_tn: int,
+    bits_a: int,
+    bits_b: int,
+    scale_a: int = 0,
+    scale_b: int = 0,
+    scale_c: int = 0,
+    tile_align: int = 1,
+) -> int:
+    """Exact Python mirror of `ContractionTiling.capacityTrafficLB`."""
+    bytes_a = matrix_bytes(op.m, op.k, bits_a, scale_a, tile_align)
+    bytes_b = matrix_bytes(op.n, op.k, bits_b, scale_b, tile_align)
+    bytes_c = matrix_bytes(op.m, op.n, op.bits_c, scale_c, tile_align)
     return ceil_div(op.n, max_tn) * bytes_a + ceil_div(op.m, max_tm) * bytes_b + bytes_c
 
 
@@ -104,6 +162,7 @@ def solve_contraction_tiling(
     """
     target = get_target(target_name)
     fast_cap = target.onchip_fast_bytes
+    align = target.tile_align
     dtypes_a = tuple(allowed_dtypes_a or DEFAULT_DTYPES_BY_TARGET[target_name])
     dtypes_b = tuple(allowed_dtypes_b or DEFAULT_DTYPES_BY_TARGET[target_name])
 
@@ -125,14 +184,20 @@ def solve_contraction_tiling(
                 for tm in tm_grid:
                     for tn in tn_grid:
                         # Quick check with smallest tk to skip impossible (tm, tn).
-                        if tile_onchip_bytes(tm, tn, tk_grid[0], spec_a.bits, spec_b.bits, op.bits_c, bufs) > fast_cap:
+                        if tile_onchip_bytes(
+                            tm, tn, tk_grid[0], spec_a.bits, spec_b.bits, op.bits_c, bufs,
+                            scale_a=spec_a.scale_group, scale_b=spec_b.scale_group, tile_align=align,
+                        ) > fast_cap:
                             infeasible_cap += len(tk_grid)
                             continue
                         # Pick largest feasible tk for streaming efficiency (minimizes loop overhead).
                         best_tk = None
                         for tk in reversed(tk_grid):
                             evaluated += 1
-                            oc = tile_onchip_bytes(tm, tn, tk, spec_a.bits, spec_b.bits, op.bits_c, bufs)
+                            oc = tile_onchip_bytes(
+                                tm, tn, tk, spec_a.bits, spec_b.bits, op.bits_c, bufs,
+                                scale_a=spec_a.scale_group, scale_b=spec_b.scale_group, tile_align=align,
+                            )
                             if oc <= fast_cap:
                                 best_tk = (tk, oc)
                                 break
@@ -143,14 +208,23 @@ def solve_contraction_tiling(
                         max_feasible_tm = max(max_feasible_tm, tm)
                         max_feasible_tn = max(max_feasible_tn, tn)
                         tile = TileSpec(tm, tn, tk, bufs)
-                        traffic = tiled_traffic_bytes(op, tile, spec_a.bits, spec_b.bits)
+                        traffic = tiled_traffic_bytes(
+                            op, tile, spec_a.bits, spec_b.bits,
+                            scale_a=spec_a.scale_group, scale_b=spec_b.scale_group, tile_align=align,
+                        )
                         rank = (traffic, -tk, -bufs, oc, tm, tn)
                         if best_opt is None or rank < best_opt[0]:
                             best_opt = (rank, tile, traffic, oc)
             if best_opt is not None:
                 _, tile, traffic, oc = best_opt
-                cold_lb = cold_traffic_lb(op, spec_a.bits, spec_b.bits)
-                cap_lb = capacity_traffic_lb(op, max_feasible_tm, max_feasible_tn, spec_a.bits, spec_b.bits)
+                cold_lb = cold_traffic_lb(
+                    op, spec_a.bits, spec_b.bits,
+                    scale_a=spec_a.scale_group, scale_b=spec_b.scale_group, tile_align=align,
+                )
+                cap_lb = capacity_traffic_lb(
+                    op, max_feasible_tm, max_feasible_tn, spec_a.bits, spec_b.bits,
+                    scale_a=spec_a.scale_group, scale_b=spec_b.scale_group, tile_align=align,
+                )
                 best_per_dtype_pair.append({
                     "op": op.name,
                     "dtype_a": da,

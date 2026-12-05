@@ -21,7 +21,7 @@ inductive Arch where
   | tenstorrentBlackhole
   deriving DecidableEq, Repr
 
-/-- Bit-width per scalar element. -/
+/-- Bit-width per scalar element (mantissa/sign payload). -/
 def bits : DType → Nat
   | .fp32     => 32
   | .bf16     => 16
@@ -29,6 +29,18 @@ def bits : DType → Nat
   | .bfp8     => 8
   | .fp4_e2m1 => 4
   | .bfp4     => 4
+
+/-- Shared block-exponent / block-scale group size (1 scale byte per group; 0 if ungrouped).
+    - Tenstorrent BFP8 / BFP4 (`bfloat8_b` / `bfloat4_b`): 1 shared exponent byte per 16 values
+      -> 32x32 tile = 1024 + 64 = 1088 B (BFP8) and 512 + 64 = 576 B (BFP4).
+    - OCP MXFP4 (`fp4_e2m1`): 1 shared E8M0 scale byte per 32 values -> 544 B per 1024 values. -/
+def scaleGroup : DType → Nat
+  | .fp32     => 0
+  | .bf16     => 0
+  | .fp8_e4m3 => 0
+  | .bfp8     => 16
+  | .fp4_e2m1 => 32
+  | .bfp4     => 16
 
 /-- Conservative scaled unit quantization noise envelope (integer proxy for sigma^2 * 10^4).
     Strictly monotone against precision quality: lower bit-width incurs higher error unit. -/
@@ -62,35 +74,43 @@ def decodeOps : Arch → DType → Nat
   | .tenstorrentBlackhole, .fp4_e2m1 => 2
   | .tenstorrentBlackhole, .bfp4     => 0
 
-/-- Packed byte footprint for `elems` elements stored in format `d`. -/
+/-- Calibrated byte footprint for `elems` elements stored in format `d`, including shared
+    block exponents (Tenstorrent BFP8/BFP4: +1 B / 16 elems; OCP MXFP4: +1 B / 32 elems). -/
 def packedBytes (elems : Nat) (d : DType) : Nat :=
-  (elems * bits d + 7) / 8
+  let payload := (elems * bits d + 7) / 8
+  let scales :=
+    if scaleGroup d = 0 then 0
+    else (elems + scaleGroup d - 1) / scaleGroup d
+  payload + scales
 
-/-- Precision order: `a` is no wider in bits and no tighter in error than `b`. -/
+/-- Hardware format byte-count proofs matching official Tenstorrent & OCP MXFP4 specs. -/
+theorem bfp4_tile32_is_576_bytes : packedBytes (32 * 32) .bfp4 = 576 := by decide
+theorem bfp8_tile32_is_1088_bytes : packedBytes (32 * 32) .bfp8 = 1088 := by decide
+theorem mxfp4_1024_is_544_bytes : packedBytes (32 * 32) .fp4_e2m1 = 544 := by decide
+
+/-- Precision order: `a` uses no more calibrated bytes for any block (`n ≥ 2`) and no tighter error than `b`. -/
 def CoarserEq (a b : DType) : Prop :=
-  bits a ≤ bits b ∧ errUnit b ≤ errUnit a
+  (∀ n, n ≥ 2 → packedBytes n a ≤ packedBytes n b) ∧ errUnit b ≤ errUnit a
 
 theorem coarserEq_refl (a : DType) : CoarserEq a a :=
-  ⟨Nat.le_refl _, Nat.le_refl _⟩
+  ⟨fun _ _ => Nat.le_refl _, Nat.le_refl _⟩
 
 theorem coarserEq_trans {a b c : DType}
     (hab : CoarserEq a b) (hbc : CoarserEq b c) : CoarserEq a c :=
-  ⟨Nat.le_trans hab.1 hbc.1, Nat.le_trans hbc.2 hab.2⟩
+  ⟨fun n hn => Nat.le_trans (hab.1 n hn) (hbc.1 n hn), Nat.le_trans hbc.2 hab.2⟩
 
 /-- Core capacity monotonicity: choosing a coarser format never increases on-chip SRAM/UB/L1 bytes. -/
-theorem coarser_packedBytes_le (elems : Nat) {dLow dHigh : DType}
+theorem coarser_packedBytes_le (elems : Nat) (he : elems ≥ 2) {dLow dHigh : DType}
     (h : CoarserEq dLow dHigh) :
-    packedBytes elems dLow ≤ packedBytes elems dHigh := by
-  unfold packedBytes
-  have hmul : elems * bits dLow ≤ elems * bits dHigh := Nat.mul_le_mul_left elems h.1
-  exact Nat.div_le_div_right (by omega)
+    packedBytes elems dLow ≤ packedBytes elems dHigh :=
+  h.1 elems he
 
 /-- Phase-transition theorem: if a fused stage fits on-chip at `dHigh`, it also fits at any coarser `dLow`. -/
-theorem coarser_preserves_onchip_fit (elems cap : Nat) {dLow dHigh : DType}
+theorem coarser_preserves_onchip_fit (elems cap : Nat) (he : elems ≥ 2) {dLow dHigh : DType}
     (h : CoarserEq dLow dHigh)
     (hfit : packedBytes elems dHigh ≤ cap) :
     packedBytes elems dLow ≤ cap :=
-  Nat.le_trans (coarser_packedBytes_le elems h) hfit
+  Nat.le_trans (coarser_packedBytes_le elems he h) hfit
 
 /-- Concrete phase-transition proof (Ascend 910C 256 KiB UB, G42 20480-wide x 4 live rows = 81920 elems):
     In FP32 it overflows 256 KiB UB (327,680 B > 262,144 B), forcing a spill cut;

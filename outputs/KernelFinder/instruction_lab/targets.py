@@ -18,6 +18,7 @@ class TargetSpec:
     l2_bytes: int
     sync_protocol: str
     notes: str
+    tile_align: int = 1
 
     def to_dict(self):
         return asdict(self)
@@ -68,7 +69,8 @@ TENSTORRENT_BLACKHOLE = TargetSpec(
     onchip_fast_bytes=1536 * 1024,
     l2_bytes=1536 * 1024 * 120,
     sync_protocol="l1_circular_buffer_and_2d_noc",
-    notes="Blackhole Tensix: 1.5 MiB software-managed L1 SRAM per core, 5 RISC-V baby cores, 32x32 tile FPU+SFPU, dual 2D Mesh NoC.",
+    notes="Blackhole Tensix: 1.5 MiB software-managed L1 SRAM per core, 5 RISC-V baby cores, 32x32 tile FPU+SFPU (BFP8=1088B, BFP4=576B), dual 2D Mesh NoC.",
+    tile_align=32,
 )
 
 TARGETS = {

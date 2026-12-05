@@ -6,8 +6,8 @@ namespace JointFrontierCerts
 open PrecisionLattice
 
 -- Frontier #0: stage_0_5:fp4_e2m1 (kernels=1)
-def f_0 : JointScore := { hwCost := 13910400, err := 7392 }
-theorem f_0_s0_fits_onchip : 19200 ≤ 49152 := by decide
+def f_0 : JointScore := { hwCost := 14258160, err := 7392 }
+theorem f_0_s0_fits_onchip : 20400 ≤ 49152 := by decide
 
 -- Frontier #1: stage_0_5:fp8_e4m3 (kernels=1)
 def f_1 : JointScore := { hwCost := 16692480, err := 924 }
@@ -48,38 +48,38 @@ theorem frontier_tradeoff_3 : f_3.hwCost ≤ f_4.hwCost ∧ f_4.err < f_3.err :=
 theorem frontier_tradeoff_4 : f_4.hwCost ≤ f_5.hwCost ∧ f_5.err < f_4.err := by decide
 theorem frontier_tradeoff_5 : f_5.hwCost ≤ f_6.hwCost ∧ f_6.err < f_5.err := by decide
 
-def dom_0 : JointScore := { hwCost := 3478096, err := 0 }
+def dom_0 : JointScore := { hwCost := 3564976, err := 0 }
 def bad_0 : JointScore := { hwCost := 4173136, err := 0 }
 theorem pruned_0_sound : ParetoDom dom_0 bad_0 := (paretoDomBool_iff dom_0 bad_0).mp (by decide)
 theorem pruned_0_suffix (suf : JointScore) : ParetoDom (dom_0.add suf) (bad_0.add suf) := paretoDom_add_right suf pruned_0_sound
 theorem pruned_0_lagrangian (lam : Nat) : lagrangian lam dom_0 ≤ lagrangian lam bad_0 := lagrangian_respects_paretoDom lam pruned_0_sound
 
-def dom_1 : JointScore := { hwCost := 3478096, err := 0 }
+def dom_1 : JointScore := { hwCost := 3564976, err := 0 }
 def bad_1 : JointScore := { hwCost := 6258256, err := 0 }
 theorem pruned_1_sound : ParetoDom dom_1 bad_1 := (paretoDomBool_iff dom_1 bad_1).mp (by decide)
 theorem pruned_1_suffix (suf : JointScore) : ParetoDom (dom_1.add suf) (bad_1.add suf) := paretoDom_add_right suf pruned_1_sound
 theorem pruned_1_lagrangian (lam : Nat) : lagrangian lam dom_1 ≤ lagrangian lam bad_1 := lagrangian_respects_paretoDom lam pruned_1_sound
 
-def dom_2 : JointScore := { hwCost := 3478096, err := 0 }
+def dom_2 : JointScore := { hwCost := 3564976, err := 0 }
 def bad_2 : JointScore := { hwCost := 11123536, err := 0 }
 theorem pruned_2_sound : ParetoDom dom_2 bad_2 := (paretoDomBool_iff dom_2 bad_2).mp (by decide)
 theorem pruned_2_suffix (suf : JointScore) : ParetoDom (dom_2.add suf) (bad_2.add suf) := paretoDom_add_right suf pruned_2_sound
 theorem pruned_2_lagrangian (lam : Nat) : lagrangian lam dom_2 ≤ lagrangian lam bad_2 := lagrangian_respects_paretoDom lam pruned_2_sound
 
-def dom_3 : JointScore := { hwCost := 16005664, err := 780 }
-def bad_3 : JointScore := { hwCost := 17388992, err := 6240 }
+def dom_3 : JointScore := { hwCost := 16092544, err := 780 }
+def bad_3 : JointScore := { hwCost := 17823512, err := 6240 }
 theorem pruned_3_sound : ParetoDom dom_3 bad_3 := (paretoDomBool_iff dom_3 bad_3).mp (by decide)
 theorem pruned_3_suffix (suf : JointScore) : ParetoDom (dom_3.add suf) (bad_3.add suf) := paretoDom_add_right suf pruned_3_sound
 theorem pruned_3_lagrangian (lam : Nat) : lagrangian lam dom_3 ≤ lagrangian lam bad_3 := lagrangian_respects_paretoDom lam pruned_3_sound
 
-def dom_4 : JointScore := { hwCost := 16005664, err := 780 }
-def bad_4 : JointScore := { hwCost := 18780032, err := 4308 }
+def dom_4 : JointScore := { hwCost := 16092544, err := 780 }
+def bad_4 : JointScore := { hwCost := 19040672, err := 4308 }
 theorem pruned_4_sound : ParetoDom dom_4 bad_4 := (paretoDomBool_iff dom_4 bad_4).mp (by decide)
 theorem pruned_4_suffix (suf : JointScore) : ParetoDom (dom_4.add suf) (bad_4.add suf) := paretoDom_add_right suf pruned_4_sound
 theorem pruned_4_lagrangian (lam : Nat) : lagrangian lam dom_4 ≤ lagrangian lam bad_4 := lagrangian_respects_paretoDom lam pruned_4_sound
 
-def dom_5 : JointScore := { hwCost := 16005664, err := 780 }
-def bad_5 : JointScore := { hwCost := 19474112, err := 2712 }
+def dom_5 : JointScore := { hwCost := 16092544, err := 780 }
+def bad_5 : JointScore := { hwCost := 19647992, err := 2712 }
 theorem pruned_5_sound : ParetoDom dom_5 bad_5 := (paretoDomBool_iff dom_5 bad_5).mp (by decide)
 theorem pruned_5_suffix (suf : JointScore) : ParetoDom (dom_5.add suf) (bad_5.add suf) := paretoDom_add_right suf pruned_5_sound
 theorem pruned_5_lagrangian (lam : Nat) : lagrangian lam dom_5 ≤ lagrangian lam bad_5 := lagrangian_respects_paretoDom lam pruned_5_sound

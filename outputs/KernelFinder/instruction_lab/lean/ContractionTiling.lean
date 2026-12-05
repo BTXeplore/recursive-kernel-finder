@@ -12,6 +12,48 @@ def packedBytes (elems bits : Nat) : Nat :=
 def ceilDiv (a b : Nat) : Nat :=
   if b = 0 then 0 else (a + b - 1) / b
 
+/-- Pad a dimension up to the hardware tile alignment (`align ≤ 1` leaves `x` unchanged). -/
+def padUp (x align : Nat) : Nat :=
+  if align ≤ 1 then x else ceilDiv x align * align
+
+/-- Calibrated storage bytes for `elems` elements with payload `bits` and optional shared
+    scale byte every `scaleGroup` elements (`0` = no per-block scale). -/
+def storageBytes (elems bits scaleGroup : Nat) : Nat :=
+  packedBytes elems bits + (if scaleGroup = 0 then 0 else ceilDiv elems scaleGroup)
+
+/-- Physical 2D matrix/tile storage bytes under hardware tile alignment and block-scale overhead. -/
+def matrixBytes (r c bits scaleGroup align : Nat) : Nat :=
+  storageBytes (padUp r align * padUp c align) bits scaleGroup
+
+theorem ceilDiv_mono_num {a₁ a₂ b : Nat} (h : a₁ ≤ a₂) :
+    ceilDiv a₁ b ≤ ceilDiv a₂ b := by
+  unfold ceilDiv
+  split
+  · exact Nat.le_refl 0
+  · exact Nat.div_le_div_right (by omega)
+
+theorem padUp_mono {x₁ x₂ align : Nat} (h : x₁ ≤ x₂) :
+    padUp x₁ align ≤ padUp x₂ align := by
+  unfold padUp
+  split
+  · exact h
+  · exact Nat.mul_le_mul_right align (ceilDiv_mono_num h)
+
+theorem storageBytes_mono_elems {e₁ e₂ bits scaleGroup : Nat} (h : e₁ ≤ e₂) :
+    storageBytes e₁ bits scaleGroup ≤ storageBytes e₂ bits scaleGroup := by
+  unfold storageBytes packedBytes
+  have hp : (e₁ * bits + 7) / 8 ≤ (e₂ * bits + 7) / 8 :=
+    Nat.div_le_div_right (by have := Nat.mul_le_mul_right bits h; omega)
+  split
+  · omega
+  · have hs : ceilDiv e₁ scaleGroup ≤ ceilDiv e₂ scaleGroup := ceilDiv_mono_num h
+    omega
+
+theorem matrixBytes_mono_dims {r₁ r₂ c₁ c₂ bits scaleGroup align : Nat}
+    (hr : r₁ ≤ r₂) (hc : c₁ ≤ c₂) :
+    matrixBytes r₁ c₁ bits scaleGroup align ≤ matrixBytes r₂ c₂ bits scaleGroup align :=
+  storageBytes_mono_elems (Nat.mul_le_mul (padUp_mono hr) (padUp_mono hc))
+
 theorem ceilDiv_ge_one (a b : Nat) (ha : a ≥ 1) (hb : b ≥ 1) :
     ceilDiv a b ≥ 1 := by
   unfold ceilDiv
@@ -20,14 +62,20 @@ theorem ceilDiv_ge_one (a b : Nat) (ha : a ≥ 1) (hb : b ≥ 1) :
   have hle : b ≤ a + b - 1 := by omega
   exact (Nat.le_div_iff_mul_le (by omega : 0 < b)).mpr (by simpa using hle)
 
-/-- A 3D tensor contraction `C[M, N] = sum_K A[M, K] * B[N, K]` with element bit-widths. -/
+/-- A 3D tensor contraction `C[M, N] = sum_K A[M, K] * B[N, K]` with calibrated element bit-widths,
+    per-block scale group sizes (`0` = ungrouped, `16` = Tenstorrent BFP, `32` = OCP MXFP4),
+    and 2D hardware tile alignment (`1` = linear row-major, `32` = Tenstorrent 32x32 tile). -/
 structure Contraction where
-  m     : Nat
-  n     : Nat
-  k     : Nat
-  bitsA : Nat
-  bitsB : Nat
-  bitsC : Nat
+  m         : Nat
+  n         : Nat
+  k         : Nat
+  bitsA     : Nat
+  bitsB     : Nat
+  bitsC     : Nat
+  scaleA    : Nat := 0
+  scaleB    : Nat := 0
+  scaleC    : Nat := 0
+  tileAlign : Nat := 1
   deriving DecidableEq, Repr
 
 /-- Output-stationary 3D tile `(tm, tn, tk)` with double-buffering factor `bufs` (1 or 2). -/
@@ -41,8 +89,9 @@ structure TileSpec where
 /-- On-chip SRAM/UB/L1 residency footprint of an output-stationary tile:
     double-buffered `A[tm, tk]` + `B[tn, tk]` streams plus resident accumulator `C[tm, tn]`. -/
 def tileOnChipBytes (c : Contraction) (t : TileSpec) : Nat :=
-  t.bufs * (packedBytes (t.tm * t.tk) c.bitsA + packedBytes (t.tn * t.tk) c.bitsB)
-  + packedBytes (t.tm * t.tn) c.bitsC
+  t.bufs * (matrixBytes t.tm t.tk c.bitsA c.scaleA c.tileAlign
+            + matrixBytes t.tn t.tk c.bitsB c.scaleB c.tileAlign)
+  + matrixBytes t.tm t.tn c.bitsC c.scaleC c.tileAlign
 
 def TileFits (c : Contraction) (t : TileSpec) (fastCap : Nat) : Prop :=
   t.tm ≥ 1 ∧ t.tn ≥ 1 ∧ t.tk ≥ 1 ∧ t.bufs ≥ 1 ∧ tileOnChipBytes c t ≤ fastCap
@@ -60,15 +109,15 @@ theorem tileFitsBool_iff (c : Contraction) (t : TileSpec) (fastCap : Nat) :
 /-- Exact off-chip HBM/GDDR traffic for an output-stationary tiled contraction:
     each N-strip rereads A, each M-strip rereads B, and C is written once. -/
 def tiledTraffic (c : Contraction) (t : TileSpec) : Nat :=
-  ceilDiv c.n t.tn * packedBytes (c.m * c.k) c.bitsA
-  + ceilDiv c.m t.tm * packedBytes (c.n * c.k) c.bitsB
-  + packedBytes (c.m * c.n) c.bitsC
+  ceilDiv c.n t.tn * matrixBytes c.m c.k c.bitsA c.scaleA c.tileAlign
+  + ceilDiv c.m t.tm * matrixBytes c.n c.k c.bitsB c.scaleB c.tileAlign
+  + matrixBytes c.m c.n c.bitsC c.scaleC c.tileAlign
 
 /-- Irreducible cold-compulsory I/O lower bound: reading A once, B once, writing C once. -/
 def coldTrafficLB (c : Contraction) : Nat :=
-  packedBytes (c.m * c.k) c.bitsA
-  + packedBytes (c.n * c.k) c.bitsB
-  + packedBytes (c.m * c.n) c.bitsC
+  matrixBytes c.m c.k c.bitsA c.scaleA c.tileAlign
+  + matrixBytes c.n c.k c.bitsB c.scaleB c.tileAlign
+  + matrixBytes c.m c.n c.bitsC c.scaleC c.tileAlign
 
 /-- Admissibility Theorem 1 (Compulsory Lower Bound):
     EVERY valid tile schedule has traffic at least `coldTrafficLB c`. -/
@@ -78,10 +127,12 @@ theorem tiledTraffic_ge_coldLB (c : Contraction) (t : TileSpec)
   unfold coldTrafficLB tiledTraffic
   have h1 : 1 ≤ ceilDiv c.n t.tn := ceilDiv_ge_one c.n t.tn hn htn
   have h2 : 1 ≤ ceilDiv c.m t.tm := ceilDiv_ge_one c.m t.tm hm htm
-  have ha : packedBytes (c.m * c.k) c.bitsA ≤ ceilDiv c.n t.tn * packedBytes (c.m * c.k) c.bitsA := by
-    simpa using Nat.mul_le_mul_right (packedBytes (c.m * c.k) c.bitsA) h1
-  have hb : packedBytes (c.n * c.k) c.bitsB ≤ ceilDiv c.m t.tm * packedBytes (c.n * c.k) c.bitsB := by
-    simpa using Nat.mul_le_mul_right (packedBytes (c.n * c.k) c.bitsB) h2
+  have ha : matrixBytes c.m c.k c.bitsA c.scaleA c.tileAlign ≤
+      ceilDiv c.n t.tn * matrixBytes c.m c.k c.bitsA c.scaleA c.tileAlign := by
+    simpa using Nat.mul_le_mul_right (matrixBytes c.m c.k c.bitsA c.scaleA c.tileAlign) h1
+  have hb : matrixBytes c.n c.k c.bitsB c.scaleB c.tileAlign ≤
+      ceilDiv c.m t.tm * matrixBytes c.n c.k c.bitsB c.scaleB c.tileAlign := by
+    simpa using Nat.mul_le_mul_right (matrixBytes c.n c.k c.bitsB c.scaleB c.tileAlign) h2
   omega
 
 /-- Increasing a positive strip width can only reduce or preserve the number of strips. -/
@@ -109,9 +160,9 @@ theorem ceilDiv_anti (a b₁ b₂ : Nat) (hb1 : b₁ ≥ 1) (hle : b₁ ≤ b₂
     omega
 
 def capacityTrafficLB (c : Contraction) (maxTm maxTn : Nat) : Nat :=
-  ceilDiv c.n maxTn * packedBytes (c.m * c.k) c.bitsA
-  + ceilDiv c.m maxTm * packedBytes (c.n * c.k) c.bitsB
-  + packedBytes (c.m * c.n) c.bitsC
+  ceilDiv c.n maxTn * matrixBytes c.m c.k c.bitsA c.scaleA c.tileAlign
+  + ceilDiv c.m maxTm * matrixBytes c.n c.k c.bitsB c.scaleB c.tileAlign
+  + matrixBytes c.m c.n c.bitsC c.scaleC c.tileAlign
 
 /-- Given upper bounds on tile rows and columns, bound strip rereads in the output-stationary model. -/
 theorem tiledTraffic_ge_capacityLB (c : Contraction) (t : TileSpec) (maxTm maxTn : Nat)
@@ -121,14 +172,17 @@ theorem tiledTraffic_ge_capacityLB (c : Contraction) (t : TileSpec) (maxTm maxTn
   unfold capacityTrafficLB tiledTraffic
   have h1 := ceilDiv_anti c.n t.tn maxTn htn hcapN
   have h2 := ceilDiv_anti c.m t.tm maxTm htm hcapM
-  have ha := Nat.mul_le_mul_right (packedBytes (c.m * c.k) c.bitsA) h1
-  have hb := Nat.mul_le_mul_right (packedBytes (c.n * c.k) c.bitsB) h2
+  have ha := Nat.mul_le_mul_right (matrixBytes c.m c.k c.bitsA c.scaleA c.tileAlign) h1
+  have hb := Nat.mul_le_mul_right (matrixBytes c.n c.k c.bitsB c.scaleB c.tileAlign) h2
   omega
 
-/-- Quantized-Tile Capacity Unlock Theorem:
-    Lowering operand bit-widths never increases tile residency bytes, strictly preserving or
-    expanding the feasible `(tm, tn, tk)` tiling space inside fast memory `fastCap`. -/
+/-- Quantized-Tile Capacity Unlock Theorem (fixed scale group & tile alignment):
+    Lowering operand bit-widths never increases tile residency bytes. -/
 theorem lower_bits_preserves_tile_fit (cLow cHigh : Contraction) (t : TileSpec) (fastCap : Nat)
+    (hsA : cLow.scaleA = cHigh.scaleA)
+    (hsB : cLow.scaleB = cHigh.scaleB)
+    (hsC : cLow.scaleC = cHigh.scaleC)
+    (hal : cLow.tileAlign = cHigh.tileAlign)
     (hA : cLow.bitsA ≤ cHigh.bitsA)
     (hB : cLow.bitsB ≤ cHigh.bitsB)
     (hC : cLow.bitsC ≤ cHigh.bitsC)
@@ -136,15 +190,46 @@ theorem lower_bits_preserves_tile_fit (cLow cHigh : Contraction) (t : TileSpec) 
     TileFits cLow t fastCap := by
   rcases hfit with ⟨h1, h2, h3, h4, hcap⟩
   refine ⟨h1, h2, h3, h4, ?_⟩
-  unfold tileOnChipBytes packedBytes at hcap ⊢
-  have pA : (t.tm * t.tk * cLow.bitsA + 7) / 8 ≤ (t.tm * t.tk * cHigh.bitsA + 7) / 8 :=
-    Nat.div_le_div_right (by have := Nat.mul_le_mul_left (t.tm * t.tk) hA; omega)
-  have pB : (t.tn * t.tk * cLow.bitsB + 7) / 8 ≤ (t.tn * t.tk * cHigh.bitsB + 7) / 8 :=
-    Nat.div_le_div_right (by have := Nat.mul_le_mul_left (t.tn * t.tk) hB; omega)
-  have pC : (t.tm * t.tn * cLow.bitsC + 7) / 8 ≤ (t.tm * t.tn * cHigh.bitsC + 7) / 8 :=
-    Nat.div_le_div_right (by have := Nat.mul_le_mul_left (t.tm * t.tn) hC; omega)
-  have hmul := Nat.mul_le_mul_left t.bufs (Nat.add_le_add pA pB)
+  unfold tileOnChipBytes matrixBytes storageBytes packedBytes at hcap ⊢
+  rw [hsA, hsB, hsC, hal]
+  have pA : (padUp t.tm cHigh.tileAlign * padUp t.tk cHigh.tileAlign * cLow.bitsA + 7) / 8 ≤
+      (padUp t.tm cHigh.tileAlign * padUp t.tk cHigh.tileAlign * cHigh.bitsA + 7) / 8 :=
+    Nat.div_le_div_right (by have := Nat.mul_le_mul_left (padUp t.tm cHigh.tileAlign * padUp t.tk cHigh.tileAlign) hA; omega)
+  have pB : (padUp t.tn cHigh.tileAlign * padUp t.tk cHigh.tileAlign * cLow.bitsB + 7) / 8 ≤
+      (padUp t.tn cHigh.tileAlign * padUp t.tk cHigh.tileAlign * cHigh.bitsB + 7) / 8 :=
+    Nat.div_le_div_right (by have := Nat.mul_le_mul_left (padUp t.tn cHigh.tileAlign * padUp t.tk cHigh.tileAlign) hB; omega)
+  have pC : (padUp t.tm cHigh.tileAlign * padUp t.tn cHigh.tileAlign * cLow.bitsC + 7) / 8 ≤
+      (padUp t.tm cHigh.tileAlign * padUp t.tn cHigh.tileAlign * cHigh.bitsC + 7) / 8 :=
+    Nat.div_le_div_right (by have := Nat.mul_le_mul_left (padUp t.tm cHigh.tileAlign * padUp t.tn cHigh.tileAlign) hC; omega)
+  have hmul := Nat.mul_le_mul_left t.bufs (by omega :
+      (padUp t.tm cHigh.tileAlign * padUp t.tk cHigh.tileAlign * cLow.bitsA + 7) / 8 +
+      (if cHigh.scaleA = 0 then 0 else ceilDiv (padUp t.tm cHigh.tileAlign * padUp t.tk cHigh.tileAlign) cHigh.scaleA) +
+      ((padUp t.tn cHigh.tileAlign * padUp t.tk cHigh.tileAlign * cLow.bitsB + 7) / 8 +
+      (if cHigh.scaleB = 0 then 0 else ceilDiv (padUp t.tn cHigh.tileAlign * padUp t.tk cHigh.tileAlign) cHigh.scaleB)) ≤
+      (padUp t.tm cHigh.tileAlign * padUp t.tk cHigh.tileAlign * cHigh.bitsA + 7) / 8 +
+      (if cHigh.scaleA = 0 then 0 else ceilDiv (padUp t.tm cHigh.tileAlign * padUp t.tk cHigh.tileAlign) cHigh.scaleA) +
+      ((padUp t.tn cHigh.tileAlign * padUp t.tk cHigh.tileAlign * cHigh.bitsB + 7) / 8 +
+      (if cHigh.scaleB = 0 then 0 else ceilDiv (padUp t.tn cHigh.tileAlign * padUp t.tk cHigh.tileAlign) cHigh.scaleB)))
   omega
+
+/-! ### Exact Tenstorrent Blackhole & OCP MXFP4 Physical Tile Calibration Proofs -/
+
+theorem bfp4_tile32_exact_576 : matrixBytes 32 32 4 16 32 = 576 := by decide
+theorem bfp8_tile32_exact_1088 : matrixBytes 32 32 8 16 32 = 1088 := by decide
+theorem mxfp4_block1024_exact_544 : matrixBytes 32 32 4 32 1 = 544 := by decide
+
+/-- Adding real Tenstorrent BFP8 shared exponents (+64 B / 32x32 tile) proves that the
+    previously boundary-tight `(512, 512, 512)` BFP8xBFP8 tile overflows Blackhole 1.5 MiB L1
+    by 32 KiB (`1,605,632 B > 1,572,864 B`), while BFP4xBFP8 (`1,474,560 B`) still fits! -/
+theorem blackhole_bfp8_512_overflows_l1 :
+    tileOnChipBytes ⟨1024, 3840, 3840, 8, 8, 32, 16, 16, 0, 32⟩ ⟨512, 512, 512, 1⟩ = 1605632 ∧
+    1605632 > 1572864 := by
+  decide
+
+theorem blackhole_bfp4_bfp8_512_still_fits_l1 :
+    tileOnChipBytes ⟨1024, 10240, 3840, 4, 8, 32, 16, 16, 0, 32⟩ ⟨512, 512, 512, 1⟩ = 1474560 ∧
+    1474560 ≤ 1572864 := by
+  decide
 
 /-! ### Exact A* / Branch-and-Bound Fathoming & Weak Lagrangian Duality Theorems -/
 
@@ -202,17 +287,21 @@ theorem g42_stage2_ascend_beats_stage1_2x_at_4096 :
     tiledTraffic (g42Contraction 4096) g42AscendStage2Tile * 2 < g42Stage1Traffic 4096 := by
   decide
 
+def g42BlackholeContraction (T : Nat) : Contraction :=
+  { m := T, n := 24, k := 20480, bitsA := 16, bitsB := 32, bitsC := 32, tileAlign := 32 }
+
 def g42BlackholeStage2Tile : TileSpec :=
   { tm := 128, tn := 24, tk := 1024, bufs := 2 }
 
-/-- On Tenstorrent Blackhole 1.5 MiB L1, `tm=128, tn=24, tk=1024` fits cleanly (`733,184 B ≤ 1.5 MiB`)
-    and cuts total off-chip GDDR traffic by MORE THAN 3.6x even with exact FP32 weights! -/
+/-- On Tenstorrent Blackhole 1.5 MiB L1 (with real 32x32 tile padding: N=24 pads to 32),
+    `tm=128, tn=24, tk=1024` fits cleanly (`802,816 B ≤ 1.5 MiB`) and cuts total off-chip
+    GDDR traffic by MORE THAN 3x even with exact FP32 weights! -/
 theorem g42_stage2_fits_blackhole :
-    TileFits (g42Contraction 4096) g42BlackholeStage2Tile 1572864 :=
-  (tileFitsBool_iff (g42Contraction 4096) g42BlackholeStage2Tile 1572864).mp (by decide)
+    TileFits (g42BlackholeContraction 4096) g42BlackholeStage2Tile 1572864 :=
+  (tileFitsBool_iff (g42BlackholeContraction 4096) g42BlackholeStage2Tile 1572864).mp (by decide)
 
 theorem g42_stage2_blackhole_beats_stage1_3x_at_4096 :
-    tiledTraffic (g42Contraction 4096) g42BlackholeStage2Tile * 3 < g42Stage1Traffic 4096 := by
+    tiledTraffic (g42BlackholeContraction 4096) g42BlackholeStage2Tile * 3 < g42Stage1Traffic 4096 := by
   decide
 
 /-- With 8-bit weights, Ascend 910C Stage-2 (`tm=32, tn=24, tk=512`) cuts HBM traffic by > 3.6x! -/
