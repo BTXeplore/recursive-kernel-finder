@@ -163,6 +163,185 @@ class InstructionLabTests(unittest.TestCase):
             self.assertIn("Recursive Kernel Finder", html)
             self.assertIn("E2M1 FP4", html)
 
+    def test_tenstorrent_blackhole_target_spec(self):
+        from instruction_lab.targets import TENSTORRENT_BLACKHOLE, get_target
+
+        spec = get_target("tenstorrent_blackhole")
+        self.assertEqual(spec, TENSTORRENT_BLACKHOLE)
+        self.assertEqual(spec.onchip_fast_bytes, 1536 * 1024)
+        sizes = {"row": 724, "feature": 3840}
+        report, _, plans = plan(GEMMA, sizes, max_plans=32)
+        shapes = buffer_shapes(GEMMA, report)
+        steps_by_name = {s["name"]: s for s in report["steps"]}
+        prof = stage_resource_profile(plans["stage_0_5"][0], steps_by_name, shapes, sizes, TENSTORRENT_BLACKHOLE)
+        self.assertTrue(prof["fits_onchip_single_row"])
+        self.assertGreaterEqual(prof["recommended_tile_rows"], 16)
+
+    def test_disassembly_witness_compression_pareto_and_cache_reuse(self):
+        from tempfile import TemporaryDirectory
+        from instruction_lab.witness_feedback import WitnessFeedbackStore
+
+        sched_dir = Path(__file__).resolve().parent / "instruction_lab" / "evidence-3840-gemma" / "schedules"
+        if not (sched_dir / "scalar_b128" / "kernels.sass.txt").is_file():
+            self.skipTest("archived 3840 Gemma schedule SASS corpus not present")
+
+        store = WitnessFeedbackStore("nvidia_sm89")
+        for tag, cta in (("scalar_b128", 128), ("vec4_b128", 128), ("vec4_fma_b128", 128),
+                         ("scalar_b256", 256), ("vec4_b256", 256), ("vec4_fma_b256", 256)):
+            store.ingest_sass_file(sched_dir / tag / "kernels.sass.txt", schedule_tag=tag, cta_threads=cta)
+        pareto = store.compute_stage_pareto_pruning()
+        self.assertGreater(store.compression_ratio(), 20.0)
+        self.assertGreaterEqual(len(pareto), 4)
+
+        with TemporaryDirectory(prefix="witness-test-") as tmp:
+            cache_file = store.save(Path(tmp) / "cache.json")
+            reloaded = WitnessFeedbackStore.load(cache_file)
+            rec, cert = reloaded.lookup("stage_0_5", "scalar_b128", 128)
+            self.assertIsNotNone(rec)
+            self.assertIsNotNone(cert)
+            self.assertEqual(cert["kind"], "pareto_dominated")
+            self.assertEqual(reloaded.stats["cache_hits"], 1)
+
+            lean_file = reloaded.emit_lean_certificates(Path(tmp) / "Certs.lean", namespace="TestCerts")
+            lean_text = lean_file.read_text(encoding="utf-8")
+            self.assertIn("dominates_composeSeq_right", lean_text)
+            self.assertIn("loopRepeat_legal", lean_text)
+
+    def test_witness_feedback_prunes_spill_stage_in_bellman_dp(self):
+        from instruction_lab.witness_feedback import DisasmWitness, WitnessFeedbackStore, loop_repeat, witness_legal
+
+        store = WitnessFeedbackStore("nvidia_sm89")
+        # Inject a spilling stage_0_5 witness -> must permanently prune stage_0_5 in Bellman-DP.
+        bad = DisasmWitness(
+            regs_per_thread=160, cta_threads=256, fast_bytes=0, frame_bytes=64,
+            spill_ops=12, static_ldg=48, static_stg=24, static_vec128=0,
+            static_bar=3, total_insns=600,
+        )
+        good_a = DisasmWitness(
+            regs_per_thread=40, cta_threads=256, fast_bytes=1024, frame_bytes=0,
+            spill_ops=0, static_ldg=12, static_stg=4, static_vec128=16,
+            static_bar=2, total_insns=140,
+        )
+        store.ingest_witness("stage_0_5", "spilling_test", bad)
+        store.ingest_witness("stage_0_4", "vec4_fma_b256", good_a)
+        self.assertTrue(store.is_stage_all_pruned("stage_0_5"))
+        self.assertTrue(witness_legal(store.hw, loop_repeat(4, good_a)))
+
+        cal = store.calibrate_loop_round([
+            {"witness": good_a, "measured_us": 120.0, "logical_io_elements": 100000},
+            {"witness": bad, "measured_us": 240.0, "logical_io_elements": 100000},
+        ])
+        self.assertEqual(cal["rounds"], 1)
+        self.assertGreater(cal["reg_pressure_weight"], 0.0)
+
+        sizes = {"row": 64, "feature": 256}
+        _, _, plans, _, mode = plan_auto(GEMMA, sizes, max_plans=16, witness_store=store)
+        self.assertEqual(mode, "bellman_dp")
+        self.assertNotIn("stage_0_5", plans)
+        self.assertIn("stage_0_4/stage_4_5", plans)
+
+    def test_joint_quantization_fusion_phase_transition_and_pareto(self):
+        from tempfile import TemporaryDirectory
+        from instruction_lab.joint_planner import (
+            emit_joint_lean_certificates,
+            estimate_hessian_sensitivity,
+            joint_lagrangian_sweep,
+            joint_pareto_dp,
+        )
+
+        sizes = {"row": 724, "feature": 3840}
+        hess = estimate_hessian_sensitivity(GEMMA, sizes, num_samples=4, seed=1009)
+        # Auto Hessian must naturally identify `r` (rsqrt scale) as more sensitive than `t`.
+        self.assertGreater(hess["r"], hess["t"])
+
+        rep_sm89 = joint_pareto_dp(GEMMA, sizes, target_name="nvidia_sm89", hessian_map=hess, tile_rows=2)
+        self.assertGreater(rep_sm89["stats"]["phase_transition_unlocks"], 0)
+        self.assertGreater(rep_sm89["stats"]["pareto_pruned_states"], 0)
+        frontier = rep_sm89["frontier"]
+        self.assertGreaterEqual(len(frontier), 2)
+        # Strict 2D Pareto ordering: hw_cost ascending, err strictly descending.
+        for a, b in zip(frontier, frontier[1:]):
+            self.assertLessEqual(a["hw_cost"], b["hw_cost"])
+            self.assertLess(b["err"], a["err"])
+
+        # Lagrangian sweep winners must always be members of the 2D Pareto frontier.
+        frontier_ids = {p["plan_id"] for p in frontier}
+        sweep = joint_lagrangian_sweep(rep_sm89, lambdas=(0, 64, 1024, 65536))
+        for pick in sweep:
+            self.assertIn(pick["plan_id"], frontier_ids)
+        self.assertLessEqual(sweep[0]["hw_cost"], sweep[-1]["hw_cost"])
+        self.assertGreaterEqual(sweep[0]["err"], sweep[-1]["err"])
+
+        # Tenstorrent Blackhole native BFP4 must unlock 1-kernel fusion at 64 tile rows.
+        rep_tt = joint_pareto_dp(GEMMA, sizes, target_name="tenstorrent_blackhole", hessian_map=hess, tile_rows=64)
+        self.assertEqual(rep_tt["frontier"][0]["plan_id"], "stage_0_5:bfp4")
+        self.assertEqual(rep_tt["frontier"][0]["kernels"], 1)
+
+        with TemporaryDirectory(prefix="joint-lean-") as tmp:
+            lean_out = emit_joint_lean_certificates(rep_sm89, Path(tmp) / "JointTest.lean", namespace="JointTest")
+            text = lean_out.read_text(encoding="utf-8")
+            self.assertIn("paretoDom_add_right", text)
+            self.assertIn("lagrangian_respects_paretoDom", text)
+
+    def test_contraction_tiling_branch_and_bound_and_lagrangian_duality(self):
+        import itertools
+        import torch
+        from instruction_lab.combinatorial_solver import (
+            ContractionOp,
+            branch_and_bound_pipeline,
+            emit_g42_stage2_triton_kernel,
+            g42_stage2_tiled_reference,
+            lagrangian_dual_certificate,
+            solve_contraction_tiling,
+        )
+
+        # 1. Contraction tiling & Hong-Kung lower bound admissibility on Ascend 910C & Blackhole.
+        g42 = ContractionOp("g42_mhc", m=4096, n=24, k=20480, hessian_a=12, hessian_b=30)
+        res_asc = solve_contraction_tiling(g42, "ascend_910c")
+        res_tt = solve_contraction_tiling(g42, "tenstorrent_blackhole")
+        for res in (res_asc, res_tt):
+            self.assertGreater(len(res["frontier"]), 0)
+            for item in res["all_feasible"]:
+                self.assertLessEqual(item["onchip_bytes"], item["cap_bytes"])
+                self.assertLessEqual(item["cold_lb_bytes"], item["capacity_lb_bytes"])
+                self.assertLessEqual(item["capacity_lb_bytes"], item["traffic_bytes"])
+
+        # 2. Exact A* Branch-and-Bound matches exhaustive brute-force global optimum AND obeys weak duality.
+        blocks = [
+            [{"cost": 100, "err": 50}, {"cost": 140, "err": 20}, {"cost": 220, "err": 5}],
+            [{"cost": 80,  "err": 40}, {"cost": 120, "err": 15}, {"cost": 190, "err": 2}],
+            [{"cost": 90,  "err": 60}, {"cost": 130, "err": 25}, {"cost": 200, "err": 4}],
+            [{"cost": 70,  "err": 30}, {"cost": 110, "err": 10}, {"cost": 170, "err": 1}],
+        ]
+        budget = 65
+        brute_best = min(
+            (sum(o["cost"] for o in combo), sum(o["err"] for o in combo))
+            for combo in itertools.product(*blocks)
+            if sum(o["err"] for o in combo) <= budget
+        )
+        bnb = branch_and_bound_pipeline(blocks, error_budget=budget)
+        self.assertTrue(bnb["proved_optimal"])
+        self.assertEqual(bnb["optimal_cost"], brute_best[0])
+        self.assertLessEqual(bnb["optimal_err"], budget)
+
+        dual = lagrangian_dual_certificate(blocks, error_budget=budget, primal_cost=bnb["optimal_cost"])
+        self.assertLessEqual(dual["dual_lower_bound"], bnb["optimal_cost"])
+        self.assertGreaterEqual(dual["certified_duality_gap_pct"], 0.0)
+
+        # 3. G42 Stage-2 zero-materialization K-tiled numerical parity vs exact FP64 + Triton kernel emission.
+        rng = torch.Generator(device="cpu").manual_seed(1009)
+        x = torch.randn((8, 20480), generator=rng).bfloat16()
+        x[0].fill_(0)
+        w = (torch.randn((24, 20480), generator=rng, dtype=torch.float32) * 0.02).contiguous()
+        y_s2 = g42_stage2_tiled_reference(x, w, eps=1e-20, tm=4, tk=512)
+        x64 = x.double()
+        y_ref = (x64 @ w.double().T) * torch.rsqrt(x64.square().mean(dim=1, keepdim=True) + 1e-20)
+        self.assertLess(float((y_s2.double() - y_ref).abs().max()), 2e-5)
+
+        src = emit_g42_stage2_triton_kernel(block_m=32, block_k=512)
+        self.assertIn("g42_stage2_fused_rms_proj_kernel", src)
+        self.assertIn("tl.dot", src)
+
 
 if __name__ == "__main__":
     unittest.main()

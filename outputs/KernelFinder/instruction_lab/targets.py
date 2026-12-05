@@ -55,9 +55,26 @@ ASCEND_910C = TargetSpec(
     notes="DaVinci AIC:AIV 1:2, 256 KiB AIV UB, 512 KiB AIC L1, GM/L2 tile handoff via mode 2 flags.",
 )
 
+TENSTORRENT_BLACKHOLE = TargetSpec(
+    name="tenstorrent_blackhole",
+    vendor="Tenstorrent",
+    arch="blackhole_tensix",
+    backend="tt_metalium_plan",
+    disassembler="tt-metal-disasm",
+    engines=("fpu", "sfpu", "noc"),
+    warp_or_vector_lanes=32,
+    vec_fp32_width=8,
+    candidate_blocks=(32, 64, 128),
+    onchip_fast_bytes=1536 * 1024,
+    l2_bytes=1536 * 1024 * 120,
+    sync_protocol="l1_circular_buffer_and_2d_noc",
+    notes="Blackhole Tensix: 1.5 MiB software-managed L1 SRAM per core, 5 RISC-V baby cores, 32x32 tile FPU+SFPU, dual 2D Mesh NoC.",
+)
+
 TARGETS = {
     NVIDIA_SM89.name: NVIDIA_SM89,
     ASCEND_910C.name: ASCEND_910C,
+    TENSTORRENT_BLACKHOLE.name: TENSTORRENT_BLACKHOLE,
 }
 
 

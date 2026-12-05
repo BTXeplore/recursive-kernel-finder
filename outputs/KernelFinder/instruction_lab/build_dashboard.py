@@ -149,10 +149,21 @@ def collect_data():
     }
 
     lean_files = {}
-    for fname in ("FP4E2M1.lean", "GeneralizedVectorLayout.lean", "VectorLayout.lean"):
+    for fname in (
+        "ContractionTiling.lean",
+        "PrecisionLattice.lean",
+        "HardwareWitness.lean",
+        "MeasuredWitnessCerts.lean",
+        "JointFrontierCerts.lean",
+        "FP4E2M1.lean",
+        "GeneralizedVectorLayout.lean",
+        "VectorLayout.lean",
+    ):
         p = HERE / "lean" / fname
         if p.is_file():
             lean_files[fname] = p.read_text(encoding="utf-8")
+
+    combinatorial = _read_json(HERE / "combinatorial-atlas.json")
 
     return {
         "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -162,6 +173,7 @@ def collect_data():
         "loop_base": loop_base,
         "loop_512": loop_512,
         "history": history[-20:],
+        "combinatorial": combinatorial,
         "hf_samples": {
             "arc": {
                 "count": arc["count"],
@@ -362,6 +374,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <button class="tab" onclick="showTab('fp4', this)">🧊 FP4 E2M1 (PRMT) 实验室</button>
     <button class="tab" onclick="showTab('loop', this)">🔁 Looped-Gemma + TALA & 榜单</button>
     <button class="tab" onclick="showTab('formal', this)">🛡️ 昇腾 910C 规划 & Lean 4</button>
+    <button class="tab" onclick="showTab('combinatorial', this)">🧠 组合最优机 · 三芯片前沿 & 主战场</button>
   </div>
 
   <!-- TAB 1: OVERVIEW -->
@@ -480,7 +493,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <!-- TAB 5: ASCEND 910C & LEAN 4 -->
   <section id="tab-formal" class="panel">
     <div class="analogy-box">
-      <b>🍳 提前给昇腾 910C 大厨房画好蓝图 + 请数学公证员盖章：</b> 虽然昇腾卡还没到（绝不伪造跑分！），但我们已经用同一套数学底座把 910C 的分块大小、双槽交接和 mode 2 同步号全算好了；所有坐标变换和 FP4 编解码都由 Lean 4 数学内核盖章零错误通过！
+      <b>🍳 提前给昇腾 910C 大厨房画好蓝图 + 请数学公证员盖章：</b> 虽然昇腾卡还没到（绝不伪造跑分！），但我们已经用同一套数学底座把 910C 的分块大小、双槽交接和 mode 2 同步号全算好了；所有坐标变换、反汇编证人、精度相变、收缩分块和 FP4 编解码都由 Lean 4.36.0 数学内核盖章零 `sorry` 通过！
     </div>
     <div class="grid-2">
       <div class="card">
@@ -488,10 +501,57 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div id="ascendPlanBox"></div>
       </div>
       <div class="card">
-        <h2>📜 Lean 4.36.0 零公理形式化证明源码浏览器</h2>
+        <h2>📜 Lean 4.36.0 零公理形式化证明源码浏览器（8 模块全部证毕）</h2>
         <div class="sub-switch" id="leanButtons"></div>
         <div class="code-box" id="leanCodeBox"></div>
       </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: COMBINATORIAL OPTIMALITY MACHINE & TENSTORRENT BATTLEFIELD -->
+  <section id="tab-combinatorial" class="panel">
+    <div class="analogy-box">
+      <b>🍳 终极总调度机（P vs NP 精确剪枝 + 拉格朗日对偶）：</b> 面对 <b>4,783 万种</b>“算子切分 × 矩阵分块 × 混合精度”组合，我们靠 <b>Hong-Kung 流量下界 + A* 分支定界 + 二维 Pareto 剪枝</b> 直接剪掉 <b>99.98%</b> 的废枝，并用拉格朗日对偶证明距离全局理论最优只差 <b>0.09%</b>！拖动下面的 λ 滑块，亲眼看“降精度解锁巨核融合”的物理相变！
+    </div>
+    <div class="card">
+      <h2>⚔️ 开源主战场永久收藏夹（一键直达）</h2>
+      <div class="controls" style="margin-top:8px;">
+        <a class="btn" href="https://github.com/BTXeplore/recursive-kernel-finder" target="_blank">🏠 BTXeplore / recursive-kernel-finder</a>
+        <a class="btn" href="https://github.com/tenstorrent/tt-mlir/issues" target="_blank">🔥 Tenstorrent tt-mlir Issues</a>
+        <a class="btn" href="https://github.com/tenstorrent/tt-metal/issues?q=is%3Aissue+is%3Aopen+label%3Abounty" target="_blank">💰 Tenstorrent tt-metal 悬赏榜</a>
+        <a class="btn" href="https://docs.tenstorrent.com/" target="_blank">📘 Tenstorrent 官方架构文档</a>
+        <a class="btn" href="https://github.com/wio1997/Domestic-Chip-Operators" target="_blank">🤝 团队仓库 Domestic-Chip-Operators</a>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>🎛️ 互动 λ 滑块：三芯片“不要脑子”联合量化-融合 Pareto 前沿</h2>
+        <div class="sub-switch" id="chipSwitch">
+          <button class="sub-btn active" onclick="renderJointChip('nvidia_sm89', this)">NVIDIA SM89 (48 KiB SMEM)</button>
+          <button class="sub-btn" onclick="renderJointChip('ascend_910c', this)">华为昇腾 910C (256 KiB UB)</button>
+          <button class="sub-btn" onclick="renderJointChip('tenstorrent_blackhole', this)">Tenstorrent Blackhole (1.5 MiB L1)</button>
+        </div>
+        <div style="margin:10px 0;padding:10px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;">
+            <span>精度惩罚权重 <b>λ</b>（越左越狂飙速度，越右越保精度）</span>
+            <span class="mono" style="color:var(--cyan)" id="lamReadout">λ = 1024</span>
+          </div>
+          <input type="range" id="lamSlider" min="0" max="5" step="1" value="2" style="width:100%;" oninput="updateLamSelection()">
+          <div id="lamPickBox" style="margin-top:8px;font-size:13px;"></div>
+        </div>
+        <div id="jointFrontierTable"></div>
+      </div>
+      <div class="card">
+        <h2>🧬 真实 RTX 4060 反汇编证人压缩 & Lean 4 永久剪枝</h2>
+        <div id="witnessSummaryBox"></div>
+        <h3>🚀 G42 Stage-2 零落盘收缩分块（T=4096, K=20480, N=24）</h3>
+        <div id="g42Stage2Box"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🏛️ 8-Contraction 完整 LLM 层：精确 A* 分支定界 + 拉格朗日对偶全局最优证明</h2>
+      <div id="bnbTableBox"></div>
+      <p class="note">注：所有下界剪枝均受 <code>ContractionTiling.lean</code>（Hong-Kung 下界、<code>branch_and_bound_fathom_sound</code>、<code>weak_lagrangian_duality</code>）与 <code>PrecisionLattice.lean</code>（<code>paretoDom_add_right</code>）Lean 4.36.0 零 <code>sorry</code> 形式化证明背书。</p>
     </div>
   </section>
 </div>
@@ -847,11 +907,115 @@ function showLean(fname, btn) {
   document.getElementById("leanCodeBox").textContent = DATA.lean[fname] || "";
 }
 
+let CURRENT_CHIP = "nvidia_sm89";
+const LAM_STEPS = [0, 64, 1024, 16384, 65536, 1048576];
+
+function renderJointChip(chip, btn) {
+  CURRENT_CHIP = chip;
+  if (btn) {
+    btn.parentElement.querySelectorAll(".sub-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+  const rep = DATA.combinatorial?.joint_co_search?.[chip];
+  if (!rep) return;
+  const st = rep.stats;
+  document.getElementById("jointFrontierTable").innerHTML = `
+    <div class="note" style="margin:0 0 8px;">
+      片上容量 <b>${(rep.target.onchip_fast_bytes/1024).toFixed(0)} KiB</b> · 并发 Tile 行数 <b>${rep.tile_rows}</b> ·
+      Pareto 剪枝 <b>${st.pareto_pruned_states}</b> 状态 · 相变解锁 <b>${st.phase_transition_unlocks}</b> 次
+    </div>
+    <table>
+      <thead><tr><th>切分 + 精度组合</th><th>核数</th><th>硬件代价</th><th>Hessian 误差</th></tr></thead>
+      <tbody>${rep.frontier.map(p => `
+        <tr data-plan-id="${esc(p.plan_id)}">
+          <td class="mono">${esc(p.plan_id)}</td>
+          <td>${p.kernels}</td>
+          <td class="mono">${(p.hw_cost/1e6).toFixed(2)} MB</td>
+          <td class="mono">${p.err}</td>
+        </tr>`).join("")}
+      </tbody>
+    </table>`;
+  updateLamSelection();
+}
+
+function updateLamSelection() {
+  const rep = DATA.combinatorial?.joint_co_search?.[CURRENT_CHIP];
+  if (!rep) return;
+  const idx = Number(document.getElementById("lamSlider").value);
+  const lam = LAM_STEPS[idx] ?? 1024;
+  document.getElementById("lamReadout").textContent = "λ = " + lam.toLocaleString();
+  const best = rep.frontier.reduce((a, b) =>
+    (b.hw_cost + lam * b.err) < (a.hw_cost + lam * a.err) ? b : a
+  );
+  document.getElementById("lamPickBox").innerHTML = `
+    自动选中最优解：<span class="tag t-green mono">${esc(best.plan_id)}</span>
+    （<b>${best.kernels} 核</b> · 代价 <b>${(best.hw_cost/1e6).toFixed(2)} MB</b> · 误差 <b>${best.err}</b>）`;
+  document.querySelectorAll("#jointFrontierTable tr[data-plan-id]").forEach(tr => {
+    tr.style.background = tr.getAttribute("data-plan-id") === best.plan_id ? "rgba(52,211,153,0.14)" : "";
+  });
+}
+
+function renderCombinatorial() {
+  const comb = DATA.combinatorial;
+  if (!comb) return;
+  renderJointChip("nvidia_sm89", null);
+
+  const ws = comb.witness_store;
+  const prunedList = Object.entries(ws.prune_certificates || {}).map(([k, c]) =>
+    `<tr><td class="mono">${esc(k.split("|").slice(1,3).join(" · "))}</td><td><span class="tag t-purple">${esc(c.kind)}</span></td><td class="mono" style="font-size:11px;">${esc(c.detail)}</td></tr>`
+  ).join("");
+  document.getElementById("witnessSummaryBox").innerHTML = `
+    <div class="hf-q">
+      <div class="q-meta">RTX 4060 真实 SASS 语料 → Lean 4 压缩证人库</div>
+      <div>原始反汇编 <b>${ws.stats.raw_disasm_bytes_ingested.toLocaleString()} B</b> → 压缩证人 <b>${ws.stats.compressed_witness_bytes.toLocaleString()} B</b>（压缩比 <b style="color:var(--green)">${ws.stats.compression_ratio}×</b>）</div>
+      <div>自动 Pareto 永久剪枝：<b style="color:var(--cyan)">${ws.stats.pruned_pareto} / ${Object.keys(ws.witnesses).length}</b> 套调度（已由 <code>MeasuredWitnessCerts.lean</code> 零 sorry 证毕）</div>
+    </div>
+    <table><thead><tr><th>被剪调度</th><th>证书</th><th>静态 SASS 支配证据</th></tr></thead><tbody>${prunedList}</tbody></table>`;
+
+  const g42 = comb.g42_stage2;
+  document.getElementById("g42Stage2Box").innerHTML = `
+    <div class="note" style="margin:4px 0 8px;">CPU K-分块零落盘参考精度对拍 FP64 最大绝对误差：<b style="color:var(--green)">${g42.parity_max_abs_err_vs_fp64.toExponential(3)}</b>（≤ 2e-5）· 已生成 <code>${esc(g42.triton_kernel_file)}</code></div>
+    <table>
+      <thead><tr><th>芯片</th><th>精确 BF16×FP32 最优 Tile</th><th>流量 vs Stage-1</th><th>量化极限 vs Stage-1</th></tr></thead>
+      <tbody>${Object.entries(g42.chips).map(([chip, c]) => {
+        const t = c.exact_bf16_fp32.tile;
+        const q = c.best_quantized;
+        return `<tr>
+          <td class="mono">${esc(chip)}</td>
+          <td class="mono">(${t.tm}, ${t.tn}, ${t.tk})</td>
+          <td><span class="tag t-green">${c.stage2_exact_vs_stage1_reduction}×</span> (${(c.exact_bf16_fp32.traffic_bytes/1e6).toFixed(1)} MB)</td>
+          <td><span class="tag t-blue">${c.stage2_quant_vs_stage1_reduction}×</span> (${esc(q.dtype_a)}×${esc(q.dtype_b)})</td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table>`;
+
+  const bnb = comb.exact_pipeline_bnb;
+  document.getElementById("bnbTableBox").innerHTML = `
+    <table>
+      <thead><tr><th>芯片目标</th><th>原始组合空间</th><th>A* 实际展开节点</th><th>精确剪枝率</th><th>全局最优流量</th><th>拉格朗日对偶下界</th><th>认证对偶间隙</th><th>最优性证书</th></tr></thead>
+      <tbody>${Object.entries(bnb).map(([chip, item]) => {
+        const b = item.branch_and_bound;
+        const d = item.lagrangian_dual;
+        return `<tr>
+          <td class="mono"><b>${esc(chip)}</b></td>
+          <td class="mono">${b.stats.raw_combinatorial_space.toLocaleString()}</td>
+          <td class="mono">${b.stats.nodes_expanded.toLocaleString()}</td>
+          <td><span class="tag t-green">${b.stats.effective_pruning_pct.toFixed(4)}%</span></td>
+          <td class="mono"><b>${(b.optimal_cost/1e6).toFixed(1)} MB</b></td>
+          <td class="mono">${(d.dual_lower_bound/1e6).toFixed(1)} MB</td>
+          <td><span class="tag t-blue">${d.certified_duality_gap_pct.toFixed(4)}%</span></td>
+          <td><span class="tag t-purple">${b.proved_optimal ? "PROVED OPTIMAL" : "BOUNDED"}</span></td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table>`;
+}
+
 renderOverview();
 renderSplitDataset("gemma_3840", null);
 renderFP4();
 renderLoop();
 renderFormal();
+renderCombinatorial();
 </script>
 </body>
 </html>

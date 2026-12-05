@@ -4,6 +4,35 @@
 
 [后续实验](WINDOW-AND-HANDOFF.md)记录了 128 位读写的实测、16 条计划的 Lean 回放和双槽交接模型。
 
+## 形式化组合最优搜索机（反汇编证人 + 精度格 + 收缩分块 + A* 分支定界 + 拉格朗日对偶）
+
+在确定性巨核基座之上，框架进一步把**反汇编硬件反馈**、**混合精度量化搜索**与**3D 矩阵收缩分块**统一到同一套 Lean 4.36.0 零 `sorry` 数学底座与精确组合求解器中，原生支持 **NVIDIA SM89（48 KiB SMEM）**、**华为昇腾 910C（256 KiB UB）** 与 **Tenstorrent Blackhole（1.5 MiB L1 SRAM + 2D Mesh NoC）** 三端架构：
+
+1. **反汇编证人规约与 Loop 级复用闭环（[`lean/HardwareWitness.lean`](lean/HardwareWitness.lean)、[`witness_feedback.py`](witness_feedback.py)）**
+   - 将静态反汇编指标压缩为结构化 `DisasmWitness`（严格区分静态 SASS 指令计数与动态 DRAM/L2 硬件计数器），在 Lean 4 中证明循环复用定理 `loopRepeat_legal`、寄存器溢出/爆片上内存永久剪枝定理（`spill_prunes_all_seq_extensions`、`fastMem_overflow_prunes_seq`）及多目标 Pareto 支配同余定理 `dominates_composeSeq_right`。
+   - 在本地归档的 6 套 RTX 4060 `evidence-3840-gemma` 真实 SASS 语料上：**251,025 B → 4,542 B（55.27× 压缩）**，自动 Pareto 永久剪死 4/6 套被支配调度，并自动生成并通过 Lean 4.36.0 机器验真的 [`lean/MeasuredWitnessCerts.lean`](lean/MeasuredWitnessCerts.lean) 与可复用缓存 [`witness-cache-sm89.json`](witness-cache-sm89.json)。
+   - 动态计时仅用于校准经验代价模型权重（`calibrate_loop_round`），绝不污染 Lean 形式化公理；`planner.py` 的 `pareto_plan_dp` 已接入 `witness_store` 实现 O(1) 永久剪枝与反馈加权。
+2. **精度格相变与二维 Pareto 联合搜索（[`lean/PrecisionLattice.lean`](lean/PrecisionLattice.lean)、[`joint_planner.py`](joint_planner.py)）**
+   - 形式化 6 档精度格（`fp32 / bf16 / fp8_e4m3 / bfp8 / fp4_e2m1 / bfp4`）与芯片解码指令代价，证明片上容量单调性、三端芯片容量相变定理、2D `(hwCost, err)` Pareto 前缀剪枝同余 `paretoDom_add_right` 与拉格朗日扫描可靠性 `lagrangian_respects_paretoDom`。
+   - 通过自动二阶微扰（`estimate_hessian_sensitivity`，零人工特判）自动识别 `r`（逆 RMS，`H=42`）的高敏感度，并在三芯片上自动捕获“降精度解锁片上融合”的相变前沿；自动生成并通过 Lean 4.36.0 验真的 [`lean/JointFrontierCerts.lean`](lean/JointFrontierCerts.lean)。
+3. **Hong-Kung 收缩分块、精确 A* 分支定界与拉格朗日对偶（[`lean/ContractionTiling.lean`](lean/ContractionTiling.lean)、[`combinatorial_solver.py`](combinatorial_solver.py)）**
+   - 在 Lean 4 中证明强制冷访存下界 `tiledTraffic_ge_coldLB`、容量约束 Hong-Kung 条带下界 `tiledTraffic_ge_capacityLB`、A* 分支定界剪枝可靠性 `branch_and_bound_fathom_sound` 及弱拉格朗日对偶 `weak_lagrangian_duality`。
+   - **G42 MHC Stage-2 零落盘融合收缩（`BF16 [4096, 20480] × [24, 20480]^T`）**：在 CPU K-分块零落盘参考上相对 FP64 最大绝对误差 `3.008e-6`（同步输出 Triton-Ascend 融合核 [`g42_stage2_fused_triton.py`](g42_stage2_fused_triton.py)），在昇腾 910C 与 Blackhole 上即便保留精确 `BF16×FP32` 权重也可将片外流量相对 Stage-1 压缩 **4.57×**（相对 G42 原版 **6.40×**），量化后最高压缩至 **18.99×**（Blackhole 原生 `BFP4`）。
+   - **8-Contraction 完整 LLM 层精确求解（[`combinatorial-atlas.json`](combinatorial-atlas.json)）**：
+
+| 芯片目标 | 原始组合空间 | A* 展开节点 | 精确剪枝率 | 最优总流量 | 拉格朗日对偶下界 | 认证对偶间隙 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `nvidia_sm89` | `8,235,430` | `8,656` | **99.8949%** | `3061.8 MB` | `3021.9 MB` | `1.3020%` (`proved_optimal`) |
+| `ascend_910c` | `47,829,690` | `9,154` | **99.9809%** | `1559.1 MB` | `1557.6 MB` | **`0.0929%`** (`proved_optimal`) |
+| `tenstorrent_blackhole` | `8,235,430` | `5,217` | **99.9367%** | **`722.2 MB`** | `712.9 MB` | `1.2806%` (`proved_optimal`) |
+
+```powershell
+# 一键复现跨芯片组合优化图谱、G42 Stage-2 对拍与 Lean 4 证书，并刷新离线交互大屏
+py -m instruction_lab.run_combinatorial_atlas
+py -m instruction_lab.build_dashboard
+py -m unittest discover -v
+```
+
 ## 升级后的确定性基座（`pipeline.py`）
 
 为支撑真实 LLM 隐藏维度（3840 / 4096 / 5120）与后续昇腾 910C 后端对接，基座新增了一套不依赖大模型的确定性端到端管线：

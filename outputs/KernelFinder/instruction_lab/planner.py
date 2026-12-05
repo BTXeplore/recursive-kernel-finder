@@ -87,12 +87,14 @@ def plan(recipe, sizes, max_plans=256):
 
 def pareto_plan_dp(recipe, sizes, max_plans=64, max_kernels=None,
                    launch_penalty_elements=0, max_stage_live_features=None,
-                   top_k_per_depth=4):
-    """Exact Bellman-DP planner over additive stage logical I/O.
+                   top_k_per_depth=4, witness_store=None, dtype_bits=32):
+    """Exact Bellman-DP planner over additive stage logical I/O and optional witness feedback.
 
     Because reads(stage[i, j)) and writes(stage[i, j)) depend only on the boundary (i, j)
-    and external outputs, total logical memory traffic is strictly additive across cuts.
-    This scales in O(N^2 * K * top_k) to large graphs where 2^(N-1) enumeration explodes.
+    and external outputs, total logical memory traffic (plus per-stage disassembly feedback
+    penalties) is strictly additive across cuts. If `witness_store` carries a permanent
+    Lean-backed hard prune certificate for a stage (e.g., register spill or fast-memory
+    overflow), that stage is skipped in O(1).
     """
     if max_plans < 1 or top_k_per_depth < 1 or launch_penalty_elements < 0:
         raise ValueError("DP limits must be positive and launch penalty nonnegative")
@@ -111,11 +113,18 @@ def pareto_plan_dp(recipe, sizes, max_plans=64, max_kernels=None,
     for stop in range(1, n + 1):
         buckets = {}
         for first in range(stop):
+            stage = stages[first, stop]
             stage_info = metrics[first, stop]
             if (max_stage_live_features is not None
                     and stage_info["peak_live_features"] > max_stage_live_features):
                 continue
+            if witness_store is not None and witness_store.is_stage_all_pruned(stage.name, dtype_bits=dtype_bits):
+                continue
             stage_io = stage_info["logical_io_elements"]
+            feedback_pen = (
+                witness_store.stage_feedback_penalty(stage.name, dtype_bits=dtype_bits)
+                if witness_store is not None else 0
+            )
             for prev_k, entries in dp[first].items():
                 next_k = prev_k + 1
                 if next_k > limit:
@@ -124,7 +133,7 @@ def pareto_plan_dp(recipe, sizes, max_plans=64, max_kernels=None,
                 target = buckets.setdefault(next_k, [])
                 for prev_score, prev_io, prev_intervals in entries:
                     target.append((
-                        prev_score + stage_io + penalty,
+                        prev_score + stage_io + feedback_pen + penalty,
                         prev_io + stage_io,
                         (*prev_intervals, (first, stop)),
                     ))
@@ -191,13 +200,13 @@ def pareto_plan_dp(recipe, sizes, max_plans=64, max_kernels=None,
 
 def plan_auto(recipe, sizes, max_plans=256, max_kernels=None,
               launch_penalty_elements=0, max_stage_live_features=None,
-              top_k_per_depth=4):
+              top_k_per_depth=4, witness_store=None, dtype_bits=32):
     """Use exhaustive enumeration when small, and exact Bellman DP when above budget or constrained."""
     report = derive(recipe, sizes)
     n = len(report["steps"])
     limit = n if max_kernels is None else min(n, max_kernels)
     exhaustive_count = sum(comb(n - 1, k - 1) for k in range(1, limit + 1))
-    if max_stage_live_features is None and exhaustive_count <= max_plans:
+    if witness_store is None and max_stage_live_features is None and exhaustive_count <= max_plans:
         report, stages, plans = plan(recipe, sizes, max_plans=max_plans)
         stages_map, metrics = stage_catalog(recipe, report)
         stage_by_name = {s.name: iv for iv, s in stages_map.items()}
@@ -217,5 +226,7 @@ def plan_auto(recipe, sizes, max_plans=256, max_kernels=None,
         launch_penalty_elements=launch_penalty_elements,
         max_stage_live_features=max_stage_live_features,
         top_k_per_depth=top_k_per_depth,
+        witness_store=witness_store,
+        dtype_bits=dtype_bits,
     )
     return report, stages, plans, plan_costs, "bellman_dp"
