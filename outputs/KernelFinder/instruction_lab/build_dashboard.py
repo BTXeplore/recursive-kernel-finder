@@ -150,6 +150,9 @@ def collect_data():
 
     lean_files = {}
     for fname in (
+        "MaxPlusPipeline.lean",
+        "AlgebraicRewrite.lean",
+        "EGraphRewriteCerts.lean",
         "AtlasPipelineCerts.lean",
         "ContractionPipeline.lean",
         "PipelineBounds.lean",
@@ -167,6 +170,7 @@ def collect_data():
             lean_files[fname] = p.read_text(encoding="utf-8")
 
     combinatorial = _read_json(HERE / "combinatorial-atlas.json")
+    v2_showcase = _read_json(HERE / "v2-showcase.json")
 
     return {
         "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -177,6 +181,7 @@ def collect_data():
         "loop_512": loop_512,
         "history": history[-20:],
         "combinatorial": combinatorial,
+        "v2_showcase": v2_showcase,
         "hf_samples": {
             "arc": {
                 "count": arc["count"],
@@ -555,6 +560,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <h2>八个收缩算子的最优模型流量</h2>
       <div id="bnbTableBox"></div>
       <p class="note">组合数是各算子前沿大小的乘积。误差预算使用整数代理分数。对偶间隙衡量下界与最优模型流量之间的距离。完整证明可在「形式化与跨卡」的 <code>AtlasPipelineCerts.lean</code> 中查看。</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>🌀 V2 轴 R：E-Graph 等价饱和 → Lean 4 零 TCB 重写证明</h2>
+        <div id="egraphBox"></div>
+      </div>
+      <div class="card">
+        <h2>⏱️ V2 轴 S：Max-Plus 双缓冲流水重叠（<code>bufs=2</code> vs <code>bufs=1</code>）</h2>
+        <div id="maxplusBox"></div>
+        <p class="note">注：周期数为基于校准字节与芯片峰值带宽/算力的 Max-Plus 解析流水线模型，与真机实测微秒区分标注。</p>
+      </div>
     </div>
   </section>
 </div>
@@ -1011,6 +1027,33 @@ function renderCombinatorial() {
         </tr>`;
       }).join("")}</tbody>
     </table>`;
+
+  const v2 = DATA.v2_showcase;
+  if (v2) {
+    document.getElementById("egraphBox").innerHTML = (v2.egraph_rewrites || []).map(item => `
+      <div class="hf-q">
+        <div class="q-meta">${esc(item.title)} · 降本 <b style="color:var(--green)">-${item.cost_reduction_pct}%</b> · ${item.trace_steps} 步轨迹（探索 ${item.eclass_states_explored} 等价态）</div>
+        <div class="mono" style="font-size:11.5px;color:var(--muted);">前：${esc(item.before)}</div>
+        <div class="mono" style="font-size:11.5px;color:var(--cyan);margin-top:3px;">后：${esc(item.after)}</div>
+        <div class="mono" style="font-size:11px;margin-top:4px;color:var(--green);">✓ ${esc(item.lean_theorem)}（Lean 4.36.0 零 sorry 验真）</div>
+      </div>`).join("");
+
+    document.getElementById("maxplusBox").innerHTML = `
+      <table>
+        <thead><tr><th>芯片 · 算子</th><th>胜出模式</th><th>双缓冲加速</th><th>bufs=1 周期</th><th>bufs=2 周期</th></tr></thead>
+        <tbody>${(v2.maxplus_schedules || []).map(m => {
+          const s = m.best_serial_buf1;
+          const d = m.best_double_buf2;
+          return `<tr>
+            <td class="mono">${esc(m.target.replace("tenstorrent_","tt_"))} · ${esc(m.op)}</td>
+            <td><span class="tag ${m.winner_bufs===2?'t-green':'t-amber'}">bufs=${m.winner_bufs}</span></td>
+            <td class="mono"><b>${m.double_vs_serial_cycle_speedup}×</b></td>
+            <td class="mono">${s ? s.total_cycles.toLocaleString() : "—"}</td>
+            <td class="mono">${d ? d.total_cycles.toLocaleString() : "—"}</td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table>`;
+  }
 }
 
 renderOverview();

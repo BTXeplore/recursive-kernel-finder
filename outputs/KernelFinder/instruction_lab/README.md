@@ -44,9 +44,21 @@ A* 对每个后缀使用有理乘子 `p/q`。它逐块取 `q × 字节 + p × �
 ```powershell
 py -m instruction_lab.run_combinatorial_atlas
 py -m instruction_lab.pipeline_certificates
+py -m instruction_lab.run_v2_showcase --lean <lean.exe>
 py -m instruction_lab.build_dashboard
 py -m unittest discover -v
 ```
+
+### V2 扩建：E-Graph 代数重构（轴 R）与 Max-Plus 双缓冲流水重叠（轴 S）
+
+在保持零 Mathlib 依赖与严格标准公理审计（借鉴 `grh-lean` 的 `#print axioms` 门禁）的前提下，V2 将优化坐标从 $(F, P, B)$ 扩展至 **$(R, F, P, B, S)$**：
+
+- **E-Graph 等价饱和 + 零 TCB Lean 轨迹验真（[`egraph_rewriter.py`](egraph_rewriter.py)、[`lean/AlgebraicRewrite.lean`](lean/AlgebraicRewrite.lean)、[`lean/EGraphRewriteCerts.lean`](lean/EGraphRewriteCerts.lean)）**：
+  - Python E-Graph 探索等价表达式并提取最短重写轨迹，Lean 4 通过 `verifyTrace_sound` 在内核内逐条回放验真（`#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`）。
+  - 自动发现 G42/RMSNorm 双分支归约合并 + 标量外提（`cost 2200 → 1053, -52.1%`）、量化双缩放因子合并外提（`-10.6%`）与共享输入并行收缩合并（`-49.3%`）。
+- **Max-Plus 硬件双缓冲流水重叠（[`maxplus_scheduler.py`](maxplus_scheduler.py)、[`lean/MaxPlusPipeline.lean`](lean/MaxPlusPipeline.lean)）**：
+  - 在 Lean 4 中构造性证明 2 级状态机闭式解 `sim2Aux_closed`、双缓冲节省精确公式 `overlap2_savings_exact`（省 `(steps-1)·min(dma,comp)`）、瓶颈下界与 3 级流水定理（仅依赖 `propext`、`Quot.sound`）。
+  - 在三芯片 9 组代表算子（[v2-showcase.json](v2-showcase.json)）上，8 组自动翻转选择 `bufs=2`（Ascend 910C `MLP_Gate` **1.806×**、Blackhole `Attn_Q` **1.731×**、Blackhole `MLP_Gate` **1.624×**），而在 48 KiB SMEM 极度受限的 SM89 `G42` 上自动保留 `bufs=1`（`0.971×`）。
 
 ## 升级后的确定性基座（`pipeline.py`）
 

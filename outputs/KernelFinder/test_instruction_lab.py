@@ -444,6 +444,54 @@ class InstructionLabTests(unittest.TestCase):
         self.assertEqual(res_q["frontier"][0]["tile"]["tk"], 256)
         self.assertLessEqual(res_q["frontier"][0]["onchip_bytes"], 1572864)
 
+    def test_v2_egraph_rewrite_and_maxplus_double_buffer_scheduler(self):
+        from tempfile import TemporaryDirectory
+        from instruction_lab.combinatorial_solver import ContractionOp
+        from instruction_lab.egraph_rewriter import (
+            Add,
+            Inv,
+            Mul,
+            RSum,
+            Var,
+            emit_egraph_lean_certificates,
+            saturate_and_extract,
+            verify_trace,
+        )
+        from instruction_lab.maxplus_scheduler import overlap2, serial2, solve_maxplus_contraction
+
+        # 1. E-Graph saturation automatically fuses dual K-reductions + hoists invariant scale out.
+        start = Add(
+            RSum(20480, Mul(Mul(Var(0), Inv(0)), Var(1))),
+            RSum(20480, Mul(Mul(Var(0), Inv(0)), Var(2))),
+        )
+        res = saturate_and_extract(start, max_states=1200, max_depth=8)
+        self.assertLess(res["best_cost"], res["start_cost"])
+        self.assertGreater(res["cost_reduction_pct"], 40.0)
+        self.assertTrue(verify_trace(start, res["trace"], res["best_expr"]))
+        self.assertEqual(res["best_expr"].kind, "mul")  # inv_rms hoisted outside rsum!
+
+        with TemporaryDirectory(prefix="egraph-lean-") as tmp:
+            cert = emit_egraph_lean_certificates([{"name": "demo", "result": res}], Path(tmp) / "Cert.lean")
+            text = cert.read_text(encoding="utf-8")
+            self.assertIn("verifyTrace_sound", text)
+            self.assertIn("hoistScaleOut", text)
+
+        # 2. Max-Plus algebra identities + real chip double-buffer crossover.
+        self.assertEqual(overlap2(16, 100, 90), 1690)
+        self.assertEqual(serial2(16, 100, 90), 3040)
+        self.assertLess(overlap2(16, 100, 90), serial2(16, 100, 90))
+
+        q_op = ContractionOp("Attn_Q_Proj", 1024, 3840, 3840)
+        mp_tt = solve_maxplus_contraction(q_op, "tenstorrent_blackhole", "bfp8", "bfp8")
+        self.assertEqual(mp_tt["winner_bufs"], 2)
+        self.assertGreater(mp_tt["double_vs_serial_cycle_speedup"], 1.5)
+        self.assertLessEqual(mp_tt["winner"]["onchip_bytes"], 1572864)
+
+        g42_op = ContractionOp("G42_MHC_Proj", 4096, 24, 20480)
+        mp_sm89 = solve_maxplus_contraction(g42_op, "nvidia_sm89", "bf16", "fp32")
+        # On 48 KiB SM89, G42 is so memory-bound that shrinking tm for bufs=2 loses to bufs=1.
+        self.assertEqual(mp_sm89["winner_bufs"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
