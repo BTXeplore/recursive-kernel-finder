@@ -150,6 +150,10 @@ def collect_data():
 
     lean_files = {}
     for fname in (
+        "TreewidthBenders.lean",
+        "WholeModel80LCerts.lean",
+        "SpatialCommGeometry.lean",
+        "SpatialNoCCerts.lean",
         "MaxPlusPipeline.lean",
         "AlgebraicRewrite.lean",
         "EGraphRewriteCerts.lean",
@@ -171,6 +175,7 @@ def collect_data():
 
     combinatorial = _read_json(HERE / "combinatorial-atlas.json")
     v2_showcase = _read_json(HERE / "v2-showcase.json")
+    v3_v4_atlas = _read_json(HERE / "v3-v4-grand-atlas.json")
 
     return {
         "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -182,6 +187,7 @@ def collect_data():
         "history": history[-20:],
         "combinatorial": combinatorial,
         "v2_showcase": v2_showcase,
+        "v3_v4_atlas": v3_v4_atlas,
         "hf_samples": {
             "arc": {
                 "count": arc["count"],
@@ -570,6 +576,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <h2>⏱️ V2 轴 S：Max-Plus 双缓冲流水重叠（<code>bufs=2</code> vs <code>bufs=1</code>）</h2>
         <div id="maxplusBox"></div>
         <p class="note">注：周期数为基于校准字节与芯片峰值带宽/算力的 Max-Plus 解析流水线模型，与真机实测微秒区分标注。</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>🌌 V3 大规模：80 层（640 算子 · 10¹³⁰ 空间）Benders + 拉格朗日对偶证书</h2>
+        <div id="v3Box"></div>
+      </div>
+      <div class="card">
+        <h2>🗺️ V4 轴 L & C：Blackhole 10×12 空间布局 & 32 卡 Galaxy 通信几何</h2>
+        <div id="v4Box"></div>
       </div>
     </div>
   </section>
@@ -1052,6 +1068,43 @@ function renderCombinatorial() {
             <td class="mono">${d ? d.total_cycles.toLocaleString() : "—"}</td>
           </tr>`;
         }).join("")}</tbody>
+      </table>`;
+  }
+
+  const v34 = DATA.v3_v4_atlas;
+  if (v34) {
+    document.getElementById("v3Box").innerHTML = `
+      <table>
+        <thead><tr><th>芯片目标</th><th>空间规模</th><th>80 层总流量</th><th>Lean 对偶下界</th><th>对偶间隙</th><th>自动位宽 (L0/中/L79)</th></tr></thead>
+        <tbody>${(v34.v3_whole_model_80l || []).map(c => {
+          const bp = c.auto_layer_bit_profile;
+          return `<tr>
+            <td class="mono">${esc(c.target.replace("tenstorrent_","tt_"))}</td>
+            <td class="mono">10<sup>${c.log10_combinatorial_space}</sup></td>
+            <td class="mono"><b>${(c.primal_cost_bytes/1e9).toFixed(2)} GB</b></td>
+            <td class="mono">${(c.dual_lower_bound_bytes/1e9).toFixed(2)} GB</td>
+            <td><span class="tag t-green">${c.certified_duality_gap_pct.toFixed(4)}%</span></td>
+            <td class="mono">${bp.layer_0_avg_bits} / ${bp.layer_mid_avg_bits} / ${bp.layer_last_avg_bits}</td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table>
+      <p class="note">全部 80 层对偶下界由 <code>WholeModel80LCerts.lean</code> 在 Lean 4.36.0 内核独立验真（零人工写死首尾层规则，自动对称保护 L0 与 L79）。</p>`;
+
+    const s16 = v34.v4_spatial_layout_16c;
+    document.getElementById("v4Box").innerHTML = `
+      <div class="hf-q">
+        <div class="q-meta">Tenstorrent Blackhole 10×12 Tensix 空间布局（16 核 Sharded）</div>
+        <div>最优 <code>${esc(s16.best_layout.layout)}</code>：凸包半周长 <b>${s16.best_layout.bbox_half_perim_hops} 跳</b>（分散对照 ${s16.scattered_baseline.bbox_half_perim_hops} 跳 → 缩减 <b style="color:var(--green)">${s16.span_reduction_vs_scattered}×</b>）· 双射无越界已由 <code>SpatialNoCCerts.lean</code> 证毕</div>
+      </div>
+      <table>
+        <thead><tr><th>多卡集群拓扑</th><th>1D Ring 跳数</th><th>2D Mesh 跳数</th><th>跳数压缩</th><th>解析耗时加速</th></tr></thead>
+        <tbody>${(v34.v4_multichip_comm || []).map(r => `<tr>
+          <td class="mono">${esc(r.topology)}</td>
+          <td class="mono">${r.ring_latency_steps}</td>
+          <td class="mono"><b>${r.mesh2d_latency_steps}</b></td>
+          <td><span class="tag t-cyan">${r.hop_reduction}×</span></td>
+          <td><span class="tag t-green">${r.est_speedup}×</span></td>
+        </tr>`).join("")}</tbody>
       </table>`;
   }
 }

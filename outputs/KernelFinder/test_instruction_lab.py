@@ -492,6 +492,60 @@ class InstructionLabTests(unittest.TestCase):
         # On 48 KiB SM89, G42 is so memory-bound that shrinking tm for bufs=2 loses to bufs=1.
         self.assertEqual(mp_sm89["winner_bufs"], 1)
 
+    def test_v3_treewidth_80layer_benders_and_v4_spatial_comm(self):
+        from tempfile import TemporaryDirectory
+        from instruction_lab.spatial_noc_router import (
+            emit_spatial_lean_certificates,
+            optimize_multichip_comm,
+            optimize_spatial_layout,
+        )
+        from instruction_lab.whole_model_benders import (
+            emit_whole_model_lean_certificates,
+            solve_branching_dag_fpt,
+            solve_whole_model_80l,
+        )
+
+        # 1. Treewidth FPT parallel branch join matches exact brute-force Pareto frontier.
+        ba = [{"cost": 100, "err": 40}, {"cost": 150, "err": 15}, {"cost": 160, "err": 20}]
+        bb = [{"cost": 80,  "err": 30}, {"cost": 120, "err": 10}, {"cost": 130, "err": 12}]
+        fpt = solve_branching_dag_fpt(ba, bb, separator_cost=20, separator_err=2)
+        self.assertEqual(fpt["raw_join_pairs"], 9)
+        self.assertEqual(fpt["fpt_pruned_pairs"], 4)
+        self.assertGreaterEqual(fpt["frontier_size"], 3)
+        for a, b in zip(fpt["frontier"], fpt["frontier"][1:]):
+            self.assertLessEqual(a["cost"], b["cost"])
+            self.assertLess(b["err"], a["err"])
+
+        # 2. 80-layer heterogeneous Benders + Lagrangian Dual achieves <0.1% gap & auto-protects edge layers.
+        res80 = solve_whole_model_80l("tenstorrent_blackhole", num_layers=80)
+        self.assertEqual(res80["total_contractions"], 640)
+        self.assertLessEqual(res80["dual_lower_bound_bytes"], res80["primal_cost_bytes"])
+        self.assertLess(res80["certified_duality_gap_pct"], 0.1)
+        self.assertLessEqual(res80["primal_err"], res80["error_budget"])
+        self.assertTrue(res80["auto_layer_bit_profile"]["edge_layers_auto_protected"])
+        self.assertEqual(
+            res80["auto_layer_bit_profile"]["layer_0_avg_bits"],
+            res80["auto_layer_bit_profile"]["layer_last_avg_bits"],
+        )
+
+        with TemporaryDirectory(prefix="v3v4-lean-") as tmp:
+            p80 = emit_whole_model_lean_certificates([res80], Path(tmp) / "W80.lean")
+            self.assertIn("checkWholeModelDual_sound", p80.read_text(encoding="utf-8"))
+
+            # 3. V4 spatial 2D NoC layout + 32-chip Galaxy AllReduce.
+            lay = optimize_spatial_layout(num_cores=16, chip_w=10, chip_h=12, offset_x=1, offset_y=2)
+            self.assertEqual(lay["best_layout"]["layout"], "rect_4x4_at_1_2")
+            self.assertTrue(lay["best_layout"]["bijection_safe"])
+            self.assertGreater(lay["span_reduction_vs_scattered"], 2.5)
+            ps = emit_spatial_lean_certificates(lay, Path(tmp) / "Sp.lean")
+            self.assertIn("sharded_offset_grid_safe", ps.read_text(encoding="utf-8"))
+
+            comm = optimize_multichip_comm()
+            galaxy = next(r for r in comm if r["chips"] == 32)
+            self.assertEqual(galaxy["ring_latency_steps"], 62)
+            self.assertEqual(galaxy["mesh2d_latency_steps"], 20)
+            self.assertGreater(galaxy["hop_reduction"], 3.0)
+
 
 if __name__ == "__main__":
     unittest.main()

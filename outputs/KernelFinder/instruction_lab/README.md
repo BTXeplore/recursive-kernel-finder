@@ -45,9 +45,24 @@ A* 对每个后缀使用有理乘子 `p/q`。它逐块取 `q × 字节 + p × �
 py -m instruction_lab.run_combinatorial_atlas
 py -m instruction_lab.pipeline_certificates
 py -m instruction_lab.run_v2_showcase --lean <lean.exe>
+py -m instruction_lab.run_v3_v4_grand_atlas --lean <lean.exe>
 py -m instruction_lab.build_dashboard
 py -m unittest discover -v
 ```
+
+### V3 + V4 终局拼图：七轴 $\min T(R, F, P, B, S, L, C)$ 全栈打通
+
+在零 Mathlib 依赖与严格 `#print axioms` 门禁下，V3 + V4 补齐了最后的大规模整网与空间/多卡通信两块拼图，使全部 **18 个 Lean 4.36.0 证明模块**完整覆盖公式重构 $R$、算子融合 $F$、混合精度 $P$、张量分块 $B$、流水重叠 $S$、空间布局 $L$ 与多卡通信 $C$：
+
+- **V3 大规模归约：Treewidth 分支 DAG + 80 层整网 Benders / 拉格朗日对偶（[`whole_model_benders.py`](whole_model_benders.py)、[`lean/TreewidthBenders.lean`](lean/TreewidthBenders.lean)、[`lean/WholeModel80LCerts.lean`](lean/WholeModel80LCerts.lean)）**：
+  - 证明并行分支 Pareto 剪枝同余 `parallel_pareto_congruence`、率失真单调性 `scaleRD_preserves_monotone` 与全模型多层对偶下界定理 `checkWholeModelDual_sound`。
+  - 在 80 层（640 个收缩算子、组合空间 $\approx 10^{130}$）异构敏感度大模型上，结合精确有理对偶与背包边际效率（`save / delta_err`）原问题打磨：
+    - **Tenstorrent Blackhole**：`55.13 GB` vs Lean 核验下界 `55.12 GB`（**认证对偶间隙 `0.0131%`**，零人工规则自动对称保护 `L0=13.5b / 中间=9.25b / L79=13.5b`）
+    - **Ascend 910C**：`119.75 GB` vs Lean 核验下界 `119.74 GB`（**认证对偶间隙 `0.0140%`**，`12.0b / 8.75b / 12.0b`）
+    - **NVIDIA SM89**：`221.49 GB` vs Lean 核验下界 `221.39 GB`（**认证对偶间隙 `0.0445%`**，`12.5b / 8.75b / 12.5b`）
+- **V4 空间与通信几何（轴 $L, C$）（[`spatial_noc_router.py`](spatial_noc_router.py)、[`lean/SpatialCommGeometry.lean`](lean/SpatialCommGeometry.lean)、[`lean/SpatialNoCCerts.lean`](lean/SpatialNoCCerts.lean)）**：
+  - 证明 2D 曼哈顿 NoC 度量三角不等式 `manhattan_triangle`、共享张量站点凸包半周长下界 `pairwise_le_bboxHalfPerim`、偏移子网格双射防越界定理 `sharded_offset_grid_safe`（直击多核 Sharded 偏移 Bug）与 2D Mesh 通信跳数严格优于 1D Ring（`mesh2D_strictly_fewer_steps_than_ring`）。
+  - 在 Blackhole `10×12` Tensix 上，`4×4` 紧凑子网格相对分散布局将凸包跨度压缩 **3.33×**（`20 → 6` 跳）；在 32 卡 **Galaxy Blackhole (`4×8`)** 上，2D Mesh AllReduce 将同步跳数从 `62` 降至 `20`（**3.1×**）。
 
 ### V2 扩建：E-Graph 代数重构（轴 R）与 Max-Plus 双缓冲流水重叠（轴 S）
 
