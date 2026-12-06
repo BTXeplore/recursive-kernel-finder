@@ -161,6 +161,65 @@ def gram(a):
     return matmul(tuple(zip(*a)), a)
 
 
+def prepare_modular_gemm(
+    gpu,
+    mnk,
+    *,
+    bits,
+    layout,
+    cache,
+    tile=None,
+    max_slots=None,
+    max_registers=None,
+    min_blocks=1,
+    nvrtc=None,
+):
+    """Prepare the measured seven-axis plan. Launch with device pointers (A, B, C).
+
+    Matrices must be disjoint contiguous buffers with the selected unsigned dtype.
+    A and C are row-major. Supply B already transposed for layout='bt'.
+    The CUDA context and its resource stack must remain live through the launch.
+    """
+    from pathlib import Path
+    from .driver import Int
+    from .gemm_candidates import plans
+    from .gemm_cuda import Nvrtc, module_images
+    from .gemm_evidence import FIRST, dispatch, read_pair, verify
+
+    base, confirmation = read_pair()
+    if (gpu.name, gpu.arch) != (base["gpu"], base["arch"]):
+        raise ValueError("no measured device policy for this GPU")
+    verify(base, confirmation, FIRST.read_bytes(), check_inputs=False)
+    choice = dispatch(
+        base,
+        confirmation,
+        mnk,
+        bits,
+        layout,
+        tile,
+        max_slots=max_slots,
+        max_registers=max_registers,
+        min_blocks=min_blocks,
+    )
+    if not choice["kernel"]:
+        raise ValueError(choice["reason"])
+    candidates = plans()
+    p = next(p for p in candidates if p.name == choice["kernel"])
+    group = [q for q in candidates if (q.bits, q.tile, q.comm) == (p.bits, p.tile, p.comm)]
+    cache = Path(cache)
+    cache.mkdir(parents=True, exist_ok=True)
+    _, path, digests = next(module_images(group, cache, Nvrtc(nvrtc), gpu.arch))
+    if digests not in base["modules"]:
+        raise ValueError("compiled module differs from the measured binary")
+    kernel = gpu.load(path, [p.name])[p.name]
+    m, n, k = mnk
+
+    def launch(a, b, c):
+        gpu.launch(kernel, p.grid(m, n), [a, b, c, Int(m), Int(n), Int(k)], p.block)
+
+    return choice,launch
+
+
 def rank_price(matrix):
     (a, b), (c, d) = matrix
     return 2 if a*d != b*c else int(any((a, b, c, d)))

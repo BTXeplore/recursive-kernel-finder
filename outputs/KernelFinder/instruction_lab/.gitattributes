@@ -5,4 +5,5 @@ evidence-3840-moe-gate/** linguist-generated=true
 evidence-looped-gemma-tala/** linguist-generated=true
 evidence-fp4-e2m1/** linguist-generated=true
 benchmarks/** linguist-generated=true
+alphatensor-4060*.json text eol=lf linguist-generated=true
 window-handoff-evidence/** linguist-generated=true

@@ -32,6 +32,8 @@ SIGNATURES = {
     "cuModuleLoadData": (Ref(Handle), Handle),
     "cuModuleUnload": (Handle,),
     "cuModuleGetFunction": (Ref(Handle), Handle, C.c_char_p),
+    "cuFuncGetAttribute": (Ref(Int), Int, Handle),
+    "cuOccupancyMaxActiveBlocksPerMultiprocessor": (Ref(Int), Handle, Int, Size),
     "cuMemAlloc_v2": (Ref(DevicePtr), Size),
     "cuMemFree_v2": (DevicePtr,),
     "cuMemcpyHtoDAsync_v2": (DevicePtr, Handle, Size, Handle),

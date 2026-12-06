@@ -77,3 +77,5 @@ python -m instruction_lab.run_v3_v4_grand_atlas --lean lean
 `--write` 从求解器与独立枚举重新生成七轴图谱和实例证书。额外传入的预算在临时目录生成并核验实例。审计逐个要求指定定理出现在 Lean 输出，允许标准公理 `propext`、`Classical.choice`、`Quot.sound`。[验证入口](run_seven_axis.py)
 
 CUDA 版 PyTorch 环境可单独运行 `python -m instruction_lab.seven_axis_cuda` 获取本机算术回放样本。这个入口默认只打印结果。[CUDA 回放](seven_axis_cuda.py)
+
+矩阵乘法实例将七轴落实到同一段原生 GPU 程序，并按 DAG 槽、物理寄存器及线程块驻留上限筛选。实测记录覆盖四种分块与四种矩阵形状。[AlphaTensor 七乘法切换条件与证明](ALPHATENSOR-4060.md)

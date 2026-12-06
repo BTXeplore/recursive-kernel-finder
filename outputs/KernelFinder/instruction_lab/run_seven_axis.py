@@ -11,6 +11,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .ground_egraph import bilinear_formulas
+from .gemm_certificates import lean_measured, lean_programs, measured_targets, program_targets
+from .gemm_evidence import FIRST, read_pair, verify
 from .seven_axis import KEYS, LOCALS, Limits, solve
 from .seven_axis_reference import exhaustive, full_table, minimax_probe_error, reference_loss
 from .tensor_factors import lean_data
@@ -90,8 +92,14 @@ def lean_certificates(rows, namespace="SevenAxisCerts"):
 
 MODULES = ("AlgebraicRewrite", "MaxPlusPipeline", "SpatialCommGeometry", "BilinearCut", "LossyBilinear",
            "SeparatorSchedule", "SevenAxisKernel", "SevenAxisCerts", "TensorFactorSpec",
-           "TensorFactorCheck", "TensorFactorData", "TensorFactorCerts")
+           "TensorFactorCheck", "TensorFactorData", "TensorFactorCerts", "GemmModel", "GemmCerts", "GemmMeasured")
+ROOTS = ("SevenAxisCerts", "TensorFactorCerts", "GemmCerts", "GemmMeasured")
 THEOREMS = {
+    "GemmModel": ("wrapped_correct", "linear_accumulation", "accumulate_correct", "late_wrapped",
+                  "even_inner", "odd_inner", "valid_slots", "finite_minimum"),
+    "GemmCerts": (*program_targets(), "operation_counts", "shared_cost_crossover",
+                  "sharing_pressure_counterexample", "clobber_counterexample"),
+    "GemmMeasured": measured_targets(json.loads(FIRST.read_bytes())),
     "TensorFactor": ("evaluate_coefficients", "check_sound", "verify_matmul", "schoolbook_exact",
                      "integer_exact", "integer_reduced", "binary_exact", "integer_product",
                      "binary_integer_counterexample", "counts", "strict_crossover"),
@@ -164,7 +172,7 @@ def audit(lean, scenario=None, independent=False):
         for mod in MODULES:
             subprocess.run([lean, "-DwarningAsError=true", "-o", str(root / f"{mod}.olean"), f"{mod}.lean"],
                            cwd=HERE / "lean", env=env, check=True)
-        imports = "import SevenAxisCerts\nimport TensorFactorCerts\n"
+        imports = "".join(f"import {mod}\n" for mod in ROOTS)
         if scenario:
             name = "RequestedCase"
             source = lean_certificates([scenario], name)
@@ -182,7 +190,7 @@ def audit(lean, scenario=None, independent=False):
         result = subprocess.run([lean, "-DwarningAsError=true", str(driver)], cwd=HERE / "lean", env=env,
                                 capture_output=True, encoding="utf-8", check=True)
         if independent:
-            roots = ["SevenAxisCerts", "TensorFactorCerts"]
+            roots = list(ROOTS)
             if scenario:
                 roots.append("RequestedCase")
             count = independent_replay(lean, root, wanted, roots)
@@ -212,9 +220,13 @@ def main():
             parser.error("limits must be nonnegative")
         scenario = case_results([("requested", args.scratch_bits, args.error_budget)])[0]
     rows = case_results()
+    first, confirmation = read_pair()
+    verify(first, confirmation, FIRST.read_bytes(), check_inputs=False)
     outputs = {HERE / "seven-axis-atlas.json": json.dumps(build_atlas(rows), indent=2) + "\n",
                HERE / "lean" / "SevenAxisCerts.lean": lean_certificates(rows),
-               HERE / "lean" / "TensorFactorData.lean": lean_data()}
+               HERE / "lean" / "TensorFactorData.lean": lean_data(),
+               HERE / "lean" / "GemmCerts.lean": lean_programs(),
+               HERE / "lean" / "GemmMeasured.lean": lean_measured(first)}
     for path, content in outputs.items():
         if args.write:
             path.write_text(content, encoding="utf-8", newline="\n")
