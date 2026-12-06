@@ -145,7 +145,8 @@ def solve(limits):
 
 
 def prepare_token_handoff(rows, layout, costs_ns, kernel, *, row_invariant,
-                          equivalent_reduction, repeatable_plans=None, group=None):
+                          equivalent_reduction, repeatable_plans=None, group=None,
+                          replica_agreement=False):
     """Select and build a distributed token reduction and its downstream consumer.
 
     Supply the same calibrated costs and numerical conditions on every group
@@ -156,7 +157,8 @@ def prepare_token_handoff(rows, layout, costs_ns, kernel, *, row_invariant,
     from .collective_handoff import choose_handoff, prepare_handoff
 
     plan = choose_handoff(layout, costs_ns, row_invariant=row_invariant,
-                          equivalent_reduction=equivalent_reduction, repeatable_plans=repeatable_plans)
+                          equivalent_reduction=equivalent_reduction, repeatable_plans=repeatable_plans,
+                          replica_agreement=replica_agreement)
     if plan is None:
         return None, None
     return plan, prepare_handoff(plan, rows, kernel, group=group)

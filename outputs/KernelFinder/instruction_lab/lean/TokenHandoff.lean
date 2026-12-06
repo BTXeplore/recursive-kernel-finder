@@ -114,10 +114,11 @@ theorem bf16_tree_counterexample :
 inductive Layout where | replicated | owned deriving BEq
 inductive Plan where
   | allreduceFull | scatterLocalGather | allreduceFullSlice | allreduceSliceLocal | scatterLocal
+  | allreduceSliceLocalGather
   deriving DecidableEq
 
 def Plan.layout : Plan → Layout
-  | .allreduceFull | .scatterLocalGather => .replicated
+  | .allreduceFull | .scatterLocalGather | .allreduceSliceLocalGather => .replicated
   | _ => .owned
 
 def Plan.rowLocal : Plan → Bool
@@ -128,8 +129,13 @@ def Plan.scatter : Plan → Bool
   | .scatterLocal | .scatterLocalGather => true
   | _ => false
 
+def legalWithAgreement (layout : Layout) (rowOK reduceOK replicasOK : Bool)
+    (allowed : Plan → Bool) (p : Plan) : Bool :=
+  (p.layout == layout) && allowed p && (!p.rowLocal || rowOK) && (!p.scatter || reduceOK) &&
+    (p != .allreduceSliceLocalGather || replicasOK)
+
 def legal (layout : Layout) (rowOK reduceOK : Bool) (allowed : Plan → Bool) (p : Plan) : Bool :=
-  (p.layout == layout) && allowed p && (!p.rowLocal || rowOK) && (!p.scatter || reduceOK)
+  legalWithAgreement layout rowOK reduceOK false allowed p
 
 /-- Minimum over supplied costs only. The caller establishes both numerical
     conditions and supplies the eligible set for its repeatability contract. -/

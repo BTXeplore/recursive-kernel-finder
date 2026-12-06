@@ -1,6 +1,8 @@
-"""Auto-generated Stage-2 G42 MHC Zero-Materialization Fused Kernel (Triton-Ascend).
-Eliminates the entire FP32 [T, 20480] HBM write+read roundtrip by streaming K in 512-wide
-chunks into UB/L1, accumulating both sum(x^2) and the [BM=32, 24] projection on-chip.
+"""Research prototype for the scaled RMS/projection subexpression of mHC.
+
+The loop accumulates a row sum of squares and a projection before writing the
+scaled projection. Physical spills, target tiling and the full HcPre ABI require
+separate backend and consumer validation.
 """
 import triton
 import triton.language as tl
@@ -41,7 +43,7 @@ def g42_stage2_fused_rms_proj_kernel(
             mask=mask_k[None, :],
             other=0.0,
         ).to(tl.float32)
-        # On-chip contraction [BLOCK_M, BLOCK_K] x [BLOCK_K, OUTPUTS] without HBM spill.
+        # The backend determines the physical storage of these partial accumulators.
         acc_proj += tl.dot(x_tile, tl.trans(w_tile))
 
     inv_rms = tl.rsqrt(acc_sq / FEATURES + eps)

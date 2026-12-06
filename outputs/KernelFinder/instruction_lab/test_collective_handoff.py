@@ -49,6 +49,7 @@ def gloo_rank(rank, rendezvous):
                         lambda a, b: 3 * a + b,
                         row_invariant=True,
                         equivalent_reduction=True,
+                        replica_agreement=True,
                     )
                     assert selected == name
                     local_kernel = name not in (
@@ -123,6 +124,15 @@ class TokenHandoffTest(unittest.TestCase):
                 )
 
     def test_repeatability_is_independent_of_equivalence(self):
+        same_reduce = {"allreduce_full": 4, "allreduce_slice_local_gather": 2}
+        for agreement in (False, True):
+            chosen = choose_handoff(
+                "replicated", same_reduce, row_invariant=True,
+                equivalent_reduction=False, replica_agreement=agreement,
+            )
+            self.assertEqual(
+                chosen, "allreduce_slice_local_gather" if agreement else "allreduce_full"
+            )
         costs = {"allreduce_full": 2, "scatter_local_gather": 1}
         self.assertIsNone(
             choose_handoff(

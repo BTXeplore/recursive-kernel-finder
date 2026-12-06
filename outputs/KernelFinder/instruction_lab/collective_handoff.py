@@ -8,11 +8,11 @@ from dataclasses import dataclass
 
 
 PLANS = {
-    "replicated": ("allreduce_full", "scatter_local_gather"),
+    "replicated": ("allreduce_full", "scatter_local_gather", "allreduce_slice_local_gather"),
     "owned": ("allreduce_full_slice", "allreduce_slice_local", "scatter_local"),
 }
 USES_SCATTER = {"scatter_local", "scatter_local_gather"}
-LOCAL_CONSUMER = USES_SCATTER | {"allreduce_slice_local"}
+LOCAL_CONSUMER = USES_SCATTER | {"allreduce_slice_local", "allreduce_slice_local_gather"}
 
 
 @dataclass(frozen=True)
@@ -88,7 +88,8 @@ def pad_rows(tensor, target):
 
 
 def choose_handoff(
-    layout, costs_ns, *, row_invariant, equivalent_reduction, repeatable_plans=None
+    layout, costs_ns, *, row_invariant, equivalent_reduction, repeatable_plans=None,
+    replica_agreement=False,
 ):
     """Select a measured plan under the caller's numerical and layout contract.
 
@@ -99,6 +100,8 @@ def choose_handoff(
     When repeatability is required, supply the set of certified repeatable
     plans (possibly empty). An empty feasible set returns None. Cost and
     numerical evidence must apply to the same shape and runtime settings.
+    Reassembling rows computed on distinct ranks with the original AllReduce
+    also requires agreement with each receiving rank's full reference.
     """
     if layout not in PLANS:
         raise ValueError("unknown output layout")
@@ -113,6 +116,8 @@ def choose_handoff(
         raise ValueError(
             "expected a row condition and a reduction condition or an affine budget"
         )
+    if type(replica_agreement) is not bool:
+        raise ValueError("expected a replicated numerical-output contract")
     allowed = set(candidates) if repeatable_plans is None else set(repeatable_plans)
     if not allowed <= set(candidates):
         raise ValueError("repeatability evidence belongs to a different layout")
@@ -123,6 +128,7 @@ def choose_handoff(
         and p in allowed
         and (p not in LOCAL_CONSUMER or row_invariant)
         and (p not in USES_SCATTER or equivalent_reduction)
+        and (p != "allreduce_slice_local_gather" or replica_agreement)
     ]
     return min(legal, key=costs_ns.__getitem__, default=None)
 
@@ -162,7 +168,7 @@ def prepare_handoff(plan, rows, kernel, *, group=None):
             raise ValueError("consumer must preserve the token dimension")
         if plan == "allreduce_full_slice":
             return part.owned(out)
-        if plan == "scatter_local_gather":
+        if plan in ("scatter_local_gather", "allreduce_slice_local_gather"):
             full = out.new_empty((part.chunk * part.ranks, *out.shape[1:]))
             dist.all_gather_into_tensor(full, out.contiguous(), group=group)
             return full[:rows]

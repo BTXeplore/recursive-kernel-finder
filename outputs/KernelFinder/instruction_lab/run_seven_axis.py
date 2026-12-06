@@ -96,9 +96,15 @@ def lean_certificates(rows, namespace="SevenAxisCerts"):
 MODULES = ("AlgebraicRewrite", "MaxPlusPipeline", "SpatialCommGeometry", "BilinearCut", "LossyBilinear",
            "SeparatorSchedule", "SevenAxisKernel", "SevenAxisCerts", "TensorFactorSpec",
            "TensorFactorCheck", "TensorFactorData", "TensorFactorCerts", "GemmModel", "GemmCerts", "GemmMeasured",
-           "FpGemm", "FpGemmPlan", "TokenHandoff")
-ROOTS = ("SevenAxisCerts", "TensorFactorCerts", "GemmCerts", "GemmMeasured", "FpGemmPlan", "TokenHandoff")
+           "FpGemm", "FpGemmPlan", "TokenHandoff", "LayoutBoundary")
+ROOTS = ("SevenAxisCerts", "TensorFactorCerts", "GemmCerts", "GemmMeasured", "FpGemmPlan", "TokenHandoff", "LayoutBoundary")
 THEOREMS = {
+    "LayoutBoundary": ("ingress_mono", "shrink_saves", "duplicate_reader", "preserved_liveout",
+                       "replica_contract", "replica_counterexample", "collective_gate", "rate_floor",
+                       "finish_floor", "join_floor", "shared_ingress_floor", "prune_safe", "timing_tie", "local_win_global_loss",
+                       "overlap_counterexample", "wider_liveout_counterexample",
+                       "signal_value_nonnegative", "zero_value_constant_decision",
+                       "local_reassembly_iff", "pad_then_crop"),
     "TokenHandoff": ("chunk_formula", "chunk_covers", "smaller_chunk_fails", "owned_row",
                      "owner_valid", "gather_row", "mix_gain", "rounded_mix_budget", "envelope_budget",
                      "cross_token_counterexample", "bf16_tree_counterexample", "selected_cost", "no_feasible"),
