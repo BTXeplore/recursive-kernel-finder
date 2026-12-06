@@ -144,6 +144,24 @@ def solve(limits):
     return best
 
 
+def prepare_token_handoff(rows, layout, costs_ns, kernel, *, row_invariant,
+                          equivalent_reduction, repeatable_plans=None, group=None):
+    """Select and build a distributed token reduction and its downstream consumer.
+
+    Supply the same calibrated costs and numerical conditions on every group
+    member. The callable consumes a fresh partial and the selected layout's
+    side tensors as documented in collective_handoff.prepare_handoff. Returns
+    (None, None) when no measured plan meets the requested contracts.
+    """
+    from .collective_handoff import choose_handoff, prepare_handoff
+
+    plan = choose_handoff(layout, costs_ns, row_invariant=row_invariant,
+                          equivalent_reduction=equivalent_reduction, repeatable_plans=repeatable_plans)
+    if plan is None:
+        return None, None
+    return plan, prepare_handoff(plan, rows, kernel, group=group)
+
+
 def matmul(a, b, *, domain="Z", operation_weights=None):
     """2×2 product. Optional (multiply, add) weights select a verified bilinear formula."""
     if domain == "Z" and operation_weights is None:

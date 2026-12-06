@@ -81,3 +81,11 @@ CUDA 版 PyTorch 环境可单独运行 `python -m instruction_lab.seven_axis_cud
 矩阵乘法实例将七轴落实到同一段原生 GPU 程序，并按 DAG 槽、物理寄存器及线程块驻留上限筛选。实测记录覆盖四种分块与四种矩阵形状。[AlphaTensor 七乘法切换条件与证明](ALPHATENSOR-4060.md)
 
 FP32 实例把输入幅值、可表示格点和逐元素绝对误差预算作为入选条件，工作精度和分块由两族分别选择。六种形状的硬件数据、逐操作反例以及可证明的舍入上界已接入同一七轴入口。[FP32 误差预算与实测](FP32-ERROR-4060.md)
+
+## 让下游算子直接消费 token 分片
+
+`seven_axis.prepare_token_handoff` 接收同一设备组、形状、精度和输出布局的实测耗时。每张卡持有全部 token 的投影部分和。需要复制输出时，可以整批 AllReduce 后消费，也可以 ReduceScatter 后消费各自的行，再按 rank 顺序 AllGather。只交付本卡有效行时，可以整批归约和消费后切片、整批归约后先切片再消费，或直接 ReduceScatter 后消费。三种方法向调用者交付相同的 token 范围。候选使用 PyTorch 的进程组，可以在 CPU Gloo 上重放。[七轴入口](seven_axis.py) · [通信执行和有限选择](collective_handoff.py)
+
+切分 token 要求消费算子逐行计算，残差、掩码和混合系数跟随同一 token。每卡容量取 token 数除以卡数的上整，尾部分片补零，交付时截回有效行。批内求和再广播给各行的算子有跨行依赖，不能直接切分。交换归约方法另需满足给定的舍入契约。三个 BF16 数 `256, 1, −256` 按两种括号次序求和，结果分别为 0 和 1。一个集合通信能逐次复现，还需要单独核对它和原方法是否数值等价。[分片、重组、误差预算与反例的 Lean 证明](lean/TokenHandoff.lean)
+
+逐行不变性要求同一有效行在两种批次布局下计算结果相同。若还要求逐位可复现，传入满足该条件的候选集合 `repeatable_plans`，空集会得到无可行解。对于共同残差和固定混合系数，`AffineMixBudget` 可以直接传给 `equivalent_reduction`。它用系数绝对值上界乘以归约偏差，再加两条混合路径各自的舍入界，并与输出预算比较。调用者须为目标内核和输入范围给出这些界，换算整数单位使乘积和两项舍入界都以输出单位表示。耗时只在通过条件的候选之间比较。侧输入须已位于所选布局，若需要重新分发，应将开销计入成本。可用 `python -m unittest instruction_lab.test_collective_handoff -v` 运行两个实际 CPU 进程，比对所有候选的行顺序、尾部和空分片。[独立可执行检查](test_collective_handoff.py)

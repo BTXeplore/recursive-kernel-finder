@@ -96,9 +96,12 @@ def lean_certificates(rows, namespace="SevenAxisCerts"):
 MODULES = ("AlgebraicRewrite", "MaxPlusPipeline", "SpatialCommGeometry", "BilinearCut", "LossyBilinear",
            "SeparatorSchedule", "SevenAxisKernel", "SevenAxisCerts", "TensorFactorSpec",
            "TensorFactorCheck", "TensorFactorData", "TensorFactorCerts", "GemmModel", "GemmCerts", "GemmMeasured",
-           "FpGemm", "FpGemmPlan")
-ROOTS = ("SevenAxisCerts", "TensorFactorCerts", "GemmCerts", "GemmMeasured", "FpGemmPlan")
+           "FpGemm", "FpGemmPlan", "TokenHandoff")
+ROOTS = ("SevenAxisCerts", "TensorFactorCerts", "GemmCerts", "GemmMeasured", "FpGemmPlan", "TokenHandoff")
 THEOREMS = {
+    "TokenHandoff": ("chunk_formula", "chunk_covers", "smaller_chunk_fails", "owned_row",
+                     "owner_valid", "gather_row", "mix_gain", "rounded_mix_budget", "envelope_budget",
+                     "cross_token_counterexample", "bf16_tree_counterexample", "selected_cost", "no_feasible"),
     "FpGemm": ("stride_mono", "nearest_error", "round_bound", "round_sound", "finite_round",
                "neg_sound", "add_sound", "mul_sound", "eval_sound", "accum_sound",
                "early_gemm", "late_gemm", "eval_box", "accum_box", "computed_box", "plan_budget",
