@@ -4,6 +4,7 @@ from collections import deque
 from functools import lru_cache
 
 from .egraph_rewriter import Add, Expr, Mul, Var, apply_root, verify_trace
+from .tensor_factors import check_seven_axis_formula
 
 
 # Every edge can be traversed in either direction by the repository's trace checker.
@@ -111,4 +112,6 @@ def bilinear_formulas():
     proof = graph.explain(dense, factored)
     if proof is None or not verify_trace(dense, proof, factored):
         raise ValueError("bilinear rewrite did not replay")
+    check_seven_axis_formula(dense)
+    check_seven_axis_formula(factored)
     return dense, factored, tuple(proof), len(graph.parent), graph.congruence_merges

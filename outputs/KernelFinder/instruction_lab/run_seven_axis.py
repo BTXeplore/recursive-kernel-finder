@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 from dataclasses import asdict
 from pathlib import Path
@@ -12,6 +13,7 @@ from tempfile import TemporaryDirectory
 from .ground_egraph import bilinear_formulas
 from .seven_axis import KEYS, LOCALS, Limits, solve
 from .seven_axis_reference import exhaustive, full_table, minimax_probe_error, reference_loss
+from .tensor_factors import lean_data
 
 
 HERE = Path(__file__).resolve().parent
@@ -87,8 +89,12 @@ def lean_certificates(rows, namespace="SevenAxisCerts"):
 
 
 MODULES = ("AlgebraicRewrite", "MaxPlusPipeline", "SpatialCommGeometry", "BilinearCut", "LossyBilinear",
-           "SeparatorSchedule", "SevenAxisKernel", "SevenAxisCerts")
+           "SeparatorSchedule", "SevenAxisKernel", "SevenAxisCerts", "TensorFactorSpec",
+           "TensorFactorCheck", "TensorFactorData", "TensorFactorCerts")
 THEOREMS = {
+    "TensorFactor": ("evaluate_coefficients", "check_sound", "verify_matmul", "schoolbook_exact",
+                     "integer_exact", "integer_reduced", "binary_exact", "integer_product",
+                     "binary_integer_counterexample", "counts", "strict_crossover"),
     "BilinearCut": ("det_mul", "det_gram", "price_restrict", "price_le_products", "exchange_spectrum",
                     "gram_sum", "sum_sufficient_iff", "distinct_labels_bound", "delta_product", "delta_sum",
                     "label_embedding_iff", "embedding_power", "diagonal_power_cut",
@@ -104,7 +110,51 @@ THEOREMS = {
 }
 
 
-def audit(lean, scenario=None):
+ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+
+
+def check_export_inventory(path, wanted):
+    """Resolve the Lean 4.36 export's name table and require an actual theorem for every target."""
+    names, theorems, axioms = {0: ()}, set(), set()
+    with path.open(encoding="utf-8") as stream:
+        for line in stream:
+            record = json.loads(line)
+            if "in" in record:
+                part = record.get("str") or record["num"]
+                stem = names[part["pre"]]
+                last = part["str"] if "str" in part else part["i"]
+                names[record["in"]] = (*stem, last)
+            elif "thm" in record:
+                theorems.add(names[record["thm"]["name"]])
+            elif "axiom" in record:
+                axioms.add(names[record["axiom"]["name"]])
+    missing = {tuple(name.split(".")) for name in wanted} - theorems
+    unexpected = axioms - {tuple(name.split(".")) for name in ALLOWED_AXIOMS}
+    if missing or unexpected:
+        raise ValueError(f"export missing theorems {missing}; unexpected axioms {unexpected}")
+
+
+def independent_replay(lean, root, wanted, modules):
+    prefix = Path(subprocess.check_output([lean, "--print-prefix"], encoding="utf-8").strip())
+    path = str(prefix / "bin") + os.pathsep + os.environ.get("PATH", "")
+    exporter, checker = (shutil.which(exe, path=path) for exe in ("leanexport", "con-ron"))
+    if not exporter or not checker:
+        raise RuntimeError("independent replay needs Lean 4.36 leanexport and con-ron on PATH or next to lean")
+    env = {**os.environ, "PATH": path, "LEAN_SYSROOT": str(prefix),
+           "LEAN_PATH": str(root) + os.pathsep + str(prefix / "lib" / "lean")}
+    export = root / "theorems.ndjson"
+    with export.open("wb") as stream:
+        subprocess.run([exporter, *modules, "--", *sorted(wanted)], cwd=root, env=env, stdout=stream, check=True)
+    check_export_inventory(export, wanted)
+    completed = subprocess.run([checker, "--verified", str(export)], cwd=root, env=env,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", check=True)
+    accepted = re.search(r"con-ron: accepted (\d+) declarations \(--verified\)", completed.stdout)
+    if not accepted:
+        raise ValueError(f"missing verified acceptance record: {completed.stdout}")
+    return int(accepted[1])
+
+
+def audit(lean, scenario=None, independent=False):
     if Path(lean).is_file():
         lean = str(Path(lean).resolve())
     wanted = {f"{ns}.{thm}" for ns, names in THEOREMS.items() for thm in names}
@@ -114,7 +164,7 @@ def audit(lean, scenario=None):
         for mod in MODULES:
             subprocess.run([lean, "-DwarningAsError=true", "-o", str(root / f"{mod}.olean"), f"{mod}.lean"],
                            cwd=HERE / "lean", env=env, check=True)
-        imports = "import SevenAxisCerts\n"
+        imports = "import SevenAxisCerts\nimport TensorFactorCerts\n"
         if scenario:
             name = "RequestedCase"
             source = lean_certificates([scenario], name)
@@ -124,16 +174,24 @@ def audit(lean, scenario=None):
             imports += f"import {name}\n"
             wanted.add(f"{name}.{scenario['name']}")
         driver = root / "Audit.lean"
-        driver.write_text(imports + "\n".join(f"#print axioms {n}" for n in sorted(wanted)),
+        # Pin the public claim types independently of declarations offered by a candidate.
+        contracts = ("example : TensorFactor.MatMulClaim 0 TensorFactor.fromIntegerArchive := TensorFactor.integer_exact\n"
+                     "example : TensorFactor.MatMulClaim 2 TensorFactor.fromBinaryArchive := TensorFactor.binary_exact\n")
+        driver.write_text(imports + contracts + "\n".join(f"#print axioms {n}" for n in sorted(wanted)),
                           encoding="utf-8")
         result = subprocess.run([lean, "-DwarningAsError=true", str(driver)], cwd=HERE / "lean", env=env,
                                 capture_output=True, encoding="utf-8", check=True)
+        if independent:
+            roots = ["SevenAxisCerts", "TensorFactorCerts"]
+            if scenario:
+                roots.append("RequestedCase")
+            count = independent_replay(lean, root, wanted, roots)
+            print(f"con-ron independently accepted {count} declarations covering {len(wanted)} theorem targets.")
     found = {}
     for name, deps in re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",
                                  result.stdout):
         found[name] = {x.strip() for x in deps.split(",") if x.strip()}
-    allowed = {"propext", "Classical.choice", "Quot.sound"}
-    if set(found) != wanted or any(deps - allowed for deps in found.values()):
+    if set(found) != wanted or any(deps - ALLOWED_AXIOMS for deps in found.values()):
         raise ValueError(f"unexpected axiom audit: missing={wanted-set(found)}, dependencies={found}")
     return len(found), sorted(set().union(*found.values()))
 
@@ -142,6 +200,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="regenerate tracked JSON and Lean witnesses")
     parser.add_argument("--lean", help="compile from a fresh directory and inspect theorem axioms")
+    parser.add_argument("--independent", action="store_true", help="replay the exported theorem closure with con-ron")
     parser.add_argument("--scratch-bits", type=int, help="scratch limit for an additional certified scenario")
     parser.add_argument("--error-budget", type=int, help="per-row worst-case absolute error for that scenario")
     args = parser.parse_args()
@@ -154,7 +213,8 @@ def main():
         scenario = case_results([("requested", args.scratch_bits, args.error_budget)])[0]
     rows = case_results()
     outputs = {HERE / "seven-axis-atlas.json": json.dumps(build_atlas(rows), indent=2) + "\n",
-               HERE / "lean" / "SevenAxisCerts.lean": lean_certificates(rows)}
+               HERE / "lean" / "SevenAxisCerts.lean": lean_certificates(rows),
+               HERE / "lean" / "TensorFactorData.lean": lean_data()}
     for path, content in outputs.items():
         if args.write:
             path.write_text(content, encoding="utf-8", newline="\n")
@@ -163,8 +223,8 @@ def main():
     print(f"{len(rows)} scenarios agree with full enumeration of {len(full_table())} plans.")
     if scenario:
         print(json.dumps(scenario, indent=2))
-    if args.lean:
-        count, axioms = audit(args.lean, scenario)
+    if args.lean or args.independent:
+        count, axioms = audit(args.lean or "lean", scenario, args.independent)
         print(f"{len(MODULES)+int(bool(scenario))} Lean modules compiled; {count} theorem audits passed ({', '.join(axioms)}).")
 
 

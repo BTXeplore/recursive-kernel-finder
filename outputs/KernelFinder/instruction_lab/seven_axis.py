@@ -7,6 +7,7 @@ from .combinatorial_solver import ceil_div
 from .ground_egraph import bilinear_formulas
 from .maxplus_scheduler import overlap2, serial2
 from .spatial_noc_router import Coord2D, manhattan
+from .tensor_factors import choose, execute, schemes
 
 
 @dataclass(frozen=True)
@@ -143,8 +144,17 @@ def solve(limits):
     return best
 
 
-def matmul(a, b):
-    return tuple(tuple(sum(a[i][k]*b[k][j] for k in range(2)) for j in range(2)) for i in range(2))
+def matmul(a, b, *, domain="Z", operation_weights=None):
+    """2×2 product. Optional (multiply, add) weights select a verified bilinear formula."""
+    if domain == "Z" and operation_weights is None:
+        return tuple(tuple(sum(a[i][k]*b[k][j] for k in range(2)) for j in range(2)) for i in range(2))
+    if any(len(m) != 2 or any(len(row) != 2 for row in m) for m in (a, b)):
+        raise ValueError("the factor catalog covers 2x2 matrices")
+    mul, add = (1, 1) if operation_weights is None else operation_weights
+    name, _ = choose(domain, mul, add)
+    left, right = (tuple(v for row in m for v in row) for m in (a, b))
+    result = execute(schemes()[name], left, right, 4, domain)
+    return result[:2], result[2:]
 
 
 def gram(a):

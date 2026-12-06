@@ -4,6 +4,8 @@
 
 [后续实验](WINDOW-AND-HANDOFF.md)记录了 128 位读写的实测、16 条计划的 Lean 回放和双槽交接模型。
 
+**从前沿仓库接入公式候选。** 已从 AlphaTensor 的整数与模 2 档案导入两份 2×2 矩阵乘法，并用 Lean 证明各自的适用域。独立检查入口 `python -m instruction_lab.run_seven_axis --lean lean --independent` 可用 con-ron 重放七轴与矩阵证书。[十个研究仓库、数学结论与复现记录](FRONTIER-TRANSFER.md)
+
 **七轴联合归约。** 双站点双线性核在同一目标下选择公式、融合、精度、分块、调度、布局和通信。Lean 将分隔变量消元的结果与全部 576 个原始方案联系起来，并证明固定宽度通信下界与可达到的最坏量化误差。64 bit 暂存下，误差预算从 51 增至 52，最优方案从发送投影和改为发送分量，模型成本从 68 降至 53 tick。[研究说明与复现命令](SEVEN-AXIS.md) · [实例证书](lean/SevenAxisCerts.lean)
 
 ## 形式化组合最优搜索机（反汇编证人 + 精度格 + 收缩分块 + A* 分支定界 + 拉格朗日对偶）
