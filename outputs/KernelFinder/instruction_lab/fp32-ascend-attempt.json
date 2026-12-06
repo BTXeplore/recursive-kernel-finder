@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-06",
+  "platform": "HiDevLab Ascend A2",
+  "device_reported_by_npu_smi": "Ascend 910B3",
+  "cann": "9.0.0",
+  "npu_smi": "26.2.rc1",
+  "probe": "ascend_fp32_probe.cpp",
+  "probe_sha256_lf": "69b841f249b8ea9a6ad7240dbdc5adf1658a7b08c5e464ca149bb64063d5387a",
+  "build": "succeeded",
+  "sessions": [
+    {"allocation": 1, "logical_ordinal": 0, "physical_ordinal": 6, "api": "aclrtSetDevice", "status": 507033},
+    {"allocation": 2, "logical_ordinal": 0, "physical_ordinal": 6, "api": "aclrtSetDevice", "status": 507033}
+  ],
+  "driver_message": "halDeviceOpen drvRetCode=17",
+  "physical_ordinal_diagnostic": {"requested_ordinal": 6, "api_status": 107001, "logical_device_count": 1},
+  "stage_reached": "device initialization before stream creation",
+  "operators_executed": 0,
+  "arithmetic_outputs": [],
+  "timings": [],
+  "portal_state_after_session": "powered_off"
+}

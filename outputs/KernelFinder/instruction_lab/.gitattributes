@@ -6,4 +6,6 @@ evidence-looped-gemma-tala/** linguist-generated=true
 evidence-fp4-e2m1/** linguist-generated=true
 benchmarks/** linguist-generated=true
 alphatensor-4060*.json text eol=lf linguist-generated=true
+fp32-4060-*.json text eol=lf linguist-generated=true
+ascend_fp32_probe.cpp text eol=lf
 window-handoff-evidence/** linguist-generated=true

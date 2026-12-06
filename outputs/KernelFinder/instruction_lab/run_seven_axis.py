@@ -11,6 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .ground_egraph import bilinear_formulas
+from .fp32_evidence import FILES as FLOAT_FILES, certificate_lines, policy_lines
 from .gemm_certificates import lean_measured, lean_programs, measured_targets, program_targets
 from .gemm_evidence import FIRST, read_pair, verify
 from .seven_axis import KEYS, LOCALS, Limits, solve
@@ -46,6 +47,8 @@ def build_atlas(rows):
         "model": "two-site unsigned 3-bit all-ones bilinear form, 12 independent rows",
         "evidence": "integer analytical ticks and exhaustive CPU reference",
         "two_site_hardware_measurements": [], "single_gpu_arithmetic_evidence": "seven-axis-cuda.json",
+        "single_gpu_fp32_gemm": {"input_contracts": "fp32_error.py", "proof": "lean/FpGemmPlan.lean",
+                                 "calibration": "fp32-4060-first.json", "confirmation": "fp32-4060-confirm.json"},
         "raw_plans": len(full_table()), "separator_keys": len(KEYS),
         "left_evaluations": len(KEYS)*len(LOCALS), "max_right_evaluations_after_reflection": len(KEYS)*2,
         "bags": [["R", "F", "P", "B", "S", "C"], ["P", "B", "L", "C"]],
@@ -92,9 +95,16 @@ def lean_certificates(rows, namespace="SevenAxisCerts"):
 
 MODULES = ("AlgebraicRewrite", "MaxPlusPipeline", "SpatialCommGeometry", "BilinearCut", "LossyBilinear",
            "SeparatorSchedule", "SevenAxisKernel", "SevenAxisCerts", "TensorFactorSpec",
-           "TensorFactorCheck", "TensorFactorData", "TensorFactorCerts", "GemmModel", "GemmCerts", "GemmMeasured")
-ROOTS = ("SevenAxisCerts", "TensorFactorCerts", "GemmCerts", "GemmMeasured")
+           "TensorFactorCheck", "TensorFactorData", "TensorFactorCerts", "GemmModel", "GemmCerts", "GemmMeasured",
+           "FpGemm", "FpGemmPlan")
+ROOTS = ("SevenAxisCerts", "TensorFactorCerts", "GemmCerts", "GemmMeasured", "FpGemmPlan")
 THEOREMS = {
+    "FpGemm": ("stride_mono", "nearest_error", "round_bound", "round_sound", "finite_round",
+               "neg_sound", "add_sound", "mul_sound", "eval_sound", "accum_sound",
+               "early_gemm", "late_gemm", "eval_box", "accum_box", "computed_box", "plan_budget",
+               "worst_sound", "accepted_budget", "cancellation_counterexample", "ties_and_subnormals",
+               "final_store_counterexample", "unit_cancellation_counterexample", "padded_inner", "accepted_dot",
+               "eval_finite", "accum_finite", "minimum_spec", "no_certified_plan", "score_order"),
     "GemmModel": ("wrapped_correct", "linear_accumulation", "accumulate_correct", "late_wrapped",
                   "even_inner", "odd_inner", "valid_slots", "finite_minimum"),
     "GemmCerts": (*program_targets(), "operation_counts", "shared_cost_crossover",
@@ -172,6 +182,14 @@ def audit(lean, scenario=None, independent=False):
         for mod in MODULES:
             subprocess.run([lean, "-DwarningAsError=true", "-o", str(root / f"{mod}.olean"), f"{mod}.lean"],
                            cwd=HERE / "lean", env=env, check=True)
+        bounds = root / "fp32-bounds.txt"
+        bounds_rows = certificate_lines()
+        bounds.write_text("\n".join(bounds_rows)+"\n", encoding="ascii", newline="\n")
+        policies = root / "fp32-policies.txt"
+        groups = policy_lines(json.loads(FLOAT_FILES[0].read_bytes()), bounds_rows)
+        policies.write_text("\n".join(groups)+"\n", encoding="ascii", newline="\n")
+        subprocess.run([lean, "-DwarningAsError=true", "--run", "FpGemmReplay.lean", str(bounds), str(policies)],
+                       cwd=HERE / "lean", env=env, check=True)
         imports = "".join(f"import {mod}\n" for mod in ROOTS)
         if scenario:
             name = "RequestedCase"

@@ -29,7 +29,7 @@ def emit_steps(code, outputs, *, inputs, initial=()):
     return "\n".join(lines), [read(i) for i in outputs]
 
 
-def kernel_source(p, *, float_counterexample=False):
+def kernel_source(p, *, float_counterexample=False, floating=False):
     lr, lc, mr, mc, kp = TILES[p.tile]
     a_inputs = {i + 1: f"a{i}" for i in range(4)}
     inputs = {**a_inputs, **{i + 5: f"b{i}" for i in range(4)}}
@@ -83,9 +83,12 @@ def kernel_source(p, *, float_counterexample=False):
         if p.bits != 32:
             raise ValueError("the rounding counterexample uses binary32")
         scalar = "float"
+    if floating:
+        scalar = "float" if p.bits == 32 else "double"
+    storage = "float" if floating else scalar
     return f"""
-extern "C" __global__ void {p.name}(const {scalar}* __restrict__ A, const {scalar}* __restrict__ B,
-                                    {scalar}* __restrict__ C,int M,int N,int K) {{
+extern "C" __global__ void {p.name}(const {storage}* __restrict__ A, const {storage}* __restrict__ B,
+                                    {storage}* __restrict__ C,int M,int N,int K) {{
   using T={scalar};
   constexpr int LR={lr}, LC={lc}, MR={mr}, MC={mc}, KP={kp}, TR=LR*MR, TC=LC*MC;
   int H=(M+1)/2, W=(N+1)/2, D=(K+1)/2, gridCols=(W+TC-1)/TC;
@@ -152,12 +155,13 @@ class Nvrtc:
         if status:
             raise RuntimeError(self.lib.nvrtcGetErrorString(status).decode())
 
-    def compile(self, source, arch):
+    def compile(self, source, arch, extra=()):
         lib = self.lib
         prog = C.c_void_p()
         self.check(lib.nvrtcCreateProgram(C.byref(prog), source.encode(), b"gemm.cu", 0, None, None))
         try:
-            opts = (C.c_char_p * 2)(f"--gpu-architecture={arch}".encode(), b"--std=c++17")
+            arguments = (f"--gpu-architecture={arch}", "--std=c++17", *extra)
+            opts = (C.c_char_p * len(arguments))(*(s.encode() for s in arguments))
             status = lib.nvrtcCompileProgram(prog, len(opts), opts)
             size = C.c_size_t()
             if status:
@@ -173,16 +177,21 @@ class Nvrtc:
             self.check(lib.nvrtcDestroyProgram(C.byref(prog)))
 
 
-def module_images(candidates, cache, compiler, arch):
+FLOAT_FLAGS = ("--fmad=false", "--ftz=false")
+
+
+def module_images(candidates, cache, compiler, arch, *, floating=False):
     groups = {}
     for p in candidates:
         groups.setdefault((p.bits, p.tile, p.comm), []).append(p)
     for (bits, tile, comm), group in groups.items():
-        source = "".join(kernel_source(p) for p in group)
+        source = "".join(kernel_source(p, floating=floating) for p in group)
         digest = sha256(source.encode()).hexdigest()
-        path = cache / f"{arch}-{compiler.version}-{digest}.cubin"
+        flags = FLOAT_FLAGS if floating else ()
+        variant = sha256(" ".join(flags).encode()).hexdigest()[:12] + "-" if flags else ""
+        path = cache / f"{arch}-{compiler.version}-{variant}{digest}.cubin"
         if not path.exists():
-            image = compiler.compile(source, arch)
+            image = compiler.compile(source, arch, flags) if flags else compiler.compile(source, arch)
             with TemporaryDirectory(dir=cache) as scratch:
                 tmp = Path(scratch) / "module.cubin"
                 tmp.write_bytes(image)

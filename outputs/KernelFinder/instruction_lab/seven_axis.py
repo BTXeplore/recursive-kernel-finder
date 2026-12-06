@@ -220,6 +220,69 @@ def prepare_modular_gemm(
     return choice,launch
 
 
+def execute_fp32_gemm(gpu, a, b, *, profile, budget, cache, layout="row", max_registers=None, nvrtc=None):
+    """Return (choice, binary32 C) for a measured shape and a per-entry absolute error budget.
+
+    A and B are stored binary32 host matrices. Supply a (N,K) B for the 'bt' layout.
+    The checked input snapshots, compilation and transfers are outside the calibration timing.
+    """
+    from contextlib import ExitStack
+    from copy import copy
+    from pathlib import Path
+
+    import numpy as np
+
+    from .driver import Int
+    from .fp32_error import DOMAINS, check_inputs
+    from .fp32_evidence import dispatch, measured
+    from .gemm_candidates import plans
+    from .gemm_cuda import Nvrtc, module_images
+
+    if profile not in DOMAINS or layout not in ("row", "bt"):
+        raise ValueError("unknown FP32 domain or layout")
+    a, b = np.asarray(a), np.asarray(b)
+    if a.ndim != 2 or b.ndim != 2 or a.dtype != np.float32 or b.dtype != np.float32:
+        raise ValueError("two binary32 matrices required")
+    m, k = a.shape
+    inner, n = b.shape if layout == "row" else b.shape[::-1]
+    if k != inner or min(m, n, k) <= 0:
+        raise ValueError("incompatible matrix dimensions")
+    base, repeat = measured()
+    if (gpu.name, gpu.arch, gpu.driver_version) != (base["device"], base["arch"], base["driver_api"]):
+        raise ValueError("no measured FP32 policy for this device and driver API")
+    choice = dispatch(base, repeat, (m, n, k), profile, layout, budget, max_registers=max_registers)
+    if not choice["kernel"]:
+        raise ValueError(choice["reason"])
+    domain = DOMAINS[profile]
+    a, b = a.copy(order="C"), b.copy(order="C")
+    if not (
+        check_inputs(a, domain.a_cap, domain.a_scale) and check_inputs(b, domain.b_cap, domain.b_scale)
+    ):
+        raise ValueError("stored matrix violates the declared FP32 range or grid")
+    candidates = plans()
+    p = next(p for p in candidates if p.name == choice["kernel"])
+    group = [q for q in candidates if (q.bits, q.tile, q.comm) == (p.bits, p.tile, p.comm)]
+    cache = Path(cache)
+    cache.mkdir(parents=True, exist_ok=True)
+    compiler = Nvrtc(nvrtc)
+    if compiler.version != base["nvrtc"]:
+        raise ValueError("unmeasured NVRTC version")
+    _, path, identity = next(module_images(group, cache, compiler, gpu.arch, floating=True))
+    if identity not in base["modules"]:
+        raise ValueError("compiled FP32 module differs from the measured binary")
+    with ExitStack() as resources:
+        # Use the caller's context and stream, with allocations owned by this call.
+        local = copy(gpu)
+        local.resources = resources
+        kernel = local.load(path, [p.name])[p.name]
+        da, db, dc = (local.allocate(size) for size in (a.nbytes, b.nbytes, m * n * 4))
+        local.upload(da, a.ravel())
+        local.upload(db, b.ravel())
+        local.launch(kernel, p.grid(m, n), [da, db, dc, Int(m), Int(n), Int(k)], p.block)
+        output = np.asarray(local.download(dc, m * n)).reshape(m, n)
+    return choice, output
+
+
 def rank_price(matrix):
     (a, b), (c, d) = matrix
     return 2 if a*d != b*c else int(any((a, b, c, d)))

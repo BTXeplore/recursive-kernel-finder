@@ -3,6 +3,12 @@
   "evidence": "integer analytical ticks and exhaustive CPU reference",
   "two_site_hardware_measurements": [],
   "single_gpu_arithmetic_evidence": "seven-axis-cuda.json",
+  "single_gpu_fp32_gemm": {
+    "input_contracts": "fp32_error.py",
+    "proof": "lean/FpGemmPlan.lean",
+    "calibration": "fp32-4060-first.json",
+    "confirmation": "fp32-4060-confirm.json"
+  },
   "raw_plans": 576,
   "separator_keys": 18,
   "left_evaluations": 144,
