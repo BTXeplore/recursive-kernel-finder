@@ -112,6 +112,27 @@ inductive ModelPlan : List (List JointScore) → List JointScore → Prop
   | nil : ModelPlan [] []
   | cons {opts rest s ss} : s ∈ opts → ModelPlan rest ss → ModelPlan (opts :: rest) (s :: ss)
 
+/-- Read exactly one in-range option index for every layer. -/
+def selectPlan : List (List JointScore) → List Nat → Option (List JointScore)
+  | [], [] => some []
+  | layer :: ls, i :: ids => do
+    let s ← layer[i]?
+    let ss ← selectPlan ls ids
+    return s :: ss
+  | _, _ => none
+
+theorem selectPlan_sound {layers ids chosen} (ok : selectPlan layers ids = some chosen) :
+    ModelPlan layers chosen := by
+  induction layers generalizing ids chosen with
+  | nil => cases ids <;> simp [selectPlan] at ok; subst chosen; exact .nil
+  | cons layer ls ih =>
+    cases ids with
+    | nil => contradiction
+    | cons i ids =>
+      cases h : layer[i]? <;> cases ht : selectPlan ls ids <;> simp [selectPlan,h,ht] at ok
+      subst chosen
+      exact .cons (List.mem_of_getElem? h) (ih ht)
+
 /-- Multi-Layer Benders / Dantzig-Wolfe Subproblem Lower Bound Theorem:
     For ANY feasible choice of one option per layer across all `L` layers (e.g. L = 80),
     `masterDualWeight p q modelLayers ≤ wScore p q (sumScores chosen)`. -/

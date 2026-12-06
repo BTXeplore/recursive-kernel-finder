@@ -4,6 +4,8 @@
 
 [后续实验](WINDOW-AND-HANDOFF.md)记录了 128 位读写的实测、16 条计划的 Lean 回放和双槽交接模型。
 
+**七轴联合归约。** 双站点双线性核在同一目标下选择公式、融合、精度、分块、调度、布局和通信。Lean 将分隔变量消元的结果与全部 576 个原始方案联系起来，并证明固定宽度通信下界与可达到的最坏量化误差。64 bit 暂存下，误差预算从 51 增至 52，最优方案从发送投影和改为发送分量，模型成本从 68 降至 53 tick。[研究说明与复现命令](SEVEN-AXIS.md) · [实例证书](lean/SevenAxisCerts.lean)
+
 ## 形式化组合最优搜索机（反汇编证人 + 精度格 + 收缩分块 + A* 分支定界 + 拉格朗日对偶）
 
 在确定性巨核基座之上，框架进一步把**反汇编硬件反馈**、**混合精度量化搜索**与**3D 矩阵收缩分块**统一到同一套 Lean 4.36.0 零 `sorry` 数学底座与精确组合求解器中，原生支持 **NVIDIA SM89（48 KiB SMEM）**、**华为昇腾 910C（256 KiB UB）** 与 **Tenstorrent Blackhole（1.5 MiB L1 SRAM + 2D Mesh NoC）** 三端架构：
@@ -46,18 +48,19 @@ py -m instruction_lab.run_combinatorial_atlas
 py -m instruction_lab.pipeline_certificates
 py -m instruction_lab.run_v2_showcase --lean <lean.exe>
 py -m instruction_lab.run_v3_v4_grand_atlas --lean <lean.exe>
+py -m instruction_lab.run_seven_axis --lean <lean.exe>
 py -m instruction_lab.build_dashboard
 py -m unittest discover -v
 ```
 
-### V3 + V4 终局拼图：七轴 $\min T(R, F, P, B, S, L, C)$ 全栈打通
+### V3 与 V4 的 80 层候选表、空间布局与通信模型
 
-在零 Mathlib 依赖与严格 `#print axioms` 门禁下，V3 + V4 补齐了最后的大规模整网与空间/多卡通信两块拼图，使全部 **18 个 Lean 4.36.0 证明模块**完整覆盖公式重构 $R$、算子融合 $F$、混合精度 $P$、张量分块 $B$、流水重叠 $S$、空间布局 $L$ 与多卡通信 $C$：
+80 层对偶下界量化的是每层导出的候选表。层内代表点由有理乘子标量化产生，层敏感度乘数按位置取 4、2、1。三个目标各导出 80 个索引；Lean 回放层内成员资格、总误差、预算与原始上界的字节数，再将可行上界与同表的对偶下界合并。空间与多卡部分另按各自的拓扑建模。[逐层回放](lean/WholeModel80LCerts.lean)
 
 - **V3 大规模归约：Treewidth 分支 DAG + 80 层整网 Benders / 拉格朗日对偶（[`whole_model_benders.py`](whole_model_benders.py)、[`lean/TreewidthBenders.lean`](lean/TreewidthBenders.lean)、[`lean/WholeModel80LCerts.lean`](lean/WholeModel80LCerts.lean)）**：
   - 证明并行分支 Pareto 剪枝同余 `parallel_pareto_congruence`、率失真单调性 `scaleRD_preserves_monotone` 与全模型多层对偶下界定理 `checkWholeModelDual_sound`。
   - 在 80 层（640 个收缩算子、组合空间 $\approx 10^{130}$）异构敏感度大模型上，结合精确有理对偶与背包边际效率（`save / delta_err`）原问题打磨：
-    - **Tenstorrent Blackhole**：`55.13 GB` vs Lean 核验下界 `55.12 GB`（**认证对偶间隙 `0.0131%`**，零人工规则自动对称保护 `L0=13.5b / 中间=9.25b / L79=13.5b`）
+    - **Tenstorrent Blackhole** 在该候选表上的可行上界为 `55.13 GB`，对偶下界为 `55.12 GB`，间隙为 `0.0131%`。方案的平均位数为 `L0=13.5b / 中间=9.25b / L79=13.5b`。
     - **Ascend 910C**：`119.75 GB` vs Lean 核验下界 `119.74 GB`（**认证对偶间隙 `0.0140%`**，`12.0b / 8.75b / 12.0b`）
     - **NVIDIA SM89**：`221.49 GB` vs Lean 核验下界 `221.39 GB`（**认证对偶间隙 `0.0445%`**，`12.5b / 8.75b / 12.5b`）
 - **V4 空间与通信几何（轴 $L, C$）（[`spatial_noc_router.py`](spatial_noc_router.py)、[`lean/SpatialCommGeometry.lean`](lean/SpatialCommGeometry.lean)、[`lean/SpatialNoCCerts.lean`](lean/SpatialNoCCerts.lean)）**：
@@ -69,7 +72,7 @@ py -m unittest discover -v
 在保持零 Mathlib 依赖与严格标准公理审计（借鉴 `grh-lean` 的 `#print axioms` 门禁）的前提下，V2 将优化坐标从 $(F, P, B)$ 扩展至 **$(R, F, P, B, S)$**：
 
 - **E-Graph 等价饱和 + 零 TCB Lean 轨迹验真（[`egraph_rewriter.py`](egraph_rewriter.py)、[`lean/AlgebraicRewrite.lean`](lean/AlgebraicRewrite.lean)、[`lean/EGraphRewriteCerts.lean`](lean/EGraphRewriteCerts.lean)）**：
-  - Python E-Graph 探索等价表达式并提取最短重写轨迹，Lean 4 通过 `verifyTrace_sound` 在内核内逐条回放验真（`#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`）。
+  - V2 在表达式树上做有界广度优先搜索，Lean 4 通过 `verifyTrace_sound` 逐条回放轨迹。七轴实验复用该检查器，并在有限词项库上加入等价类合并、父项同余重建和解释提取。[七轴 E-graph](ground_egraph.py)
   - 自动发现 G42/RMSNorm 双分支归约合并 + 标量外提（`cost 2200 → 1053, -52.1%`）、量化双缩放因子合并外提（`-10.6%`）与共享输入并行收缩合并（`-49.3%`）。
 - **Max-Plus 硬件双缓冲流水重叠（[`maxplus_scheduler.py`](maxplus_scheduler.py)、[`lean/MaxPlusPipeline.lean`](lean/MaxPlusPipeline.lean)）**：
   - 在 Lean 4 中构造性证明 2 级状态机闭式解 `sim2Aux_closed`、双缓冲节省精确公式 `overlap2_savings_exact`（省 `(steps-1)·min(dma,comp)`）、瓶颈下界与 3 级流水定理（仅依赖 `propext`、`Quot.sound`）。

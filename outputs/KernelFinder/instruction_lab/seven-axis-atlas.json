@@ -1,0 +1,220 @@
+{
+  "model": "two-site unsigned 3-bit all-ones bilinear form, 12 independent rows",
+  "evidence": "integer analytical ticks and exhaustive CPU reference",
+  "two_site_hardware_measurements": [],
+  "single_gpu_arithmetic_evidence": "seven-axis-cuda.json",
+  "raw_plans": 576,
+  "separator_keys": 18,
+  "left_evaluations": 144,
+  "max_right_evaluations_after_reflection": 36,
+  "bags": [
+    [
+      "R",
+      "F",
+      "P",
+      "B",
+      "S",
+      "C"
+    ],
+    [
+      "P",
+      "B",
+      "L",
+      "C"
+    ]
+  ],
+  "ground_terms": 20,
+  "congruence_merges": 1,
+  "formula_trace": [
+    [
+      [
+        "left"
+      ],
+      "factorL"
+    ],
+    [
+      [
+        "left"
+      ],
+      "mulComm"
+    ],
+    [
+      [
+        "right"
+      ],
+      "factorL"
+    ],
+    [
+      [
+        "right"
+      ],
+      "mulComm"
+    ],
+    [
+      [],
+      "factorL"
+    ],
+    [
+      [],
+      "mulComm"
+    ]
+  ],
+  "worst_absolute_errors": {
+    "1": 0,
+    "2": 52,
+    "4": 132
+  },
+  "original_kernel_minimax_error_by_message_bits": {
+    "0": 98,
+    "1": 49,
+    "2": 21,
+    "3": 7,
+    "4": 0
+  },
+  "cases": [
+    {
+      "name": "empty_exact",
+      "limits": {
+        "scratch_bits": 7,
+        "error_budget": 0
+      },
+      "ticks": null,
+      "feasible": 0,
+      "minimizers": 0,
+      "witness": null
+    },
+    {
+      "name": "one_slot",
+      "limits": {
+        "scratch_bits": 8,
+        "error_budget": 0
+      },
+      "ticks": 156,
+      "feasible": 8,
+      "minimizers": 2,
+      "witness": {
+        "formula": "factored",
+        "fusion": "staged",
+        "step": 1,
+        "tile": 1,
+        "schedule": "serial",
+        "layout": "nearL",
+        "message": "sum"
+      }
+    },
+    {
+      "name": "exact_64",
+      "limits": {
+        "scratch_bits": 64,
+        "error_budget": 0
+      },
+      "ticks": 68,
+      "feasible": 104,
+      "minimizers": 2,
+      "witness": {
+        "formula": "factored",
+        "fusion": "staged",
+        "step": 1,
+        "tile": 4,
+        "schedule": "overlap",
+        "layout": "wideL",
+        "message": "sum"
+      }
+    },
+    {
+      "name": "below_threshold",
+      "limits": {
+        "scratch_bits": 64,
+        "error_budget": 51
+      },
+      "ticks": 68,
+      "feasible": 104,
+      "minimizers": 2,
+      "witness": {
+        "formula": "factored",
+        "fusion": "staged",
+        "step": 1,
+        "tile": 4,
+        "schedule": "overlap",
+        "layout": "wideL",
+        "message": "sum"
+      }
+    },
+    {
+      "name": "step2_64",
+      "limits": {
+        "scratch_bits": 64,
+        "error_budget": 52
+      },
+      "ticks": 53,
+      "feasible": 236,
+      "minimizers": 2,
+      "witness": {
+        "formula": "expanded",
+        "fusion": "staged",
+        "step": 2,
+        "tile": 4,
+        "schedule": "overlap",
+        "layout": "wideL",
+        "message": "raw"
+      }
+    },
+    {
+      "name": "step4_64",
+      "limits": {
+        "scratch_bits": 64,
+        "error_budget": 132
+      },
+      "ticks": 47,
+      "feasible": 376,
+      "minimizers": 2,
+      "witness": {
+        "formula": "expanded",
+        "fusion": "staged",
+        "step": 4,
+        "tile": 4,
+        "schedule": "overlap",
+        "layout": "wideL",
+        "message": "raw"
+      }
+    },
+    {
+      "name": "fused_80",
+      "limits": {
+        "scratch_bits": 80,
+        "error_budget": 132
+      },
+      "ticks": 43,
+      "feasible": 408,
+      "minimizers": 2,
+      "witness": {
+        "formula": "expanded",
+        "fusion": "fused",
+        "step": 4,
+        "tile": 4,
+        "schedule": "overlap",
+        "layout": "wideL",
+        "message": "raw"
+      }
+    },
+    {
+      "name": "exact_256",
+      "limits": {
+        "scratch_bits": 256,
+        "error_budget": 0
+      },
+      "ticks": 53,
+      "feasible": 144,
+      "minimizers": 2,
+      "witness": {
+        "formula": "expanded",
+        "fusion": "fused",
+        "step": 1,
+        "tile": 4,
+        "schedule": "overlap",
+        "layout": "wideL",
+        "message": "raw"
+      }
+    }
+  ]
+}

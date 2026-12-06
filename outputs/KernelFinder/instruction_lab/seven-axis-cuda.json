@@ -1,0 +1,61 @@
+{
+  "kind": "single-GPU hardware measurement",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "compute_capability": [
+    8,
+    9
+  ],
+  "torch": "2.11.0+cu128",
+  "cuda_runtime": "12.8",
+  "dtype": "int64",
+  "rows": 4096,
+  "execution": "PyTorch eager CUDA integer kernels; inputs resident on one GPU",
+  "timing_scope": "one replay of nine quantized paths and five midpoint paths over all rows",
+  "two_site_latency_measured": false,
+  "compared_output_values": 57344,
+  "quantized_worst_error_by_step_1_2_4": [
+    0,
+    52,
+    132
+  ],
+  "minimax_error_by_bits_0_to_4": [
+    98,
+    49,
+    21,
+    7,
+    0
+  ],
+  "cuda_events": {
+    "warmups": 10,
+    "samples": 25,
+    "replays_per_sample": 10,
+    "us_per_replay": [
+      677.683,
+      629.862,
+      619.686,
+      618.291,
+      640.41,
+      619.642,
+      664.371,
+      662.544,
+      597.299,
+      629.133,
+      645.427,
+      644.198,
+      694.566,
+      606.003,
+      607.846,
+      588.493,
+      591.565,
+      616.557,
+      642.374,
+      615.322,
+      621.792,
+      663.142,
+      680.243,
+      705.443,
+      700.128
+    ],
+    "median_us_per_replay": 629.862
+  }
+}

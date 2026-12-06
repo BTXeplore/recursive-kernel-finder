@@ -98,10 +98,14 @@ def audit_v3_v4_lean_and_axioms(lean_bin: str) -> dict:
         theorems = [
             "TreewidthBenders.parallel_pareto_congruence",
             "TreewidthBenders.scaleRD_preserves_monotone",
+            "TreewidthBenders.selectPlan_sound",
             "TreewidthBenders.checkWholeModelDual_sound",
             "WholeModel80LCerts.nvidia_sm89.dual_80L_sound",
             "WholeModel80LCerts.ascend_910c.dual_80L_sound",
             "WholeModel80LCerts.tenstorrent_blackhole.dual_80L_sound",
+            *(f"WholeModel80LCerts.{chip}.{name}"
+              for chip in ("nvidia_sm89", "ascend_910c", "tenstorrent_blackhole")
+              for name in ("primal_80L_feasible", "benders_gap_bracket")),
             "SpatialCommGeometry.manhattan_triangle",
             "SpatialCommGeometry.pairwise_le_bboxHalfPerim",
             "SpatialCommGeometry.mesh2D_strictly_fewer_steps_than_ring",
@@ -139,6 +143,8 @@ def audit_v3_v4_lean_and_axioms(lean_bin: str) -> dict:
             elif "does not depend on any axioms" in line:
                 name = line.split("does not depend on any axioms", 1)[0].strip().strip("'")
                 found[name] = []
+        if set(found) != set(theorems):
+            raise RuntimeError(f"incomplete audit: {set(theorems) - set(found)}")
         return {"verified_theorems": found, "allowed_axioms": sorted(ALLOWED_AXIOMS)}
 
 
@@ -174,6 +180,6 @@ if __name__ == "__main__":
         )
     if args.lean:
         audit = audit_v3_v4_lean_and_axioms(args.lean)
-        print("\n=== V3+V4 GRH-LEAN STYLE AXIOM AUDIT (12 THEOREMS, 0 sorryAx) ===")
+        print(f"\n=== V3+V4 AXIOM AUDIT ({len(audit['verified_theorems'])} THEOREMS) ===")
         for thm, axs in audit["verified_theorems"].items():
             print(f"  OK {thm}: {axs if axs else 'no axioms (pure kernel!)'}")

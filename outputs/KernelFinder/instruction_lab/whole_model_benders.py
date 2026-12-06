@@ -1,10 +1,9 @@
-"""V3 Large-Scale Engine: Treewidth Branching-DAG FPT Solver & 80-Layer Whole-Model Benders/Dual Optimizer.
+"""Branch joins and 80-layer optimization on exported per-layer contraction candidates.
 
-Scales our exact calibrated contraction/quantization model from a single 8-op layer to a
-heterogeneous 80-layer (640-contraction, >10^500-combination) LLM in milliseconds, backed by
-machine-checked Lean 4 whole-model dual lower-bound certificates (`TreewidthBenders.lean`).
+Lean checks a feasible indexed witness and a Lagrangian lower bound on the same layer tables.
 """
 from fractions import Fraction
+from itertools import groupby
 import math
 from pathlib import Path
 
@@ -60,11 +59,7 @@ def solve_branching_dag_fpt(
 
 
 def layer_sensitivity_multiplier(layer_idx: int, num_layers: int) -> int:
-    """Realistic heterogeneous LLM layer Hessian profile (zero manual precision rules!).
-
-    Edge layers (Layer 0 input embedding boundary & Layer L-1 output head boundary) exhibit
-    substantially higher second-order sensitivity, matching real Gemma/Qwen/DeepSeek profiles.
-    """
+    """Assumed edge, shoulder and interior sensitivity multipliers for this model."""
     if layer_idx == 0 or layer_idx == num_layers - 1:
         return 4
     if layer_idx <= 3 or layer_idx >= num_layers - 4:
@@ -73,8 +68,7 @@ def layer_sensitivity_multiplier(layer_idx: int, num_layers: int) -> int:
 
 
 def _build_layer_frontier_options(target_name: str, mult: int) -> list[dict]:
-    """Compute a compact, exact Pareto frontier of representative whole-layer schedules for a given
-    Hessian multiplier `mult` by sweeping exact Lagrangian multipliers across the 8 layer ops."""
+    """Collect representative supported schedules of the 8-op model by rational scalarization."""
     op_frontiers = []
     for op in ATLAS_LAYER:
         scaled = ContractionOp(
@@ -189,6 +183,18 @@ def _benders_primal_polish(layer_options: list[list[dict]], error_budget: int, l
     return cur_cost, cur_err, chosen
 
 
+def replay_layer_indices(layer_options, indices):
+    if len(indices) != len(layer_options):
+        raise ValueError("expected one index for each layer")
+    cost = error = 0
+    for opts, i in zip(layer_options, indices):
+        if not isinstance(i, int) or not 0 <= i < len(opts):
+            raise ValueError("layer index outside its option table")
+        cost += opts[i]["cost"]
+        error += opts[i]["err"]
+    return cost, error
+
+
 def solve_whole_model_80l(
     target_name: str,
     num_layers: int = 80,
@@ -225,6 +231,7 @@ def solve_whole_model_80l(
         "error_budget": budget,
         "primal_cost_bytes": primal_cost,
         "primal_err": primal_err,
+        "chosen_indices": chosen_idxs,
         "dual_lower_bound_bytes": dual["dual_lower_bound"],
         "certified_duality_gap_pct": dual["certified_duality_gap_pct"],
         "lambda_numerator": dual["lambda_numerator"],
@@ -241,7 +248,7 @@ def solve_whole_model_80l(
 
 
 def emit_whole_model_lean_certificates(cases: list[dict], out_path: Path, namespace: str = "WholeModel80LCerts") -> Path:
-    """Emit a compact, zero-TCB Lean 4 certificate verifying the 80-layer global dual lower bound."""
+    """Emit the indexed primal witness and the universal dual bound for each model."""
     lines = [
         "/- Auto-generated Lean 4 Whole-Model 80-Layer (640-Contraction) Benders/Dual Certificates.",
         "   Machine-checked against `TreewidthBenders.lean` with zero `sorry`. -/",
@@ -261,12 +268,13 @@ def emit_whole_model_lean_certificates(cases: list[dict], out_path: Path, namesp
         for m_str, opts in sorted(case["frontier_by_mult"].items(), key=lambda kv: int(kv[0])):
             opt_lit = ", ".join(f"⟨{o['cost']}, {o['err']}⟩" for o in opts)
             lines.append(f"def tier_{m_str} : List JointScore := [{opt_lit}]")
-        # Compact 80-layer list constructed from the 3 Hessian tiers (2 edge + 6 shoulder + 72 interior).
-        lines.append(
-            "def model80 : List (List JointScore) := "
-            "[tier_4] ++ List.replicate 3 tier_2 ++ List.replicate 72 tier_1 ++ List.replicate 3 tier_2 ++ [tier_4]"
-        )
-        lines.append("theorem layer_count : model80.length = 80 := by decide")
+        # Use the actual layer order for both sides of the certificate.
+        tiers = []
+        for m, values in groupby(case["layer_mults"]):
+            count = sum(1 for _ in values)
+            tiers.append(f"[tier_{m}]" if count == 1 else f"List.replicate {count} tier_{m}")
+        lines.append("def model80 : List (List JointScore) := " + (" ++ ".join(tiers) or "[]"))
+        lines.append(f"theorem layer_count : model80.length = {case['num_layers']} := by decide")
         lines.append(
             f"theorem dual_80L_sound {{chosen : List JointScore}} "
             f"(hplan : ModelPlan model80 chosen) (hfeas : (sumScores chosen).err ≤ {budget}) : "
@@ -276,9 +284,26 @@ def emit_whole_model_lean_certificates(cases: list[dict], out_path: Path, namesp
             f"  checkWholeModelDual_sound (p := {p}) (q := {q}) (budget := {budget}) (lower := {lb}) "
             f"(by decide +kernel) hplan hfeas"
         )
-        lines.append(
-            f"theorem benders_gap_bracket : {lb} ≤ {primal} := by decide"
-        )
+        layer_options = [case["frontier_by_mult"][str(m)] for m in case["layer_mults"]]
+        chosen = case.get("chosen_indices")
+        if chosen is None:  # Full tables saved before indices were exported.
+            _, _, chosen = _benders_primal_polish(layer_options, budget, Fraction(p, q))
+        cost, err = replay_layer_indices(layer_options, chosen)
+        if (cost, err) != (primal, case["primal_err"]) or err > budget:
+            raise ValueError(f"{t}: primal witness does not match the declared cost, error or budget")
+        ids = ", ".join(map(str, chosen))
+        lines.extend([
+            f"def chosenIndices : List Nat := [{ids}]",
+            "def witness : List JointScore := (selectPlan model80 chosenIndices).getD []",
+            "theorem primal_80L_feasible : ModelPlan model80 witness ∧",
+            f"    (sumScores witness).err = {case['primal_err']} ∧ (sumScores witness).err ≤ {budget} ∧",
+            f"    (sumScores witness).hwCost = {primal} := by",
+            "  exact ⟨selectPlan_sound (ids := chosenIndices) (by decide +kernel),",
+            "    by decide +kernel, by decide +kernel, by decide +kernel⟩",
+            f"theorem benders_gap_bracket : {lb} ≤ {primal} := by",
+            "  rw [← primal_80L_feasible.2.2.2]",
+            "  exact dual_80L_sound primal_80L_feasible.1 primal_80L_feasible.2.2.1",
+        ])
         lines.append(f"end {t}")
         lines.append("")
     lines.append(f"end {namespace}")

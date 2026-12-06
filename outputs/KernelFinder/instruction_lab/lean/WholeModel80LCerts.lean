@@ -13,7 +13,16 @@ def model80 : List (List JointScore) := [tier_4] ++ List.replicate 3 tier_2 ++ L
 theorem layer_count : model80.length = 80 := by decide
 theorem dual_80L_sound {chosen : List JointScore} (hplan : ModelPlan model80 chosen) (hfeas : (sumScores chosen).err ≤ 542108) : 221388249479 ≤ (sumScores chosen).hwCost :=
   checkWholeModelDual_sound (p := 4072960) (q := 21) (budget := 542108) (lower := 221388249479) (by decide +kernel) hplan hfeas
-theorem benders_gap_bracket : 221388249479 ≤ 221486776320 := by decide
+def chosenIndices : List Nat := [22, 19, 19, 19, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 19, 19, 19, 22]
+def witness : List JointScore := (selectPlan model80 chosenIndices).getD []
+theorem primal_80L_feasible : ModelPlan model80 witness ∧
+    (sumScores witness).err = 541600 ∧ (sumScores witness).err ≤ 542108 ∧
+    (sumScores witness).hwCost = 221486776320 := by
+  exact ⟨selectPlan_sound (ids := chosenIndices) (by decide +kernel),
+    by decide +kernel, by decide +kernel, by decide +kernel⟩
+theorem benders_gap_bracket : 221388249479 ≤ 221486776320 := by
+  rw [← primal_80L_feasible.2.2.2]
+  exact dual_80L_sound primal_80L_feasible.1 primal_80L_feasible.2.2.1
 end nvidia_sm89
 
 namespace ascend_910c
@@ -24,7 +33,16 @@ def model80 : List (List JointScore) := [tier_4] ++ List.replicate 3 tier_2 ++ L
 theorem layer_count : model80.length = 80 := by decide
 theorem dual_80L_sound {chosen : List JointScore} (hplan : ModelPlan model80 chosen) (hfeas : (sumScores chosen).err ≤ 542108) : 119736799330 ≤ (sumScores chosen).hwCost :=
   checkWholeModelDual_sound (p := 1072640) (q := 21) (budget := 542108) (lower := 119736799330) (by decide +kernel) hplan hfeas
-theorem benders_gap_bracket : 119736799330 ≤ 119753605120 := by decide
+def chosenIndices : List Nat := [21, 16, 16, 16, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 13, 16, 16, 16, 21]
+def witness : List JointScore := (selectPlan model80 chosenIndices).getD []
+theorem primal_80L_feasible : ModelPlan model80 witness ∧
+    (sumScores witness).err = 541788 ∧ (sumScores witness).err ≤ 542108 ∧
+    (sumScores witness).hwCost = 119753605120 := by
+  exact ⟨selectPlan_sound (ids := chosenIndices) (by decide +kernel),
+    by decide +kernel, by decide +kernel, by decide +kernel⟩
+theorem benders_gap_bracket : 119736799330 ≤ 119753605120 := by
+  rw [← primal_80L_feasible.2.2.2]
+  exact dual_80L_sound primal_80L_feasible.1 primal_80L_feasible.2.2.1
 end ascend_910c
 
 namespace tenstorrent_blackhole
@@ -35,7 +53,16 @@ def model80 : List (List JointScore) := [tier_4] ++ List.replicate 3 tier_2 ++ L
 theorem layer_count : model80.length = 80 := by decide
 theorem dual_80L_sound {chosen : List JointScore} (hplan : ModelPlan model80 chosen) (hfeas : (sumScores chosen).err ≤ 632459) : 55121025707 ≤ (sumScores chosen).hwCost :=
   checkWholeModelDual_sound (p := 102400) (q := 3) (budget := 632459) (lower := 55121025707) (by decide +kernel) hplan hfeas
-theorem benders_gap_bracket : 55121025707 ≤ 55128227840 := by decide
+def chosenIndices : List Nat := [23, 19, 19, 19, 17, 17, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 15, 15, 15, 19, 19, 19, 23]
+def witness : List JointScore := (selectPlan model80 chosenIndices).getD []
+theorem primal_80L_feasible : ModelPlan model80 witness ∧
+    (sumScores witness).err = 632272 ∧ (sumScores witness).err ≤ 632459 ∧
+    (sumScores witness).hwCost = 55128227840 := by
+  exact ⟨selectPlan_sound (ids := chosenIndices) (by decide +kernel),
+    by decide +kernel, by decide +kernel, by decide +kernel⟩
+theorem benders_gap_bracket : 55121025707 ≤ 55128227840 := by
+  rw [← primal_80L_feasible.2.2.2]
+  exact dual_80L_sound primal_80L_feasible.1 primal_80L_feasible.2.2.1
 end tenstorrent_blackhole
 
 end WholeModel80LCerts
