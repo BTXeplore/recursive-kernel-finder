@@ -702,6 +702,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state",type=Path,default=HERE/"state",help="campaign directory")
     sub = parser.add_subparsers(dest="command",required=True)
+    p = sub.add_parser("offline-search", help="run the isolated Windows CPU selection and decoder-layout campaign")
+    p.add_argument("--source", required=True, type=Path, help="pinned 1017 decoder model.py")
+    p.add_argument("--directory", required=True, type=Path, help="a new private results directory")
+    p.add_argument("--seconds", type=int, default=21600, help="wall-clock budget from 1 to 21600 seconds")
     p = sub.add_parser("generate", help="compile recursive partitions, verify every output and benchmark whole CUDA plans")
     formula_cuda.add_arguments(p)
     p = sub.add_parser("hardware", help="measure local device primitives and inventory vendor profiler support")
@@ -746,6 +750,13 @@ def main():
     p = sub.add_parser("show-audit",help="complete cache audit with raw samples"); p.add_argument("id",type=int)
     p = sub.add_parser("retry",help="requeue a failed experiment"); p.add_argument("id",type=int)
     args = parser.parse_args()
+    if args.command == "offline-search":
+        if not 1 <= args.seconds <= 21600:
+            parser.error("offline wall-clock budget must be 1..21600 seconds")
+        subprocess.run([sys.executable, "-I", "-S", "-B", str(HERE / "instruction_lab" / "offline_worker.py"),
+                        "--source", str(args.source.resolve()), "--directory", str(args.directory.resolve()),
+                        "--seconds", str(args.seconds)], check=True)
+        return
     if args.command == "generate":
         formula_cuda.run_from_args(args)
         return

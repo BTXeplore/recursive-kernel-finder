@@ -96,9 +96,11 @@ def lean_certificates(rows, namespace="SevenAxisCerts"):
 MODULES = ("AlgebraicRewrite", "MaxPlusPipeline", "SpatialCommGeometry", "BilinearCut", "LossyBilinear",
            "SeparatorSchedule", "SevenAxisKernel", "SevenAxisCerts", "TensorFactorSpec",
            "TensorFactorCheck", "TensorFactorData", "TensorFactorCerts", "GemmModel", "GemmCerts", "GemmMeasured",
-           "FpGemm", "FpGemmPlan", "TokenHandoff", "LayoutBoundary")
-ROOTS = ("SevenAxisCerts", "TensorFactorCerts", "GemmCerts", "GemmMeasured", "FpGemmPlan", "TokenHandoff", "LayoutBoundary")
+           "FpGemm", "FpGemmPlan", "TokenHandoff", "LayoutBoundary", "SelectionSummary")
+ROOTS = ("SevenAxisCerts", "TensorFactorCerts", "GemmCerts", "GemmMeasured", "FpGemmPlan", "TokenHandoff", "LayoutBoundary", "SelectionSummary")
 THEOREMS = {
+    "SelectionSummary": ("prefix_merge_spec", "prefix_inputs", "merge_summaries",
+                         "gather_decode", "partial_scores_counterexample"),
     "LayoutBoundary": ("ingress_mono", "shrink_saves", "duplicate_reader", "preserved_liveout",
                        "replica_contract", "replica_counterexample", "collective_gate", "rate_floor",
                        "finish_floor", "join_floor", "shared_ingress_floor", "prune_safe", "timing_tie", "local_win_global_loss",
