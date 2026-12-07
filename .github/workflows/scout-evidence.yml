@@ -18,6 +18,16 @@ jobs:
           persist-credentials: false
       - name: Check contracts, restart and paired scoring
         run: python3 -B -m unittest instruction_lab.test_scout instruction_lab.test_summary_search ascend.test_replay
+      - name: Obtain pinned MFlashKV public headers
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MiniMax-AI/MFlashKV
+          ref: d9abc9d4d152347b2ddcc4bfca6352596f69c326
+          path: .mflashkv-upstream
+          sparse-checkout: include/mflashkv
+          persist-credentials: false
+      - name: Replay sparse page gathers and check the native request ABI
+        run: MFLASHKV_INCLUDE="$GITHUB_WORKSPACE/.mflashkv-upstream/include" python3 -B -m unittest instruction_lab.test_mflashkv
       - name: Resume a bounded live study in a clean process
         run: |
           state="$RUNNER_TEMP/scout-state"
