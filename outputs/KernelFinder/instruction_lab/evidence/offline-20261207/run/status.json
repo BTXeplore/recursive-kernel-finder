@@ -1,0 +1,19 @@
+{
+  "started_utc": "2026-12-06T16:58:46.248104+00:00",
+  "deadline_utc": "2026-12-06T22:58:46.248104+00:00",
+  "as_of_utc": "2026-12-06T22:58:46.250601+00:00",
+  "state": "deadline",
+  "elapsed_seconds": 21600.003,
+  "cpu_seconds": 6635.75,
+  "requested_seconds": 21600,
+  "source_sha256": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+  "ablation_cases": 4931,
+  "selection_cases": 4931,
+  "journal_bytes": 7064567,
+  "excluded_interval": [
+    960,
+    972
+  ],
+  "offset": 0,
+  "journal_sha256": "dfd91ba8a1b830ffd09cc70e1ce9ba2817ed92350a3b3e61432a4ccaae30f1c5"
+}

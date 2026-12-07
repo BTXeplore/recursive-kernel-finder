@@ -1,0 +1,166 @@
+{
+  "type": "selection",
+  "id": 224351,
+  "fold": "holdout",
+  "family": 3,
+  "domain": {
+    "rows": [
+      128,
+      128,
+      128
+    ],
+    "islands": [
+      0,
+      0,
+      1
+    ],
+    "readers": [
+      {
+        "k": 256,
+        "rank": 2,
+        "score_key": "q0",
+        "value_key": "v0"
+      },
+      {
+        "k": 256,
+        "rank": 0,
+        "score_key": "q0",
+        "value_key": "v0"
+      },
+      {
+        "k": 32,
+        "rank": 1,
+        "score_key": "q0",
+        "value_key": "v0"
+      },
+      {
+        "k": 32,
+        "rank": 2,
+        "score_key": "q0",
+        "value_key": "v0"
+      }
+    ],
+    "score_bytes": 4,
+    "id_bytes": 4,
+    "complete_disjoint_scores": true,
+    "finite_total_order": true,
+    "local_immutable_values": true,
+    "full_scores_live": false
+  },
+  "prices": {
+    "cross_extra": 7,
+    "per_entry": 1
+  },
+  "strongest": "balanced",
+  "costs": {
+    "dense": 21632,
+    "local": 26624,
+    "star": 20864,
+    "balanced": 20352,
+    "generated": 15616
+  },
+  "observed_materialization": {
+    "balanced": {
+      "wire": 4352,
+      "cross": 2048,
+      "messages": 9,
+      "decodes": 544
+    },
+    "generated": {
+      "wire": 2304,
+      "cross": 1792,
+      "messages": 5,
+      "decodes": 544
+    }
+  },
+  "output_sha256": "94cfa791d60a7b159f4b3cdd6bbe5be8369b2b83f8ab0a2caaf73e9908f4a800",
+  "program": [
+    {
+      "audience": [
+        2,
+        3,
+        0
+      ],
+      "k": 256,
+      "tree": [
+        2,
+        true,
+        [
+          [
+            2,
+            false,
+            []
+          ],
+          [
+            0,
+            false,
+            []
+          ],
+          [
+            1,
+            false,
+            []
+          ]
+        ]
+      ],
+      "cost": [
+        1280,
+        1280,
+        384,
+        3
+      ]
+    },
+    {
+      "audience": [
+        1
+      ],
+      "k": 256,
+      "tree": [
+        0,
+        true,
+        [
+          [
+            0,
+            false,
+            []
+          ],
+          [
+            1,
+            false,
+            []
+          ],
+          [
+            2,
+            false,
+            []
+          ]
+        ]
+      ],
+      "cost": [
+        1024,
+        512,
+        384,
+        2
+      ]
+    }
+  ],
+  "paired_cpu_region_ns": {
+    "balanced": [
+      6178200,
+      5597000,
+      5575700,
+      5524000,
+      5566400,
+      5560700
+    ],
+    "generated": [
+      4550600,
+      7518000,
+      3855200,
+      3890300,
+      3787000,
+      3780000
+    ]
+  },
+  "median_paired_saving_ns": 1677100.0
+}

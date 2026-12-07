@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "snapshot_sha256": {
+    "decoder.py": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+    "instruction_lab/collective_handoff.py": "745f5bcf7016a4652b7a97baa02e598db938604894e6c8a42d69580770a24e37",
+    "instruction_lab/foundry_layout.py": "763b4726fbde5cb1bf4583f3716af813a2b0f7e4e52730a2ee02dc1c53a352b7",
+    "instruction_lab/layout_ablation.py": "0d302d7997a8a06af9adf63ae7b3e2cf2458bcb47f1319c2c08be05873f38c91",
+    "instruction_lab/layout_search.py": "de7a7503bb86515e0de0bf9f7e6e84f68901101d38b36286dc8e02f50c00133c",
+    "instruction_lab/offline_campaign.py": "3c3dbbf0a74ee386fcdc40153b6ef670efcc7a940994f143e7f8f4380571fd60",
+    "instruction_lab/offline_worker.py": "d5c972021d36dc54c88f0059c75e3b0ba794766a4d0d9e56220dd1b4fe7271db",
+    "instruction_lab/summary_search.py": "c933e642e87937b5dcad21d874612b5da34a0a796354982c56a104c74540e94c",
+    "instruction_lab/__init__.py": "f85d2e6a08c2b788154e6e0772beb8b0ca856da060fc50c2af9ce42992e506c4"
+  },
+  "split": {
+    "ablation_calibration": "depth 1,2",
+    "ablation_holdout": "depth 3,4; complete structure, no label-based training",
+    "selection_calibration": "families 0,1",
+    "selection_holdout": "families 2,3; new score seeds after program selection",
+    "pilot_excluded_indices": [
+      960,
+      972
+    ]
+  },
+  "requested_seconds": 21600,
+  "target": "Ascend 910B1, eight ranks as a logical target; execution is offline Windows CPU",
+  "real_graph": "public committed decoder c7400abb; exact branch with no sequence parallelism and consecutive non-Engram layers; both hidden and pre_mix escape; opaque attention/MoE stay replicated",
+  "assumptions": "Numerical shape invariance, rank-bit agreement and local immutable inputs are conditional. On-device identity and service speed are unverified for generated placements.",
+  "model": "deterministic eager-as-available simulator with one compute resource, one serial receive resource, empirical-free declared rates and local costs. Values are ticks; no hardware timing claim.",
+  "ablation_arms": [
+    "plain",
+    "tensor_spectrum",
+    "grh_bracket",
+    "gram",
+    "treewidth",
+    "egraph",
+    "maxplus",
+    "information",
+    "fixed_wire",
+    "separator_path",
+    "joint"
+  ],
+  "no_native_rule_for": [
+    "tensor_spectrum",
+    "gram",
+    "egraph",
+    "information"
+  ],
+  "budgets": {
+    "equal_expanded_prefixes": [
+      31,
+      127,
+      511
+    ],
+    "separate_soft_wall_ns": 2000000,
+    "same_within_case": [
+      "model",
+      "seeded branch order",
+      "replicated external outputs",
+      "incumbent",
+      "objective"
+    ],
+    "memory": "separate exact node-cap replay, Python traced peak, process separately bounded by Windows",
+    "optimality": "independent full enumeration over all Boolean placements, leaves 16 through 65536; hard gaps relative only to declared simulator"
+  },
+  "positive_definition": "at least 5% reduction, defined before main run; independent true optimum relative to all-full for decoder; generated selection vs strongest of 4 deployable reference plans for modeled gains, separately compared to timed CPU subprocess-free wire replay (6 interleaved trials)",
+  "selection": "row-disjoint complete scores, explicit interconnect/islands, FP32 and stable IDs; fully scored live-out or distributed summands are outside contract. All downstream ranked IDs, scores and decoded values tested. Exact frontiers within contiguous-rank merge and contiguous-in-K reader partitions for chosen roots; no universal optimality claim.",
+  "resource_caps": {
+    "max_processes": 1,
+    "logical_cpus": 1,
+    "commit_bytes": 201326592,
+    "journal_max_bytes": 50331648,
+    "network": false,
+    "llm_calls": false
+  },
+  "record_format": "gzip JSON lines, each committed matched case a standalone gzip member",
+  "expected_stop": "deadline, finite exhaustion, STOP marker, resource cap or explicit failure"
+}

@@ -123,7 +123,7 @@ def selection_input(key):
     )
 
 
-def selection(i, check, *, physical_replay=False):
+def selection(i, check, *, physical_replay=False, seed_offset=0):
     key = permute(i, SELECTION_LIMIT, 129971)
     d, prices = selection_input(key)
     plans = synthesize(d, prices)
@@ -132,7 +132,7 @@ def selection(i, check, *, physical_replay=False):
     if prices.key(gen.cost) > prices.key(ref.cost):
         raise ValueError("lost a control plan")
     # Predictions and the incumbent are fixed before constructing unseen scores.
-    rng = random.Random(16000001 + key)
+    rng = random.Random(16000001 + key + seed_offset)
     scores = {
         q: [rng.randrange(-63, 64) for _ in range(sum(d.rows))]
         for q in sorted({r.score_key for r in d.readers})
