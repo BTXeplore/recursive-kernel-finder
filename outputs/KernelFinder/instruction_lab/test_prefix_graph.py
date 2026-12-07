@@ -1,11 +1,61 @@
 """Untuned exports, rejection witnesses and the distributed decision rule."""
 
 import importlib.util
+import gzip
+import json
+import math
 import tempfile
 import unittest
 from pathlib import Path
+from statistics import median
 
 from .prefix_graph import bind_readers, discover, export_readers, inspect_file
+
+
+class ReceiptTest(unittest.TestCase):
+    def test_replay_two_studies_from_rank_samples_and_frozen_output_hashes(self):
+        evidence = Path(__file__).with_name("evidence")
+        receipts = json.loads(gzip.decompress((evidence / "distributed-prefix-gloo8.json.gz").read_bytes()))
+        fixture = json.loads((evidence / "offline-20261207/fixture-224351.json").read_bytes())
+        frozen = [(x["seed"], x["reader_sha256"]) for x in fixture["inputs"]]
+        for study, packet in receipts["studies"].items():
+            self.assertEqual(len(packet["runs"]), 2)
+            controls = ["dense_shared", "local_shared"]
+            if study == "with_root_control":
+                controls.append("root_shared")
+            for run in packet["runs"]:
+                self.assertEqual((run["backend"], run["world_size"], run["status"]), ("gloo", 8, "complete"))
+                archived = run["cases"]["archive"]["verified_inputs"]
+                self.assertEqual([(x["seed"], x["reader_sha256"]) for x in archived], frozen)
+                for case in run["cases"].values():
+                    confirmed = True
+                    self.assertEqual(len({p["input_seed"] for p in case["phases"]}), 3)
+                    for phase in case["phases"]:
+                        rounds = phase["rounds_rank_us"]
+                        self.assertEqual(len(rounds), 15)
+                        for order, row in zip(phase["arm_orders"], rounds, strict=True):
+                            self.assertCountEqual(order, [*controls, "rkf_tree"])
+                            self.assertEqual(list(row), order)
+                            self.assertTrue(all(len(samples) == 8 and all(math.isfinite(t) and t > 0
+                                                for t in samples) for samples in row.values()))
+                        times = {arm: [max(row[arm]) for row in rounds] for arm in rounds[0]}
+                        if phase["phase"] == "screen":
+                            best = min([*controls, "rkf_tree"], key=lambda arm: median(times[arm]))
+                            self.assertEqual(case["screen_choice"], best)
+                            confirmed = best == "rkf_tree"
+                            continue
+                        for arm in controls:
+                            tree, other = times["rkf_tree"], times[arm]
+                            gains = [(b - a) / b for a, b in zip(tree, other, strict=True)]
+                            stats = phase["vs_control"][arm]
+                            self.assertEqual(stats["paired_median_reduction"], median(gains))
+                            wins = sum(g > 0 for g in gains)
+                            self.assertEqual(stats["wins"], wins)
+                            # Nearest-rank p95 of 15 samples is their maximum.
+                            passes = median(gains) >= 0.05 and wins >= 12 and max(tree) <= max(other)
+                            self.assertEqual(stats["passes"], passes)
+                            confirmed &= passes
+                    self.assertEqual(case["decision"], "tree_confirmed" if confirmed else "retain_shared_control")
 
 
 @unittest.skipUnless(importlib.util.find_spec("torch"), "requires PyTorch")

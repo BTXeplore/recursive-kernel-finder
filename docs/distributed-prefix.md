@@ -46,3 +46,18 @@ torchrun --standalone --nproc-per-node=8 -m instruction_lab.prefix_bench \
 torchrun --standalone --nproc-per-node=2 -m instruction_lab.prefix_bench \
   --backend gloo --rounds 2 --output /tmp/rkf-prefix-smoke.json
 ```
+
+## 八进程 CPU 结果
+
+同一台 i9‑13900HX 的 WSL2 环境，10 个可见逻辑 CPU，每次启动 8 个 Gloo 进程，每进程 1 个 PyTorch 计算线程。下表来自包含三个手写对照的冻结版本。两次独立启动各有两批复核输入，每批 15 个交错轮次。降幅按每轮与同轮对照配对后取中位数，负值表示生成树耗时更长。
+
+| 用例 | 对照 | 四批复核的配对耗时降幅 | 生成树胜出的配对 |
+| --- | --- | ---: | ---: |
+| 384 行归档 | 手写单根 | −99.1%、−96.8%、−106.6%、−101.7% | 0/60 |
+| 32,768 行点积检索 | 全量 AllGather | 56.3%、54.6%、52.7%、53.7% | 60/60 |
+| 32,768 行点积检索 | 局部前缀 AllGather | 29.6%、30.6%、31.7%、32.6% | 60/60 |
+| 32,768 行点积检索 | 手写单根 | −12.0%、−12.5%、−7.4%、−11.1% | 10/60 |
+
+初筛在两个用例、两次启动中均选中手写单根。宽图的搜索结果也把归并放到 rank 0，只把所需前缀发给读者。生成树的截断消息每行用八字节，手写单根用四字节，两者的调度实现也有差别。当前实验测得的是这些差别合在一起的耗时。[三对照冻结提交](https://github.com/BTXeplore/recursive-kernel-finder/commit/123da9fce763b7de60a5bfe29da4d13e3334fdfb)
+
+早一版只对比两个 AllGather，宽图两次启动都把生成树判为通过。检查生成的拓扑后加入了手写单根，并在计时前更换初筛和复核输入。归档保留前后两版共四次运行。执行 `python -m unittest instruction_lab.test_prefix_graph.ReceiptTest` 可仅用标准库从原始 rank 样本重算判定，同时核对 #224351 的输出摘要。[两对照冻结提交](https://github.com/BTXeplore/recursive-kernel-finder/commit/077da06bc49f0ba27dab11ca72569f20cf36aae8) · [全部原始回执](../outputs/KernelFinder/instruction_lab/evidence/distributed-prefix-gloo8.json.gz)
