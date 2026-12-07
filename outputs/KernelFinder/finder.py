@@ -705,6 +705,8 @@ def main():
     sub = parser.add_subparsers(dest="command",required=True)
     scout.add_arguments(sub)
     mflashkv.add_arguments(sub)
+    p = sub.add_parser("prefix-graph", help="find shared ordered row prefixes in a torch.export graph")
+    p.add_argument("file", type=Path, help="a local .pt2 ExportedProgram")
     p = sub.add_parser("offline-search", help="run the isolated Windows CPU selection and decoder-layout campaign")
     p.add_argument("--source", required=True, type=Path, help="pinned 1017 decoder model.py")
     p.add_argument("--directory", required=True, type=Path, help="a new private results directory")
@@ -753,6 +755,10 @@ def main():
     p = sub.add_parser("show-audit",help="complete cache audit with raw samples"); p.add_argument("id",type=int)
     p = sub.add_parser("retry",help="requeue a failed experiment"); p.add_argument("id",type=int)
     args = parser.parse_args()
+    if args.command == "prefix-graph":
+        from instruction_lab.prefix_graph import inspect_file
+        print(json.dumps(inspect_file(args.file), indent=2))
+        return
     if args.command == "mflashkv":
         try:
             mflashkv.execute(args)
