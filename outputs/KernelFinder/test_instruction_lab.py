@@ -162,6 +162,16 @@ class InstructionLabTests(unittest.TestCase):
             html = path.read_text(encoding="utf-8")
             self.assertIn("Recursive Kernel Finder", html)
             self.assertIn("E2M1 FP4", html)
+            self.assertIn("搜索复盘", html)
+
+    def test_search_keeps_p95_gate_for_fast_median(self):
+        from instruction_lab.search_loop import paired, qualifies
+
+        baseline = [10.0] * 31
+        self.assertTrue(qualifies(paired(baseline, [9.0] * 31)))
+        self.assertFalse(qualifies(paired(baseline, [9.0] * 28 + [11.0] * 3)))
+        with self.assertRaises(ValueError):
+            paired(baseline, [9.0] * 30)
 
     def test_tenstorrent_blackhole_target_spec(self):
         from instruction_lab.targets import TENSTORRENT_BLACKHOLE, get_target

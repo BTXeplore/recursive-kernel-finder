@@ -84,6 +84,32 @@ py -m unittest discover -v
   - 在 Lean 4 中构造性证明 2 级状态机闭式解 `sim2Aux_closed`、双缓冲节省精确公式 `overlap2_savings_exact`（省 `(steps-1)·min(dma,comp)`）、瓶颈下界与 3 级流水定理（仅依赖 `propext`、`Quot.sound`）。
   - 在三芯片 9 组代表算子（[v2-showcase.json](v2-showcase.json)）上，8 组自动翻转选择 `bufs=2`（Ascend 910C `MLP_Gate` **1.806×**、Blackhole `Attn_Q` **1.731×**、Blackhole `MLP_Gate` **1.624×**），而在 48 KiB SMEM 极度受限的 SM89 `G42` 上自动保留 `bufs=1`（`0.971×`）。
 
+## 双 RMSNorm 联合搜索复跑
+
+RTX 4060 Laptop 的 `724×3840` 实验复现了两核优于全融合。两组独立种子下，两核 p50 为 153.02 / 153.09 µs，全融合为 179.46 / 179.33 µs，五核全拆分为 238.91 / 238.91 µs。四类搜索依次测试切分、CTA 大小、读写与 FMA、归约顺序。
+
+| 合成 FP32 形状 | 最终选择 | 相对同形状两核起点的配对中位收益 |
+| --- | --- | --- |
+| 16×4096 | 1 核，b512，vec4 + FMA | 33.83% / 33.83% |
+| 128×3840 | 1 核，b512，vec4 + FMA | 24.42% / 24.53% |
+| 128×4096 | 1 核，b512，vec4 + FMA | 24.27% / 24.55% |
+| 724×3840 | 2 核，b256，vec4 + FMA | 保留起点 |
+| 724×4096 | 2 核，b256，vec4 + FMA | 保留起点 |
+
+五组共试了 117 个新候选。每轮筛选复用种子 1009，p50 最快的两个新候选进入复核。复核种子 3011、5011 各有 31 对样本，逐轮随机化方案顺序。每组配对收益至少 3%、更快轮次占比至少 80%、p95 不高于对照才晋级。最终胜者还用从未参与搜索的 7013、9011 对照起点。每个计时样本回放含 32 次计算区域的 CUDA Graph，再取每区域耗时。区域输出 `r` 与 `y` 均经 FP64 对拍。
+
+两个宽度上均观察到行数变化伴随最优方案切换。候选空间最后两轮未出现通过门槛的方案。该停止原因适用于这批搜索邻域。动态带宽、寄存器占用和交叉点待测，910C 的记录仍是规划。
+
+打开 [面板](dashboard.html#search) 的「搜索复盘」，选择形状与轮次，再点候选即可查看 p50、p95、配对收益与 SASS 阶段读写。发布样本位于 [search-runs](search-runs)。也可选择本地 `search.json` 查看后续运行。
+
+```powershell
+python -m instruction_lab.search_loop --rows 128 --width 4096 --out search-replay
+python -m instruction_lab.review_round search-replay/search.json --out review-packet
+python -m instruction_lab.build_dashboard --search-report search-replay/search.json --reviews review-packet/reviews.json
+```
+
+评审包只包含形状、调度、性能和复核摘要。可提交给两个独立 DeepSeek 会话及 Antigravity 的项目 Review 会话。有已配置的 CLI 时，`review_round` 支持 `--dsh` 并行调用两条 DeepSeek 评审，或 `--agy` 与 `--gemini-conversation` 继续已有的 CLI 会话。面板显示调用状态和收到的文字回复，搜索门槛由测量决定。
+
 ## 升级后的确定性基座（`pipeline.py`）
 
 为支撑真实 LLM 隐藏维度（3840 / 4096 / 5120）与后续昇腾 910C 后端对接，基座新增了一套不依赖大模型的确定性端到端管线：
