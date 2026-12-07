@@ -4,6 +4,8 @@
 
 **接手续跑或贡献搜索策略。** 通过 SQLite 状态恢复提名及剩余预算，可在本机重放四种侦察策略、六小时消融和同程序计时噪声。[研究入口、复现命令与待验证候选](docs/research-loop.md)
 
+**从 Top-k 到 SSD 读页。** RKF 可以为多个读者生成 MFlashKV 读取计划，按秩和阶段合并重复页，再逐字节回放稀疏输出。[读页实验与原生接口](docs/mflashkv.md)
+
 **从图谱开始。** 下载仓库后双击 [kernel-atlas.html](outputs/KernelFinder/kernel-atlas.html)。选择一个切点可以看到两个核各自读写哪些张量。切换缓存条件可以查看每一轮测量。GitHub 网页展示 HTML 源码，下载到本地可以离线操作。
 
 ![RTX 4070 Ti 分核实测图谱](docs/atlas-preview.png)
