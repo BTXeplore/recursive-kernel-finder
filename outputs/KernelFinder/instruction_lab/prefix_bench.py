@@ -56,7 +56,7 @@ def inputs(case, n, archive, sizes):
             packets.append(Packet(item["seed"], item["scores"]["q0"], item["values"]["v0"],
                                   item["reader_sha256"]))
     else:
-        for seed in (73471, 195043, 293311):
+        for seed in (104729, 347951, 518509):
             rng = random.Random(seed)
             features = torch.randint(-5, 6, (n, len(QUERY)), generator=torch.Generator().manual_seed(seed))
             scores = [sum(x * q for x, q in zip(row, QUERY, strict=True)) for row in features.tolist()]
@@ -202,7 +202,8 @@ def run_case(case, args, device, sync, save):
     save(result)
 
     for phase_index, phase in enumerate(("screen", "confirm_1", "confirm_2")):
-        packet = packets[phase_index]
+        # First three archived seeds were timed in the earlier two-control study.
+        packet = packets[phase_index + 3 if case == "archive" else phase_index]
         produce, table, expected = tensors(packet)
         rng = random.Random(59863 + phase_index)
         rounds = []

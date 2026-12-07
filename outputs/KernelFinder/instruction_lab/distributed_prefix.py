@@ -1,4 +1,4 @@
-"""Execute the selection synthesizer's trees and two shared collective controls.
+"""Execute the selection synthesizer's trees and three hand-written sharing controls.
 
 This backend specializes the bounded integral FP32 scores in the retrieval
 experiment. Dense tree messages carry scores, compact messages carry (score,
@@ -12,7 +12,7 @@ import torch
 import torch.distributed as dist
 
 
-CONTROLS = ("dense_shared", "local_shared")
+CONTROLS = ("dense_shared", "local_shared", "root_shared")
 ARMS = (*CONTROLS, "rkf_tree")
 
 
@@ -52,6 +52,10 @@ class DistributedPrefix:
         self.owned = tuple(i for i, r in enumerate(self.readers) if r.rank == self.rank)
         self.max_k = max(r.k for r in self.readers)
         self.local_k = max((self.readers[i].k for i in self.owned), default=0)
+        self.destinations = {}
+        for r in self.readers:
+            self.destinations[r.rank] = max(self.destinations.get(r.rank, 0), r.k)
+        self.root = min(self.destinations, key=lambda rank: (-self.destinations[rank], rank))
         self.all_ids = torch.arange(self.size, device=device, dtype=torch.float32)
         self.local_ids = self.all_ids[self.starts[self.rank]:self.starts[self.rank + 1]]
         self.send_bytes = self.send_count = 0
@@ -135,6 +139,36 @@ class DistributedPrefix:
         dist.all_gather_into_tensor(gathered, values.contiguous())
         return gathered
 
+    def _unpack(self, keys):
+        selected = keys.to(torch.int32)
+        ids = self.size - 1 - selected.remainder(self.size)
+        scores = torch.div(selected, self.size, rounding_mode="floor") - 63
+        return scores.to(keys.dtype), ids
+
+    def _one_root(self, keys):
+        # Only non-root shards truncate before transport. The largest reader's
+        # rank can include its entire local shard directly in the final Top-K.
+        if self.rank == self.root:
+            parts = [keys]
+            for peer, count in enumerate(self.rows):
+                if peer != self.root:
+                    part = keys.new_empty(min(count, self.max_k))
+                    dist.recv(part, src=peer)
+                    parts.append(part)
+            ranked = torch.cat(parts).topk(self.max_k).values
+            for peer, k in sorted(self.destinations.items()):
+                if peer != self.root:
+                    dist.send(ranked[:k].contiguous(), dst=peer)
+            return ranked[:self.local_k]
+        if keys.numel() > self.max_k:
+            keys = keys.topk(self.max_k, sorted=False).values
+        dist.send(keys.contiguous(), dst=self.root)
+        if self.owned:
+            ranked = keys.new_empty(self.local_k)
+            dist.recv(ranked, src=self.root)
+            return ranked
+        return None
+
     def run(self, arm, scores, table):
         ports = {}
         if arm == "rkf_tree":
@@ -157,10 +191,11 @@ class DistributedPrefix:
                 keys = keys.topk(self.max_k, sorted=False).values
             gathered = self._collect(keys)
             if self.owned:
-                chosen = gathered.topk(self.local_k).values.to(torch.int32)
-                ids = self.size - 1 - chosen.remainder(self.size)
-                selected = torch.div(chosen, self.size, rounding_mode="floor") - 63
-                pairs = selected.to(scores.dtype), ids
+                pairs = self._unpack(gathered.topk(self.local_k).values)
+        elif arm == "root_shared":
+            ranked = self._one_root(order_keys(scores, self.local_ids, self.size))
+            if self.owned:
+                pairs = self._unpack(ranked)
         else:
             raise ValueError(f"unknown program {arm}")
         if self.owned:
