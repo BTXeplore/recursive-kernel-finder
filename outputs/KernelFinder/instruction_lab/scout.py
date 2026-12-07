@@ -6,6 +6,7 @@ import io
 import json
 import math
 import platform
+import subprocess
 import sys
 from collections import Counter
 from fractions import Fraction
@@ -21,6 +22,7 @@ ARCHIVE_SHA = "dfd91ba8a1b830ffd09cc70e1ce9ba2817ed92350a3b3e61432a4ccaae30f1c5"
 POLICIES = ("fifo", "proxy", "coverage", "ucb")
 STRIDE = 129971
 EVIDENCE_KIND = "paired_cpu_reference_region"
+SOURCES = ("scout.py", "summary_search.py", "offline_campaign.py")
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS scout_study(id INTEGER PRIMARY KEY CHECK(id=1), spec TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS scout_pool(id INTEGER PRIMARY KEY, seq INTEGER UNIQUE NOT NULL, proposal TEXT NOT NULL);
@@ -41,10 +43,23 @@ def digest(data):
 
 
 def revision():
-    files = ("scout.py", "summary_search.py", "offline_campaign.py")
     return digest(
-        packed({f: (HERE / f).read_text(encoding="utf8") for f in files}).encode()
+        packed({f: (HERE / f).read_text(encoding="utf8") for f in SOURCES}).encode()
     )
+
+
+def source_commit():
+    def git(*args):
+        return subprocess.check_output(
+            ["git", *args], cwd=HERE, stderr=subprocess.DEVNULL, text=True, timeout=5
+        ).strip()
+
+    try:
+        if git("status", "--porcelain", "--", *SOURCES):
+            return None
+        return git("rev-parse", "--verify", "HEAD")
+    except (OSError, subprocess.SubprocessError):
+        return None
 
 
 def archive_cases(fold):
@@ -184,6 +199,7 @@ def init(db, args):
         "size": args.size,
         "budget_per_policy": args.budget,
         "revision": revision(),
+        "source_commit": source_commit(),
         "reward": EVIDENCE_KIND,
         "archive_sha256": ARCHIVE_SHA if args.source == "replay" else None,
         "runtime": runtime() if args.source == "live" else None,
@@ -237,7 +253,7 @@ def checked_observation(key, p, archive):
             "output_sha256",
             "observed_materialization",
         ):
-            if historical[field] != fresh[field]:
+            if packed(historical[field]) != packed(fresh[field]):
                 raise ValueError(
                     f"independent CPU output or wire replay disagrees: {field}"
                 )
@@ -245,13 +261,18 @@ def checked_observation(key, p, archive):
     return fresh, int(cpu_hit(fresh))
 
 
+def resume_issue(spec):
+    if spec["revision"] != revision():
+        return "restore the recorded source revision before continuing"
+    if spec["runtime"] is not None and spec["runtime"] != runtime():
+        return "resume on the recorded CPU host and interpreter"
+    return None
+
+
 def check_runtime(spec):
-    if (
-        spec["revision"] != revision()
-        or spec["runtime"] is not None
-        and spec["runtime"] != runtime()
-    ):
-        raise ValueError("scout code or live CPU runtime changed; use a fresh state")
+    issue = resume_issue(spec)
+    if issue:
+        raise ValueError(issue)
 
 
 def step(db, count):
@@ -338,8 +359,10 @@ def status(db, path):
     audited = dict(db.execute("SELECT id,replicated FROM scout_audits"))
     audit_total = len(audit_keys(pool)) if spec["source"] == "live" else 0
     stage = "step" if runnable else "audit" if len(audited) < audit_total else None
+    issue = resume_issue(spec) if stage else None
     return {
         "study": spec,
+        "resume_issue": issue,
         "state": "ready" if runnable else "auditing" if stage else "finished",
         "pool": len(pool),
         "identical_plans_pruned": same,
@@ -378,7 +401,7 @@ def status(db, path):
             "scout",
             stage,
         ]
-        if stage
+        if stage and not issue
         else None,
     }
 
@@ -414,6 +437,10 @@ def add_arguments(sub):
     )
     audit_parser.add_argument("--count", type=int, default=1)
     actions.add_parser("status", help="machine-readable handoff for the next process")
+    actions.add_parser(
+        "run",
+        help="finish this finite nomination and optional live audit without a controller",
+    )
     view = actions.add_parser("show", help="proposal and checked samples for one case")
     view.add_argument("id", type=int)
 
@@ -435,7 +462,21 @@ def dispatch(db, path, args, worker_lock):
     else:
         if not exists(db):
             raise ValueError("initialise a scout study first")
-        if args.action in ("step", "audit"):
+        if args.action == "run":
+            with worker_lock(path, "scout.lock"):
+                spec, pool, histories = state(db)
+                if any(
+                    k is not None for k in next_cases(spec, pool, histories).values()
+                ):
+                    step(db, spec["budget_per_policy"])
+                if spec["source"] == "live":
+                    total = len(audit_keys(pool))
+                    if (
+                        db.execute("SELECT count(*) FROM scout_audits").fetchone()[0]
+                        < total
+                    ):
+                        audit(db, total)
+        elif args.action in ("step", "audit"):
             with worker_lock(path, "scout.lock"):
                 (step if args.action == "step" else audit)(db, args.count)
         elif args.action == "show":

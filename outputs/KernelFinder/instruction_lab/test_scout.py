@@ -9,6 +9,18 @@ from instruction_lab import scout
 
 
 class ScoutTest(unittest.TestCase):
+    def test_public_json_replays_the_typed_python_domain(self):
+        # JSON arrays round-trip Python tuple fields in Domain.asdict().
+        row = next(scout.archive_cases("holdout"))
+        k = row["id"]
+        got, hit = scout.checked_observation(k, scout.proposal(k), {k: row})
+        self.assertEqual(got["output_sha256"], row["output_sha256"])
+        self.assertEqual(hit, scout.cpu_hit(row))
+        with self.assertRaises(ValueError):
+            scout.checked_observation(
+                k, scout.proposal(k), {k: {**row, "output_sha256": "bad"}}
+            )
+
     def test_feedback_uses_only_visited_groups_and_prunes_identical_programs(self):
         pool = {
             k: {

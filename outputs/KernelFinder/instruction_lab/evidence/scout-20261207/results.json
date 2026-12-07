@@ -1,0 +1,110 @@
+{
+  "archive-calibration": {
+    "eligible": 92,
+    "eligible_positives": 11,
+    "identical_controls_positive": 11,
+    "identical_controls_tested": 216,
+    "identical_pruned": 216,
+    "policies": {
+      "coverage": {
+        "nominated": 12,
+        "screen_hits": 1,
+        "two_seed_hits": null
+      },
+      "fifo": {
+        "nominated": 12,
+        "screen_hits": 0,
+        "two_seed_hits": null
+      },
+      "proxy": {
+        "nominated": 12,
+        "screen_hits": 0,
+        "two_seed_hits": null
+      },
+      "ucb": {
+        "nominated": 12,
+        "screen_hits": 1,
+        "two_seed_hits": null
+      }
+    },
+    "pool": 308,
+    "proxy_confusion": {
+      "fn": 6,
+      "fp": 33,
+      "tn": 48,
+      "tp": 5
+    }
+  },
+  "archive-holdout": {
+    "eligible": 65,
+    "eligible_positives": 17,
+    "identical_controls_positive": 16,
+    "identical_controls_tested": 243,
+    "identical_pruned": 243,
+    "policies": {
+      "coverage": {
+        "nominated": 12,
+        "screen_hits": 4,
+        "two_seed_hits": null
+      },
+      "fifo": {
+        "nominated": 12,
+        "screen_hits": 4,
+        "two_seed_hits": null
+      },
+      "proxy": {
+        "nominated": 12,
+        "screen_hits": 5,
+        "two_seed_hits": null
+      },
+      "ucb": {
+        "nominated": 12,
+        "screen_hits": 4,
+        "two_seed_hits": null
+      }
+    },
+    "pool": 308,
+    "proxy_confusion": {
+      "fn": 4,
+      "fp": 25,
+      "tn": 23,
+      "tp": 13
+    }
+  },
+  "live-holdout": {
+    "eligible": 39,
+    "eligible_positives": 7,
+    "identical_controls_positive": 1,
+    "identical_controls_tested": 12,
+    "identical_pruned": 89,
+    "policies": {
+      "coverage": {
+        "nominated": 12,
+        "screen_hits": 3,
+        "two_seed_hits": 3
+      },
+      "fifo": {
+        "nominated": 12,
+        "screen_hits": 2,
+        "two_seed_hits": 2
+      },
+      "proxy": {
+        "nominated": 12,
+        "screen_hits": 3,
+        "two_seed_hits": 3
+      },
+      "ucb": {
+        "nominated": 12,
+        "screen_hits": 4,
+        "two_seed_hits": 3
+      }
+    },
+    "pool": 128,
+    "proxy_confusion": {
+      "fn": 3,
+      "fp": 16,
+      "tn": 16,
+      "tp": 4
+    }
+  }
+}

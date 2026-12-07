@@ -823,7 +823,7 @@ def main():
                 study=scout.status(db,path)
                 extension["scout"]=study
                 if not pending and (study["next_argv"] or not data["targets"]):
-                    action="execute scout.next_argv" if study["next_argv"] else "inspect completed scout receipts with scout show"
+                    action=study["resume_issue"] or ("execute scout.next_argv" if study["next_argv"] else "inspect completed scout receipts with scout show")
             print(encode({"targets":list(data["targets"]),"queue_length":len(pending),"next_job":pending[:1],
                           "failed":[j["id"] for j in data["jobs"] if j["status"]=="failed"],
                           "regional_evidence":[{"id":j["id"],"model":j["target"],"region":j["region"],

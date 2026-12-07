@@ -1,0 +1,43 @@
+name: Scout evidence
+on:
+  pull_request:
+  push:
+    branches: [main, codex/instruction-level-fusion]
+permissions:
+  contents: read
+jobs:
+  cpu-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: outputs/KernelFinder
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check contracts, restart and paired scoring
+        run: python3 -B -m unittest instruction_lab.test_scout instruction_lab.test_summary_search ascend.test_replay
+      - name: Resume a bounded live study in a clean process
+        run: |
+          state="$RUNNER_TEMP/scout-state"
+          python3 -B finder.py --state "$state" scout init --source live --start 36864 --size 32 --budget 2
+          python3 -B finder.py --state "$state" scout step
+          python3 -B finder.py --state "$state" scout run > "$RUNNER_TEMP/finished.json"
+          python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); assert s["state"]=="finished" and s["audit"]["done"]==s["audit"]["total"]' "$RUNNER_TEMP/finished.json"
+      - name: Replay the published evidence
+        run: |
+          python3 -B -m instruction_lab.scout_evidence > "$RUNNER_TEMP/scouts.json"
+          python3 -B -m instruction_lab.offline_report instruction_lab/evidence/offline-20261207/run "$RUNNER_TEMP/full"
+          python3 -B -m instruction_lab.selection_fixture "$RUNNER_TEMP/fixture.json"
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import json, sys
+          from pathlib import Path
+          tmp = Path(sys.argv[1])
+          evidence = Path("instruction_lab/evidence")
+          def read(p):
+              return json.loads(p.read_bytes())
+          assert read(tmp / "scouts.json") == read(evidence / "scout-20261207/results.json")
+          assert (tmp / "full.md").read_text() == (evidence / "offline-20261207/FINAL.md").read_text()
+          assert (tmp / "fixture.json").read_bytes() == (evidence / "offline-20261207/fixture-224351.json").read_bytes()
+          PY
