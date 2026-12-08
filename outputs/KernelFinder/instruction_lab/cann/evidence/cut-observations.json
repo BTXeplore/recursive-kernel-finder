@@ -1,0 +1,1922 @@
+{
+  "python": "3.14.0",
+  "platform": "Windows",
+  "baseline_commit": "725691a5d1726af67eb2aa9eacbb0538a631d3e5",
+  "baseline_solver_blob": "outputs/KernelFinder/instruction_lab/cann/budget_search.py",
+  "repetitions": 7,
+  "cases": [
+    {
+      "id": "a0s0v0",
+      "admission": "6a246f8a2c78da34611359839d85c3348988e5e8f98277c2042f13f5ace32aae",
+      "paths": 12,
+      "queries": 139,
+      "feasible": 84,
+      "different_witnesses": 0,
+      "numeric_checks": 4,
+      "observations": {
+        "interfaces": 5,
+        "all_budget_value_classes": 5
+      },
+      "counts": {
+        "original": {
+          "states": 5,
+          "transitions": 14,
+          "score_extensions": 16,
+          "breakpoints": 2
+        },
+        "optimized": {
+          "states": 5,
+          "transitions": 14,
+          "score_extensions": 16,
+          "stored_stage_templates": 10,
+          "eviction_choices": 6,
+          "direct_score_extensions": 12,
+          "eviction_score_extensions": 4,
+          "breakpoints": 2
+        }
+      }
+    },
+    {
+      "id": "a0s0v1",
+      "admission": "71a6f8960dd440294d742c165ee3c20b0eee9498cb862777e6600114092735c6",
+      "paths": 72,
+      "queries": 158,
+      "feasible": 112,
+      "different_witnesses": 0,
+      "numeric_checks": 6,
+      "observations": {
+        "interfaces": 8,
+        "all_budget_value_classes": 8
+      },
+      "counts": {
+        "original": {
+          "states": 8,
+          "transitions": 42,
+          "score_extensions": 59,
+          "breakpoints": 3
+        },
+        "optimized": {
+          "states": 8,
+          "transitions": 42,
+          "score_extensions": 50,
+          "stored_stage_templates": 26,
+          "eviction_choices": 11,
+          "direct_score_extensions": 39,
+          "eviction_score_extensions": 11,
+          "breakpoints": 3
+        }
+      }
+    },
+    {
+      "id": "a0s1v0",
+      "admission": "447803e1a623fe93c50976fd3ca35603d2f2e3b19b90a26231400b9f0fe5bb60",
+      "paths": 12,
+      "queries": 140,
+      "feasible": 87,
+      "different_witnesses": 0,
+      "numeric_checks": 4,
+      "observations": {
+        "interfaces": 5,
+        "all_budget_value_classes": 5
+      },
+      "counts": {
+        "original": {
+          "states": 5,
+          "transitions": 14,
+          "score_extensions": 16,
+          "breakpoints": 2
+        },
+        "optimized": {
+          "states": 5,
+          "transitions": 14,
+          "score_extensions": 16,
+          "stored_stage_templates": 10,
+          "eviction_choices": 6,
+          "direct_score_extensions": 12,
+          "eviction_score_extensions": 4,
+          "breakpoints": 2
+        }
+      }
+    },
+    {
+      "id": "a0s1v1",
+      "admission": "641714c10d9270ce49ca2d325aae8454953fbdcd3e60450da17526d434205853",
+      "paths": 72,
+      "queries": 157,
+      "feasible": 113,
+      "different_witnesses": 0,
+      "numeric_checks": 6,
+      "observations": {
+        "interfaces": 8,
+        "all_budget_value_classes": 8
+      },
+      "counts": {
+        "original": {
+          "states": 8,
+          "transitions": 42,
+          "score_extensions": 59,
+          "breakpoints": 3
+        },
+        "optimized": {
+          "states": 8,
+          "transitions": 42,
+          "score_extensions": 50,
+          "stored_stage_templates": 26,
+          "eviction_choices": 11,
+          "direct_score_extensions": 39,
+          "eviction_score_extensions": 11,
+          "breakpoints": 3
+        }
+      }
+    },
+    {
+      "id": "a0s2v0",
+      "admission": "52313496903851c9ad5463ceace00020f703c3d57c0df540e19fb1eaef5c910c",
+      "paths": 34,
+      "queries": 146,
+      "feasible": 100,
+      "different_witnesses": 0,
+      "numeric_checks": 6,
+      "observations": {
+        "interfaces": 8,
+        "all_budget_value_classes": 8
+      },
+      "counts": {
+        "original": {
+          "states": 8,
+          "transitions": 26,
+          "score_extensions": 32,
+          "breakpoints": 3
+        },
+        "optimized": {
+          "states": 8,
+          "transitions": 26,
+          "score_extensions": 32,
+          "stored_stage_templates": 18,
+          "eviction_choices": 11,
+          "direct_score_extensions": 24,
+          "eviction_score_extensions": 8,
+          "breakpoints": 3
+        }
+      }
+    },
+    {
+      "id": "a0s2v1",
+      "admission": "507d71989b4bad8514310f17ff0b30ccdf165471c8a6952c50437eb194f2a6e5",
+      "paths": 204,
+      "queries": 173,
+      "feasible": 134,
+      "different_witnesses": 0,
+      "numeric_checks": 6,
+      "observations": {
+        "interfaces": 11,
+        "all_budget_value_classes": 11
+      },
+      "counts": {
+        "original": {
+          "states": 11,
+          "transitions": 70,
+          "score_extensions": 102,
+          "breakpoints": 3
+        },
+        "optimized": {
+          "states": 11,
+          "transitions": 70,
+          "score_extensions": 84,
+          "stored_stage_templates": 42,
+          "eviction_choices": 16,
+          "direct_score_extensions": 66,
+          "eviction_score_extensions": 18,
+          "breakpoints": 3
+        }
+      }
+    },
+    {
+      "id": "a1s0v0",
+      "admission": "427b4e6a4588571d6a396d9ddd572475d5e9b6c245f35e53b2af4ddec48fb2d8",
+      "paths": 72,
+      "queries": 163,
+      "feasible": 124,
+      "different_witnesses": 0,
+      "numeric_checks": 8,
+      "observations": {
+        "interfaces": 8,
+        "all_budget_value_classes": 8
+      },
+      "counts": {
+        "original": {
+          "states": 8,
+          "transitions": 42,
+          "score_extensions": 59,
+          "breakpoints": 4
+        },
+        "optimized": {
+          "states": 8,
+          "transitions": 42,
+          "score_extensions": 50,
+          "stored_stage_templates": 26,
+          "eviction_choices": 11,
+          "direct_score_extensions": 39,
+          "eviction_score_extensions": 11,
+          "breakpoints": 4
+        }
+      }
+    },
+    {
+      "id": "a1s0v1",
+      "admission": "c348e9f12c161512594b9b9b259ed152cccb7856f90c6c1f910be0d8672b8c10",
+      "paths": 432,
+      "queries": 186,
+      "feasible": 151,
+      "different_witnesses": 0,
+      "numeric_checks": 10,
+      "observations": {
+        "interfaces": 11,
+        "all_budget_value_classes": 11
+      },
+      "counts": {
+        "original": {
+          "states": 11,
+          "transitions": 86,
+          "score_extensions": 150,
+          "breakpoints": 5
+        },
+        "optimized": {
+          "states": 11,
+          "transitions": 86,
+          "score_extensions": 113,
+          "stored_stage_templates": 50,
+          "eviction_choices": 16,
+          "direct_score_extensions": 92,
+          "eviction_score_extensions": 21,
+          "breakpoints": 5
+        }
+      }
+    },
+    {
+      "id": "a1s1v0",
+      "admission": "fbd2ee3638821b5e8badd50863626c15ffd1cc491a5c9a3c8864c057ca611349",
+      "paths": 72,
+      "queries": 156,
+      "feasible": 118,
+      "different_witnesses": 0,
+      "numeric_checks": 6,
+      "observations": {
+        "interfaces": 8,
+        "all_budget_value_classes": 8
+      },
+      "counts": {
+        "original": {
+          "states": 8,
+          "transitions": 42,
+          "score_extensions": 59,
+          "breakpoints": 3
+        },
+        "optimized": {
+          "states": 8,
+          "transitions": 42,
+          "score_extensions": 50,
+          "stored_stage_templates": 26,
+          "eviction_choices": 11,
+          "direct_score_extensions": 39,
+          "eviction_score_extensions": 11,
+          "breakpoints": 3
+        }
+      }
+    },
+    {
+      "id": "a1s1v1",
+      "admission": "4957d0aa3436cf03de39a810fa8c6c2803955e24b3a399fb2744f40cd0d7b706",
+      "paths": 432,
+      "queries": 182,
+      "feasible": 148,
+      "different_witnesses": 0,
+      "numeric_checks": 10,
+      "observations": {
+        "interfaces": 11,
+        "all_budget_value_classes": 11
+      },
+      "counts": {
+        "original": {
+          "states": 11,
+          "transitions": 86,
+          "score_extensions": 150,
+          "breakpoints": 5
+        },
+        "optimized": {
+          "states": 11,
+          "transitions": 86,
+          "score_extensions": 113,
+          "stored_stage_templates": 50,
+          "eviction_choices": 16,
+          "direct_score_extensions": 92,
+          "eviction_score_extensions": 21,
+          "breakpoints": 5
+        }
+      }
+    },
+    {
+      "id": "a1s2v0",
+      "admission": "f8a41f36537efffd4612b8aacf889c89acce05aecb74638fb01230e88e49aa2b",
+      "paths": 204,
+      "queries": 159,
+      "feasible": 125,
+      "different_witnesses": 0,
+      "numeric_checks": 8,
+      "observations": {
+        "interfaces": 11,
+        "all_budget_value_classes": 11
+      },
+      "counts": {
+        "original": {
+          "states": 11,
+          "transitions": 70,
+          "score_extensions": 103,
+          "breakpoints": 4
+        },
+        "optimized": {
+          "states": 11,
+          "transitions": 70,
+          "score_extensions": 85,
+          "stored_stage_templates": 42,
+          "eviction_choices": 16,
+          "direct_score_extensions": 67,
+          "eviction_score_extensions": 18,
+          "breakpoints": 4
+        }
+      }
+    },
+    {
+      "id": "a1s2v1",
+      "admission": "7f2bb49dc76c677b487f69dd290cf74c0492cd8f67ff311eca22dca83deaae8a",
+      "paths": 1224,
+      "queries": 200,
+      "feasible": 169,
+      "different_witnesses": 0,
+      "numeric_checks": 8,
+      "observations": {
+        "interfaces": 14,
+        "all_budget_value_classes": 14
+      },
+      "counts": {
+        "original": {
+          "states": 14,
+          "transitions": 130,
+          "score_extensions": 229,
+          "breakpoints": 4
+        },
+        "optimized": {
+          "states": 14,
+          "transitions": 130,
+          "score_extensions": 165,
+          "stored_stage_templates": 74,
+          "eviction_choices": 21,
+          "direct_score_extensions": 137,
+          "eviction_score_extensions": 28,
+          "breakpoints": 4
+        }
+      }
+    },
+    {
+      "id": "a2s0v0",
+      "admission": "2d3d0096de31f2a38e321308abef9556c65eb4666dc28c2123275bf1a74e36f8",
+      "paths": 432,
+      "queries": 184,
+      "feasible": 153,
+      "different_witnesses": 0,
+      "numeric_checks": 8,
+      "observations": {
+        "interfaces": 11,
+        "all_budget_value_classes": 11
+      },
+      "counts": {
+        "original": {
+          "states": 11,
+          "transitions": 86,
+          "score_extensions": 152,
+          "breakpoints": 4
+        },
+        "optimized": {
+          "states": 11,
+          "transitions": 86,
+          "score_extensions": 117,
+          "stored_stage_templates": 50,
+          "eviction_choices": 16,
+          "direct_score_extensions": 94,
+          "eviction_score_extensions": 23,
+          "breakpoints": 4
+        }
+      }
+    },
+    {
+      "id": "a2s0v1",
+      "admission": "5b12f5343b745898dfe4a5509d0327471de7f75388a4a485bbdfdf2da1a3427a",
+      "paths": 2592,
+      "queries": 206,
+      "feasible": 178,
+      "different_witnesses": 0,
+      "numeric_checks": 10,
+      "observations": {
+        "interfaces": 14,
+        "all_budget_value_classes": 14
+      },
+      "counts": {
+        "original": {
+          "states": 14,
+          "transitions": 146,
+          "score_extensions": 307,
+          "breakpoints": 5
+        },
+        "optimized": {
+          "states": 14,
+          "transitions": 146,
+          "score_extensions": 218,
+          "stored_stage_templates": 82,
+          "eviction_choices": 21,
+          "direct_score_extensions": 181,
+          "eviction_score_extensions": 37,
+          "breakpoints": 5
+        }
+      }
+    },
+    {
+      "id": "a2s1v0",
+      "admission": "09dad256a52d31a6afc5420a3a49f5c34ad67c1e383265a0a218781d2a2eb43a",
+      "paths": 432,
+      "queries": 176,
+      "feasible": 146,
+      "different_witnesses": 0,
+      "numeric_checks": 8,
+      "observations": {
+        "interfaces": 11,
+        "all_budget_value_classes": 11
+      },
+      "counts": {
+        "original": {
+          "states": 11,
+          "transitions": 86,
+          "score_extensions": 150,
+          "breakpoints": 4
+        },
+        "optimized": {
+          "states": 11,
+          "transitions": 86,
+          "score_extensions": 115,
+          "stored_stage_templates": 50,
+          "eviction_choices": 16,
+          "direct_score_extensions": 92,
+          "eviction_score_extensions": 23,
+          "breakpoints": 4
+        }
+      }
+    },
+    {
+      "id": "a2s1v1",
+      "admission": "4be417410cca7f05a1c87e0cf8cb32651359558c0c891a78e283b95a4b43f6f6",
+      "paths": 2592,
+      "queries": 205,
+      "feasible": 178,
+      "different_witnesses": 0,
+      "numeric_checks": 10,
+      "observations": {
+        "interfaces": 14,
+        "all_budget_value_classes": 14
+      },
+      "counts": {
+        "original": {
+          "states": 14,
+          "transitions": 146,
+          "score_extensions": 308,
+          "breakpoints": 5
+        },
+        "optimized": {
+          "states": 14,
+          "transitions": 146,
+          "score_extensions": 220,
+          "stored_stage_templates": 82,
+          "eviction_choices": 21,
+          "direct_score_extensions": 182,
+          "eviction_score_extensions": 38,
+          "breakpoints": 5
+        }
+      }
+    },
+    {
+      "id": "a2s2v0",
+      "admission": "bc7d6615b417f73475b5da482318792e323679a87dfd331c6dc3dd3aa81bede9",
+      "paths": 1224,
+      "queries": 184,
+      "feasible": 156,
+      "different_witnesses": 0,
+      "numeric_checks": 8,
+      "observations": {
+        "interfaces": 14,
+        "all_budget_value_classes": 14
+      },
+      "counts": {
+        "original": {
+          "states": 14,
+          "transitions": 130,
+          "score_extensions": 238,
+          "breakpoints": 4
+        },
+        "optimized": {
+          "states": 14,
+          "transitions": 130,
+          "score_extensions": 178,
+          "stored_stage_templates": 74,
+          "eviction_choices": 21,
+          "direct_score_extensions": 144,
+          "eviction_score_extensions": 34,
+          "breakpoints": 4
+        }
+      }
+    },
+    {
+      "id": "a2s2v1",
+      "admission": "3faf04333dbc017eb2b3f74dce882f7cebfded7b07211292cfe1b2a18765440d",
+      "paths": 7344,
+      "queries": 222,
+      "feasible": 197,
+      "different_witnesses": 0,
+      "numeric_checks": 8,
+      "observations": {
+        "interfaces": 17,
+        "all_budget_value_classes": 17,
+        "fixed_budget_value_classes": {
+          "0": 7,
+          "351": 11,
+          "352": 13,
+          "448": 14,
+          "544": 11,
+          "733": 11,
+          "734": 14,
+          "10000": 12
+        },
+        "interfaces_and_peak_traffic_curves": [
+          {
+            "cut": 0,
+            "resident": [],
+            "curve": [
+              [
+                352,
+                2012
+              ],
+              [
+                544,
+                1842
+              ],
+              [
+                608,
+                1672
+              ],
+              [
+                734,
+                1332
+              ]
+            ]
+          },
+          {
+            "cut": 1,
+            "resident": [],
+            "curve": [
+              [
+                352,
+                1842
+              ],
+              [
+                480,
+                1502
+              ],
+              [
+                672,
+                1332
+              ],
+              [
+                734,
+                1162
+              ]
+            ]
+          },
+          {
+            "cut": 1,
+            "resident": [
+              [
+                "n1.0",
+                "dense"
+              ]
+            ],
+            "curve": [
+              [
+                352,
+                2012
+              ],
+              [
+                480,
+                1672
+              ],
+              [
+                544,
+                1502
+              ],
+              [
+                640,
+                1332
+              ],
+              [
+                734,
+                992
+              ]
+            ]
+          },
+          {
+            "cut": 1,
+            "resident": [
+              [
+                "n1.0",
+                "rows32"
+              ]
+            ],
+            "curve": [
+              [
+                352,
+                2012
+              ],
+              [
+                448,
+                1672
+              ],
+              [
+                544,
+                1502
+              ],
+              [
+                640,
+                1332
+              ],
+              [
+                800,
+                1162
+              ],
+              [
+                864,
+                992
+              ]
+            ]
+          },
+          {
+            "cut": 2,
+            "resident": [],
+            "curve": [
+              [
+                352,
+                1332
+              ],
+              [
+                544,
+                1162
+              ],
+              [
+                640,
+                992
+              ]
+            ]
+          },
+          {
+            "cut": 2,
+            "resident": [
+              [
+                "n2.0",
+                "dense"
+              ]
+            ],
+            "curve": [
+              [
+                352,
+                1502
+              ],
+              [
+                544,
+                1332
+              ],
+              [
+                640,
+                1162
+              ],
+              [
+                734,
+                822
+              ]
+            ]
+          },
+          {
+            "cut": 2,
+            "resident": [
+              [
+                "n2.0",
+                "rows32"
+              ]
+            ],
+            "curve": [
+              [
+                352,
+                1502
+              ],
+              [
+                544,
+                1332
+              ],
+              [
+                608,
+                1162
+              ],
+              [
+                800,
+                992
+              ],
+              [
+                864,
+                822
+              ]
+            ]
+          },
+          {
+            "cut": 3,
+            "resident": [],
+            "curve": [
+              [
+                192,
+                958
+              ],
+              [
+                256,
+                788
+              ],
+              [
+                340,
+                618
+              ]
+            ]
+          },
+          {
+            "cut": 3,
+            "resident": [
+              [
+                "r.0",
+                "dense"
+              ]
+            ],
+            "curve": [
+              [
+                192,
+                1128
+              ],
+              [
+                256,
+                958
+              ],
+              [
+                340,
+                448
+              ]
+            ]
+          },
+          {
+            "cut": 3,
+            "resident": [
+              [
+                "r.0",
+                "rows32"
+              ]
+            ],
+            "curve": [
+              [
+                192,
+                1128
+              ],
+              [
+                256,
+                958
+              ],
+              [
+                340,
+                788
+              ],
+              [
+                512,
+                618
+              ],
+              [
+                640,
+                448
+              ]
+            ]
+          },
+          {
+            "cut": 4,
+            "resident": [],
+            "curve": [
+              [
+                192,
+                618
+              ]
+            ]
+          },
+          {
+            "cut": 4,
+            "resident": [
+              [
+                "v.0",
+                "dense"
+              ]
+            ],
+            "curve": [
+              [
+                192,
+                618
+              ],
+              [
+                309,
+                278
+              ]
+            ]
+          },
+          {
+            "cut": 4,
+            "resident": [
+              [
+                "v.0",
+                "rows32"
+              ]
+            ],
+            "curve": [
+              [
+                192,
+                618
+              ],
+              [
+                448,
+                278
+              ]
+            ]
+          },
+          {
+            "cut": 5,
+            "resident": [],
+            "curve": [
+              [
+                192,
+                309
+              ]
+            ]
+          },
+          {
+            "cut": 5,
+            "resident": [
+              [
+                "v.0",
+                "dense"
+              ]
+            ],
+            "curve": [
+              [
+                192,
+                309
+              ],
+              [
+                309,
+                139
+              ]
+            ]
+          },
+          {
+            "cut": 5,
+            "resident": [
+              [
+                "v.0",
+                "rows32"
+              ]
+            ],
+            "curve": [
+              [
+                192,
+                309
+              ],
+              [
+                448,
+                139
+              ]
+            ]
+          },
+          {
+            "cut": 6,
+            "resident": [],
+            "curve": [
+              [
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "negative_controls": [
+          {
+            "capacity": 352,
+            "omitted": "resident_map",
+            "unsafe": 2182,
+            "optimal": 2012
+          },
+          {
+            "capacity": 734,
+            "omitted": "layout",
+            "unsafe": 1672,
+            "optimal": 1332
+          }
+        ]
+      },
+      "counts": {
+        "original": {
+          "states": 17,
+          "transitions": 206,
+          "score_extensions": 420,
+          "breakpoints": 4
+        },
+        "optimized": {
+          "states": 17,
+          "transitions": 206,
+          "score_extensions": 287,
+          "stored_stage_templates": 114,
+          "eviction_choices": 26,
+          "direct_score_extensions": 242,
+          "eviction_score_extensions": 45,
+          "breakpoints": 4
+        }
+      }
+    },
+    {
+      "id": "a3s0v0",
+      "admission": "e795126ad30ec3ac1b668ec2d6f5c6b486aae1c998df0c0115485ace0dbe2cce",
+      "paths": 2592,
+      "queries": 204,
+      "feasible": 179,
+      "different_witnesses": 0,
+      "numeric_checks": 8,
+      "observations": {
+        "interfaces": 14,
+        "all_budget_value_classes": 14
+      },
+      "counts": {
+        "original": {
+          "states": 14,
+          "transitions": 146,
+          "score_extensions": 313,
+          "breakpoints": 4
+        },
+        "optimized": {
+          "states": 14,
+          "transitions": 146,
+          "score_extensions": 220,
+          "stored_stage_templates": 82,
+          "eviction_choices": 21,
+          "direct_score_extensions": 183,
+          "eviction_score_extensions": 37,
+          "breakpoints": 4
+        }
+      }
+    },
+    {
+      "id": "a3s0v1",
+      "admission": "0556042aa92d4eead9fd55ebbe539651d125d1e7d17f9f0f0ca2b8dcf4777ee6",
+      "paths": 15552,
+      "queries": 222,
+      "feasible": 199,
+      "different_witnesses": 0,
+      "numeric_checks": 12,
+      "observations": {
+        "interfaces": 17,
+        "all_budget_value_classes": 17
+      },
+      "counts": {
+        "original": {
+          "states": 17,
+          "transitions": 222,
+          "score_extensions": 549,
+          "breakpoints": 6
+        },
+        "optimized": {
+          "states": 17,
+          "transitions": 222,
+          "score_extensions": 368,
+          "stored_stage_templates": 122,
+          "eviction_choices": 26,
+          "direct_score_extensions": 313,
+          "eviction_score_extensions": 55,
+          "breakpoints": 6
+        }
+      }
+    },
+    {
+      "id": "a3s1v0",
+      "admission": "a987f14b782ef25fb3c28c0c56b9556c72a4d6f271ee56b2d6732a16dec2a789",
+      "paths": 2592,
+      "queries": 188,
+      "feasible": 163,
+      "different_witnesses": 0,
+      "numeric_checks": 10,
+      "observations": {
+        "interfaces": 14,
+        "all_budget_value_classes": 14
+      },
+      "counts": {
+        "original": {
+          "states": 14,
+          "transitions": 146,
+          "score_extensions": 303,
+          "breakpoints": 5
+        },
+        "optimized": {
+          "states": 14,
+          "transitions": 146,
+          "score_extensions": 215,
+          "stored_stage_templates": 82,
+          "eviction_choices": 21,
+          "direct_score_extensions": 177,
+          "eviction_score_extensions": 38,
+          "breakpoints": 5
+        }
+      }
+    },
+    {
+      "id": "a3s1v1",
+      "admission": "a5c3adec69c3f998e98862f114670807d1d376754b3148e0218dc155238617a4",
+      "paths": 15552,
+      "queries": 227,
+      "feasible": 204,
+      "different_witnesses": 0,
+      "numeric_checks": 12,
+      "observations": {
+        "interfaces": 17,
+        "all_budget_value_classes": 17
+      },
+      "counts": {
+        "original": {
+          "states": 17,
+          "transitions": 222,
+          "score_extensions": 554,
+          "breakpoints": 6
+        },
+        "optimized": {
+          "states": 17,
+          "transitions": 222,
+          "score_extensions": 373,
+          "stored_stage_templates": 122,
+          "eviction_choices": 26,
+          "direct_score_extensions": 316,
+          "eviction_score_extensions": 57,
+          "breakpoints": 6
+        }
+      }
+    },
+    {
+      "id": "a3s2v0",
+      "admission": "49e3a72c04f8ed8ccc9b188a037f8ad9783fffbbc958a8f76c4076fd3226de97",
+      "paths": 7344,
+      "queries": 194,
+      "feasible": 171,
+      "different_witnesses": 0,
+      "numeric_checks": 10,
+      "observations": {
+        "interfaces": 17,
+        "all_budget_value_classes": 17
+      },
+      "counts": {
+        "original": {
+          "states": 17,
+          "transitions": 206,
+          "score_extensions": 449,
+          "breakpoints": 5
+        },
+        "optimized": {
+          "states": 17,
+          "transitions": 206,
+          "score_extensions": 310,
+          "stored_stage_templates": 114,
+          "eviction_choices": 26,
+          "direct_score_extensions": 259,
+          "eviction_score_extensions": 51,
+          "breakpoints": 5
+        }
+      }
+    },
+    {
+      "id": "a3s2v1",
+      "admission": "0fea5e97dbf86f1ad60843a0dcc1f92add59da0d58a5bca07873c0ff87e36529",
+      "paths": 44064,
+      "queries": 246,
+      "feasible": 224,
+      "different_witnesses": 0,
+      "numeric_checks": 10,
+      "observations": {
+        "interfaces": 20,
+        "all_budget_value_classes": 20
+      },
+      "counts": {
+        "original": {
+          "states": 20,
+          "transitions": 298,
+          "score_extensions": 687,
+          "breakpoints": 5
+        },
+        "optimized": {
+          "states": 20,
+          "transitions": 298,
+          "score_extensions": 448,
+          "stored_stage_templates": 162,
+          "eviction_choices": 31,
+          "direct_score_extensions": 385,
+          "eviction_score_extensions": 63,
+          "breakpoints": 5
+        }
+      }
+    },
+    {
+      "id": "a4s0v0",
+      "admission": "931b0559785546a65f99283fe49849fb4676a06f0b44517e892d54eacf42e4f9",
+      "paths": 15552,
+      "queries": 219,
+      "feasible": 197,
+      "different_witnesses": 0,
+      "numeric_checks": 10,
+      "observations": {
+        "interfaces": 17,
+        "all_budget_value_classes": 17
+      },
+      "counts": {
+        "original": {
+          "states": 17,
+          "transitions": 222,
+          "score_extensions": 543,
+          "breakpoints": 5
+        },
+        "optimized": {
+          "states": 17,
+          "transitions": 222,
+          "score_extensions": 357,
+          "stored_stage_templates": 122,
+          "eviction_choices": 26,
+          "direct_score_extensions": 307,
+          "eviction_score_extensions": 50,
+          "breakpoints": 5
+        }
+      }
+    },
+    {
+      "id": "a4s0v1",
+      "admission": "e56a1f59f6053a54a716fbb9f00a6fbf3374a0a22b567bfb59c15908c7604f21",
+      "paths": 93312,
+      "queries": 248,
+      "feasible": 228,
+      "different_witnesses": 0,
+      "numeric_checks": 12,
+      "observations": {
+        "interfaces": 20,
+        "all_budget_value_classes": 20
+      },
+      "counts": {
+        "original": {
+          "states": 20,
+          "transitions": 314,
+          "score_extensions": 883,
+          "breakpoints": 6
+        },
+        "optimized": {
+          "states": 20,
+          "transitions": 314,
+          "score_extensions": 568,
+          "stored_stage_templates": 170,
+          "eviction_choices": 31,
+          "direct_score_extensions": 493,
+          "eviction_score_extensions": 75,
+          "breakpoints": 6
+        }
+      }
+    },
+    {
+      "id": "a4s1v0",
+      "admission": "9f6d10811ab543205fcfdfb38d71c9135a30f82fb43522739a4c0ce113af865f",
+      "paths": 15552,
+      "queries": 201,
+      "feasible": 180,
+      "different_witnesses": 0,
+      "numeric_checks": 10,
+      "observations": {
+        "interfaces": 17,
+        "all_budget_value_classes": 17
+      },
+      "counts": {
+        "original": {
+          "states": 17,
+          "transitions": 222,
+          "score_extensions": 529,
+          "breakpoints": 5
+        },
+        "optimized": {
+          "states": 17,
+          "transitions": 222,
+          "score_extensions": 357,
+          "stored_stage_templates": 122,
+          "eviction_choices": 26,
+          "direct_score_extensions": 301,
+          "eviction_score_extensions": 56,
+          "breakpoints": 5
+        }
+      }
+    },
+    {
+      "id": "a4s1v1",
+      "admission": "75e286c67f2ca9e11ec6ec50f963aadb537b05b5ee624c753fcc3a5fa7100fc1",
+      "paths": 93312,
+      "queries": 245,
+      "feasible": 225,
+      "different_witnesses": 0,
+      "numeric_checks": 14,
+      "observations": {
+        "interfaces": 20,
+        "all_budget_value_classes": 20
+      },
+      "counts": {
+        "original": {
+          "states": 20,
+          "transitions": 314,
+          "score_extensions": 892,
+          "breakpoints": 7
+        },
+        "optimized": {
+          "states": 20,
+          "transitions": 314,
+          "score_extensions": 576,
+          "stored_stage_templates": 170,
+          "eviction_choices": 31,
+          "direct_score_extensions": 498,
+          "eviction_score_extensions": 78,
+          "breakpoints": 7
+        }
+      }
+    },
+    {
+      "id": "a4s2v0",
+      "admission": "4776a681fab6db95837acde0c5fed655fe8922c40701d2b3e2e8693cba5b3928",
+      "paths": 44064,
+      "queries": 220,
+      "feasible": 200,
+      "different_witnesses": 0,
+      "numeric_checks": 10,
+      "observations": {
+        "interfaces": 20,
+        "all_budget_value_classes": 20
+      },
+      "counts": {
+        "original": {
+          "states": 20,
+          "transitions": 298,
+          "score_extensions": 741,
+          "breakpoints": 5
+        },
+        "optimized": {
+          "states": 20,
+          "transitions": 298,
+          "score_extensions": 488,
+          "stored_stage_templates": 162,
+          "eviction_choices": 31,
+          "direct_score_extensions": 417,
+          "eviction_score_extensions": 71,
+          "breakpoints": 5
+        }
+      }
+    },
+    {
+      "id": "a4s2v1",
+      "admission": "c44a32b58c61c0bc6b884d343ac03c350b51ecde45c57c96103b59905db8bdfe",
+      "paths": 264384,
+      "queries": 269,
+      "feasible": 250,
+      "different_witnesses": 0,
+      "numeric_checks": 10,
+      "observations": {
+        "interfaces": 23,
+        "all_budget_value_classes": 23
+      },
+      "counts": {
+        "original": {
+          "states": 23,
+          "transitions": 406,
+          "score_extensions": 1035,
+          "breakpoints": 5
+        },
+        "optimized": {
+          "states": 23,
+          "transitions": 406,
+          "score_extensions": 655,
+          "stored_stage_templates": 218,
+          "eviction_choices": 36,
+          "direct_score_extensions": 571,
+          "eviction_score_extensions": 84,
+          "breakpoints": 5
+        }
+      }
+    },
+    {
+      "id": "reference256x512",
+      "admission": "ef8c2364da4caf9843988b5d4dc310f51eeaffdf3cb54dbdb2a3c09e9111405c",
+      "paths": 72,
+      "queries": 172,
+      "feasible": 170,
+      "different_witnesses": 0,
+      "numeric_checks": 8,
+      "observations": {
+        "interfaces": 8,
+        "all_budget_value_classes": 8
+      },
+      "counts": {
+        "original": {
+          "states": 8,
+          "transitions": 42,
+          "score_extensions": 59,
+          "breakpoints": 4
+        },
+        "optimized": {
+          "states": 8,
+          "transitions": 42,
+          "score_extensions": 50,
+          "stored_stage_templates": 26,
+          "eviction_choices": 11,
+          "direct_score_extensions": 39,
+          "eviction_score_extensions": 11,
+          "breakpoints": 4
+        }
+      }
+    },
+    {
+      "id": "rstd_consumer",
+      "admission": "13ad19482202983f7fba8b4326154ae9e0d014cf99c15cc913a45b9995e45d5b",
+      "paths": 6030,
+      "queries": 211,
+      "feasible": 181,
+      "different_witnesses": 0,
+      "numeric_checks": 8,
+      "observations": {
+        "interfaces": 33,
+        "all_budget_value_classes": 33
+      },
+      "counts": {
+        "original": {
+          "states": 33,
+          "transitions": 373,
+          "score_extensions": 693,
+          "breakpoints": 4
+        },
+        "optimized": {
+          "states": 33,
+          "transitions": 373,
+          "score_extensions": 458,
+          "stored_stage_templates": 167,
+          "eviction_choices": 78,
+          "direct_score_extensions": 351,
+          "eviction_score_extensions": 107,
+          "breakpoints": 4
+        }
+      }
+    }
+  ],
+  "timings": {
+    "a2s2v1": [
+      {
+        "queries": 1,
+        "boundary": "planning",
+        "ns": {
+          "original": [
+            1352500,
+            1331300,
+            1337200,
+            1382400,
+            1339200,
+            1552800,
+            1819100
+          ],
+          "optimized": [
+            1444900,
+            1384400,
+            1383500,
+            1370500,
+            1407400,
+            1599400,
+            1761700
+          ]
+        },
+        "median_ms": {
+          "original": 1.3525,
+          "optimized": 1.4074
+        },
+        "calls_per_sample": 1
+      },
+      {
+        "queries": 1,
+        "boundary": "discovery_admission_planning",
+        "ns": {
+          "original": [
+            255491200,
+            248269000,
+            255307600,
+            259462600,
+            253626400,
+            296719800,
+            244340500
+          ],
+          "optimized": [
+            286153500,
+            259065100,
+            238251700,
+            239011700,
+            263126600,
+            297052800,
+            238358200
+          ]
+        },
+        "median_ms": {
+          "original": 255.3076,
+          "optimized": 259.0651
+        },
+        "calls_per_sample": 1
+      },
+      {
+        "queries": 2,
+        "boundary": "planning",
+        "ns": {
+          "original": [
+            1663200,
+            1662500,
+            1664100,
+            1672200,
+            1661600,
+            1656900,
+            1703600
+          ],
+          "optimized": [
+            1227300,
+            1218600,
+            1183300,
+            1198100,
+            1203100,
+            1317100,
+            1220900
+          ]
+        },
+        "median_ms": {
+          "original": 1.6632,
+          "optimized": 1.2186
+        },
+        "calls_per_sample": 1
+      },
+      {
+        "queries": 2,
+        "boundary": "discovery_admission_planning",
+        "ns": {
+          "original": [
+            238858800,
+            237341000,
+            243825800,
+            246910800,
+            286898300,
+            264718100,
+            259174100
+          ],
+          "optimized": [
+            232602000,
+            247021000,
+            245167500,
+            249977600,
+            245205800,
+            291628000,
+            261485000
+          ]
+        },
+        "median_ms": {
+          "original": 246.9108,
+          "optimized": 247.021
+        },
+        "calls_per_sample": 1
+      },
+      {
+        "queries": 128,
+        "boundary": "planning",
+        "ns": {
+          "original": [
+            2227000,
+            2239100,
+            2129000,
+            2313000,
+            2268700,
+            2093000,
+            2005100
+          ],
+          "optimized": [
+            2260000,
+            1713700,
+            2386200,
+            2154000,
+            2038900,
+            1672600,
+            1713100
+          ]
+        },
+        "median_ms": {
+          "original": 2.227,
+          "optimized": 2.0389
+        },
+        "calls_per_sample": 1
+      },
+      {
+        "queries": 128,
+        "boundary": "discovery_admission_planning",
+        "ns": {
+          "original": [
+            235427500,
+            309806800,
+            255873600,
+            277085800,
+            236860000,
+            232541000,
+            265331800
+          ],
+          "optimized": [
+            242120500,
+            292997700,
+            241175200,
+            237220500,
+            239191700,
+            235205600,
+            251043300
+          ]
+        },
+        "median_ms": {
+          "original": 255.8736,
+          "optimized": 241.1752
+        },
+        "calls_per_sample": 1
+      }
+    ],
+    "a4s2v1": [
+      {
+        "queries": 1,
+        "boundary": "planning",
+        "ns": {
+          "original": [
+            3783300,
+            2585800,
+            4504000,
+            5034400,
+            4123300,
+            3956600,
+            4456800
+          ],
+          "optimized": [
+            2797600,
+            3170600,
+            4319300,
+            4624500,
+            4550600,
+            4085700,
+            4257000
+          ]
+        },
+        "median_ms": {
+          "original": 4.1233,
+          "optimized": 4.257
+        },
+        "calls_per_sample": 1
+      },
+      {
+        "queries": 1,
+        "boundary": "discovery_admission_planning",
+        "ns": {
+          "original": [
+            263516000,
+            266465600,
+            279218800,
+            318966400,
+            253595200,
+            240360100,
+            237131000
+          ],
+          "optimized": [
+            254089600,
+            286339900,
+            252570700,
+            281452300,
+            257539400,
+            242548600,
+            260940900
+          ]
+        },
+        "median_ms": {
+          "original": 263.516,
+          "optimized": 257.5394
+        },
+        "calls_per_sample": 1
+      },
+      {
+        "queries": 2,
+        "boundary": "planning",
+        "ns": {
+          "original": [
+            3284300,
+            3447800,
+            3288700,
+            3235800,
+            3273900,
+            3281200,
+            3286300
+          ],
+          "optimized": [
+            2245600,
+            2284000,
+            2250800,
+            2234300,
+            2226100,
+            2251800,
+            2237700
+          ]
+        },
+        "median_ms": {
+          "original": 3.2843,
+          "optimized": 2.2456
+        },
+        "calls_per_sample": 1
+      },
+      {
+        "queries": 2,
+        "boundary": "discovery_admission_planning",
+        "ns": {
+          "original": [
+            250521900,
+            245502300,
+            247866400,
+            244083100,
+            243049100,
+            241116000,
+            248772800
+          ],
+          "optimized": [
+            245755200,
+            288195200,
+            242843600,
+            241616100,
+            247813900,
+            252657400,
+            240115900
+          ]
+        },
+        "median_ms": {
+          "original": 245.5023,
+          "optimized": 245.7552
+        },
+        "calls_per_sample": 1
+      },
+      {
+        "queries": 128,
+        "boundary": "planning",
+        "ns": {
+          "original": [
+            3816700,
+            3839700,
+            3798800,
+            3795200,
+            3799600,
+            3806900,
+            3854800
+          ],
+          "optimized": [
+            2925700,
+            2942600,
+            2937900,
+            2951800,
+            2929100,
+            2992700,
+            2933000
+          ]
+        },
+        "median_ms": {
+          "original": 3.8069,
+          "optimized": 2.9379
+        },
+        "calls_per_sample": 1
+      },
+      {
+        "queries": 128,
+        "boundary": "discovery_admission_planning",
+        "ns": {
+          "original": [
+            256854000,
+            245849500,
+            244145400,
+            248093400,
+            242218600,
+            272724200,
+            275400400
+          ],
+          "optimized": [
+            244678400,
+            239866000,
+            244435700,
+            243007700,
+            250145000,
+            280256900,
+            251842900
+          ]
+        },
+        "median_ms": {
+          "original": 248.0934,
+          "optimized": 244.6784
+        },
+        "calls_per_sample": 1
+      }
+    ],
+    "reference256x512": [
+      {
+        "queries": 1,
+        "boundary": "planning",
+        "ns": {
+          "original": [
+            319100,
+            314500,
+            316200,
+            315100,
+            315100,
+            316200,
+            317900
+          ],
+          "optimized": [
+            333300,
+            324800,
+            325800,
+            329800,
+            323600,
+            344200,
+            325100
+          ]
+        },
+        "median_ms": {
+          "original": 0.3162,
+          "optimized": 0.3258
+        },
+        "calls_per_sample": 1
+      },
+      {
+        "queries": 1,
+        "boundary": "discovery_admission_planning",
+        "ns": {
+          "original": [
+            226226900,
+            229186500,
+            262453600,
+            208608500,
+            219751200,
+            215391200,
+            221598300
+          ],
+          "optimized": [
+            253516900,
+            216163600,
+            235265200,
+            226983000,
+            222330800,
+            233747000,
+            226177100
+          ]
+        },
+        "median_ms": {
+          "original": 221.5983,
+          "optimized": 226.983
+        },
+        "calls_per_sample": 1
+      },
+      {
+        "queries": 2,
+        "boundary": "planning",
+        "ns": {
+          "original": [
+            397900,
+            388600,
+            396200,
+            401100,
+            394900,
+            402100,
+            384700
+          ],
+          "optimized": [
+            337500,
+            328600,
+            332000,
+            324500,
+            320000,
+            332800,
+            317900
+          ]
+        },
+        "median_ms": {
+          "original": 0.3962,
+          "optimized": 0.3286
+        },
+        "calls_per_sample": 1
+      },
+      {
+        "queries": 2,
+        "boundary": "discovery_admission_planning",
+        "ns": {
+          "original": [
+            232174400,
+            295723000,
+            214631800,
+            212451600,
+            214678400,
+            215147700,
+            215294800
+          ],
+          "optimized": [
+            232598300,
+            249623100,
+            222016800,
+            216769100,
+            213552600,
+            246487900,
+            226894500
+          ]
+        },
+        "median_ms": {
+          "original": 215.1477,
+          "optimized": 226.8945
+        },
+        "calls_per_sample": 1
+      },
+      {
+        "queries": 128,
+        "boundary": "planning",
+        "ns": {
+          "original": [
+            610100,
+            559900,
+            567400,
+            551500,
+            575600,
+            663900,
+            583000
+          ],
+          "optimized": [
+            605800,
+            527700,
+            622900,
+            523200,
+            529700,
+            595800,
+            555100
+          ]
+        },
+        "median_ms": {
+          "original": 0.5756,
+          "optimized": 0.5551
+        },
+        "calls_per_sample": 1
+      },
+      {
+        "queries": 128,
+        "boundary": "discovery_admission_planning",
+        "ns": {
+          "original": [
+            236735400,
+            231514000,
+            217475900,
+            223640500,
+            235364100,
+            271452500,
+            227094100
+          ],
+          "optimized": [
+            225161700,
+            214165700,
+            216035400,
+            239256500,
+            251276700,
+            231161300,
+            283317600
+          ]
+        },
+        "median_ms": {
+          "original": 231.514,
+          "optimized": 231.1613
+        },
+        "calls_per_sample": 1
+      }
+    ]
+  },
+  "planning_calls_per_sample": 1
+}

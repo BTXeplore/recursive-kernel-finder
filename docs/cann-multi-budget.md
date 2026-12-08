@@ -30,6 +30,42 @@
 
 在 734 B 下，最优路径让 Add 的结果以稠密布局逐段留在片上，让两个量化消费者复用同一个视图。另一条路径先把中间值保留为填充行，阻碍了后续阶段的直接读取。把容量降至 733 B 后，正确最优搬运量也升至 1,672 B。17 个状态、206 条转移及所有状态的前沿都导出到 Lean，内核验证这两个容量的可达见证与下界，同时证明该转移图在任意容量下的覆盖性。[具体图和 Lean 证书](../formal/current/RecursiveFuser/MultiAddBudgetEvidence.lean)
 
+## 切点上哪些信息可以忘掉
+
+目标图的 17 个可达状态在同一切点内两两可区分。这里的观察是“从这个状态出发，给定容量能做到的最低搬运量”，包括不可行。第一个 Add 之后，若只留下同一个端口 `n1.0`，后缀在 448 B 容量下以 `rows32` 更优（1,672 B 对稠密的 2,012 B），在 734 B 下以稠密更优（992 B 对 1,332 B）。只问一个固定容量时，有些状态碰巧给出相同数值；例如在 544 B 下，按切点和最低搬运量只分出 11 类。这个数值相等不足以复用另一状态的具体调度。主例的全容量区分性已由 Lean 验证；另在 32 张图上枚举后缀，446 个接口分属 446 个图内、同切点的全容量代价类别。[实例证明](../formal/current/RecursiveFuser/MultiAddCutEvidence.lean) · [逐状态代价曲线与反例](../outputs/KernelFinder/instruction_lab/cann/evidence/cut-observations.json)
+
+安全的共享点在**选好保留集合之后**。设进入切点时的驻留映射为 `I`，下一阶段保留的带布局端口为 `K ⊆ I`。对固定的图和准入集，后续直接执行只看切点与 `K`。在 `I\K` 中，公开输出已有全局 ND 副本，其余驻留端口各支付一次逻辑大小的写回，逐出在本模型中不另增加片上峰值。例如私有的 `n1.0` 是 5×17 的 FP16 张量，保留时稠密占 170 B、填充占 320 B；无论原布局是哪一种，逐出均只写回 170 B。写回计入原路径后，其余搜索可以共享；返回方案仍记录本次实际收取的搬运。若后端允许同一未公开端口在不同路径上拥有不同的全局副本状态，或写回需要异步缓冲，新的模型还需记录这些条件。[通用分解定理](../formal/current/RecursiveFuser/CutObservations.lean) · [独立字节账本](../outputs/KernelFinder/instruction_lab/cann/budget_replay.py)
+
+持久化模式下，查询多个不同容量时默认共享这部分计算。单容量仍走原 Bellman 入口，物化模式沿用原求解器。可用 `budget_sweep(..., factor_evictions=False)` 对照完整转移。工作量上限分别约束转移构图、保留集合枚举和前沿扩展；两种算法到达上限的时机可以不同，未完成的搜索返回 `work_limit`。
+
+| 双 Add 双量化主例 | 原搜索器 | 逐出后共享 |
+|---|---:|---:|
+| 可达物理状态 | 17 | 17 |
+| 可实现的逻辑转移 | 206 | 206 |
+| 存储的物理阶段候选 | 206 | 114 |
+| 评分扩展 | 420 | 287（242 次阶段扩展，45 次写回调整） |
+
+原图的 7,344 条完整调度独立枚举得到 4 个最优前沿点。32 图合计枚举 637,432 条完整调度，6,202 个容量查询的可行性、最低搬运、所选峰值及返回的具体阶段路径与原搜索器一致，其中 958 个查询不可行。另对最优方案做了 278 次 FP16/INT8 数值回放。Lean 在主例上核对生产实现导出的全部 17 张前沿、分解前后的可达分数及任意自然数预算。实际后端延迟与设备容量不属于这份逻辑搬运证书。[表生成器](../outputs/KernelFinder/instruction_lab/cann/cut_certificate.py) · [CPU 对照脚本](../outputs/KernelFinder/instruction_lab/cann/cut_study.py)
+
+每张图查询 128 个容量，包含重新构图、建索引、查询及还原见证。复测的每个样本连续运行 16 次全新的规划，以下为七轮按单次折算的中位数。两轮均与 PR #7 的原始代码交错计时。
+
+| 单次 CPU 规划 | 原搜索器 | 逐出后共享 |
+|---|---:|---:|
+| 两 Add、双量化，5×17 | 2.292 ms | 1.786 ms |
+| 四 Add、双量化，5×17 | 4.266 ms | 3.266 ms |
+| 一个 smooth 的 256×512 参考图 | 0.547 ms | 0.520 ms |
+
+三图的规划中位数之和两次分别减少 16.3% 和 21.6%。若将区域发现和原生 Lean 准入也计时，三图首轮为 735.5 → 717.0 ms，复测为 753.6 → 754.4 ms；这个较宽口径没有稳定提速。单容量仍使用先前的路径。[首轮原始计时](../outputs/KernelFinder/instruction_lab/cann/evidence/cut-observations.json) · [独立复测原始计时](../outputs/KernelFinder/instruction_lab/cann/evidence/cut-timing-repeat.json)
+
+在 `outputs/KernelFinder` 复现。原搜索模块直接从 PR #7 的 Git 提交 `725691a5d1726af67eb2aa9eacbb0538a631d3e5` 读取；浅克隆可用 `--baseline-checkout` 指向包含该提交的本地仓库。
+
+~~~sh
+python -B -m unittest instruction_lab.cann.test_cut_study
+python -B -m instruction_lab.cann.cut_certificate ../../formal/current/RecursiveFuser/MultiAddCutTables.lean --check
+python -B -m instruction_lab.cann.cut_study --planning-calls 1 --reps 7 --out first.json
+python -B -m instruction_lab.cann.cut_study --timing-only --planning-calls 16 --reps 7 --out repeat.json
+~~~
+
 ## CPU 比较
 
 设备为 Core i9-13900HX，Windows、Python 3.14.0。正确性集包含 30 个公开模式变体，每个以 `5 × 17` 构造，另有既有 CPU 参考实验的 `256 × 512` 单 smooth 图，以及一个增加外部 rstd 消费者的图。三张计时图取两 Add 双量化、四 Add 双量化及 `256 × 512` 参考图。每轮对每个配置预热后交错执行 7 次，按图取中位数，再将三图时间相加。以下为首轮 / 复测的毫秒数。
