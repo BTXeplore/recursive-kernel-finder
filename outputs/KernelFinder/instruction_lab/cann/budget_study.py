@@ -118,7 +118,7 @@ def check_case(name, g, regions, admitted, evidence_hash):
     for cap in sorted(probes):
         opt = min((c for p, c in costs.items() if p <= cap), default=None)
         result = dag.plan(root.best(cap))
-        base, _ = dag.single(cap)
+        base, _ = dag.forward_reference(cap)
         require(base.get("traffic_bytes") == result.get("traffic_bytes") == opt, "minimum differs")
         if opt is not None:
             ledger.path(result, cap)
@@ -158,7 +158,7 @@ def solve_batch(g, reg, admitted, bs, mode):
         root = tables[dag.start]
         return [dag.plan(root.best(b)) for b in bs], work
     if mode == "single":
-        rs = [dag.single(b) for b in bs]
+        rs = [dag.forward_reference(b) for b in bs]
         return [r for r, _ in rs], sum(c for _, c in rs)
     # Stronger baseline. Identical sets of eligible transitions give identical scalar DP problems.
     peaks = sorted({m.peak for m in dag.moves})
@@ -167,7 +167,7 @@ def solve_batch(g, reg, admitted, bs, mode):
     for b in bs:
         key = bisect_right(peaks, b)
         if key not in cache:
-            cache[key], w = dag.single(b)
+            cache[key], w = dag.forward_reference(b)
             work += w
         out.append(cache[key])
     return out, work

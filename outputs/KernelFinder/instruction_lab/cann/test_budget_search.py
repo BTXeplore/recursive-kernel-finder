@@ -11,9 +11,9 @@ import numpy as np
 from . import __main__ as cli
 from .budget_replay import Ledger, logical, numeric, stored, stripes
 from .budget_search import Model, ScheduleDAG, budget_sweep
-from .budget_study import erased, inputs_for
+from .budget_study import erased, inputs_for, prepare
 from .fixtures import residual
-from .records import write_json
+from .records import DATA, read, write_json
 from .search import RegionSearch
 
 
@@ -67,6 +67,27 @@ class CANNBudgetTest(unittest.TestCase):
         for bad in ([], [-1], [1.5], [True]):
             with self.assertRaises(ValueError):
                 self.run_budget(bad)
+
+    def test_single_and_batched_queries_choose_the_same_physical_witness(self):
+        regions, admitted, _ = prepare(self.g, read(DATA / "profiles.json"))
+        dag = ScheduleDAG(Model(self.g, regions, admitted, "persistent"), 250000)
+        caps = sorted({0, *(move.peak for move in dag.moves)})
+        single = [budget_sweep(self.g, regions, admitted, [cap], complete=True, mode="persistent")
+                  ["results"][0] for cap in caps]
+        for factor in (False, True):
+            batch = budget_sweep(self.g, dict(reversed(regions.items())), list(reversed(admitted)),
+                                 reversed(caps), mode="persistent", complete=True, factor_evictions=factor)
+            self.assertEqual(single, batch["results"][::-1])
+
+        # The preceding stage already peaks at 544. Both final layouts tie at the
+        # root, but the rows32 suffix has the smaller local peak.
+        row = single[caps.index(544)]
+        self.assertEqual((row["traffic_bytes"], row["peak_bytes"]), (1842, 544))
+        self.assertEqual(row["stages"][-1]["layout"], "rows32")
+        old = dag.forward_reference(544)[0]
+        self.assertEqual(old["stages"][-1]["layout"], "dense")
+        for plan in (old, row):
+            Ledger(self.g, admitted).path(plan, 544)
 
     def test_dense_abi_padding_and_dirty_state(self):
         g = self.g

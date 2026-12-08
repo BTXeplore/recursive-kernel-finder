@@ -19,6 +19,26 @@
 
 当前域固定了拓扑序和连续整节点分组，允许同时保留多个活跃端口。跨物理 kernel 的私有内存共享、多核同步、异步重叠、缓冲碎片、后端内部 workspace 和实机延迟需要各自的后端模型。这些容量数字只用于本模型中的方案选择。
 
+## 编译决策的确定性
+
+给定图、已准入候选、内存模型和整数容量，先要求峰值不超过容量，再最小化总搬运量，搬运量相同则最小化峰值。Lean 的 `choose_graph_spec` 证明了这条规则覆盖完整模型中的每条路径。`choose_exact_eq` 允许两张精简程度不同的前沿表产生相同的最优分数。构图或搜索未完成时，生产入口仍返回 `work_limit`、`unknown` 或 `feasible_incomplete`。[分数选择证明](../formal/current/RecursiveFuser/BudgetPolicy.lean)
+
+**同分的两个可执行方案仍可以有不同的布局。** 两 Add、双量化的 5×17 主例在容量 544 B 时，旧单容量路径最后一级选 `dense`，批量查询选 `rows32`。前一级已经用到 544 B，最后一级的布局差异在全图峰值中消失了。两者的搬运量都是 1,842 B。现在每个后缀独立按上述规则取分数，多个出边能实现该分数时，取固定顺序中的第一个，再进入子状态。单容量用每状态一个回溯指针完成，批量仍用前沿索引。Lean 证明在终点无出边、沿边排名严格下降且前沿精确的图上，每个容量恰有一个可接受的答案。固定出边顺序后，更换为另一套精确的前沿表也保留同一条物理路径。[路径裁决和回放证明](../formal/current/RecursiveFuser/BudgetWitness.lean)
+
+主例的 CPU 导出器把生产方案中的每一步映射到 17 个状态、206 条转移的原始图。独立账本复算搬运量、布局、驻留和峰值，物理图的 SHA-256 覆盖准入请求标识及有序的具体阶段，Lean 检查容量、最优性及每一步的同分裁决。0 到 735 B 的每个整数和一个超过 64 位的容量共 737 个查询通过，9 个反例全部被拒绝，包括一字节超预算、合法次优路径以及 544 B 时得分完全相同的旧路径。[主例回放工具](../outputs/KernelFinder/instruction_lab/cann/policy_replay.py)
+
+32 张图、两种内存模型的 4,107 个边界查询中，旧单容量与批量有 620 个查询选出了不同的完整阶段路径。修正后差异为 0，全部查询保留原最优搬运量与峰值。反转候选枚举顺序并分别采用两个 Python 哈希种子，两次完整结果的 SHA-256 一致。单容量累计检查的边从 460,773 增至 584,404。三张重点图分别用 128 次独立查询、九轮交错计时，单次规划中位数为 1.418 → 1.397、2.785 → 2.750 和 0.3360 → 0.3363 ms。这次收益是决策复现性。上述测量均在 CPU 上进行。[独立复现实验](../outputs/KernelFinder/instruction_lab/cann/budget_policy_study.py)
+
+整数预算的数学结论也已进入 Lean 库。把峰值按任意非负有理价格线性计入搬运成本，会同时漏掉主例在 544 B 和 608 B 下的最优点。另一种罚法只按**完整路径最终超出容量的字节数**收费。通用定理证明，若容量每增一字节时最低搬运量的降幅至多为整数 `J`，则在可行预算上，费率 `J + 1` 足以保留全部硬约束下的最小搬运解。5×17 主例的最小统一整数费率恰为 341，费率 340 在容量 733 B 时会放过一条超出一字节的并列路径。生产选择器直接执行硬容量规则。[通用整数罚价定理](../formal/current/RecursiveFuser/BudgetPrice.lean) · [主例的精确阈值和线性价格反例](../formal/current/RecursiveFuser/MultiAddPriceEvidence.lean)
+
+在已安装仓库固定版 Lean 且 Python 环境包含 NumPy 时，从 `outputs/KernelFinder` 运行以下命令。第一条打印 Lean 验证过的具体方案。
+
+~~~sh
+python -m instruction_lab.cann.policy_replay 544
+python -m instruction_lab.cann.policy_replay
+python -m instruction_lab.cann.budget_policy_study --timing-reps 9
+~~~
+
 ## 两个删除状态信息的反例
 
 同一张 `5 × 17` FP16 图有两个前置 Add、两个 smooth 量化分支，并将激活重塑为 `1 × 5 × 17`。一个激活行有效载荷 34 字节，填充行占 64 字节。下表在同一份可执行转移上只改变前缀合并条件。
@@ -36,7 +56,7 @@
 
 安全的共享点在**选好保留集合之后**。设进入切点时的驻留映射为 `I`，下一阶段保留的带布局端口为 `K ⊆ I`。对固定的图和准入集，后续直接执行只看切点与 `K`。在 `I\K` 中，公开输出已有全局 ND 副本，其余驻留端口各支付一次逻辑大小的写回，逐出在本模型中不另增加片上峰值。例如私有的 `n1.0` 是 5×17 的 FP16 张量，保留时稠密占 170 B、填充占 320 B；无论原布局是哪一种，逐出均只写回 170 B。写回计入原路径后，其余搜索可以共享；返回方案仍记录本次实际收取的搬运。若后端允许同一未公开端口在不同路径上拥有不同的全局副本状态，或写回需要异步缓冲，新的模型还需记录这些条件。[通用分解定理](../formal/current/RecursiveFuser/CutObservations.lean) · [独立字节账本](../outputs/KernelFinder/instruction_lab/cann/budget_replay.py)
 
-持久化模式下，查询多个不同容量时默认共享这部分计算。单容量仍走原 Bellman 入口，物化模式沿用原求解器。可用 `budget_sweep(..., factor_evictions=False)` 对照完整转移。工作量上限分别约束转移构图、保留集合枚举和前沿扩展；两种算法到达上限的时机可以不同，未完成的搜索返回 `work_limit`。
+持久化模式下，查询多个不同容量时默认共享这部分计算。单容量走后缀 Bellman，物化模式的批量查询沿用完整图。可用 `budget_sweep(..., factor_evictions=False)` 对照完整转移。工作量上限分别约束转移构图、保留集合枚举和前沿扩展；两种算法到达上限的时机可以不同，未完成的搜索返回 `work_limit`。
 
 | 双 Add 双量化主例 | 原搜索器 | 逐出后共享 |
 |---|---:|---:|
@@ -55,7 +75,7 @@
 | 四 Add、双量化，5×17 | 4.266 ms | 3.266 ms |
 | 一个 smooth 的 256×512 参考图 | 0.547 ms | 0.520 ms |
 
-三图的规划中位数之和两次分别减少 16.3% 和 21.6%。若将区域发现和原生 Lean 准入也计时，三图首轮为 735.5 → 717.0 ms，复测为 753.6 → 754.4 ms；这个较宽口径没有稳定提速。单容量仍使用先前的路径。[首轮原始计时](../outputs/KernelFinder/instruction_lab/cann/evidence/cut-observations.json) · [独立复测原始计时](../outputs/KernelFinder/instruction_lab/cann/evidence/cut-timing-repeat.json)
+三图的规划中位数之和两次分别减少 16.3% 和 21.6%。若将区域发现和原生 Lean 准入也计时，三图首轮为 735.5 → 717.0 ms，复测为 753.6 → 754.4 ms；这个较宽口径没有稳定提速。这组历史对照中的单容量基线为前向 Bellman。[首轮原始计时](../outputs/KernelFinder/instruction_lab/cann/evidence/cut-observations.json) · [独立复测原始计时](../outputs/KernelFinder/instruction_lab/cann/evidence/cut-timing-repeat.json)
 
 在 `outputs/KernelFinder` 复现。原搜索模块直接从 PR #7 的 Git 提交 `725691a5d1726af67eb2aa9eacbb0538a631d3e5` 读取；浅克隆可用 `--baseline-checkout` 指向包含该提交的本地仓库。
 

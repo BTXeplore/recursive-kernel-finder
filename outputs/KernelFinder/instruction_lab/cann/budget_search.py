@@ -215,6 +215,37 @@ class ScheduleDAG(_PlanWitness):
         self.outgoing[self.end] = []
 
     def single(self, cap):
+        """One budget with the same suffix-local witness tie breaks as frontiers()."""
+        scores = {self.end: (0, 0, None)}
+        tests = 0
+        for state in reversed(self.outgoing):
+            if state == self.end:
+                continue
+            best = None
+            for i in self.outgoing[state]:
+                tests += 1
+                move = self.moves[i]
+                suffix = scores.get(move.target)
+                if move.peak <= cap and suffix is not None:
+                    cost, peak, _ = suffix
+                    # Distinct first moves have distinct IDs. A tied child's path
+                    # is already fixed, so one backpointer per cut is sufficient.
+                    score = (move.traffic + cost, max(move.peak, peak), i)
+                    if best is None or score < best:
+                        best = score
+            if best is not None:
+                scores[state] = best
+        if self.start not in scores:
+            return self.plan(None), tests
+        state, path = self.start, []
+        while state != self.end:
+            i = scores[state][2]
+            path.append(i)
+            state = self.moves[i].target
+        cost, peak, _ = scores[self.start]
+        return self.plan((cost, peak, path)), tests
+
+    def forward_reference(self, cap):
         """Original forward Bellman recurrence, lifted to the same interface and one hard capacity."""
         scores = {self.start: (0, 0, ())}
         tests = 0
