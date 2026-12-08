@@ -13,6 +13,10 @@ def source():
     g = residual(2, 2, (1, 5, 17), shape=(5, 17))
     regions, admitted, req = prepare(g, read(DATA / "profiles.json"))
     dag = ScheduleDAG(Model(g, regions, admitted, "persistent"), LIMIT)
+    return render(dag, req)
+
+
+def render(dag, req):
     tables, _ = dag.frontiers()
     keys = list(reversed(dag.outgoing))
     ids = {state: k for k, state in enumerate(keys)}
