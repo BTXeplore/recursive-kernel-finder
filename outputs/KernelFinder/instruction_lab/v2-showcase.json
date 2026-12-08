@@ -1,0 +1,673 @@
+{
+  "egraph_cert_file": "EGraphRewriteCerts.lean",
+  "egraph_rewrites": [
+    {
+      "name": "g42_dual_scale_hoist",
+      "title": "G42 / RMSNorm 双分支归约合并 + 标量外提",
+      "before": "(sum_20480(((x[k] * inv_rms) * w1[k])) + sum_20480(((x[k] * inv_rms) * w2[k])))",
+      "after": "(inv_rms * sum_20480((x[k] * (w1[k] + w2[k]))))",
+      "start_cost": 2200,
+      "best_cost": 1053,
+      "cost_reduction_pct": 52.14,
+      "trace_steps": 5,
+      "trace": [
+        [
+          [],
+          "fuseSumAdd"
+        ],
+        [
+          [
+            "body"
+          ],
+          "factorL"
+        ],
+        [
+          [
+            "body",
+            "left"
+          ],
+          "mulComm"
+        ],
+        [
+          [
+            "body"
+          ],
+          "mulAssocR"
+        ],
+        [
+          [],
+          "hoistScaleOut"
+        ]
+      ],
+      "eclass_states_explored": 857,
+      "lean_theorem": "EGraphRewriteCerts.g42_dual_scale_hoist_equiv"
+    },
+    {
+      "name": "quant_double_scale_hoist",
+      "title": "量化激活/权重双缩放因子合并外提",
+      "before": "sum_3840(((x_q[k] * s_x) * (s_w * w_q[k])))",
+      "after": "((s_x * s_w) * sum_3840((w_q[k] * x_q[k])))",
+      "start_cost": 1165,
+      "best_cost": 1041,
+      "cost_reduction_pct": 10.64,
+      "trace_steps": 5,
+      "trace": [
+        [
+          [
+            "body"
+          ],
+          "mulAssocR"
+        ],
+        [
+          [
+            "body"
+          ],
+          "mulComm"
+        ],
+        [
+          [
+            "body",
+            "left"
+          ],
+          "mulAssocL"
+        ],
+        [
+          [
+            "body"
+          ],
+          "mulAssocR"
+        ],
+        [
+          [],
+          "hoistScaleOut"
+        ]
+      ],
+      "eclass_states_explored": 192,
+      "lean_theorem": "EGraphRewriteCerts.quant_double_scale_hoist_equiv"
+    },
+    {
+      "name": "shared_input_contraction_fuse",
+      "title": "共享输入并行线性收缩合并与公因式提取",
+      "before": "(sum_3840((x[k] * w_a[k])) + sum_3840((x[k] * w_b[k])))",
+      "after": "sum_3840((x[k] * (w_a[k] + w_b[k])))",
+      "start_cost": 2068,
+      "best_cost": 1049,
+      "cost_reduction_pct": 49.27,
+      "trace_steps": 2,
+      "trace": [
+        [
+          [],
+          "fuseSumAdd"
+        ],
+        [
+          [
+            "body"
+          ],
+          "factorL"
+        ]
+      ],
+      "eclass_states_explored": 20,
+      "lean_theorem": "EGraphRewriteCerts.shared_input_contraction_fuse_equiv"
+    }
+  ],
+  "maxplus_schedules": [
+    {
+      "op": "Attn_Q_Proj",
+      "target": "nvidia_sm89",
+      "dtype_a": "fp8_e4m3",
+      "dtype_b": "fp8_e4m3",
+      "winner_bufs": 2,
+      "double_vs_serial_cycle_speedup": 1.125,
+      "winner": {
+        "tile": {
+          "tm": 64,
+          "tn": 96,
+          "tk": 64,
+          "bufs": 2
+        },
+        "onchip_bytes": 45056,
+        "traffic_bytes": 408944640,
+        "k_steps": 60,
+        "out_tiles": 640,
+        "dma_cycles_per_step": 40,
+        "comp_cycles_per_step": 12,
+        "per_tile_cycles": 2412,
+        "total_cycles": 1605120,
+        "maxplus_bottleneck_lb": 1597440,
+        "overlap_efficiency": 0.9952
+      },
+      "best_serial_buf1": {
+        "tile": {
+          "tm": 96,
+          "tn": 96,
+          "tk": 64,
+          "bufs": 1
+        },
+        "onchip_bytes": 49152,
+        "traffic_bytes": 335216640,
+        "k_steps": 60,
+        "out_tiles": 440,
+        "dma_cycles_per_step": 48,
+        "comp_cycles_per_step": 18,
+        "per_tile_cycles": 3960,
+        "total_cycles": 1805760,
+        "maxplus_bottleneck_lb": 1330560,
+        "overlap_efficiency": 0.7368
+      },
+      "best_double_buf2": {
+        "tile": {
+          "tm": 64,
+          "tn": 96,
+          "tk": 64,
+          "bufs": 2
+        },
+        "onchip_bytes": 45056,
+        "traffic_bytes": 408944640,
+        "k_steps": 60,
+        "out_tiles": 640,
+        "dma_cycles_per_step": 40,
+        "comp_cycles_per_step": 12,
+        "per_tile_cycles": 2412,
+        "total_cycles": 1605120,
+        "maxplus_bottleneck_lb": 1597440,
+        "overlap_efficiency": 0.9952
+      }
+    },
+    {
+      "op": "Attn_Q_Proj",
+      "target": "ascend_910c",
+      "dtype_a": "fp8_e4m3",
+      "dtype_b": "fp8_e4m3",
+      "winner_bufs": 2,
+      "double_vs_serial_cycle_speedup": 1.603,
+      "winner": {
+        "tile": {
+          "tm": 128,
+          "tn": 256,
+          "tk": 128,
+          "bufs": 2
+        },
+        "onchip_bytes": 229376,
+        "traffic_bytes": 192675840,
+        "k_steps": 30,
+        "out_tiles": 120,
+        "dma_cycles_per_step": 31,
+        "comp_cycles_per_step": 22,
+        "per_tile_cycles": 952,
+        "total_cycles": 124080,
+        "maxplus_bottleneck_lb": 121440,
+        "overlap_efficiency": 0.9787
+      },
+      "best_serial_buf1": {
+        "tile": {
+          "tm": 128,
+          "tn": 256,
+          "tk": 256,
+          "bufs": 1
+        },
+        "onchip_bytes": 229376,
+        "traffic_bytes": 192675840,
+        "k_steps": 15,
+        "out_tiles": 120,
+        "dma_cycles_per_step": 62,
+        "comp_cycles_per_step": 43,
+        "per_tile_cycles": 1575,
+        "total_cycles": 198840,
+        "maxplus_bottleneck_lb": 121440,
+        "overlap_efficiency": 0.6107
+      },
+      "best_double_buf2": {
+        "tile": {
+          "tm": 128,
+          "tn": 256,
+          "tk": 128,
+          "bufs": 2
+        },
+        "onchip_bytes": 229376,
+        "traffic_bytes": 192675840,
+        "k_steps": 30,
+        "out_tiles": 120,
+        "dma_cycles_per_step": 31,
+        "comp_cycles_per_step": 22,
+        "per_tile_cycles": 952,
+        "total_cycles": 124080,
+        "maxplus_bottleneck_lb": 121440,
+        "overlap_efficiency": 0.9787
+      }
+    },
+    {
+      "op": "Attn_Q_Proj",
+      "target": "tenstorrent_blackhole",
+      "dtype_a": "bfp8",
+      "dtype_b": "bfp8",
+      "winner_bufs": 2,
+      "double_vs_serial_cycle_speedup": 1.731,
+      "winner": {
+        "tile": {
+          "tm": 512,
+          "tn": 512,
+          "tk": 64,
+          "bufs": 2
+        },
+        "onchip_bytes": 1187840,
+        "traffic_bytes": 80486400,
+        "k_steps": 60,
+        "out_tiles": 16,
+        "dma_cycles_per_step": 136,
+        "comp_cycles_per_step": 128,
+        "per_tile_cycles": 8288,
+        "total_cycles": 165376,
+        "maxplus_bottleneck_lb": 163328,
+        "overlap_efficiency": 0.9876
+      },
+      "best_serial_buf1": {
+        "tile": {
+          "tm": 512,
+          "tn": 512,
+          "tk": 256,
+          "bufs": 1
+        },
+        "onchip_bytes": 1327104,
+        "traffic_bytes": 80486400,
+        "k_steps": 15,
+        "out_tiles": 16,
+        "dma_cycles_per_step": 544,
+        "comp_cycles_per_step": 512,
+        "per_tile_cycles": 15840,
+        "total_cycles": 286208,
+        "maxplus_bottleneck_lb": 163328,
+        "overlap_efficiency": 0.5707
+      },
+      "best_double_buf2": {
+        "tile": {
+          "tm": 512,
+          "tn": 512,
+          "tk": 64,
+          "bufs": 2
+        },
+        "onchip_bytes": 1187840,
+        "traffic_bytes": 80486400,
+        "k_steps": 60,
+        "out_tiles": 16,
+        "dma_cycles_per_step": 136,
+        "comp_cycles_per_step": 128,
+        "per_tile_cycles": 8288,
+        "total_cycles": 165376,
+        "maxplus_bottleneck_lb": 163328,
+        "overlap_efficiency": 0.9876
+      }
+    },
+    {
+      "op": "MLP_Gate_GeGLU",
+      "target": "nvidia_sm89",
+      "dtype_a": "fp4_e2m1",
+      "dtype_b": "fp8_e4m3",
+      "winner_bufs": 2,
+      "double_vs_serial_cycle_speedup": 1.241,
+      "winner": {
+        "tile": {
+          "tm": 128,
+          "tn": 48,
+          "tk": 64,
+          "bufs": 2
+        },
+        "onchip_bytes": 39424,
+        "traffic_bytes": 803553280,
+        "k_steps": 60,
+        "out_tiles": 1712,
+        "dma_cycles_per_step": 29,
+        "comp_cycles_per_step": 12,
+        "per_tile_cycles": 1752,
+        "total_cycles": 3163776,
+        "maxplus_bottleneck_lb": 3143232,
+        "overlap_efficiency": 0.9935
+      },
+      "best_serial_buf1": {
+        "tile": {
+          "tm": 128,
+          "tn": 64,
+          "tk": 64,
+          "bufs": 1
+        },
+        "onchip_bytes": 41216,
+        "traffic_bytes": 690749440,
+        "k_steps": 60,
+        "out_tiles": 1280,
+        "dma_cycles_per_step": 33,
+        "comp_cycles_per_step": 16,
+        "per_tile_cycles": 2940,
+        "total_cycles": 3927040,
+        "maxplus_bottleneck_lb": 2698240,
+        "overlap_efficiency": 0.6871
+      },
+      "best_double_buf2": {
+        "tile": {
+          "tm": 128,
+          "tn": 48,
+          "tk": 64,
+          "bufs": 2
+        },
+        "onchip_bytes": 39424,
+        "traffic_bytes": 803553280,
+        "k_steps": 60,
+        "out_tiles": 1712,
+        "dma_cycles_per_step": 29,
+        "comp_cycles_per_step": 12,
+        "per_tile_cycles": 1752,
+        "total_cycles": 3163776,
+        "maxplus_bottleneck_lb": 3143232,
+        "overlap_efficiency": 0.9935
+      }
+    },
+    {
+      "op": "MLP_Gate_GeGLU",
+      "target": "ascend_910c",
+      "dtype_a": "fp4_e2m1",
+      "dtype_b": "fp8_e4m3",
+      "winner_bufs": 2,
+      "double_vs_serial_cycle_speedup": 1.806,
+      "winner": {
+        "tile": {
+          "tm": 512,
+          "tn": 96,
+          "tk": 64,
+          "bufs": 2
+        },
+        "onchip_bytes": 243712,
+        "traffic_bytes": 344104960,
+        "k_steps": 60,
+        "out_tiles": 214,
+        "dma_cycles_per_step": 15,
+        "comp_cycles_per_step": 16,
+        "per_tile_cycles": 975,
+        "total_cycles": 234972,
+        "maxplus_bottleneck_lb": 231762,
+        "overlap_efficiency": 0.9863
+      },
+      "best_serial_buf1": {
+        "tile": {
+          "tm": 512,
+          "tn": 96,
+          "tk": 128,
+          "bufs": 1
+        },
+        "onchip_bytes": 243712,
+        "traffic_bytes": 344104960,
+        "k_steps": 30,
+        "out_tiles": 214,
+        "dma_cycles_per_step": 30,
+        "comp_cycles_per_step": 32,
+        "per_tile_cycles": 1860,
+        "total_cycles": 424362,
+        "maxplus_bottleneck_lb": 231762,
+        "overlap_efficiency": 0.5461
+      },
+      "best_double_buf2": {
+        "tile": {
+          "tm": 512,
+          "tn": 96,
+          "tk": 64,
+          "bufs": 2
+        },
+        "onchip_bytes": 243712,
+        "traffic_bytes": 344104960,
+        "k_steps": 60,
+        "out_tiles": 214,
+        "dma_cycles_per_step": 15,
+        "comp_cycles_per_step": 16,
+        "per_tile_cycles": 975,
+        "total_cycles": 234972,
+        "maxplus_bottleneck_lb": 231762,
+        "overlap_efficiency": 0.9863
+      }
+    },
+    {
+      "op": "MLP_Gate_GeGLU",
+      "target": "tenstorrent_blackhole",
+      "dtype_a": "bfp4",
+      "dtype_b": "bfp8",
+      "winner_bufs": 2,
+      "double_vs_serial_cycle_speedup": 1.624,
+      "winner": {
+        "tile": {
+          "tm": 512,
+          "tn": 512,
+          "tk": 64,
+          "bufs": 2
+        },
+        "onchip_bytes": 1155072,
+        "traffic_bytes": 169738240,
+        "k_steps": 60,
+        "out_tiles": 40,
+        "dma_cycles_per_step": 104,
+        "comp_cycles_per_step": 128,
+        "per_tile_cycles": 7784,
+        "total_cycles": 393280,
+        "maxplus_bottleneck_lb": 389120,
+        "overlap_efficiency": 0.9894
+      },
+      "best_serial_buf1": {
+        "tile": {
+          "tm": 512,
+          "tn": 512,
+          "tk": 256,
+          "bufs": 1
+        },
+        "onchip_bytes": 1261568,
+        "traffic_bytes": 169738240,
+        "k_steps": 15,
+        "out_tiles": 40,
+        "dma_cycles_per_step": 416,
+        "comp_cycles_per_step": 512,
+        "per_tile_cycles": 13920,
+        "total_cycles": 638720,
+        "maxplus_bottleneck_lb": 389120,
+        "overlap_efficiency": 0.6092
+      },
+      "best_double_buf2": {
+        "tile": {
+          "tm": 512,
+          "tn": 512,
+          "tk": 64,
+          "bufs": 2
+        },
+        "onchip_bytes": 1155072,
+        "traffic_bytes": 169738240,
+        "k_steps": 60,
+        "out_tiles": 40,
+        "dma_cycles_per_step": 104,
+        "comp_cycles_per_step": 128,
+        "per_tile_cycles": 7784,
+        "total_cycles": 393280,
+        "maxplus_bottleneck_lb": 389120,
+        "overlap_efficiency": 0.9894
+      }
+    },
+    {
+      "op": "G42_MHC_Proj",
+      "target": "nvidia_sm89",
+      "dtype_a": "bf16",
+      "dtype_b": "fp32",
+      "winner_bufs": 1,
+      "double_vs_serial_cycle_speedup": 0.971,
+      "winner": {
+        "tile": {
+          "tm": 128,
+          "tn": 24,
+          "tk": 64,
+          "bufs": 1
+        },
+        "onchip_bytes": 34816,
+        "traffic_bytes": 231079936,
+        "k_steps": 320,
+        "out_tiles": 32,
+        "dma_cycles_per_step": 88,
+        "comp_cycles_per_step": 6,
+        "per_tile_cycles": 30080,
+        "total_cycles": 964096,
+        "maxplus_bottleneck_lb": 902656,
+        "overlap_efficiency": 0.9363
+      },
+      "best_serial_buf1": {
+        "tile": {
+          "tm": 128,
+          "tn": 24,
+          "tk": 64,
+          "bufs": 1
+        },
+        "onchip_bytes": 34816,
+        "traffic_bytes": 231079936,
+        "k_steps": 320,
+        "out_tiles": 32,
+        "dma_cycles_per_step": 88,
+        "comp_cycles_per_step": 6,
+        "per_tile_cycles": 30080,
+        "total_cycles": 964096,
+        "maxplus_bottleneck_lb": 902656,
+        "overlap_efficiency": 0.9363
+      },
+      "best_double_buf2": {
+        "tile": {
+          "tm": 96,
+          "tn": 24,
+          "tk": 64,
+          "bufs": 2
+        },
+        "onchip_bytes": 46080,
+        "traffic_bytes": 252706816,
+        "k_steps": 320,
+        "out_tiles": 43,
+        "dma_cycles_per_step": 72,
+        "comp_cycles_per_step": 5,
+        "per_tile_cycles": 23045,
+        "total_cycles": 992483,
+        "maxplus_bottleneck_lb": 992268,
+        "overlap_efficiency": 0.9998
+      }
+    },
+    {
+      "op": "G42_MHC_Proj",
+      "target": "ascend_910c",
+      "dtype_a": "bf16",
+      "dtype_b": "fp32",
+      "winner_bufs": 2,
+      "double_vs_serial_cycle_speedup": 1.088,
+      "winner": {
+        "tile": {
+          "tm": 512,
+          "tn": 24,
+          "tk": 64,
+          "bufs": 2
+        },
+        "onchip_bytes": 192512,
+        "traffic_bytes": 183894016,
+        "k_steps": 320,
+        "out_tiles": 8,
+        "dma_cycles_per_step": 45,
+        "comp_cycles_per_step": 4,
+        "per_tile_cycles": 14404,
+        "total_cycles": 115480,
+        "maxplus_bottleneck_lb": 115448,
+        "overlap_efficiency": 0.9997
+      },
+      "best_serial_buf1": {
+        "tile": {
+          "tm": 512,
+          "tn": 24,
+          "tk": 128,
+          "bufs": 1
+        },
+        "onchip_bytes": 192512,
+        "traffic_bytes": 183894016,
+        "k_steps": 160,
+        "out_tiles": 8,
+        "dma_cycles_per_step": 90,
+        "comp_cycles_per_step": 8,
+        "per_tile_cycles": 15680,
+        "total_cycles": 125688,
+        "maxplus_bottleneck_lb": 115448,
+        "overlap_efficiency": 0.9185
+      },
+      "best_double_buf2": {
+        "tile": {
+          "tm": 512,
+          "tn": 24,
+          "tk": 64,
+          "bufs": 2
+        },
+        "onchip_bytes": 192512,
+        "traffic_bytes": 183894016,
+        "k_steps": 320,
+        "out_tiles": 8,
+        "dma_cycles_per_step": 45,
+        "comp_cycles_per_step": 4,
+        "per_tile_cycles": 14404,
+        "total_cycles": 115480,
+        "maxplus_bottleneck_lb": 115448,
+        "overlap_efficiency": 0.9997
+      }
+    },
+    {
+      "op": "G42_MHC_Proj",
+      "target": "tenstorrent_blackhole",
+      "dtype_a": "bfp8",
+      "dtype_b": "bf16",
+      "winner_bufs": 2,
+      "double_vs_serial_cycle_speedup": 1.078,
+      "winner": {
+        "tile": {
+          "tm": 512,
+          "tn": 24,
+          "tk": 64,
+          "bufs": 2
+        },
+        "onchip_bytes": 143360,
+        "traffic_bytes": 100139008,
+        "k_steps": 320,
+        "out_tiles": 8,
+        "dma_cycles_per_step": 76,
+        "comp_cycles_per_step": 6,
+        "per_tile_cycles": 24326,
+        "total_cycles": 195632,
+        "maxplus_bottleneck_lb": 195584,
+        "overlap_efficiency": 0.9998
+      },
+      "best_serial_buf1": {
+        "tile": {
+          "tm": 512,
+          "tn": 24,
+          "tk": 2048,
+          "bufs": 1
+        },
+        "onchip_bytes": 1310720,
+        "traffic_bytes": 100139008,
+        "k_steps": 10,
+        "out_tiles": 8,
+        "dma_cycles_per_step": 2432,
+        "comp_cycles_per_step": 192,
+        "per_tile_cycles": 26240,
+        "total_cycles": 210944,
+        "maxplus_bottleneck_lb": 195584,
+        "overlap_efficiency": 0.9272
+      },
+      "best_double_buf2": {
+        "tile": {
+          "tm": 512,
+          "tn": 24,
+          "tk": 64,
+          "bufs": 2
+        },
+        "onchip_bytes": 143360,
+        "traffic_bytes": 100139008,
+        "k_steps": 320,
+        "out_tiles": 8,
+        "dma_cycles_per_step": 76,
+        "comp_cycles_per_step": 6,
+        "per_tile_cycles": 24326,
+        "total_cycles": 195632,
+        "maxplus_bottleneck_lb": 195584,
+        "overlap_efficiency": 0.9998
+      }
+    }
+  ]
+}

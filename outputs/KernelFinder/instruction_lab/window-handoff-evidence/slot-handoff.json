@@ -1,0 +1,780 @@
+{
+  "tiles": 6,
+  "schedules": [
+    {
+      "slots": 1,
+      "ticks": 24,
+      "actions": [
+        {
+          "id": 0,
+          "engine": "mat",
+          "ticks": 2,
+          "inputs": [],
+          "location": 0
+        },
+        {
+          "id": 1,
+          "engine": "vec",
+          "ticks": 1,
+          "inputs": [
+            0
+          ],
+          "location": 1
+        },
+        {
+          "id": 2,
+          "engine": "vec",
+          "ticks": 2,
+          "inputs": [
+            0
+          ],
+          "location": 2
+        },
+        {
+          "id": 3,
+          "engine": "mat",
+          "ticks": 2,
+          "inputs": [],
+          "location": 0
+        },
+        {
+          "id": 4,
+          "engine": "vec",
+          "ticks": 1,
+          "inputs": [
+            3
+          ],
+          "location": 3
+        },
+        {
+          "id": 5,
+          "engine": "vec",
+          "ticks": 2,
+          "inputs": [
+            3
+          ],
+          "location": 4
+        },
+        {
+          "id": 6,
+          "engine": "mat",
+          "ticks": 2,
+          "inputs": [],
+          "location": 0
+        },
+        {
+          "id": 7,
+          "engine": "vec",
+          "ticks": 1,
+          "inputs": [
+            6
+          ],
+          "location": 5
+        },
+        {
+          "id": 8,
+          "engine": "vec",
+          "ticks": 2,
+          "inputs": [
+            6
+          ],
+          "location": 6
+        },
+        {
+          "id": 9,
+          "engine": "mat",
+          "ticks": 2,
+          "inputs": [],
+          "location": 0
+        },
+        {
+          "id": 10,
+          "engine": "vec",
+          "ticks": 1,
+          "inputs": [
+            9
+          ],
+          "location": 7
+        },
+        {
+          "id": 11,
+          "engine": "vec",
+          "ticks": 2,
+          "inputs": [
+            9
+          ],
+          "location": 8
+        },
+        {
+          "id": 12,
+          "engine": "mat",
+          "ticks": 2,
+          "inputs": [],
+          "location": 0
+        },
+        {
+          "id": 13,
+          "engine": "vec",
+          "ticks": 1,
+          "inputs": [
+            12
+          ],
+          "location": 9
+        },
+        {
+          "id": 14,
+          "engine": "vec",
+          "ticks": 2,
+          "inputs": [
+            12
+          ],
+          "location": 10
+        },
+        {
+          "id": 15,
+          "engine": "mat",
+          "ticks": 2,
+          "inputs": [],
+          "location": 0
+        },
+        {
+          "id": 16,
+          "engine": "vec",
+          "ticks": 1,
+          "inputs": [
+            15
+          ],
+          "location": 11
+        },
+        {
+          "id": 17,
+          "engine": "vec",
+          "ticks": 2,
+          "inputs": [
+            15
+          ],
+          "location": 12
+        }
+      ],
+      "commands": [
+        ".launch 0 [] [\u27e80, 0, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".launch 1 [.prod 0 0] [\u27e80, 1, 1\u27e9] []",
+        ".launch 2 [.prod 0 0] [\u27e80, 2, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".free (.prod 0 0)",
+        ".launch 3 [] [\u27e80, 0, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".launch 4 [.prod 3 0] [\u27e80, 3, 1\u27e9] []",
+        ".launch 5 [.prod 3 0] [\u27e80, 4, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".free (.prod 3 0)",
+        ".launch 6 [] [\u27e80, 0, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".launch 7 [.prod 6 0] [\u27e80, 5, 1\u27e9] []",
+        ".launch 8 [.prod 6 0] [\u27e80, 6, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".free (.prod 6 0)",
+        ".launch 9 [] [\u27e80, 0, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".launch 10 [.prod 9 0] [\u27e80, 7, 1\u27e9] []",
+        ".launch 11 [.prod 9 0] [\u27e80, 8, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".free (.prod 9 0)",
+        ".launch 12 [] [\u27e80, 0, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".launch 13 [.prod 12 0] [\u27e80, 9, 1\u27e9] []",
+        ".launch 14 [.prod 12 0] [\u27e80, 10, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".free (.prod 12 0)",
+        ".launch 15 [] [\u27e80, 0, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".launch 16 [.prod 15 0] [\u27e80, 11, 1\u27e9] []",
+        ".launch 17 [.prod 15 0] [\u27e80, 12, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".free (.prod 15 0)"
+      ],
+      "events": [
+        {
+          "tick": 0,
+          "operation": "reserve",
+          "tile": 0,
+          "slot": 0,
+          "epoch": 0
+        },
+        {
+          "tick": 2,
+          "operation": "read_aiv0",
+          "tile": 0,
+          "slot": 0,
+          "epoch": 0
+        },
+        {
+          "tick": 2,
+          "operation": "read_aiv1",
+          "tile": 0,
+          "slot": 0,
+          "epoch": 0
+        },
+        {
+          "tick": 4,
+          "operation": "recycle",
+          "tile": 0,
+          "slot": 0,
+          "epoch": 0
+        },
+        {
+          "tick": 4,
+          "operation": "reserve",
+          "tile": 1,
+          "slot": 0,
+          "epoch": 1
+        },
+        {
+          "tick": 6,
+          "operation": "read_aiv0",
+          "tile": 1,
+          "slot": 0,
+          "epoch": 1
+        },
+        {
+          "tick": 6,
+          "operation": "read_aiv1",
+          "tile": 1,
+          "slot": 0,
+          "epoch": 1
+        },
+        {
+          "tick": 8,
+          "operation": "recycle",
+          "tile": 1,
+          "slot": 0,
+          "epoch": 1
+        },
+        {
+          "tick": 8,
+          "operation": "reserve",
+          "tile": 2,
+          "slot": 0,
+          "epoch": 2
+        },
+        {
+          "tick": 10,
+          "operation": "read_aiv0",
+          "tile": 2,
+          "slot": 0,
+          "epoch": 2
+        },
+        {
+          "tick": 10,
+          "operation": "read_aiv1",
+          "tile": 2,
+          "slot": 0,
+          "epoch": 2
+        },
+        {
+          "tick": 12,
+          "operation": "recycle",
+          "tile": 2,
+          "slot": 0,
+          "epoch": 2
+        },
+        {
+          "tick": 12,
+          "operation": "reserve",
+          "tile": 3,
+          "slot": 0,
+          "epoch": 3
+        },
+        {
+          "tick": 14,
+          "operation": "read_aiv0",
+          "tile": 3,
+          "slot": 0,
+          "epoch": 3
+        },
+        {
+          "tick": 14,
+          "operation": "read_aiv1",
+          "tile": 3,
+          "slot": 0,
+          "epoch": 3
+        },
+        {
+          "tick": 16,
+          "operation": "recycle",
+          "tile": 3,
+          "slot": 0,
+          "epoch": 3
+        },
+        {
+          "tick": 16,
+          "operation": "reserve",
+          "tile": 4,
+          "slot": 0,
+          "epoch": 4
+        },
+        {
+          "tick": 18,
+          "operation": "read_aiv0",
+          "tile": 4,
+          "slot": 0,
+          "epoch": 4
+        },
+        {
+          "tick": 18,
+          "operation": "read_aiv1",
+          "tile": 4,
+          "slot": 0,
+          "epoch": 4
+        },
+        {
+          "tick": 20,
+          "operation": "recycle",
+          "tile": 4,
+          "slot": 0,
+          "epoch": 4
+        },
+        {
+          "tick": 20,
+          "operation": "reserve",
+          "tile": 5,
+          "slot": 0,
+          "epoch": 5
+        },
+        {
+          "tick": 22,
+          "operation": "read_aiv0",
+          "tile": 5,
+          "slot": 0,
+          "epoch": 5
+        },
+        {
+          "tick": 22,
+          "operation": "read_aiv1",
+          "tile": 5,
+          "slot": 0,
+          "epoch": 5
+        },
+        {
+          "tick": 24,
+          "operation": "recycle",
+          "tile": 5,
+          "slot": 0,
+          "epoch": 5
+        }
+      ],
+      "ascend_mode2_flags": [
+        {
+          "slot": 0,
+          "ready_after_fixpipe": 8,
+          "recycle_after_both_mte3": 4
+        }
+      ],
+      "protocol_replay": "passed",
+      "rejected_corruptions": {
+        "recycle_before_aiv1": "slot returned before both readers finished",
+        "wrong_epoch": "stale slot or wrong epoch"
+      }
+    },
+    {
+      "slots": 2,
+      "ticks": 14,
+      "actions": [
+        {
+          "id": 0,
+          "engine": "mat",
+          "ticks": 2,
+          "inputs": [],
+          "location": 0
+        },
+        {
+          "id": 1,
+          "engine": "vec",
+          "ticks": 1,
+          "inputs": [
+            0
+          ],
+          "location": 2
+        },
+        {
+          "id": 2,
+          "engine": "vec",
+          "ticks": 2,
+          "inputs": [
+            0
+          ],
+          "location": 3
+        },
+        {
+          "id": 3,
+          "engine": "mat",
+          "ticks": 2,
+          "inputs": [],
+          "location": 1
+        },
+        {
+          "id": 4,
+          "engine": "vec",
+          "ticks": 1,
+          "inputs": [
+            3
+          ],
+          "location": 4
+        },
+        {
+          "id": 5,
+          "engine": "vec",
+          "ticks": 2,
+          "inputs": [
+            3
+          ],
+          "location": 5
+        },
+        {
+          "id": 6,
+          "engine": "mat",
+          "ticks": 2,
+          "inputs": [],
+          "location": 0
+        },
+        {
+          "id": 7,
+          "engine": "vec",
+          "ticks": 1,
+          "inputs": [
+            6
+          ],
+          "location": 6
+        },
+        {
+          "id": 8,
+          "engine": "vec",
+          "ticks": 2,
+          "inputs": [
+            6
+          ],
+          "location": 7
+        },
+        {
+          "id": 9,
+          "engine": "mat",
+          "ticks": 2,
+          "inputs": [],
+          "location": 1
+        },
+        {
+          "id": 10,
+          "engine": "vec",
+          "ticks": 1,
+          "inputs": [
+            9
+          ],
+          "location": 8
+        },
+        {
+          "id": 11,
+          "engine": "vec",
+          "ticks": 2,
+          "inputs": [
+            9
+          ],
+          "location": 9
+        },
+        {
+          "id": 12,
+          "engine": "mat",
+          "ticks": 2,
+          "inputs": [],
+          "location": 0
+        },
+        {
+          "id": 13,
+          "engine": "vec",
+          "ticks": 1,
+          "inputs": [
+            12
+          ],
+          "location": 10
+        },
+        {
+          "id": 14,
+          "engine": "vec",
+          "ticks": 2,
+          "inputs": [
+            12
+          ],
+          "location": 11
+        },
+        {
+          "id": 15,
+          "engine": "mat",
+          "ticks": 2,
+          "inputs": [],
+          "location": 1
+        },
+        {
+          "id": 16,
+          "engine": "vec",
+          "ticks": 1,
+          "inputs": [
+            15
+          ],
+          "location": 12
+        },
+        {
+          "id": 17,
+          "engine": "vec",
+          "ticks": 2,
+          "inputs": [
+            15
+          ],
+          "location": 13
+        }
+      ],
+      "commands": [
+        ".launch 0 [] [\u27e80, 0, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".launch 3 [] [\u27e80, 1, 1\u27e9] []",
+        ".launch 1 [.prod 0 0] [\u27e80, 2, 1\u27e9] []",
+        ".launch 2 [.prod 0 0] [\u27e80, 3, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".free (.prod 0 0)",
+        ".launch 6 [] [\u27e80, 0, 1\u27e9] []",
+        ".launch 4 [.prod 3 0] [\u27e80, 4, 1\u27e9] []",
+        ".launch 5 [.prod 3 0] [\u27e80, 5, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".free (.prod 3 0)",
+        ".launch 9 [] [\u27e80, 1, 1\u27e9] []",
+        ".launch 7 [.prod 6 0] [\u27e80, 6, 1\u27e9] []",
+        ".launch 8 [.prod 6 0] [\u27e80, 7, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".free (.prod 6 0)",
+        ".launch 12 [] [\u27e80, 0, 1\u27e9] []",
+        ".launch 10 [.prod 9 0] [\u27e80, 8, 1\u27e9] []",
+        ".launch 11 [.prod 9 0] [\u27e80, 9, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".free (.prod 9 0)",
+        ".launch 15 [] [\u27e80, 1, 1\u27e9] []",
+        ".launch 13 [.prod 12 0] [\u27e80, 10, 1\u27e9] []",
+        ".launch 14 [.prod 12 0] [\u27e80, 11, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".free (.prod 12 0)",
+        ".launch 16 [.prod 15 0] [\u27e80, 12, 1\u27e9] []",
+        ".launch 17 [.prod 15 0] [\u27e80, 13, 1\u27e9] []",
+        ".tick1",
+        ".tick1",
+        ".free (.prod 15 0)"
+      ],
+      "events": [
+        {
+          "tick": 0,
+          "operation": "reserve",
+          "tile": 0,
+          "slot": 0,
+          "epoch": 0
+        },
+        {
+          "tick": 2,
+          "operation": "reserve",
+          "tile": 1,
+          "slot": 1,
+          "epoch": 0
+        },
+        {
+          "tick": 2,
+          "operation": "read_aiv0",
+          "tile": 0,
+          "slot": 0,
+          "epoch": 0
+        },
+        {
+          "tick": 2,
+          "operation": "read_aiv1",
+          "tile": 0,
+          "slot": 0,
+          "epoch": 0
+        },
+        {
+          "tick": 4,
+          "operation": "recycle",
+          "tile": 0,
+          "slot": 0,
+          "epoch": 0
+        },
+        {
+          "tick": 4,
+          "operation": "reserve",
+          "tile": 2,
+          "slot": 0,
+          "epoch": 1
+        },
+        {
+          "tick": 4,
+          "operation": "read_aiv0",
+          "tile": 1,
+          "slot": 1,
+          "epoch": 0
+        },
+        {
+          "tick": 4,
+          "operation": "read_aiv1",
+          "tile": 1,
+          "slot": 1,
+          "epoch": 0
+        },
+        {
+          "tick": 6,
+          "operation": "recycle",
+          "tile": 1,
+          "slot": 1,
+          "epoch": 0
+        },
+        {
+          "tick": 6,
+          "operation": "reserve",
+          "tile": 3,
+          "slot": 1,
+          "epoch": 1
+        },
+        {
+          "tick": 6,
+          "operation": "read_aiv0",
+          "tile": 2,
+          "slot": 0,
+          "epoch": 1
+        },
+        {
+          "tick": 6,
+          "operation": "read_aiv1",
+          "tile": 2,
+          "slot": 0,
+          "epoch": 1
+        },
+        {
+          "tick": 8,
+          "operation": "recycle",
+          "tile": 2,
+          "slot": 0,
+          "epoch": 1
+        },
+        {
+          "tick": 8,
+          "operation": "reserve",
+          "tile": 4,
+          "slot": 0,
+          "epoch": 2
+        },
+        {
+          "tick": 8,
+          "operation": "read_aiv0",
+          "tile": 3,
+          "slot": 1,
+          "epoch": 1
+        },
+        {
+          "tick": 8,
+          "operation": "read_aiv1",
+          "tile": 3,
+          "slot": 1,
+          "epoch": 1
+        },
+        {
+          "tick": 10,
+          "operation": "recycle",
+          "tile": 3,
+          "slot": 1,
+          "epoch": 1
+        },
+        {
+          "tick": 10,
+          "operation": "reserve",
+          "tile": 5,
+          "slot": 1,
+          "epoch": 2
+        },
+        {
+          "tick": 10,
+          "operation": "read_aiv0",
+          "tile": 4,
+          "slot": 0,
+          "epoch": 2
+        },
+        {
+          "tick": 10,
+          "operation": "read_aiv1",
+          "tile": 4,
+          "slot": 0,
+          "epoch": 2
+        },
+        {
+          "tick": 12,
+          "operation": "recycle",
+          "tile": 4,
+          "slot": 0,
+          "epoch": 2
+        },
+        {
+          "tick": 12,
+          "operation": "read_aiv0",
+          "tile": 5,
+          "slot": 1,
+          "epoch": 2
+        },
+        {
+          "tick": 12,
+          "operation": "read_aiv1",
+          "tile": 5,
+          "slot": 1,
+          "epoch": 2
+        },
+        {
+          "tick": 14,
+          "operation": "recycle",
+          "tile": 5,
+          "slot": 1,
+          "epoch": 2
+        }
+      ],
+      "ascend_mode2_flags": [
+        {
+          "slot": 0,
+          "ready_after_fixpipe": 8,
+          "recycle_after_both_mte3": 4
+        },
+        {
+          "slot": 1,
+          "ready_after_fixpipe": 9,
+          "recycle_after_both_mte3": 5
+        }
+      ],
+      "protocol_replay": "passed",
+      "rejected_corruptions": {
+        "recycle_before_aiv1": "slot returned before both readers finished",
+        "wrong_epoch": "stale slot or wrong epoch"
+      }
+    }
+  ],
+  "lean_checked": true,
+  "scope": "abstract ticks, not an Ascend or CUDA performance measurement",
+  "lean_version": "Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "proof_mode": "Lean kernel reduction via decide, no native code generation for the model"
+}

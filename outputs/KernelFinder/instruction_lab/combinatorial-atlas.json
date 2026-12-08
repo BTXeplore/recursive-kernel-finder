@@ -1,0 +1,3352 @@
+{
+  "witness_store": {
+    "target": "nvidia_sm89",
+    "hw_cap": {
+      "name": "nvidia_sm89",
+      "lean_const": "nvidiaSM89",
+      "max_regs_per_thread": 255,
+      "reg_file_per_unit": 65536,
+      "fast_mem_bytes": 49152,
+      "vec_align_bytes": 16
+    },
+    "calibration": {
+      "rounds": 0,
+      "samples_seen": 0,
+      "reg_pressure_weight": 0.0,
+      "barrier_weight": 0.0,
+      "scalar_io_penalty": 0.0,
+      "insn_weight": 0.0
+    },
+    "stats": {
+      "raw_disasm_bytes_ingested": 251025,
+      "compressed_witness_bytes": 4542,
+      "cache_hits": 0,
+      "cache_misses": 0,
+      "pruned_hard": 0,
+      "pruned_pareto": 4,
+      "compression_ratio": 55.27
+    },
+    "witnesses": {
+      "nvidia_sm89|stage_0_5|scalar_b128|cta128|b32": {
+        "dtype_bits": 32,
+        "key": "nvidia_sm89|stage_0_5|scalar_b128|cta128|b32",
+        "legal": true,
+        "schedule_tag": "scalar_b128",
+        "source_file": "kernels.sass.txt",
+        "source_sha256_16": "6a6225ee293642d5",
+        "stage": "stage_0_5",
+        "target": "nvidia_sm89",
+        "witness": {
+          "cta_threads": 128,
+          "err_bound": 0,
+          "fast_bytes": 0,
+          "frame_bytes": 0,
+          "regs_per_thread": 168,
+          "spill_ops": 0,
+          "static_bar": 3,
+          "static_ldg": 120,
+          "static_stg": 60,
+          "static_vec128": 0,
+          "total_insns": 850
+        }
+      },
+      "nvidia_sm89|stage_0_5|scalar_b256|cta256|b32": {
+        "dtype_bits": 32,
+        "key": "nvidia_sm89|stage_0_5|scalar_b256|cta256|b32",
+        "legal": true,
+        "schedule_tag": "scalar_b256",
+        "source_file": "kernels.sass.txt",
+        "source_sha256_16": "f315c5706e89cac9",
+        "stage": "stage_0_5",
+        "target": "nvidia_sm89",
+        "witness": {
+          "cta_threads": 256,
+          "err_bound": 0,
+          "fast_bytes": 0,
+          "frame_bytes": 0,
+          "regs_per_thread": 94,
+          "spill_ops": 0,
+          "static_bar": 3,
+          "static_ldg": 60,
+          "static_stg": 30,
+          "static_vec128": 0,
+          "total_insns": 460
+        }
+      },
+      "nvidia_sm89|stage_0_5|vec4_b128|cta128|b32": {
+        "dtype_bits": 32,
+        "key": "nvidia_sm89|stage_0_5|vec4_b128|cta128|b32",
+        "legal": true,
+        "schedule_tag": "vec4_b128",
+        "source_file": "kernels.sass.txt",
+        "source_sha256_16": "35053a66cebfdf1e",
+        "stage": "stage_0_5",
+        "target": "nvidia_sm89",
+        "witness": {
+          "cta_threads": 128,
+          "err_bound": 0,
+          "fast_bytes": 0,
+          "frame_bytes": 0,
+          "regs_per_thread": 96,
+          "spill_ops": 0,
+          "static_bar": 3,
+          "static_ldg": 32,
+          "static_stg": 16,
+          "static_vec128": 48,
+          "total_insns": 489
+        }
+      },
+      "nvidia_sm89|stage_0_5|vec4_b256|cta256|b32": {
+        "dtype_bits": 32,
+        "key": "nvidia_sm89|stage_0_5|vec4_b256|cta256|b32",
+        "legal": true,
+        "schedule_tag": "vec4_b256",
+        "source_file": "kernels.sass.txt",
+        "source_sha256_16": "acceb1d84cbde0b8",
+        "stage": "stage_0_5",
+        "target": "nvidia_sm89",
+        "witness": {
+          "cta_threads": 256,
+          "err_bound": 0,
+          "fast_bytes": 0,
+          "frame_bytes": 0,
+          "regs_per_thread": 48,
+          "spill_ops": 0,
+          "static_bar": 3,
+          "static_ldg": 16,
+          "static_stg": 8,
+          "static_vec128": 24,
+          "total_insns": 289
+        }
+      },
+      "nvidia_sm89|stage_0_5|vec4_fma_b128|cta128|b32": {
+        "dtype_bits": 32,
+        "key": "nvidia_sm89|stage_0_5|vec4_fma_b128|cta128|b32",
+        "legal": true,
+        "schedule_tag": "vec4_fma_b128",
+        "source_file": "kernels.sass.txt",
+        "source_sha256_16": "00ccfcf7e5fc35b3",
+        "stage": "stage_0_5",
+        "target": "nvidia_sm89",
+        "witness": {
+          "cta_threads": 128,
+          "err_bound": 0,
+          "fast_bytes": 0,
+          "frame_bytes": 0,
+          "regs_per_thread": 88,
+          "spill_ops": 0,
+          "static_bar": 3,
+          "static_ldg": 32,
+          "static_stg": 16,
+          "static_vec128": 48,
+          "total_insns": 427
+        }
+      },
+      "nvidia_sm89|stage_0_5|vec4_fma_b256|cta256|b32": {
+        "dtype_bits": 32,
+        "key": "nvidia_sm89|stage_0_5|vec4_fma_b256|cta256|b32",
+        "legal": true,
+        "schedule_tag": "vec4_fma_b256",
+        "source_file": "kernels.sass.txt",
+        "source_sha256_16": "0919011f6e431de8",
+        "stage": "stage_0_5",
+        "target": "nvidia_sm89",
+        "witness": {
+          "cta_threads": 256,
+          "err_bound": 0,
+          "fast_bytes": 0,
+          "frame_bytes": 0,
+          "regs_per_thread": 48,
+          "spill_ops": 0,
+          "static_bar": 3,
+          "static_ldg": 16,
+          "static_stg": 8,
+          "static_vec128": 24,
+          "total_insns": 259
+        }
+      }
+    },
+    "prune_certificates": {
+      "nvidia_sm89|stage_0_5|scalar_b128|cta128|b32": {
+        "detail": "dominated by nvidia_sm89|stage_0_5|vec4_b128|cta128|b32: regs 96<=168, static_io 48<=180, insns 489<=850, bar 3<=3",
+        "dominator": "nvidia_sm89|stage_0_5|vec4_b128|cta128|b32",
+        "key": "nvidia_sm89|stage_0_5|scalar_b128|cta128|b32",
+        "kind": "pareto_dominated",
+        "lean_theorem": "HardwareWitness.dominates_composeSeq_right",
+        "pruned": true
+      },
+      "nvidia_sm89|stage_0_5|scalar_b256|cta256|b32": {
+        "detail": "dominated by nvidia_sm89|stage_0_5|vec4_b256|cta256|b32: regs 48<=94, static_io 24<=90, insns 289<=460, bar 3<=3",
+        "dominator": "nvidia_sm89|stage_0_5|vec4_b256|cta256|b32",
+        "key": "nvidia_sm89|stage_0_5|scalar_b256|cta256|b32",
+        "kind": "pareto_dominated",
+        "lean_theorem": "HardwareWitness.dominates_composeSeq_right",
+        "pruned": true
+      },
+      "nvidia_sm89|stage_0_5|vec4_b128|cta128|b32": {
+        "detail": "dominated by nvidia_sm89|stage_0_5|vec4_fma_b128|cta128|b32: regs 88<=96, static_io 48<=48, insns 427<=489, bar 3<=3",
+        "dominator": "nvidia_sm89|stage_0_5|vec4_fma_b128|cta128|b32",
+        "key": "nvidia_sm89|stage_0_5|vec4_b128|cta128|b32",
+        "kind": "pareto_dominated",
+        "lean_theorem": "HardwareWitness.dominates_composeSeq_right",
+        "pruned": true
+      },
+      "nvidia_sm89|stage_0_5|vec4_b256|cta256|b32": {
+        "detail": "dominated by nvidia_sm89|stage_0_5|vec4_fma_b256|cta256|b32: regs 48<=48, static_io 24<=24, insns 259<=289, bar 3<=3",
+        "dominator": "nvidia_sm89|stage_0_5|vec4_fma_b256|cta256|b32",
+        "key": "nvidia_sm89|stage_0_5|vec4_b256|cta256|b32",
+        "kind": "pareto_dominated",
+        "lean_theorem": "HardwareWitness.dominates_composeSeq_right",
+        "pruned": true
+      }
+    }
+  },
+  "hessian_gemma_3840": {
+    "x": 18,
+    "skip": 21,
+    "w1": 22,
+    "w2": 12,
+    "s": 17,
+    "u": 23,
+    "r": 42,
+    "t": 10,
+    "y": 12
+  },
+  "joint_co_search": {
+    "nvidia_sm89": {
+      "target": {
+        "name": "nvidia_sm89",
+        "vendor": "NVIDIA",
+        "arch": "sm_89",
+        "backend": "ptx_sass",
+        "disassembler": "nvdisasm",
+        "engines": [
+          "vec",
+          "mat",
+          "dma"
+        ],
+        "warp_or_vector_lanes": 32,
+        "vec_fp32_width": 4,
+        "candidate_blocks": [
+          32,
+          64,
+          128,
+          256
+        ],
+        "onchip_fast_bytes": 49152,
+        "l2_bytes": 33554432,
+        "sync_protocol": "warp_shfl_and_cta_bar_sync",
+        "notes": "Ada Lovelace SM89: 32-lane warp, 128-bit LDG.E.128/STG.E.128, shfl.sync + bar.sync.",
+        "tile_align": 1
+      },
+      "tile_rows": 2,
+      "allowed_dtypes": [
+        "fp32",
+        "bf16",
+        "fp8_e4m3",
+        "fp4_e2m1"
+      ],
+      "hessian_sensitivity": {
+        "x": 18,
+        "skip": 21,
+        "w1": 22,
+        "w2": 12,
+        "s": 17,
+        "u": 23,
+        "r": 42,
+        "t": 10,
+        "y": 12
+      },
+      "stats": {
+        "pareto_frontier_size": 7,
+        "pareto_pruned_states": 178,
+        "capacity_rejected_stage_dtypes": 20,
+        "witness_hard_pruned": 0,
+        "phase_transition_unlocks": 32
+      },
+      "phase_unlocks": [
+        {
+          "stage": "stage_0_2",
+          "unlocked_by": "bf16",
+          "onchip_bytes": 46080,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_0_2",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 23040,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_0_2",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 12240,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_0_3",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 30720,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_0_3",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 16320,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_0_4",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 30720,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_0_4",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 16320,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_0_5",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 38400,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_0_5",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 20400,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_1_2",
+          "unlocked_by": "bf16",
+          "onchip_bytes": 46080,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_1_2",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 23040,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_1_2",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 12240,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_1_3",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 30720,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_1_3",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 16320,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_1_4",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 30720,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_1_4",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 16320,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_1_5",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 38400,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_1_5",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 20400,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_2_3",
+          "unlocked_by": "bf16",
+          "onchip_bytes": 46080,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_2_3",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 23040,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_2_3",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 12240,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_2_4",
+          "unlocked_by": "bf16",
+          "onchip_bytes": 46080,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_2_4",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 23040,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_2_4",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 12240,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_2_5",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 30720,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_2_5",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 16320,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_3_5",
+          "unlocked_by": "bf16",
+          "onchip_bytes": 46080,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_3_5",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 23040,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_3_5",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 12240,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_4_5",
+          "unlocked_by": "bf16",
+          "onchip_bytes": 46080,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_4_5",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 23040,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_4_5",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 12240,
+          "cap_bytes": 49152
+        }
+      ],
+      "capacity_rejected": [
+        {
+          "stage": "stage_0_2",
+          "dtype": "fp32",
+          "onchip_bytes": 92160,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_0_3",
+          "dtype": "fp32",
+          "onchip_bytes": 122880,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_0_3",
+          "dtype": "bf16",
+          "onchip_bytes": 61440,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_0_4",
+          "dtype": "fp32",
+          "onchip_bytes": 122880,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_0_4",
+          "dtype": "bf16",
+          "onchip_bytes": 61440,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_0_5",
+          "dtype": "fp32",
+          "onchip_bytes": 153600,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_0_5",
+          "dtype": "bf16",
+          "onchip_bytes": 76800,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_1_2",
+          "dtype": "fp32",
+          "onchip_bytes": 92160,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_1_3",
+          "dtype": "fp32",
+          "onchip_bytes": 122880,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_1_3",
+          "dtype": "bf16",
+          "onchip_bytes": 61440,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_1_4",
+          "dtype": "fp32",
+          "onchip_bytes": 122880,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_1_4",
+          "dtype": "bf16",
+          "onchip_bytes": 61440,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_1_5",
+          "dtype": "fp32",
+          "onchip_bytes": 153600,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_1_5",
+          "dtype": "bf16",
+          "onchip_bytes": 76800,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_2_3",
+          "dtype": "fp32",
+          "onchip_bytes": 92160,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_2_4",
+          "dtype": "fp32",
+          "onchip_bytes": 92160,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_2_5",
+          "dtype": "fp32",
+          "onchip_bytes": 122880,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_2_5",
+          "dtype": "bf16",
+          "onchip_bytes": 61440,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_3_5",
+          "dtype": "fp32",
+          "onchip_bytes": 92160,
+          "cap_bytes": 49152
+        },
+        {
+          "stage": "stage_4_5",
+          "dtype": "fp32",
+          "onchip_bytes": 92160,
+          "cap_bytes": 49152
+        }
+      ],
+      "frontier": [
+        {
+          "plan_id": "stage_0_5:fp4_e2m1",
+          "kernels": 1,
+          "hw_cost": 14258160,
+          "err": 7392,
+          "stages": [
+            {
+              "stage": "stage_0_5",
+              "range": [
+                0,
+                5
+              ],
+              "dtype": "fp4_e2m1",
+              "bits": 4,
+              "onchip_bytes": 20400,
+              "io_bytes": 5911920,
+              "decode_cost": 8346240,
+              "err": 7392
+            }
+          ]
+        },
+        {
+          "plan_id": "stage_0_5:fp8_e4m3",
+          "kernels": 1,
+          "hw_cost": 16692480,
+          "err": 924,
+          "stages": [
+            {
+              "stage": "stage_0_5",
+              "range": [
+                0,
+                5
+              ],
+              "dtype": "fp8_e4m3",
+              "bits": 8,
+              "onchip_bytes": 38400,
+              "io_bytes": 11128320,
+              "decode_cost": 5564160,
+              "err": 924
+            }
+          ]
+        },
+        {
+          "plan_id": "stage_0_3:fp8_e4m3/stage_3_5:bf16",
+          "kernels": 2,
+          "hw_cost": 25044032,
+          "err": 804,
+          "stages": [
+            {
+              "stage": "stage_0_3",
+              "range": [
+                0,
+                3
+              ],
+              "dtype": "fp8_e4m3",
+              "bits": 8,
+              "onchip_bytes": 30720,
+              "io_bytes": 8344320,
+              "decode_cost": 4172160,
+              "err": 780
+            },
+            {
+              "stage": "stage_3_5",
+              "range": [
+                3,
+                5
+              ],
+              "dtype": "bf16",
+              "bits": 16,
+              "onchip_bytes": 46080,
+              "io_bytes": 11128320,
+              "decode_cost": 1391040,
+              "err": 24
+            }
+          ]
+        },
+        {
+          "plan_id": "stage_0_2:bf16/stage_2_5:fp8_e4m3",
+          "kernels": 2,
+          "hw_cost": 29214272,
+          "err": 694,
+          "stages": [
+            {
+              "stage": "stage_0_2",
+              "range": [
+                0,
+                2
+              ],
+              "dtype": "bf16",
+              "bits": 16,
+              "onchip_bytes": 46080,
+              "io_bytes": 11128320,
+              "decode_cost": 1391040,
+              "err": 46
+            },
+            {
+              "stage": "stage_2_5",
+              "range": [
+                2,
+                5
+              ],
+              "dtype": "fp8_e4m3",
+              "bits": 8,
+              "onchip_bytes": 30720,
+              "io_bytes": 11124480,
+              "decode_cost": 5562240,
+              "err": 648
+            }
+          ]
+        },
+        {
+          "plan_id": "stage_0_2:fp8_e4m3/stage_2_3:bf16/stage_3_5:fp8_e4m3",
+          "kernels": 3,
+          "hw_cost": 35474944,
+          "err": 504,
+          "stages": [
+            {
+              "stage": "stage_0_2",
+              "range": [
+                0,
+                2
+              ],
+              "dtype": "fp8_e4m3",
+              "bits": 8,
+              "onchip_bytes": 23040,
+              "io_bytes": 5564160,
+              "decode_cost": 2782080,
+              "err": 276
+            },
+            {
+              "stage": "stage_2_3",
+              "range": [
+                2,
+                3
+              ],
+              "dtype": "bf16",
+              "bits": 16,
+              "onchip_bytes": 46080,
+              "io_bytes": 16680960,
+              "decode_cost": 2085120,
+              "err": 84
+            },
+            {
+              "stage": "stage_3_5",
+              "range": [
+                3,
+                5
+              ],
+              "dtype": "fp8_e4m3",
+              "bits": 8,
+              "onchip_bytes": 23040,
+              "io_bytes": 5564160,
+              "decode_cost": 2782080,
+              "err": 144
+            }
+          ]
+        },
+        {
+          "plan_id": "stage_0_2:bf16/stage_2_3:bf16/stage_3_5:fp8_e4m3",
+          "kernels": 3,
+          "hw_cost": 39648064,
+          "err": 274,
+          "stages": [
+            {
+              "stage": "stage_0_2",
+              "range": [
+                0,
+                2
+              ],
+              "dtype": "bf16",
+              "bits": 16,
+              "onchip_bytes": 46080,
+              "io_bytes": 11128320,
+              "decode_cost": 1391040,
+              "err": 46
+            },
+            {
+              "stage": "stage_2_3",
+              "range": [
+                2,
+                3
+              ],
+              "dtype": "bf16",
+              "bits": 16,
+              "onchip_bytes": 46080,
+              "io_bytes": 16680960,
+              "decode_cost": 2085120,
+              "err": 84
+            },
+            {
+              "stage": "stage_3_5",
+              "range": [
+                3,
+                5
+              ],
+              "dtype": "fp8_e4m3",
+              "bits": 8,
+              "onchip_bytes": 23040,
+              "io_bytes": 5564160,
+              "decode_cost": 2782080,
+              "err": 144
+            }
+          ]
+        },
+        {
+          "plan_id": "stage_0_2:bf16/stage_2_3:bf16/stage_3_5:bf16",
+          "kernels": 3,
+          "hw_cost": 43821184,
+          "err": 154,
+          "stages": [
+            {
+              "stage": "stage_0_2",
+              "range": [
+                0,
+                2
+              ],
+              "dtype": "bf16",
+              "bits": 16,
+              "onchip_bytes": 46080,
+              "io_bytes": 11128320,
+              "decode_cost": 1391040,
+              "err": 46
+            },
+            {
+              "stage": "stage_2_3",
+              "range": [
+                2,
+                3
+              ],
+              "dtype": "bf16",
+              "bits": 16,
+              "onchip_bytes": 46080,
+              "io_bytes": 16680960,
+              "decode_cost": 2085120,
+              "err": 84
+            },
+            {
+              "stage": "stage_3_5",
+              "range": [
+                3,
+                5
+              ],
+              "dtype": "bf16",
+              "bits": 16,
+              "onchip_bytes": 46080,
+              "io_bytes": 11128320,
+              "decode_cost": 1391040,
+              "err": 24
+            }
+          ]
+        }
+      ],
+      "sample_dominated_pairs": [
+        {
+          "dominator": {
+            "hw_cost": 3564976,
+            "err": 0
+          },
+          "dominated": {
+            "hw_cost": 4173136,
+            "err": 0
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 3564976,
+            "err": 0
+          },
+          "dominated": {
+            "hw_cost": 6258256,
+            "err": 0
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 3564976,
+            "err": 0
+          },
+          "dominated": {
+            "hw_cost": 11123536,
+            "err": 0
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 16092544,
+            "err": 780
+          },
+          "dominated": {
+            "hw_cost": 17823512,
+            "err": 6240
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 16092544,
+            "err": 780
+          },
+          "dominated": {
+            "hw_cost": 19040672,
+            "err": 4308
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 16092544,
+            "err": 780
+          },
+          "dominated": {
+            "hw_cost": 19647992,
+            "err": 2712
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 16092544,
+            "err": 780
+          },
+          "dominated": {
+            "hw_cost": 20865152,
+            "err": 780
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 16092544,
+            "err": 780
+          },
+          "dominated": {
+            "hw_cost": 23213792,
+            "err": 4078
+          }
+        }
+      ],
+      "lagrangian_sweep": [
+        {
+          "lambda": 0,
+          "objective": 14258160,
+          "plan_id": "stage_0_5:fp4_e2m1",
+          "kernels": 1,
+          "hw_cost": 14258160,
+          "err": 7392
+        },
+        {
+          "lambda": 64,
+          "objective": 14731248,
+          "plan_id": "stage_0_5:fp4_e2m1",
+          "kernels": 1,
+          "hw_cost": 14258160,
+          "err": 7392
+        },
+        {
+          "lambda": 1024,
+          "objective": 17638656,
+          "plan_id": "stage_0_5:fp8_e4m3",
+          "kernels": 1,
+          "hw_cost": 16692480,
+          "err": 924
+        },
+        {
+          "lambda": 16384,
+          "objective": 31831296,
+          "plan_id": "stage_0_5:fp8_e4m3",
+          "kernels": 1,
+          "hw_cost": 16692480,
+          "err": 924
+        },
+        {
+          "lambda": 65536,
+          "objective": 53913728,
+          "plan_id": "stage_0_2:bf16/stage_2_3:bf16/stage_3_5:bf16",
+          "kernels": 3,
+          "hw_cost": 43821184,
+          "err": 154
+        },
+        {
+          "lambda": 1048576,
+          "objective": 205301888,
+          "plan_id": "stage_0_2:bf16/stage_2_3:bf16/stage_3_5:bf16",
+          "kernels": 3,
+          "hw_cost": 43821184,
+          "err": 154
+        }
+      ]
+    },
+    "ascend_910c": {
+      "target": {
+        "name": "ascend_910c",
+        "vendor": "Huawei",
+        "arch": "ascend910c",
+        "backend": "ascend_c_plan",
+        "disassembler": "llvm-objdump",
+        "engines": [
+          "mat",
+          "vec",
+          "dma"
+        ],
+        "warp_or_vector_lanes": 64,
+        "vec_fp32_width": 8,
+        "candidate_blocks": [
+          64,
+          128,
+          256
+        ],
+        "onchip_fast_bytes": 262144,
+        "l2_bytes": 201326592,
+        "sync_protocol": "mode2_cross_core_event_flags",
+        "notes": "DaVinci AIC:AIV 1:2, 256 KiB AIV UB, 512 KiB AIC L1, GM/L2 tile handoff via mode 2 flags.",
+        "tile_align": 1
+      },
+      "tile_rows": 12,
+      "allowed_dtypes": [
+        "fp32",
+        "bf16",
+        "fp8_e4m3",
+        "fp4_e2m1"
+      ],
+      "hessian_sensitivity": {
+        "x": 18,
+        "skip": 21,
+        "w1": 22,
+        "w2": 12,
+        "s": 17,
+        "u": 23,
+        "r": 42,
+        "t": 10,
+        "y": 12
+      },
+      "stats": {
+        "pareto_frontier_size": 1,
+        "pareto_pruned_states": 47,
+        "capacity_rejected_stage_dtypes": 26,
+        "witness_hard_pruned": 0,
+        "phase_transition_unlocks": 26
+      },
+      "phase_unlocks": [
+        {
+          "stage": "stage_0_2",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 138240,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_0_2",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 73440,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_0_3",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 184320,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_0_3",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 97920,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_0_4",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 184320,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_0_4",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 97920,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_0_5",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 230400,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_0_5",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 122400,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_1_2",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 138240,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_1_2",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 73440,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_1_3",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 184320,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_1_3",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 97920,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_1_4",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 184320,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_1_4",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 97920,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_1_5",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 230400,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_1_5",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 122400,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_2_3",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 138240,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_2_3",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 73440,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_2_4",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 138240,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_2_4",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 73440,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_2_5",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 184320,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_2_5",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 97920,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_3_5",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 138240,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_3_5",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 73440,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_4_5",
+          "unlocked_by": "fp8_e4m3",
+          "onchip_bytes": 138240,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_4_5",
+          "unlocked_by": "fp4_e2m1",
+          "onchip_bytes": 73440,
+          "cap_bytes": 262144
+        }
+      ],
+      "capacity_rejected": [
+        {
+          "stage": "stage_0_2",
+          "dtype": "fp32",
+          "onchip_bytes": 552960,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_0_2",
+          "dtype": "bf16",
+          "onchip_bytes": 276480,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_0_3",
+          "dtype": "fp32",
+          "onchip_bytes": 737280,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_0_3",
+          "dtype": "bf16",
+          "onchip_bytes": 368640,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_0_4",
+          "dtype": "fp32",
+          "onchip_bytes": 737280,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_0_4",
+          "dtype": "bf16",
+          "onchip_bytes": 368640,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_0_5",
+          "dtype": "fp32",
+          "onchip_bytes": 921600,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_0_5",
+          "dtype": "bf16",
+          "onchip_bytes": 460800,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_1_2",
+          "dtype": "fp32",
+          "onchip_bytes": 552960,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_1_2",
+          "dtype": "bf16",
+          "onchip_bytes": 276480,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_1_3",
+          "dtype": "fp32",
+          "onchip_bytes": 737280,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_1_3",
+          "dtype": "bf16",
+          "onchip_bytes": 368640,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_1_4",
+          "dtype": "fp32",
+          "onchip_bytes": 737280,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_1_4",
+          "dtype": "bf16",
+          "onchip_bytes": 368640,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_1_5",
+          "dtype": "fp32",
+          "onchip_bytes": 921600,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_1_5",
+          "dtype": "bf16",
+          "onchip_bytes": 460800,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_2_3",
+          "dtype": "fp32",
+          "onchip_bytes": 552960,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_2_3",
+          "dtype": "bf16",
+          "onchip_bytes": 276480,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_2_4",
+          "dtype": "fp32",
+          "onchip_bytes": 552960,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_2_4",
+          "dtype": "bf16",
+          "onchip_bytes": 276480,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_2_5",
+          "dtype": "fp32",
+          "onchip_bytes": 737280,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_2_5",
+          "dtype": "bf16",
+          "onchip_bytes": 368640,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_3_5",
+          "dtype": "fp32",
+          "onchip_bytes": 552960,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_3_5",
+          "dtype": "bf16",
+          "onchip_bytes": 276480,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_4_5",
+          "dtype": "fp32",
+          "onchip_bytes": 552960,
+          "cap_bytes": 262144
+        },
+        {
+          "stage": "stage_4_5",
+          "dtype": "bf16",
+          "onchip_bytes": 276480,
+          "cap_bytes": 262144
+        }
+      ],
+      "frontier": [
+        {
+          "plan_id": "stage_0_5:fp8_e4m3",
+          "kernels": 1,
+          "hw_cost": 16692480,
+          "err": 924,
+          "stages": [
+            {
+              "stage": "stage_0_5",
+              "range": [
+                0,
+                5
+              ],
+              "dtype": "fp8_e4m3",
+              "bits": 8,
+              "onchip_bytes": 230400,
+              "io_bytes": 11128320,
+              "decode_cost": 5564160,
+              "err": 924
+            }
+          ]
+        }
+      ],
+      "sample_dominated_pairs": [
+        {
+          "dominator": {
+            "hw_cost": 4173136,
+            "err": 0
+          },
+          "dominated": {
+            "hw_cost": 4260016,
+            "err": 0
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 4173136,
+            "err": 0
+          },
+          "dominated": {
+            "hw_cost": 5563216,
+            "err": 0
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 4173136,
+            "err": 0
+          },
+          "dominated": {
+            "hw_cost": 11123536,
+            "err": 0
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 8346240,
+            "err": 276
+          },
+          "dominated": {
+            "hw_cost": 8520120,
+            "err": 2208
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 12530464,
+            "err": 276
+          },
+          "dominated": {
+            "hw_cost": 12704344,
+            "err": 2208
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 12516480,
+            "err": 780
+          },
+          "dominated": {
+            "hw_cost": 12777240,
+            "err": 6240
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 16700704,
+            "err": 780
+          },
+          "dominated": {
+            "hw_cost": 16961464,
+            "err": 6240
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 16700704,
+            "err": 780
+          },
+          "dominated": {
+            "hw_cost": 20865152,
+            "err": 780
+          }
+        }
+      ],
+      "lagrangian_sweep": [
+        {
+          "lambda": 0,
+          "objective": 16692480,
+          "plan_id": "stage_0_5:fp8_e4m3",
+          "kernels": 1,
+          "hw_cost": 16692480,
+          "err": 924
+        },
+        {
+          "lambda": 64,
+          "objective": 16751616,
+          "plan_id": "stage_0_5:fp8_e4m3",
+          "kernels": 1,
+          "hw_cost": 16692480,
+          "err": 924
+        },
+        {
+          "lambda": 1024,
+          "objective": 17638656,
+          "plan_id": "stage_0_5:fp8_e4m3",
+          "kernels": 1,
+          "hw_cost": 16692480,
+          "err": 924
+        },
+        {
+          "lambda": 16384,
+          "objective": 31831296,
+          "plan_id": "stage_0_5:fp8_e4m3",
+          "kernels": 1,
+          "hw_cost": 16692480,
+          "err": 924
+        },
+        {
+          "lambda": 65536,
+          "objective": 77247744,
+          "plan_id": "stage_0_5:fp8_e4m3",
+          "kernels": 1,
+          "hw_cost": 16692480,
+          "err": 924
+        },
+        {
+          "lambda": 1048576,
+          "objective": 985576704,
+          "plan_id": "stage_0_5:fp8_e4m3",
+          "kernels": 1,
+          "hw_cost": 16692480,
+          "err": 924
+        }
+      ]
+    },
+    "tenstorrent_blackhole": {
+      "target": {
+        "name": "tenstorrent_blackhole",
+        "vendor": "Tenstorrent",
+        "arch": "blackhole_tensix",
+        "backend": "tt_metalium_plan",
+        "disassembler": "tt-metal-disasm",
+        "engines": [
+          "fpu",
+          "sfpu",
+          "noc"
+        ],
+        "warp_or_vector_lanes": 32,
+        "vec_fp32_width": 8,
+        "candidate_blocks": [
+          32,
+          64,
+          128
+        ],
+        "onchip_fast_bytes": 1572864,
+        "l2_bytes": 188743680,
+        "sync_protocol": "l1_circular_buffer_and_2d_noc",
+        "notes": "Blackhole Tensix: 1.5 MiB software-managed L1 SRAM per core, 5 RISC-V baby cores, 32x32 tile FPU+SFPU (BFP8=1088B, BFP4=576B), dual 2D Mesh NoC.",
+        "tile_align": 32
+      },
+      "tile_rows": 64,
+      "allowed_dtypes": [
+        "fp32",
+        "bf16",
+        "bfp8",
+        "bfp4"
+      ],
+      "hessian_sensitivity": {
+        "x": 18,
+        "skip": 21,
+        "w1": 22,
+        "w2": 12,
+        "s": 17,
+        "u": 23,
+        "r": 42,
+        "t": 10,
+        "y": 12
+      },
+      "stats": {
+        "pareto_frontier_size": 8,
+        "pareto_pruned_states": 177,
+        "capacity_rejected_stage_dtypes": 20,
+        "witness_hard_pruned": 0,
+        "phase_transition_unlocks": 32
+      },
+      "phase_unlocks": [
+        {
+          "stage": "stage_0_2",
+          "unlocked_by": "bf16",
+          "onchip_bytes": 1474560,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_0_2",
+          "unlocked_by": "bfp8",
+          "onchip_bytes": 783360,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_0_2",
+          "unlocked_by": "bfp4",
+          "onchip_bytes": 414720,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_0_3",
+          "unlocked_by": "bfp8",
+          "onchip_bytes": 1044480,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_0_3",
+          "unlocked_by": "bfp4",
+          "onchip_bytes": 552960,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_0_4",
+          "unlocked_by": "bfp8",
+          "onchip_bytes": 1044480,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_0_4",
+          "unlocked_by": "bfp4",
+          "onchip_bytes": 552960,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_0_5",
+          "unlocked_by": "bfp8",
+          "onchip_bytes": 1305600,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_0_5",
+          "unlocked_by": "bfp4",
+          "onchip_bytes": 691200,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_1_2",
+          "unlocked_by": "bf16",
+          "onchip_bytes": 1474560,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_1_2",
+          "unlocked_by": "bfp8",
+          "onchip_bytes": 783360,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_1_2",
+          "unlocked_by": "bfp4",
+          "onchip_bytes": 414720,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_1_3",
+          "unlocked_by": "bfp8",
+          "onchip_bytes": 1044480,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_1_3",
+          "unlocked_by": "bfp4",
+          "onchip_bytes": 552960,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_1_4",
+          "unlocked_by": "bfp8",
+          "onchip_bytes": 1044480,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_1_4",
+          "unlocked_by": "bfp4",
+          "onchip_bytes": 552960,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_1_5",
+          "unlocked_by": "bfp8",
+          "onchip_bytes": 1305600,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_1_5",
+          "unlocked_by": "bfp4",
+          "onchip_bytes": 691200,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_2_3",
+          "unlocked_by": "bf16",
+          "onchip_bytes": 1474560,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_2_3",
+          "unlocked_by": "bfp8",
+          "onchip_bytes": 783360,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_2_3",
+          "unlocked_by": "bfp4",
+          "onchip_bytes": 414720,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_2_4",
+          "unlocked_by": "bf16",
+          "onchip_bytes": 1474560,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_2_4",
+          "unlocked_by": "bfp8",
+          "onchip_bytes": 783360,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_2_4",
+          "unlocked_by": "bfp4",
+          "onchip_bytes": 414720,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_2_5",
+          "unlocked_by": "bfp8",
+          "onchip_bytes": 1044480,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_2_5",
+          "unlocked_by": "bfp4",
+          "onchip_bytes": 552960,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_3_5",
+          "unlocked_by": "bf16",
+          "onchip_bytes": 1474560,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_3_5",
+          "unlocked_by": "bfp8",
+          "onchip_bytes": 783360,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_3_5",
+          "unlocked_by": "bfp4",
+          "onchip_bytes": 414720,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_4_5",
+          "unlocked_by": "bf16",
+          "onchip_bytes": 1474560,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_4_5",
+          "unlocked_by": "bfp8",
+          "onchip_bytes": 783360,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_4_5",
+          "unlocked_by": "bfp4",
+          "onchip_bytes": 414720,
+          "cap_bytes": 1572864
+        }
+      ],
+      "capacity_rejected": [
+        {
+          "stage": "stage_0_2",
+          "dtype": "fp32",
+          "onchip_bytes": 2949120,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_0_3",
+          "dtype": "fp32",
+          "onchip_bytes": 3932160,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_0_3",
+          "dtype": "bf16",
+          "onchip_bytes": 1966080,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_0_4",
+          "dtype": "fp32",
+          "onchip_bytes": 3932160,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_0_4",
+          "dtype": "bf16",
+          "onchip_bytes": 1966080,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_0_5",
+          "dtype": "fp32",
+          "onchip_bytes": 4915200,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_0_5",
+          "dtype": "bf16",
+          "onchip_bytes": 2457600,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_1_2",
+          "dtype": "fp32",
+          "onchip_bytes": 2949120,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_1_3",
+          "dtype": "fp32",
+          "onchip_bytes": 3932160,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_1_3",
+          "dtype": "bf16",
+          "onchip_bytes": 1966080,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_1_4",
+          "dtype": "fp32",
+          "onchip_bytes": 3932160,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_1_4",
+          "dtype": "bf16",
+          "onchip_bytes": 1966080,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_1_5",
+          "dtype": "fp32",
+          "onchip_bytes": 4915200,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_1_5",
+          "dtype": "bf16",
+          "onchip_bytes": 2457600,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_2_3",
+          "dtype": "fp32",
+          "onchip_bytes": 2949120,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_2_4",
+          "dtype": "fp32",
+          "onchip_bytes": 2949120,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_2_5",
+          "dtype": "fp32",
+          "onchip_bytes": 3932160,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_2_5",
+          "dtype": "bf16",
+          "onchip_bytes": 1966080,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_3_5",
+          "dtype": "fp32",
+          "onchip_bytes": 2949120,
+          "cap_bytes": 1572864
+        },
+        {
+          "stage": "stage_4_5",
+          "dtype": "fp32",
+          "onchip_bytes": 2949120,
+          "cap_bytes": 1572864
+        }
+      ],
+      "frontier": [
+        {
+          "plan_id": "stage_0_5:bfp4",
+          "kernels": 1,
+          "hw_cost": 6497280,
+          "err": 8624,
+          "stages": [
+            {
+              "stage": "stage_0_5",
+              "range": [
+                0,
+                5
+              ],
+              "dtype": "bfp4",
+              "bits": 4,
+              "onchip_bytes": 691200,
+              "io_bytes": 6497280,
+              "decode_cost": 0,
+              "err": 8624
+            }
+          ]
+        },
+        {
+          "plan_id": "stage_0_3:bfp4/stage_3_5:bfp8",
+          "kernels": 2,
+          "hw_cost": 10982912,
+          "err": 7472,
+          "stages": [
+            {
+              "stage": "stage_0_3",
+              "range": [
+                0,
+                3
+              ],
+              "dtype": "bfp4",
+              "bits": 4,
+              "onchip_bytes": 552960,
+              "io_bytes": 4838400,
+              "decode_cost": 0,
+              "err": 7280
+            },
+            {
+              "stage": "stage_3_5",
+              "range": [
+                3,
+                5
+              ],
+              "dtype": "bfp8",
+              "bits": 8,
+              "onchip_bytes": 783360,
+              "io_bytes": 6136320,
+              "decode_cost": 0,
+              "err": 192
+            }
+          ]
+        },
+        {
+          "plan_id": "stage_0_5:bfp8",
+          "kernels": 1,
+          "hw_cost": 12272640,
+          "err": 1232,
+          "stages": [
+            {
+              "stage": "stage_0_5",
+              "range": [
+                0,
+                5
+              ],
+              "dtype": "bfp8",
+              "bits": 8,
+              "onchip_bytes": 1305600,
+              "io_bytes": 12272640,
+              "decode_cost": 0,
+              "err": 1232
+            }
+          ]
+        },
+        {
+          "plan_id": "stage_0_3:bfp8/stage_3_5:bf16",
+          "kernels": 2,
+          "hw_cost": 20698112,
+          "err": 1064,
+          "stages": [
+            {
+              "stage": "stage_0_3",
+              "range": [
+                0,
+                3
+              ],
+              "dtype": "bfp8",
+              "bits": 8,
+              "onchip_bytes": 1044480,
+              "io_bytes": 9139200,
+              "decode_cost": 0,
+              "err": 1040
+            },
+            {
+              "stage": "stage_3_5",
+              "range": [
+                3,
+                5
+              ],
+              "dtype": "bf16",
+              "bits": 16,
+              "onchip_bytes": 1474560,
+              "io_bytes": 11550720,
+              "decode_cost": 0,
+              "err": 24
+            }
+          ]
+        },
+        {
+          "plan_id": "stage_0_2:bf16/stage_2_5:bfp8",
+          "kernels": 2,
+          "hw_cost": 23700992,
+          "err": 910,
+          "stages": [
+            {
+              "stage": "stage_0_2",
+              "range": [
+                0,
+                2
+              ],
+              "dtype": "bf16",
+              "bits": 16,
+              "onchip_bytes": 1474560,
+              "io_bytes": 11550720,
+              "decode_cost": 0,
+              "err": 46
+            },
+            {
+              "stage": "stage_2_5",
+              "range": [
+                2,
+                5
+              ],
+              "dtype": "bfp8",
+              "bits": 8,
+              "onchip_bytes": 1044480,
+              "io_bytes": 12142080,
+              "decode_cost": 0,
+              "err": 864
+            }
+          ]
+        },
+        {
+          "plan_id": "stage_0_2:bfp8/stage_2_3:bf16/stage_3_5:bfp8",
+          "kernels": 3,
+          "hw_cost": 29246464,
+          "err": 644,
+          "stages": [
+            {
+              "stage": "stage_0_2",
+              "range": [
+                0,
+                2
+              ],
+              "dtype": "bfp8",
+              "bits": 8,
+              "onchip_bytes": 783360,
+              "io_bytes": 6136320,
+              "decode_cost": 0,
+              "err": 368
+            },
+            {
+              "stage": "stage_2_3",
+              "range": [
+                2,
+                3
+              ],
+              "dtype": "bf16",
+              "bits": 16,
+              "onchip_bytes": 1474560,
+              "io_bytes": 16957440,
+              "decode_cost": 0,
+              "err": 84
+            },
+            {
+              "stage": "stage_3_5",
+              "range": [
+                3,
+                5
+              ],
+              "dtype": "bfp8",
+              "bits": 8,
+              "onchip_bytes": 783360,
+              "io_bytes": 6136320,
+              "decode_cost": 0,
+              "err": 192
+            }
+          ]
+        },
+        {
+          "plan_id": "stage_0_2:bf16/stage_2_3:bf16/stage_3_5:bfp8",
+          "kernels": 3,
+          "hw_cost": 34660864,
+          "err": 322,
+          "stages": [
+            {
+              "stage": "stage_0_2",
+              "range": [
+                0,
+                2
+              ],
+              "dtype": "bf16",
+              "bits": 16,
+              "onchip_bytes": 1474560,
+              "io_bytes": 11550720,
+              "decode_cost": 0,
+              "err": 46
+            },
+            {
+              "stage": "stage_2_3",
+              "range": [
+                2,
+                3
+              ],
+              "dtype": "bf16",
+              "bits": 16,
+              "onchip_bytes": 1474560,
+              "io_bytes": 16957440,
+              "decode_cost": 0,
+              "err": 84
+            },
+            {
+              "stage": "stage_3_5",
+              "range": [
+                3,
+                5
+              ],
+              "dtype": "bfp8",
+              "bits": 8,
+              "onchip_bytes": 783360,
+              "io_bytes": 6136320,
+              "decode_cost": 0,
+              "err": 192
+            }
+          ]
+        },
+        {
+          "plan_id": "stage_0_2:bf16/stage_2_3:bf16/stage_3_5:bf16",
+          "kernels": 3,
+          "hw_cost": 40075264,
+          "err": 154,
+          "stages": [
+            {
+              "stage": "stage_0_2",
+              "range": [
+                0,
+                2
+              ],
+              "dtype": "bf16",
+              "bits": 16,
+              "onchip_bytes": 1474560,
+              "io_bytes": 11550720,
+              "decode_cost": 0,
+              "err": 46
+            },
+            {
+              "stage": "stage_2_3",
+              "range": [
+                2,
+                3
+              ],
+              "dtype": "bf16",
+              "bits": 16,
+              "onchip_bytes": 1474560,
+              "io_bytes": 16957440,
+              "decode_cost": 0,
+              "err": 84
+            },
+            {
+              "stage": "stage_3_5",
+              "range": [
+                3,
+                5
+              ],
+              "dtype": "bf16",
+              "bits": 16,
+              "onchip_bytes": 1474560,
+              "io_bytes": 11550720,
+              "decode_cost": 0,
+              "err": 24
+            }
+          ]
+        }
+      ],
+      "sample_dominated_pairs": [
+        {
+          "dominator": {
+            "hw_cost": 1592656,
+            "err": 0
+          },
+          "dominated": {
+            "hw_cost": 3005776,
+            "err": 0
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 1592656,
+            "err": 0
+          },
+          "dominated": {
+            "hw_cost": 5655376,
+            "err": 0
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 1592656,
+            "err": 0
+          },
+          "dominated": {
+            "hw_cost": 11307856,
+            "err": 0
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 6442144,
+            "err": 7280
+          },
+          "dominated": {
+            "hw_cost": 8026112,
+            "err": 7280
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 10742944,
+            "err": 1040
+          },
+          "dominated": {
+            "hw_cost": 10913792,
+            "err": 5072
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 10742944,
+            "err": 1040
+          },
+          "dominated": {
+            "hw_cost": 12265472,
+            "err": 3248
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 10742944,
+            "err": 1040
+          },
+          "dominated": {
+            "hw_cost": 15153152,
+            "err": 1040
+          }
+        },
+        {
+          "dominator": {
+            "hw_cost": 10742944,
+            "err": 1040
+          },
+          "dominated": {
+            "hw_cost": 16328192,
+            "err": 4750
+          }
+        }
+      ],
+      "lagrangian_sweep": [
+        {
+          "lambda": 0,
+          "objective": 6497280,
+          "plan_id": "stage_0_5:bfp4",
+          "kernels": 1,
+          "hw_cost": 6497280,
+          "err": 8624
+        },
+        {
+          "lambda": 64,
+          "objective": 7049216,
+          "plan_id": "stage_0_5:bfp4",
+          "kernels": 1,
+          "hw_cost": 6497280,
+          "err": 8624
+        },
+        {
+          "lambda": 1024,
+          "objective": 13534208,
+          "plan_id": "stage_0_5:bfp8",
+          "kernels": 1,
+          "hw_cost": 12272640,
+          "err": 1232
+        },
+        {
+          "lambda": 16384,
+          "objective": 32457728,
+          "plan_id": "stage_0_5:bfp8",
+          "kernels": 1,
+          "hw_cost": 12272640,
+          "err": 1232
+        },
+        {
+          "lambda": 65536,
+          "objective": 50167808,
+          "plan_id": "stage_0_2:bf16/stage_2_3:bf16/stage_3_5:bf16",
+          "kernels": 3,
+          "hw_cost": 40075264,
+          "err": 154
+        },
+        {
+          "lambda": 1048576,
+          "objective": 201555968,
+          "plan_id": "stage_0_2:bf16/stage_2_3:bf16/stage_3_5:bf16",
+          "kernels": 3,
+          "hw_cost": 40075264,
+          "err": 154
+        }
+      ]
+    }
+  },
+  "g42_stage2": {
+    "parity_max_abs_err_vs_fp64": 3.007962053658275e-06,
+    "triton_kernel_file": "g42_stage2_fused_triton.py",
+    "chips": {
+      "nvidia_sm89": {
+        "exact_bf16_fp32": {
+          "op": "g42_mhc_proj",
+          "dtype_a": "bf16",
+          "dtype_b": "fp32",
+          "bits_a": 16,
+          "bits_b": 32,
+          "tile": {
+            "tm": 128,
+            "tn": 24,
+            "tk": 64,
+            "bufs": 1
+          },
+          "onchip_bytes": 34816,
+          "cap_bytes": 49152,
+          "traffic_bytes": 231079936,
+          "cold_lb_bytes": 170131456,
+          "capacity_lb_bytes": 199622656,
+          "lb_efficiency": 0.8639,
+          "err": 24
+        },
+        "best_quantized": {
+          "op": "g42_mhc_proj",
+          "dtype_a": "fp4_e2m1",
+          "dtype_b": "fp4_e2m1",
+          "bits_a": 4,
+          "bits_b": 4,
+          "tile": {
+            "tm": 256,
+            "tn": 24,
+            "tk": 128,
+            "bufs": 1
+          },
+          "onchip_bytes": 43616,
+          "cap_bytes": 49152,
+          "traffic_bytes": 49135616,
+          "cold_lb_bytes": 45218816,
+          "capacity_lb_bytes": 47046656,
+          "lb_efficiency": 0.9575,
+          "err": 4032
+        },
+        "stage1_traffic_bytes": 841220096,
+        "native_traffic_bytes": 1176764416,
+        "stage2_exact_vs_stage1_reduction": 3.64,
+        "stage2_exact_vs_native_reduction": 5.09,
+        "stage2_quant_vs_stage1_reduction": 17.12,
+        "frontier": [
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "fp4_e2m1",
+            "dtype_b": "fp4_e2m1",
+            "bits_a": 4,
+            "bits_b": 4,
+            "tile": {
+              "tm": 256,
+              "tn": 24,
+              "tk": 128,
+              "bufs": 1
+            },
+            "onchip_bytes": 43616,
+            "cap_bytes": 49152,
+            "traffic_bytes": 49135616,
+            "cold_lb_bytes": 45218816,
+            "capacity_lb_bytes": 47046656,
+            "lb_efficiency": 0.9575,
+            "err": 4032
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "fp4_e2m1",
+            "dtype_b": "fp8_e4m3",
+            "bits_a": 4,
+            "bits_b": 8,
+            "tile": {
+              "tm": 256,
+              "tn": 24,
+              "tk": 128,
+              "bufs": 1
+            },
+            "onchip_bytes": 45056,
+            "cap_bytes": 49152,
+            "traffic_bytes": 52822016,
+            "cold_lb_bytes": 45449216,
+            "capacity_lb_bytes": 48889856,
+            "lb_efficiency": 0.9256,
+            "err": 1512
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "fp4_e2m1",
+            "dtype_b": "bf16",
+            "bits_a": 4,
+            "bits_b": 16,
+            "tile": {
+              "tm": 256,
+              "tn": 24,
+              "tk": 128,
+              "bufs": 1
+            },
+            "onchip_bytes": 48128,
+            "cap_bytes": 49152,
+            "traffic_bytes": 60686336,
+            "cold_lb_bytes": 45940736,
+            "capacity_lb_bytes": 52822016,
+            "lb_efficiency": 0.8704,
+            "err": 1212
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "fp4_e2m1",
+            "dtype_b": "fp32",
+            "bits_a": 4,
+            "bits_b": 32,
+            "tile": {
+              "tm": 256,
+              "tn": 24,
+              "tk": 64,
+              "bufs": 1
+            },
+            "onchip_bytes": 39424,
+            "cap_bytes": 49152,
+            "traffic_bytes": 76414976,
+            "cold_lb_bytes": 46923776,
+            "capacity_lb_bytes": 60686336,
+            "lb_efficiency": 0.7942,
+            "err": 1152
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "fp8_e4m3",
+            "dtype_b": "fp8_e4m3",
+            "bits_a": 8,
+            "bits_b": 8,
+            "tile": {
+              "tm": 256,
+              "tn": 24,
+              "tk": 64,
+              "bufs": 1
+            },
+            "onchip_bytes": 42496,
+            "cap_bytes": 49152,
+            "traffic_bytes": 92143616,
+            "cold_lb_bytes": 84770816,
+            "capacity_lb_bytes": 88211456,
+            "lb_efficiency": 0.9573,
+            "err": 504
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "fp8_e4m3",
+            "dtype_b": "bf16",
+            "bits_a": 8,
+            "bits_b": 16,
+            "tile": {
+              "tm": 256,
+              "tn": 24,
+              "tk": 64,
+              "bufs": 1
+            },
+            "onchip_bytes": 44032,
+            "cap_bytes": 49152,
+            "traffic_bytes": 100007936,
+            "cold_lb_bytes": 85262336,
+            "capacity_lb_bytes": 92143616,
+            "lb_efficiency": 0.9214,
+            "err": 204
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "fp8_e4m3",
+            "dtype_b": "fp32",
+            "bits_a": 8,
+            "bits_b": 32,
+            "tile": {
+              "tm": 256,
+              "tn": 24,
+              "tk": 64,
+              "bufs": 1
+            },
+            "onchip_bytes": 47104,
+            "cap_bytes": 49152,
+            "traffic_bytes": 115736576,
+            "cold_lb_bytes": 86245376,
+            "capacity_lb_bytes": 100007936,
+            "lb_efficiency": 0.8641,
+            "err": 144
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "bf16",
+            "dtype_b": "bf16",
+            "bits_a": 16,
+            "bits_b": 16,
+            "tile": {
+              "tm": 128,
+              "tn": 24,
+              "tk": 64,
+              "bufs": 1
+            },
+            "onchip_bytes": 31744,
+            "cap_bytes": 49152,
+            "traffic_bytes": 199622656,
+            "cold_lb_bytes": 169148416,
+            "capacity_lb_bytes": 183894016,
+            "lb_efficiency": 0.9212,
+            "err": 84
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "bf16",
+            "dtype_b": "fp32",
+            "bits_a": 16,
+            "bits_b": 32,
+            "tile": {
+              "tm": 128,
+              "tn": 24,
+              "tk": 64,
+              "bufs": 1
+            },
+            "onchip_bytes": 34816,
+            "cap_bytes": 49152,
+            "traffic_bytes": 231079936,
+            "cold_lb_bytes": 170131456,
+            "capacity_lb_bytes": 199622656,
+            "lb_efficiency": 0.8639,
+            "err": 24
+          }
+        ],
+        "stats": {
+          "evaluated_tiles": 5538,
+          "capacity_rejected": 5146,
+          "dtype_pairs_feasible": 12,
+          "pareto_frontier_size": 9,
+          "pareto_pruned_pairs": 3
+        }
+      },
+      "ascend_910c": {
+        "exact_bf16_fp32": {
+          "op": "g42_mhc_proj",
+          "dtype_a": "bf16",
+          "dtype_b": "fp32",
+          "bits_a": 16,
+          "bits_b": 32,
+          "tile": {
+            "tm": 512,
+            "tn": 24,
+            "tk": 128,
+            "bufs": 1
+          },
+          "onchip_bytes": 192512,
+          "cap_bytes": 262144,
+          "traffic_bytes": 183894016,
+          "cold_lb_bytes": 170131456,
+          "capacity_lb_bytes": 183894016,
+          "lb_efficiency": 1.0,
+          "err": 24
+        },
+        "best_quantized": {
+          "op": "g42_mhc_proj",
+          "dtype_a": "fp8_e4m3",
+          "dtype_b": "fp8_e4m3",
+          "bits_a": 8,
+          "bits_b": 8,
+          "tile": {
+            "tm": 512,
+            "tn": 24,
+            "tk": 256,
+            "bufs": 1
+          },
+          "onchip_bytes": 186368,
+          "cap_bytes": 262144,
+          "traffic_bytes": 88211456,
+          "cold_lb_bytes": 84770816,
+          "capacity_lb_bytes": 88211456,
+          "lb_efficiency": 1.0,
+          "err": 504
+        },
+        "stage1_traffic_bytes": 841220096,
+        "native_traffic_bytes": 1176764416,
+        "stage2_exact_vs_stage1_reduction": 4.57,
+        "stage2_exact_vs_native_reduction": 6.4,
+        "stage2_quant_vs_stage1_reduction": 9.54,
+        "frontier": [
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "fp8_e4m3",
+            "dtype_b": "fp8_e4m3",
+            "bits_a": 8,
+            "bits_b": 8,
+            "tile": {
+              "tm": 512,
+              "tn": 24,
+              "tk": 256,
+              "bufs": 1
+            },
+            "onchip_bytes": 186368,
+            "cap_bytes": 262144,
+            "traffic_bytes": 88211456,
+            "cold_lb_bytes": 84770816,
+            "capacity_lb_bytes": 88211456,
+            "lb_efficiency": 1.0,
+            "err": 504
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "fp8_e4m3",
+            "dtype_b": "bf16",
+            "bits_a": 8,
+            "bits_b": 16,
+            "tile": {
+              "tm": 512,
+              "tn": 24,
+              "tk": 256,
+              "bufs": 1
+            },
+            "onchip_bytes": 192512,
+            "cap_bytes": 262144,
+            "traffic_bytes": 92143616,
+            "cold_lb_bytes": 85262336,
+            "capacity_lb_bytes": 92143616,
+            "lb_efficiency": 1.0,
+            "err": 204
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "fp8_e4m3",
+            "dtype_b": "fp32",
+            "bits_a": 8,
+            "bits_b": 32,
+            "tile": {
+              "tm": 512,
+              "tn": 24,
+              "tk": 256,
+              "bufs": 1
+            },
+            "onchip_bytes": 204800,
+            "cap_bytes": 262144,
+            "traffic_bytes": 100007936,
+            "cold_lb_bytes": 86245376,
+            "capacity_lb_bytes": 100007936,
+            "lb_efficiency": 1.0,
+            "err": 144
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "bf16",
+            "dtype_b": "bf16",
+            "bits_a": 16,
+            "bits_b": 16,
+            "tile": {
+              "tm": 512,
+              "tn": 24,
+              "tk": 128,
+              "bufs": 1
+            },
+            "onchip_bytes": 186368,
+            "cap_bytes": 262144,
+            "traffic_bytes": 176029696,
+            "cold_lb_bytes": 169148416,
+            "capacity_lb_bytes": 176029696,
+            "lb_efficiency": 1.0,
+            "err": 84
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "bf16",
+            "dtype_b": "fp32",
+            "bits_a": 16,
+            "bits_b": 32,
+            "tile": {
+              "tm": 512,
+              "tn": 24,
+              "tk": 128,
+              "bufs": 1
+            },
+            "onchip_bytes": 192512,
+            "cap_bytes": 262144,
+            "traffic_bytes": 183894016,
+            "cold_lb_bytes": 170131456,
+            "capacity_lb_bytes": 183894016,
+            "lb_efficiency": 1.0,
+            "err": 24
+          }
+        ],
+        "stats": {
+          "evaluated_tiles": 2020,
+          "capacity_rejected": 1300,
+          "dtype_pairs_feasible": 6,
+          "pareto_frontier_size": 5,
+          "pareto_pruned_pairs": 1
+        }
+      },
+      "tenstorrent_blackhole": {
+        "exact_bf16_fp32": {
+          "op": "g42_mhc_proj",
+          "dtype_a": "bf16",
+          "dtype_b": "fp32",
+          "bits_a": 16,
+          "bits_b": 32,
+          "tile": {
+            "tm": 512,
+            "tn": 24,
+            "tk": 1024,
+            "bufs": 1
+          },
+          "onchip_bytes": 1245184,
+          "cap_bytes": 1572864,
+          "traffic_bytes": 189267968,
+          "cold_lb_bytes": 170917888,
+          "capacity_lb_bytes": 189267968,
+          "lb_efficiency": 1.0,
+          "err": 24
+        },
+        "best_quantized": {
+          "op": "g42_mhc_proj",
+          "dtype_a": "bfp4",
+          "dtype_b": "bfp4",
+          "bits_a": 4,
+          "bits_b": 4,
+          "tile": {
+            "tm": 512,
+            "tn": 24,
+            "tk": 4096,
+            "bufs": 1
+          },
+          "onchip_bytes": 1318912,
+          "cap_bytes": 1572864,
+          "traffic_bytes": 50659328,
+          "cold_lb_bytes": 48078848,
+          "capacity_lb_bytes": 50659328,
+          "lb_efficiency": 1.0,
+          "err": 4704
+        },
+        "stage1_traffic_bytes": 841220096,
+        "native_traffic_bytes": 1176764416,
+        "stage2_exact_vs_stage1_reduction": 4.44,
+        "stage2_exact_vs_native_reduction": 6.22,
+        "stage2_quant_vs_stage1_reduction": 16.61,
+        "frontier": [
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "bfp4",
+            "dtype_b": "bfp4",
+            "bits_a": 4,
+            "bits_b": 4,
+            "tile": {
+              "tm": 512,
+              "tn": 24,
+              "tk": 4096,
+              "bufs": 1
+            },
+            "onchip_bytes": 1318912,
+            "cap_bytes": 1572864,
+            "traffic_bytes": 50659328,
+            "cold_lb_bytes": 48078848,
+            "capacity_lb_bytes": 50659328,
+            "lb_efficiency": 1.0,
+            "err": 4704
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "bfp4",
+            "dtype_b": "bfp8",
+            "bits_a": 4,
+            "bits_b": 8,
+            "tile": {
+              "tm": 512,
+              "tn": 24,
+              "tk": 4096,
+              "bufs": 1
+            },
+            "onchip_bytes": 1384448,
+            "cap_bytes": 1572864,
+            "traffic_bytes": 53280768,
+            "cold_lb_bytes": 48406528,
+            "capacity_lb_bytes": 53280768,
+            "lb_efficiency": 1.0,
+            "err": 1824
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "bfp4",
+            "dtype_b": "bf16",
+            "bits_a": 4,
+            "bits_b": 16,
+            "tile": {
+              "tm": 512,
+              "tn": 24,
+              "tk": 4096,
+              "bufs": 1
+            },
+            "onchip_bytes": 1507328,
+            "cap_bytes": 1572864,
+            "traffic_bytes": 58195968,
+            "cold_lb_bytes": 49020928,
+            "capacity_lb_bytes": 58195968,
+            "lb_efficiency": 1.0,
+            "err": 1404
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "bfp4",
+            "dtype_b": "fp32",
+            "bits_a": 4,
+            "bits_b": 32,
+            "tile": {
+              "tm": 512,
+              "tn": 24,
+              "tk": 2048,
+              "bufs": 1
+            },
+            "onchip_bytes": 917504,
+            "cap_bytes": 1572864,
+            "traffic_bytes": 68681728,
+            "cold_lb_bytes": 50331648,
+            "capacity_lb_bytes": 68681728,
+            "lb_efficiency": 1.0,
+            "err": 1344
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "bfp8",
+            "dtype_b": "bfp8",
+            "bits_a": 8,
+            "bits_b": 8,
+            "tile": {
+              "tm": 512,
+              "tn": 24,
+              "tk": 2048,
+              "bufs": 1
+            },
+            "onchip_bytes": 1249280,
+            "cap_bytes": 1572864,
+            "traffic_bytes": 95223808,
+            "cold_lb_bytes": 90349568,
+            "capacity_lb_bytes": 95223808,
+            "lb_efficiency": 1.0,
+            "err": 672
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "bfp8",
+            "dtype_b": "bf16",
+            "bits_a": 8,
+            "bits_b": 16,
+            "tile": {
+              "tm": 512,
+              "tn": 24,
+              "tk": 2048,
+              "bufs": 1
+            },
+            "onchip_bytes": 1310720,
+            "cap_bytes": 1572864,
+            "traffic_bytes": 100139008,
+            "cold_lb_bytes": 90963968,
+            "capacity_lb_bytes": 100139008,
+            "lb_efficiency": 1.0,
+            "err": 252
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "bfp8",
+            "dtype_b": "fp32",
+            "bits_a": 8,
+            "bits_b": 32,
+            "tile": {
+              "tm": 512,
+              "tn": 24,
+              "tk": 2048,
+              "bufs": 1
+            },
+            "onchip_bytes": 1441792,
+            "cap_bytes": 1572864,
+            "traffic_bytes": 110624768,
+            "cold_lb_bytes": 92274688,
+            "capacity_lb_bytes": 110624768,
+            "lb_efficiency": 1.0,
+            "err": 192
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "bf16",
+            "dtype_b": "bf16",
+            "bits_a": 16,
+            "bits_b": 16,
+            "tile": {
+              "tm": 512,
+              "tn": 24,
+              "tk": 1024,
+              "bufs": 1
+            },
+            "onchip_bytes": 1179648,
+            "cap_bytes": 1572864,
+            "traffic_bytes": 178782208,
+            "cold_lb_bytes": 169607168,
+            "capacity_lb_bytes": 178782208,
+            "lb_efficiency": 1.0,
+            "err": 84
+          },
+          {
+            "op": "g42_mhc_proj",
+            "dtype_a": "bf16",
+            "dtype_b": "fp32",
+            "bits_a": 16,
+            "bits_b": 32,
+            "tile": {
+              "tm": 512,
+              "tn": 24,
+              "tk": 1024,
+              "bufs": 1
+            },
+            "onchip_bytes": 1245184,
+            "cap_bytes": 1572864,
+            "traffic_bytes": 189267968,
+            "cold_lb_bytes": 170917888,
+            "capacity_lb_bytes": 189267968,
+            "lb_efficiency": 1.0,
+            "err": 24
+          }
+        ],
+        "stats": {
+          "evaluated_tiles": 1860,
+          "capacity_rejected": 420,
+          "dtype_pairs_feasible": 12,
+          "pareto_frontier_size": 9,
+          "pareto_pruned_pairs": 3
+        }
+      }
+    }
+  },
+  "exact_pipeline_bnb": {
+    "nvidia_sm89": {
+      "branch_and_bound": {
+        "status": "optimal",
+        "proved_optimal": true,
+        "error_budget": 4821,
+        "optimal_cost": 3120791552,
+        "optimal_err": 4812,
+        "selected": [
+          {
+            "op": "G42_MHC_Proj",
+            "label": "bf16xfp32@(128,24,64)",
+            "cost": 57769984,
+            "err": 28,
+            "tile": {
+              "tm": 128,
+              "tn": 24,
+              "tk": 64,
+              "bufs": 1
+            },
+            "dtype_a": "bf16",
+            "dtype_b": "fp32"
+          },
+          {
+            "op": "Attn_Q_Proj",
+            "label": "fp8_e4m3xfp8_e4m3@(96,96,64)",
+            "cost": 335216640,
+            "err": 504,
+            "tile": {
+              "tm": 96,
+              "tn": 96,
+              "tk": 64,
+              "bufs": 1
+            },
+            "dtype_a": "fp8_e4m3",
+            "dtype_b": "fp8_e4m3"
+          },
+          {
+            "op": "Attn_K_Proj",
+            "label": "bf16xbf16@(64,96,64)",
+            "cost": 216530944,
+            "err": 100,
+            "tile": {
+              "tm": 64,
+              "tn": 96,
+              "tk": 64,
+              "bufs": 1
+            },
+            "dtype_a": "bf16",
+            "dtype_b": "bf16"
+          },
+          {
+            "op": "Attn_V_Proj",
+            "label": "fp8_e4m3xbf16@(128,64,64)",
+            "cost": 130023424,
+            "err": 232,
+            "tile": {
+              "tm": 128,
+              "tn": 64,
+              "tk": 64,
+              "bufs": 1
+            },
+            "dtype_a": "fp8_e4m3",
+            "dtype_b": "bf16"
+          },
+          {
+            "op": "Attn_O_Proj",
+            "label": "fp8_e4m3xfp8_e4m3@(96,96,64)",
+            "cost": 335216640,
+            "err": 396,
+            "tile": {
+              "tm": 96,
+              "tn": 96,
+              "tk": 64,
+              "bufs": 1
+            },
+            "dtype_a": "fp8_e4m3",
+            "dtype_b": "fp8_e4m3"
+          },
+          {
+            "op": "MLP_Gate_GeGLU",
+            "label": "fp4_e2m1xfp8_e4m3@(128,64,64)",
+            "cost": 690749440,
+            "err": 1104,
+            "tile": {
+              "tm": 128,
+              "tn": 64,
+              "tk": 64,
+              "bufs": 1
+            },
+            "dtype_a": "fp4_e2m1",
+            "dtype_b": "fp8_e4m3"
+          },
+          {
+            "op": "MLP_Up_GeGLU",
+            "label": "fp4_e2m1xfp8_e4m3@(128,64,64)",
+            "cost": 690749440,
+            "err": 1104,
+            "tile": {
+              "tm": 128,
+              "tn": 64,
+              "tk": 64,
+              "bufs": 1
+            },
+            "dtype_a": "fp4_e2m1",
+            "dtype_b": "fp8_e4m3"
+          },
+          {
+            "op": "MLP_Down_Proj",
+            "label": "fp4_e2m1xfp8_e4m3@(128,64,64)",
+            "cost": 664535040,
+            "err": 1344,
+            "tile": {
+              "tm": 128,
+              "tn": 64,
+              "tk": 64,
+              "bufs": 1
+            },
+            "dtype_a": "fp4_e2m1",
+            "dtype_b": "fp8_e4m3"
+          }
+        ],
+        "stats": {
+          "blocks": 8,
+          "raw_combinatorial_space": 8235430,
+          "nodes_expanded": 126,
+          "fathomed_by_bound": 639,
+          "fathomed_by_budget": 98,
+          "fathomed_by_dominance": 17,
+          "effective_pruning_pct": 99.99847
+        }
+      },
+      "lagrangian_dual": {
+        "best_lambda": 201549.206349,
+        "lambda_numerator": 12697600,
+        "lambda_denominator": 63,
+        "dual_status": "maximized",
+        "dual_lower_bound": 3076191964,
+        "dual_primal_cost_at_lam": 3208609792,
+        "dual_primal_err_at_lam": 4164,
+        "error_budget": 4821,
+        "primal_cost": 3120791552,
+        "certified_duality_gap_pct": 1.4291,
+        "zero_gap_global_optimum": false
+      },
+      "lean_theorem": "AtlasPipelineCerts.nvidia_sm89.optimal"
+    },
+    "ascend_910c": {
+      "branch_and_bound": {
+        "status": "optimal",
+        "proved_optimal": true,
+        "error_budget": 4821,
+        "optimal_cost": 1598472192,
+        "optimal_err": 4812,
+        "selected": [
+          {
+            "op": "G42_MHC_Proj",
+            "label": "bf16xfp32@(512,24,128)",
+            "cost": 45973504,
+            "err": 28,
+            "tile": {
+              "tm": 512,
+              "tn": 24,
+              "tk": 128,
+              "bufs": 1
+            },
+            "dtype_a": "bf16",
+            "dtype_b": "fp32"
+          },
+          {
+            "op": "Attn_Q_Proj",
+            "label": "fp8_e4m3xfp8_e4m3@(128,256,256)",
+            "cost": 192675840,
+            "err": 504,
+            "tile": {
+              "tm": 128,
+              "tn": 256,
+              "tk": 256,
+              "bufs": 1
+            },
+            "dtype_a": "fp8_e4m3",
+            "dtype_b": "fp8_e4m3"
+          },
+          {
+            "op": "Attn_K_Proj",
+            "label": "bf16xbf16@(128,256,128)",
+            "cost": 98566144,
+            "err": 100,
+            "tile": {
+              "tm": 128,
+              "tn": 256,
+              "tk": 128,
+              "bufs": 1
+            },
+            "dtype_a": "bf16",
+            "dtype_b": "bf16"
+          },
+          {
+            "op": "Attn_V_Proj",
+            "label": "fp8_e4m3xbf16@(512,96,64)",
+            "cost": 63176704,
+            "err": 232,
+            "tile": {
+              "tm": 512,
+              "tn": 96,
+              "tk": 64,
+              "bufs": 1
+            },
+            "dtype_a": "fp8_e4m3",
+            "dtype_b": "bf16"
+          },
+          {
+            "op": "Attn_O_Proj",
+            "label": "fp8_e4m3xfp8_e4m3@(128,256,256)",
+            "cost": 192675840,
+            "err": 396,
+            "tile": {
+              "tm": 128,
+              "tn": 256,
+              "tk": 256,
+              "bufs": 1
+            },
+            "dtype_a": "fp8_e4m3",
+            "dtype_b": "fp8_e4m3"
+          },
+          {
+            "op": "MLP_Gate_GeGLU",
+            "label": "fp4_e2m1xfp8_e4m3@(512,96,128)",
+            "cost": 344104960,
+            "err": 1104,
+            "tile": {
+              "tm": 512,
+              "tn": 96,
+              "tk": 128,
+              "bufs": 1
+            },
+            "dtype_a": "fp4_e2m1",
+            "dtype_b": "fp8_e4m3"
+          },
+          {
+            "op": "MLP_Up_GeGLU",
+            "label": "fp4_e2m1xfp8_e4m3@(512,96,128)",
+            "cost": 344104960,
+            "err": 1104,
+            "tile": {
+              "tm": 512,
+              "tn": 96,
+              "tk": 128,
+              "bufs": 1
+            },
+            "dtype_a": "fp4_e2m1",
+            "dtype_b": "fp8_e4m3"
+          },
+          {
+            "op": "MLP_Down_Proj",
+            "label": "fp4_e2m1xfp8_e4m3@(512,96,128)",
+            "cost": 317194240,
+            "err": 1344,
+            "tile": {
+              "tm": 512,
+              "tn": 96,
+              "tk": 128,
+              "bufs": 1
+            },
+            "dtype_a": "fp4_e2m1",
+            "dtype_b": "fp8_e4m3"
+          }
+        ],
+        "stats": {
+          "blocks": 8,
+          "raw_combinatorial_space": 47829690,
+          "nodes_expanded": 24,
+          "fathomed_by_bound": 184,
+          "fathomed_by_budget": 8,
+          "fathomed_by_dominance": 0,
+          "effective_pruning_pct": 99.99995
+        }
+      },
+      "lagrangian_dual": {
+        "best_lambda": 160861.090909,
+        "lambda_numerator": 1769472,
+        "lambda_denominator": 11,
+        "dual_status": "maximized",
+        "dual_lower_bound": 1597024443,
+        "dual_primal_cost_at_lam": 1598472192,
+        "dual_primal_err_at_lam": 4812,
+        "error_budget": 4821,
+        "primal_cost": 1598472192,
+        "certified_duality_gap_pct": 0.0906,
+        "zero_gap_global_optimum": false
+      },
+      "lean_theorem": "AtlasPipelineCerts.ascend_910c.optimal"
+    },
+    "tenstorrent_blackhole": {
+      "branch_and_bound": {
+        "status": "optimal",
+        "proved_optimal": true,
+        "error_budget": 5624,
+        "optimal_cost": 763084800,
+        "optimal_err": 5544,
+        "selected": [
+          {
+            "op": "G42_MHC_Proj",
+            "label": "bfp8xbf16@(512,24,2048)",
+            "cost": 25034752,
+            "err": 288,
+            "tile": {
+              "tm": 512,
+              "tn": 24,
+              "tk": 2048,
+              "bufs": 1
+            },
+            "dtype_a": "bfp8",
+            "dtype_b": "bf16"
+          },
+          {
+            "op": "Attn_Q_Proj",
+            "label": "bfp8xbfp8@(512,512,256)",
+            "cost": 80486400,
+            "err": 672,
+            "tile": {
+              "tm": 512,
+              "tn": 512,
+              "tk": 256,
+              "bufs": 1
+            },
+            "dtype_a": "bfp8",
+            "dtype_b": "bfp8"
+          },
+          {
+            "op": "Attn_K_Proj",
+            "label": "bfp8xbf16@(512,512,256)",
+            "cost": 28278784,
+            "err": 408,
+            "tile": {
+              "tm": 512,
+              "tn": 512,
+              "tk": 256,
+              "bufs": 1
+            },
+            "dtype_a": "bfp8",
+            "dtype_b": "bf16"
+          },
+          {
+            "op": "Attn_V_Proj",
+            "label": "bfp8xbfp8@(512,512,256)",
+            "cost": 20905984,
+            "err": 576,
+            "tile": {
+              "tm": 512,
+              "tn": 512,
+              "tk": 256,
+              "bufs": 1
+            },
+            "dtype_a": "bfp8",
+            "dtype_b": "bfp8"
+          },
+          {
+            "op": "Attn_O_Proj",
+            "label": "bfp8xbfp8@(512,512,256)",
+            "cost": 80486400,
+            "err": 528,
+            "tile": {
+              "tm": 512,
+              "tn": 512,
+              "tk": 256,
+              "bufs": 1
+            },
+            "dtype_a": "bfp8",
+            "dtype_b": "bfp8"
+          },
+          {
+            "op": "MLP_Gate_GeGLU",
+            "label": "bfp4xbfp8@(512,512,512)",
+            "cost": 169738240,
+            "err": 1312,
+            "tile": {
+              "tm": 512,
+              "tn": 512,
+              "tk": 512,
+              "bufs": 1
+            },
+            "dtype_a": "bfp4",
+            "dtype_b": "bfp8"
+          },
+          {
+            "op": "MLP_Up_GeGLU",
+            "label": "bfp4xbfp8@(512,512,512)",
+            "cost": 169738240,
+            "err": 1312,
+            "tile": {
+              "tm": 512,
+              "tn": 512,
+              "tk": 512,
+              "bufs": 1
+            },
+            "dtype_a": "bfp4",
+            "dtype_b": "bfp8"
+          },
+          {
+            "op": "MLP_Down_Proj",
+            "label": "bfp8xbfp8@(512,512,256)",
+            "cost": 188416000,
+            "err": 448,
+            "tile": {
+              "tm": 512,
+              "tn": 512,
+              "tk": 256,
+              "bufs": 1
+            },
+            "dtype_a": "bfp8",
+            "dtype_b": "bfp8"
+          }
+        ],
+        "stats": {
+          "blocks": 8,
+          "raw_combinatorial_space": 8235430,
+          "nodes_expanded": 63,
+          "fathomed_by_bound": 304,
+          "fathomed_by_budget": 53,
+          "fathomed_by_dominance": 21,
+          "effective_pruning_pct": 99.999235
+        }
+      },
+      "lagrangian_dual": {
+        "best_lambda": 36408.888889,
+        "lambda_numerator": 327680,
+        "lambda_denominator": 9,
+        "dual_status": "maximized",
+        "dual_lower_bound": 752726472,
+        "dual_primal_cost_at_lam": 785203200,
+        "dual_primal_err_at_lam": 4732,
+        "error_budget": 5624,
+        "primal_cost": 763084800,
+        "certified_duality_gap_pct": 1.3574,
+        "zero_gap_global_optimum": false
+      },
+      "lean_theorem": "AtlasPipelineCerts.tenstorrent_blackhole.optimal"
+    }
+  }
+}

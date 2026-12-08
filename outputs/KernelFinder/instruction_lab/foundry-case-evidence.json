@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "use": "Post-audit evidence only. Forecast inputs are stored separately. Each observation is scoped to its source and implementation.",
+  "cases": [
+    {
+      "id": "F01",
+      "source": "https://github.com/wio1997/Inference-Foundry/blob/c0cce2c6eb39eb1935d244d30deb9d5b6754dc54/operator-optimization/deepseek-v4.1-ascend/progress/F01.md",
+      "hardware_scope": "catalogue-specific engine and test configuration; target 910B1 requires matching SKU evidence",
+      "evidence_scope": "upstream variant record",
+      "contract": "Preserve four mHC outputs, residual consumers and numerical semantics; tested specialization was BF16 M3/K20480.",
+      "backend_evidence": "ERROR",
+      "component_observation": "Native row-sum replay encountered an L0C conflict and completed zero reference comparisons.",
+      "service_observation": null,
+      "search_use": "Retain the algebraic opportunity; require native four-port numerical replay before timing."
+    },
+    {
+      "id": "F09",
+      "source": "https://github.com/wio1997/Inference-Foundry/blob/c0cce2c6eb39eb1935d244d30deb9d5b6754dc54/operator-optimization/deepseek-v4.1-ascend/progress/F09.md",
+      "hardware_scope": "catalogue-specific engine and test configuration; target 910B1 requires matching SKU evidence",
+      "evidence_scope": "upstream variant record",
+      "contract": "Apply RoPE on the last 64 dimensions, then quantize the full 128 and preserve the scales and their readers.",
+      "backend_evidence": "NOT_RUN",
+      "component_observation": null,
+      "service_observation": null,
+      "search_use": "Bind scale layout and cache readers to the candidate before ranking the fusion."
+    },
+    {
+      "id": "F16",
+      "source": "https://github.com/wio1997/Inference-Foundry/blob/c0cce2c6eb39eb1935d244d30deb9d5b6754dc54/operator-optimization/deepseek-v4.1-ascend/progress/F16.md",
+      "hardware_scope": "catalogue-specific engine and test configuration; target 910B1 requires matching SKU evidence",
+      "evidence_scope": "upstream variant record",
+      "contract": "Only the tested ordinary-MM replacement for OA is scored.",
+      "backend_evidence": "FAILED_FOR_TESTED_VARIANT",
+      "component_observation": "Numerical gate failed before timing.",
+      "service_observation": null,
+      "search_use": "Exclude the tested implementation in the failing numerical domain; other OA decompositions retain separate records."
+    },
+    {
+      "id": "F23",
+      "source": "https://github.com/wio1997/Inference-Foundry/blob/c0cce2c6eb39eb1935d244d30deb9d5b6754dc54/operator-optimization/deepseek-v4.1-ascend/progress/F23.md",
+      "hardware_scope": "catalogue-specific engine and test configuration; target 910B1 requires matching SKU evidence",
+      "evidence_scope": "upstream variant record",
+      "contract": "Preserve post-mix consumers and the tested C8 path.",
+      "backend_evidence": "PASS",
+      "component_observation": {
+        "reference_us": 22.342,
+        "candidate_us": 4.717
+      },
+      "service_observation": {
+        "bracketing_references_s": [
+          15.92,
+          15.938
+        ],
+        "candidate_s": 15.968
+      },
+      "search_use": "Use as a counterexample to a local-speedup admission rule."
+    },
+    {
+      "id": "F31",
+      "source": "https://github.com/wio1997/Inference-Foundry/blob/c0cce2c6eb39eb1935d244d30deb9d5b6754dc54/operator-optimization/deepseek-v4.1-ascend/progress/F31.md",
+      "hardware_scope": "catalogue-specific engine and test configuration; target 910B1 requires matching SKU evidence",
+      "evidence_scope": "upstream variant record",
+      "contract": "Bind the CPU metadata plan to its same-round CP+slot references.",
+      "backend_evidence": "PASS",
+      "component_observation": null,
+      "service_observation": {
+        "bracketing_references_s": [
+          14.354,
+          14.226
+        ],
+        "candidate_s": 12.866
+      },
+      "search_use": "Include host-side metadata and separate the compiler-visible alternative from the successful variant."
+    },
+    {
+      "id": "F32",
+      "source": "https://github.com/wio1997/Inference-Foundry/blob/c0cce2c6eb39eb1935d244d30deb9d5b6754dc54/operator-optimization/deepseek-v4.1-ascend/progress/F32.md",
+      "hardware_scope": "catalogue-specific engine and test configuration; target 910B1 requires matching SKU evidence",
+      "evidence_scope": "upstream variant record",
+      "contract": "Narrow transfer on owner-side projection under the measured C8 consumer contract.",
+      "backend_evidence": "PASS",
+      "component_observation": null,
+      "service_observation": {
+        "bracketing_references_s": [
+          13.025,
+          12.935
+        ],
+        "candidate_s": 12.991
+      },
+      "search_use": "Keep an inconclusive or unestablished performance outcome when same-round controls straddle the candidate."
+    },
+    {
+      "id": "G42",
+      "source": "https://github.com/wio1997/Inference-Foundry/blob/4fd45e3718fa4dc0428a6e209cdd4162371efb70/docs/003-g42-g43/README.md",
+      "hardware_scope": "Ascend 910C / A3",
+      "evidence_scope": "upstream component",
+      "contract": "Reuse RMS reciprocal statistic, retaining FP32 projection, Sinkhorn and lagged combine.",
+      "backend_evidence": "93 native cases passed original thresholds.",
+      "component_observation": {
+        "rows": 16384,
+        "peak_allocated_reference_bytes": 672292352,
+        "peak_allocated_candidate_bytes": 337139712
+      },
+      "service_observation": "No isolated 910B1 service effect follows from the component measurement.",
+      "search_use": "Track allocated memory, physical traffic and serving latency separately."
+    },
+    {
+      "id": "RKF-Stage2",
+      "source": "g42_stage2_fused_triton.py",
+      "hardware_scope": "Triton prototype; deployment target unverified",
+      "evidence_scope": "source inspection",
+      "contract": "Implements normalized/scaled projection subexpression.",
+      "backend_evidence": "Complete four-output mHC ABI and 910B1 compile/run evidence outstanding.",
+      "component_observation": null,
+      "service_observation": null,
+      "search_use": "Require generated code and device memory measurements for spill or off-chip traffic claims."
+    },
+    {
+      "id": "QLI",
+      "source": "https://github.com/wio1997/Inference-Foundry/blob/4fd45e3718fa4dc0428a6e209cdd4162371efb70/docs/006-qli-fuseep-comparison/README.md",
+      "hardware_scope": "Ascend 910C / A3",
+      "evidence_scope": "upstream component",
+      "contract": "Mode 2 membership mask, fallback and top-k padding preserved.",
+      "backend_evidence": "Recorded identical component index fingerprint.",
+      "component_observation": {
+        "tokens": 221184,
+        "reference_ms": 26.794,
+        "candidate_ms": 20.686
+      },
+      "service_observation": "Cross-engine serving comparison includes additional changes.",
+      "search_use": "Require target geometry and reproducible fallback behavior."
+    },
+    {
+      "id": "FuseEP",
+      "source": "https://github.com/wio1997/Inference-Foundry/blob/4fd45e3718fa4dc0428a6e209cdd4162371efb70/docs/006-qli-fuseep-comparison/README.md",
+      "hardware_scope": "Ascend 910C / A3, EP16",
+      "evidence_scope": "upstream multi-rank component",
+      "contract": "25 experts/rank, top-k 6, receive capacity at least 2048; four sending and twelve zero-send ranks.",
+      "backend_evidence": "All 16 ranks matched the output fingerprint and per-expert counts.",
+      "component_observation": {
+        "slowest_rank_reference_ms": 2.147,
+        "slowest_rank_candidate_ms": 1.925
+      },
+      "service_observation": "Several changes in the full serving comparison.",
+      "search_use": "Model the slowest receiver, including ranks that send zero rows."
+    },
+    {
+      "id": "Indexer-FP4",
+      "source": "https://github.com/wio1997/Inference-Foundry/blob/5ec140bbb83c4ac5a8a2dfe176b142dd6f61c254/docs/035-paged-indexer-all8-strict-gate-and-D918.md",
+      "hardware_scope": "Ascend 910B1 / A2",
+      "evidence_scope": "upstream native and paged component",
+      "contract": "Fixed packed-index slot layout, FP4 query quantization and selected-key mapping.",
+      "backend_evidence": "All-eight paged replay on documented fixture; scale byte fixed in the paged fixture.",
+      "component_observation": "Numerical, graph and replay gates.",
+      "service_observation": "Full-model quality and serving gain unestablished by these component tests.",
+      "search_use": "Select a backend by operation, dtype, scale semantics and page layout."
+    },
+    {
+      "id": "Compressed-KV-FP4",
+      "source": "https://github.com/wio1997/Inference-Foundry/blob/5ec140bbb83c4ac5a8a2dfe176b142dd6f61c254/docs/011-native-C1-C2-FP4-math.md",
+      "hardware_scope": "Ascend 910B1 / A2",
+      "evidence_scope": "upstream numerical counterexample and corrected implementation",
+      "contract": "E2M1 payload and E4M3 scale rounding with ties-to-even.",
+      "backend_evidence": "Stock scale conversion failed in 24 cases; log2/exp2 alternative failed boundary validation; bit-field implementation passed the reported eight-card boundary cases.",
+      "component_observation": "16/96/8192-row replay of corrected variant.",
+      "service_observation": null,
+      "search_use": "Bind rounding counterexamples to concrete paths."
+    },
+    {
+      "id": "64K-B1",
+      "source": "https://github.com/wio1997/Inference-Foundry/blob/5ec140bbb83c4ac5a8a2dfe176b142dd6f61c254/evidence/PD_32K_G1505/G1962_64K_two_stock_cohorts_B1_timing_tradeoffs_and_release.json",
+      "hardware_scope": "Ascend 910B1; two hosts, 8P + 8D",
+      "evidence_scope": "upstream two serving cohorts",
+      "contract": "Keep both stock repetitions and matched request identities.",
+      "backend_evidence": "Smaller target/draft graph cohorts captured.",
+      "component_observation": "Target and draft graph buckets contracted.",
+      "service_observation": {
+        "median_total_vs_fresh_stock_pct": [
+          5.541696364184556,
+          -4.873047736795455
+        ],
+        "post_first_interval_ratios": [
+          6.554666535004625,
+          2.563928229405418
+        ],
+        "stock_text_varies": true
+      },
+      "search_use": "Retain per-request tails, metric directions and service topology."
+    },
+    {
+      "id": "M12",
+      "source": "https://github.com/wio1997/Inference-Foundry/blob/c0cce2c6eb39eb1935d244d30deb9d5b6754dc54/operator-optimization/deepseek-v4.1-ascend/records/latest/records.json",
+      "hardware_scope": "catalogue profiling windows; 910B1 transport causality unverified",
+      "evidence_scope": "upstream scoped counter attribution",
+      "contract": "Account for M12 inside fused F21 and align queue and kernel clocks.",
+      "backend_evidence": "MAC counter samples cover selected modules and ranks.",
+      "component_observation": "Low share within captured MAC counters; cause unresolved.",
+      "service_observation": null,
+      "search_use": "Collect per-rank arrivals, expert rows, queue wait and execution before choosing backpressure versus compute changes."
+    }
+  ]
+}

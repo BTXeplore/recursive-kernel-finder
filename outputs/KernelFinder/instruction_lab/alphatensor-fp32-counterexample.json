@@ -1,0 +1,39 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "arch": "sm_89",
+  "cuda_driver_api": 12090,
+  "nvrtc": "12.8",
+  "source": "060f1df491ec23614e334b9d74a9c7d5facb2617cef17673df6b9e1f174451be",
+  "cubin": "32626a46a8a9cc50e3ea659c0eca5e719eb8ae22bd82bc8be62829393065f3a1",
+  "mnk": [
+    2,
+    2,
+    2
+  ],
+  "input_a": [
+    0.0,
+    0.0,
+    1.0,
+    16777216.0
+  ],
+  "input_b": [
+    1.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "output": {
+    "ordinary": [
+      0.0,
+      0.0,
+      1.0,
+      16777216.0
+    ],
+    "seven_cse": [
+      0.0,
+      0.0,
+      0.0,
+      16777216.0
+    ]
+  }
+}

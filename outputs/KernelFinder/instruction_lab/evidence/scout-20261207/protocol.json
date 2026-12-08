@@ -1,0 +1,14 @@
+{
+  "unit": "one complete multi-reader output contract, generated plan versus cheapest of four structural controls under the declared proxy",
+  "archive": "dfd91ba8a1b830ffd09cc70e1ce9ba2817ed92350a3b3e61432a4ccaae30f1c5",
+  "historical_studies": ["calibration", "holdout"],
+  "prospective_study": {"start": 32768, "size_before_fold_filter": 256, "fold": "holdout"},
+  "nominations_per_policy": 12,
+  "policies": ["fifo", "proxy", "coverage", "ucb"],
+  "known_before_nomination": ["generated and incumbent program", "synthetic domain", "proxy costs", "message and wire counts", "the policy's own prior CPU screens"],
+  "prune": "exactly equal executable groups for the same domain and incumbent",
+  "screen": "at least 5% median paired savings across six interleaved CPU reference executions after comparison with independent full-sort outputs",
+  "validation": {"after": "all four nomination orders are sealed", "cases": "all eligible fresh cases and first twelve structurally identical controls", "input_seed_offsets": [1000003, 2000033], "success": "screen threshold crossed on both new inputs"},
+  "endpoints": ["discovered screen positives per twelve logical checks", "number of independently replicated positives recovered", "positive and negative predictive value of the proxy against CPU observations", "identical-program timing noise"],
+  "scope": "retrospective replay and fresh synthetic CPU codec experiment; neither supplies accelerator or service-latency rewards"
+}

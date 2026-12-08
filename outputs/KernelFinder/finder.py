@@ -699,9 +699,16 @@ def run(db,path,args):
 
 def main():
     import formula_cuda
+    from instruction_lab import mflashkv, scout
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state",type=Path,default=HERE/"state",help="campaign directory")
     sub = parser.add_subparsers(dest="command",required=True)
+    scout.add_arguments(sub)
+    mflashkv.add_arguments(sub)
+    p = sub.add_parser("offline-search", help="run the isolated Windows CPU selection and decoder-layout campaign")
+    p.add_argument("--source", required=True, type=Path, help="pinned 1017 decoder model.py")
+    p.add_argument("--directory", required=True, type=Path, help="a new private results directory")
+    p.add_argument("--seconds", type=int, default=21600, help="wall-clock budget from 1 to 21600 seconds")
     p = sub.add_parser("generate", help="compile recursive partitions, verify every output and benchmark whole CUDA plans")
     formula_cuda.add_arguments(p)
     p = sub.add_parser("hardware", help="measure local device primitives and inventory vendor profiler support")
@@ -746,6 +753,19 @@ def main():
     p = sub.add_parser("show-audit",help="complete cache audit with raw samples"); p.add_argument("id",type=int)
     p = sub.add_parser("retry",help="requeue a failed experiment"); p.add_argument("id",type=int)
     args = parser.parse_args()
+    if args.command == "mflashkv":
+        try:
+            mflashkv.execute(args)
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+        return
+    if args.command == "offline-search":
+        if not 1 <= args.seconds <= 21600:
+            parser.error("offline wall-clock budget must be 1..21600 seconds")
+        subprocess.run([sys.executable, "-I", "-S", "-B", str(HERE / "instruction_lab" / "offline_worker.py"),
+                        "--source", str(args.source.resolve()), "--directory", str(args.directory.resolve()),
+                        "--seconds", str(args.seconds)], check=True)
+        return
     if args.command == "generate":
         formula_cuda.run_from_args(args)
         return
@@ -778,11 +798,16 @@ def main():
     path = args.state.resolve()
     db = connect(path)
     try:
+        if args.command=="scout":
+            print(encode(scout.dispatch(db,path,args,worker_lock)))
+            return
         if args.command=="cache-audit":
             audit_cache(db,path,args)
             return
         if args.command=="status":
-            print(encode(snapshot(db))); return
+            data=snapshot(db)
+            if scout.exists(db): data["scout"]=scout.status(db,path)
+            print(encode(data)); return
         if args.command=="cache-map":
             print(encode(snapshot(db)["cache_map"])); return
         if args.command=="next":
@@ -800,6 +825,12 @@ def main():
                     "measure input reuse in actual prefill at the reported reversal shape before choosing a fixed layout" if any(c["single_call_reversal"] for c in data["cache_map"]) else
                     "inspect leading regional evidence and compare a candidate build via attach-build" if any(m.get("backend","cuda")=="cuda" for m in data["targets"].values()) else
                     "inspect CPU measurements or enqueue a new shape via add")
+            extension={}
+            if scout.exists(db):
+                study=scout.status(db,path)
+                extension["scout"]=study
+                if not pending and (study["next_argv"] or not data["targets"]):
+                    action=study["resume_issue"] or ("execute scout.next_argv" if study["next_argv"] else "inspect completed scout receipts with scout show")
             print(encode({"targets":list(data["targets"]),"queue_length":len(pending),"next_job":pending[:1],
                           "failed":[j["id"] for j in data["jobs"] if j["status"]=="failed"],
                           "regional_evidence":[{"id":j["id"],"model":j["target"],"region":j["region"],
@@ -808,7 +839,7 @@ def main():
                           "cache_reversals":[c for c in data["cache_map"] if c["single_call_reversal"]],
                           "formula_example":{"region":"norm_add_norm","command":"python finder.py derive",
                                              "source":"norm_formula.json"},
-                          "action":action})); return
+                          "action":action,**extension})); return
         if args.command=="show":
             row = db.execute("SELECT * FROM jobs WHERE id=?",(args.id,)).fetchone()
             if not row: raise ValueError("未知任务编号")

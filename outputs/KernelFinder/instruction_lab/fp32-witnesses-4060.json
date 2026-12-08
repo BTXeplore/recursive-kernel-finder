@@ -1,0 +1,375 @@
+{
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "arch": "sm_89",
+  "nvrtc": "12.8",
+  "flags": [
+    "--fmad=false",
+    "--ftz=false"
+  ],
+  "modules": [
+    {
+      "source": "8f78f1bb1fff1f5066018d3caf063756cafde0554f858aa7046592c6a44cde69",
+      "cubin": "ca20f8204e65cc15c6b22d6bef3bb392e7d1d451c1ac0505688a1b735e6812b0",
+      "group": "32-a-direct"
+    },
+    {
+      "source": "69b02b6fd1a7963fd3211b1549a5f682f56d03b55aa1b2901c439b54c4a860a8",
+      "cubin": "214f1a85beb7ceb1176ba5827423d0ed0530f02f5543a4a620f003918592b1e8",
+      "group": "64-a-direct"
+    }
+  ],
+  "examples": {
+    "original": {
+      "a_binary32": [
+        "00000000",
+        "00000000",
+        "3f800000",
+        "4b800000"
+      ],
+      "b_binary32": [
+        "3f800000",
+        "00000000",
+        "00000000",
+        "3f800000"
+      ],
+      "outputs_binary32": {
+        "gemm_ordinary_early_32_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "3f800000",
+          "4b800000"
+        ],
+        "gemm_ordinary_early_64_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "3f800000",
+          "4b800000"
+        ],
+        "gemm_ordinary_late_32_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "3f800000",
+          "4b800000"
+        ],
+        "gemm_ordinary_late_64_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "3f800000",
+          "4b800000"
+        ],
+        "gemm_seven_plain_early_32_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "4b800000"
+        ],
+        "gemm_seven_plain_early_64_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "3f800000",
+          "4b800000"
+        ],
+        "gemm_seven_plain_late_32_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "4b800000"
+        ],
+        "gemm_seven_plain_late_64_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "3f800000",
+          "4b800000"
+        ],
+        "gemm_seven_cse_early_32_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "4b800000"
+        ],
+        "gemm_seven_cse_early_64_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "3f800000",
+          "4b800000"
+        ],
+        "gemm_seven_cse_late_32_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "4b800000"
+        ],
+        "gemm_seven_cse_late_64_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "3f800000",
+          "4b800000"
+        ]
+      }
+    },
+    "unit_cancellation": {
+      "a_binary32": [
+        "00000000",
+        "00000000",
+        "33800000",
+        "3f800000"
+      ],
+      "b_binary32": [
+        "3f800000",
+        "00000000",
+        "00000000",
+        "3f800000"
+      ],
+      "outputs_binary32": {
+        "gemm_ordinary_early_32_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "33800000",
+          "3f800000"
+        ],
+        "gemm_ordinary_early_64_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "33800000",
+          "3f800000"
+        ],
+        "gemm_ordinary_late_32_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "33800000",
+          "3f800000"
+        ],
+        "gemm_ordinary_late_64_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "33800000",
+          "3f800000"
+        ],
+        "gemm_seven_plain_early_32_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "3f800000"
+        ],
+        "gemm_seven_plain_early_64_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "33800000",
+          "3f800000"
+        ],
+        "gemm_seven_plain_late_32_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "3f800000"
+        ],
+        "gemm_seven_plain_late_64_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "33800000",
+          "3f800000"
+        ],
+        "gemm_seven_cse_early_32_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "3f800000"
+        ],
+        "gemm_seven_cse_early_64_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "33800000",
+          "3f800000"
+        ],
+        "gemm_seven_cse_late_32_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "3f800000"
+        ],
+        "gemm_seven_cse_late_64_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "33800000",
+          "3f800000"
+        ]
+      }
+    },
+    "final_store": {
+      "a_binary32": [
+        "3f800000",
+        "33800000",
+        "00000000",
+        "00000000"
+      ],
+      "b_binary32": [
+        "3f800000",
+        "00000000",
+        "3f800000",
+        "00000000"
+      ],
+      "outputs_binary32": {
+        "gemm_ordinary_early_32_a_level_row_direct": [
+          "3f800000",
+          "00000000",
+          "00000000",
+          "00000000"
+        ],
+        "gemm_ordinary_early_64_a_level_row_direct": [
+          "3f800000",
+          "00000000",
+          "00000000",
+          "00000000"
+        ],
+        "gemm_ordinary_late_32_a_level_row_direct": [
+          "3f800000",
+          "00000000",
+          "00000000",
+          "00000000"
+        ],
+        "gemm_ordinary_late_64_a_level_row_direct": [
+          "3f800000",
+          "00000000",
+          "00000000",
+          "00000000"
+        ],
+        "gemm_seven_plain_early_32_a_level_row_direct": [
+          "3f800000",
+          "00000000",
+          "00000000",
+          "00000000"
+        ],
+        "gemm_seven_plain_early_64_a_level_row_direct": [
+          "3f800000",
+          "00000000",
+          "00000000",
+          "00000000"
+        ],
+        "gemm_seven_plain_late_32_a_level_row_direct": [
+          "3f800000",
+          "00000000",
+          "00000000",
+          "00000000"
+        ],
+        "gemm_seven_plain_late_64_a_level_row_direct": [
+          "3f800000",
+          "00000000",
+          "00000000",
+          "00000000"
+        ],
+        "gemm_seven_cse_early_32_a_level_row_direct": [
+          "3f800000",
+          "00000000",
+          "00000000",
+          "00000000"
+        ],
+        "gemm_seven_cse_early_64_a_level_row_direct": [
+          "3f800000",
+          "00000000",
+          "00000000",
+          "00000000"
+        ],
+        "gemm_seven_cse_late_32_a_level_row_direct": [
+          "3f800000",
+          "00000000",
+          "00000000",
+          "00000000"
+        ],
+        "gemm_seven_cse_late_64_a_level_row_direct": [
+          "3f800000",
+          "00000000",
+          "00000000",
+          "00000000"
+        ]
+      }
+    },
+    "half_subnormals": {
+      "a_binary32": [
+        "00000001",
+        "00000000",
+        "00000000",
+        "00000003"
+      ],
+      "b_binary32": [
+        "3f000000",
+        "00000000",
+        "00000000",
+        "3f000000"
+      ],
+      "outputs_binary32": {
+        "gemm_ordinary_early_32_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000002"
+        ],
+        "gemm_ordinary_early_64_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000002"
+        ],
+        "gemm_ordinary_late_32_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000002"
+        ],
+        "gemm_ordinary_late_64_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000002"
+        ],
+        "gemm_seven_plain_early_32_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000002"
+        ],
+        "gemm_seven_plain_early_64_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000002"
+        ],
+        "gemm_seven_plain_late_32_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000002"
+        ],
+        "gemm_seven_plain_late_64_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000002"
+        ],
+        "gemm_seven_cse_early_32_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000002"
+        ],
+        "gemm_seven_cse_early_64_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000002"
+        ],
+        "gemm_seven_cse_late_32_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000002"
+        ],
+        "gemm_seven_cse_late_64_a_level_row_direct": [
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000002"
+        ]
+      }
+    }
+  }
+}

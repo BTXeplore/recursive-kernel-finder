@@ -1,0 +1,202 @@
+{
+  "calibration": {
+    "barrier_weight": 0.0,
+    "insn_weight": 0.0,
+    "reg_pressure_weight": 0.0,
+    "rounds": 0,
+    "samples_seen": 0,
+    "scalar_io_penalty": 0.0
+  },
+  "hw_cap": {
+    "fast_mem_bytes": 49152,
+    "lean_const": "nvidiaSM89",
+    "max_regs_per_thread": 255,
+    "name": "nvidia_sm89",
+    "reg_file_per_unit": 65536,
+    "vec_align_bytes": 16
+  },
+  "prune_certificates": {
+    "nvidia_sm89|stage_0_5|scalar_b128|cta128|b32": {
+      "detail": "dominated by nvidia_sm89|stage_0_5|vec4_b128|cta128|b32: regs 96<=168, static_io 48<=180, insns 489<=850, bar 3<=3",
+      "dominator": "nvidia_sm89|stage_0_5|vec4_b128|cta128|b32",
+      "key": "nvidia_sm89|stage_0_5|scalar_b128|cta128|b32",
+      "kind": "pareto_dominated",
+      "lean_theorem": "HardwareWitness.dominates_composeSeq_right",
+      "pruned": true
+    },
+    "nvidia_sm89|stage_0_5|scalar_b256|cta256|b32": {
+      "detail": "dominated by nvidia_sm89|stage_0_5|vec4_b256|cta256|b32: regs 48<=94, static_io 24<=90, insns 289<=460, bar 3<=3",
+      "dominator": "nvidia_sm89|stage_0_5|vec4_b256|cta256|b32",
+      "key": "nvidia_sm89|stage_0_5|scalar_b256|cta256|b32",
+      "kind": "pareto_dominated",
+      "lean_theorem": "HardwareWitness.dominates_composeSeq_right",
+      "pruned": true
+    },
+    "nvidia_sm89|stage_0_5|vec4_b128|cta128|b32": {
+      "detail": "dominated by nvidia_sm89|stage_0_5|vec4_fma_b128|cta128|b32: regs 88<=96, static_io 48<=48, insns 427<=489, bar 3<=3",
+      "dominator": "nvidia_sm89|stage_0_5|vec4_fma_b128|cta128|b32",
+      "key": "nvidia_sm89|stage_0_5|vec4_b128|cta128|b32",
+      "kind": "pareto_dominated",
+      "lean_theorem": "HardwareWitness.dominates_composeSeq_right",
+      "pruned": true
+    },
+    "nvidia_sm89|stage_0_5|vec4_b256|cta256|b32": {
+      "detail": "dominated by nvidia_sm89|stage_0_5|vec4_fma_b256|cta256|b32: regs 48<=48, static_io 24<=24, insns 259<=289, bar 3<=3",
+      "dominator": "nvidia_sm89|stage_0_5|vec4_fma_b256|cta256|b32",
+      "key": "nvidia_sm89|stage_0_5|vec4_b256|cta256|b32",
+      "kind": "pareto_dominated",
+      "lean_theorem": "HardwareWitness.dominates_composeSeq_right",
+      "pruned": true
+    }
+  },
+  "stats": {
+    "cache_hits": 0,
+    "cache_misses": 0,
+    "compressed_witness_bytes": 4542,
+    "compression_ratio": 55.27,
+    "pruned_hard": 0,
+    "pruned_pareto": 4,
+    "raw_disasm_bytes_ingested": 251025
+  },
+  "target": "nvidia_sm89",
+  "witnesses": {
+    "nvidia_sm89|stage_0_5|scalar_b128|cta128|b32": {
+      "dtype_bits": 32,
+      "key": "nvidia_sm89|stage_0_5|scalar_b128|cta128|b32",
+      "legal": true,
+      "schedule_tag": "scalar_b128",
+      "source_file": "kernels.sass.txt",
+      "source_sha256_16": "6a6225ee293642d5",
+      "stage": "stage_0_5",
+      "target": "nvidia_sm89",
+      "witness": {
+        "cta_threads": 128,
+        "err_bound": 0,
+        "fast_bytes": 0,
+        "frame_bytes": 0,
+        "regs_per_thread": 168,
+        "spill_ops": 0,
+        "static_bar": 3,
+        "static_ldg": 120,
+        "static_stg": 60,
+        "static_vec128": 0,
+        "total_insns": 850
+      }
+    },
+    "nvidia_sm89|stage_0_5|scalar_b256|cta256|b32": {
+      "dtype_bits": 32,
+      "key": "nvidia_sm89|stage_0_5|scalar_b256|cta256|b32",
+      "legal": true,
+      "schedule_tag": "scalar_b256",
+      "source_file": "kernels.sass.txt",
+      "source_sha256_16": "f315c5706e89cac9",
+      "stage": "stage_0_5",
+      "target": "nvidia_sm89",
+      "witness": {
+        "cta_threads": 256,
+        "err_bound": 0,
+        "fast_bytes": 0,
+        "frame_bytes": 0,
+        "regs_per_thread": 94,
+        "spill_ops": 0,
+        "static_bar": 3,
+        "static_ldg": 60,
+        "static_stg": 30,
+        "static_vec128": 0,
+        "total_insns": 460
+      }
+    },
+    "nvidia_sm89|stage_0_5|vec4_b128|cta128|b32": {
+      "dtype_bits": 32,
+      "key": "nvidia_sm89|stage_0_5|vec4_b128|cta128|b32",
+      "legal": true,
+      "schedule_tag": "vec4_b128",
+      "source_file": "kernels.sass.txt",
+      "source_sha256_16": "35053a66cebfdf1e",
+      "stage": "stage_0_5",
+      "target": "nvidia_sm89",
+      "witness": {
+        "cta_threads": 128,
+        "err_bound": 0,
+        "fast_bytes": 0,
+        "frame_bytes": 0,
+        "regs_per_thread": 96,
+        "spill_ops": 0,
+        "static_bar": 3,
+        "static_ldg": 32,
+        "static_stg": 16,
+        "static_vec128": 48,
+        "total_insns": 489
+      }
+    },
+    "nvidia_sm89|stage_0_5|vec4_b256|cta256|b32": {
+      "dtype_bits": 32,
+      "key": "nvidia_sm89|stage_0_5|vec4_b256|cta256|b32",
+      "legal": true,
+      "schedule_tag": "vec4_b256",
+      "source_file": "kernels.sass.txt",
+      "source_sha256_16": "acceb1d84cbde0b8",
+      "stage": "stage_0_5",
+      "target": "nvidia_sm89",
+      "witness": {
+        "cta_threads": 256,
+        "err_bound": 0,
+        "fast_bytes": 0,
+        "frame_bytes": 0,
+        "regs_per_thread": 48,
+        "spill_ops": 0,
+        "static_bar": 3,
+        "static_ldg": 16,
+        "static_stg": 8,
+        "static_vec128": 24,
+        "total_insns": 289
+      }
+    },
+    "nvidia_sm89|stage_0_5|vec4_fma_b128|cta128|b32": {
+      "dtype_bits": 32,
+      "key": "nvidia_sm89|stage_0_5|vec4_fma_b128|cta128|b32",
+      "legal": true,
+      "schedule_tag": "vec4_fma_b128",
+      "source_file": "kernels.sass.txt",
+      "source_sha256_16": "00ccfcf7e5fc35b3",
+      "stage": "stage_0_5",
+      "target": "nvidia_sm89",
+      "witness": {
+        "cta_threads": 128,
+        "err_bound": 0,
+        "fast_bytes": 0,
+        "frame_bytes": 0,
+        "regs_per_thread": 88,
+        "spill_ops": 0,
+        "static_bar": 3,
+        "static_ldg": 32,
+        "static_stg": 16,
+        "static_vec128": 48,
+        "total_insns": 427
+      }
+    },
+    "nvidia_sm89|stage_0_5|vec4_fma_b256|cta256|b32": {
+      "dtype_bits": 32,
+      "key": "nvidia_sm89|stage_0_5|vec4_fma_b256|cta256|b32",
+      "legal": true,
+      "schedule_tag": "vec4_fma_b256",
+      "source_file": "kernels.sass.txt",
+      "source_sha256_16": "0919011f6e431de8",
+      "stage": "stage_0_5",
+      "target": "nvidia_sm89",
+      "witness": {
+        "cta_threads": 256,
+        "err_bound": 0,
+        "fast_bytes": 0,
+        "frame_bytes": 0,
+        "regs_per_thread": 48,
+        "spill_ops": 0,
+        "static_bar": 3,
+        "static_ldg": 16,
+        "static_stg": 8,
+        "static_vec128": 24,
+        "total_insns": 259
+      }
+    }
+  }
+}

@@ -1,0 +1,122 @@
+.version 8.0
+.target sm_89
+.address_size 64
+
+.visible .entry stage_0_4(.param .u64 arg0, .param .u64 arg1, .param .u64 arg2)
+.reqntid 128, 1, 1
+{
+    .reg .b32 %r<6>;
+    .reg .b64 %rd<11>;
+    .reg .f32 %f<88>;
+    .reg .pred %p<2>;
+    ld.param.u64 %rd0, [arg0];
+    ld.param.u64 %rd1, [arg1];
+    ld.param.u64 %rd2, [arg2];
+    mov.u32 %r0, %ctaid.x;
+    mov.u32 %r1, %tid.x;
+    setp.eq.u32 %p0, %r1, 0;
+    add.u32 %r2, %r1, 128;
+    setp.lt.u32 %p1, %r2, 192;
+    // g3 = gate * gate * gate
+    mad.lo.u32 %r3, %r0, 192, %r1;
+    mul.wide.u32 %rd3, %r3, 16;
+    add.u64 %rd4, %rd0, %rd3;
+    ld.global.v4.f32 {%f0, %f1, %f2, %f3}, [%rd4];
+    mul.rn.f32 %f4, %f0, %f0;
+    mul.rn.f32 %f5, %f4, %f0;
+    mul.rn.f32 %f6, %f1, %f1;
+    mul.rn.f32 %f7, %f6, %f1;
+    mul.rn.f32 %f8, %f2, %f2;
+    mul.rn.f32 %f9, %f8, %f2;
+    mul.rn.f32 %f10, %f3, %f3;
+    mul.rn.f32 %f11, %f10, %f3;
+    mov.f32 %f12, 0f00000000;
+    mov.f32 %f13, 0f00000000;
+    mov.f32 %f14, 0f00000000;
+    mov.f32 %f15, 0f00000000;
+    add.u32 %r4, %r1, 128;
+    mad.lo.u32 %r5, %r0, 192, %r4;
+    mul.wide.u32 %rd5, %r5, 16;
+    add.u64 %rd6, %rd0, %rd5;
+    @%p1 ld.global.v4.f32 {%f12, %f13, %f14, %f15}, [%rd6];
+    mul.rn.f32 %f16, %f12, %f12;
+    mul.rn.f32 %f17, %f16, %f12;
+    mul.rn.f32 %f18, %f13, %f13;
+    mul.rn.f32 %f19, %f18, %f13;
+    mul.rn.f32 %f20, %f14, %f14;
+    mul.rn.f32 %f21, %f20, %f14;
+    mul.rn.f32 %f22, %f15, %f15;
+    mul.rn.f32 %f23, %f22, %f15;
+    // inner = 0.7978845608028654 * (gate + 0.044715 * g3)
+    fma.rn.f32 %f24, 0f3d372713, %f5, %f0;
+    mul.rn.f32 %f25, 0f3f4c422a, %f24;
+    fma.rn.f32 %f26, 0f3d372713, %f7, %f1;
+    mul.rn.f32 %f27, 0f3f4c422a, %f26;
+    fma.rn.f32 %f28, 0f3d372713, %f9, %f2;
+    mul.rn.f32 %f29, 0f3f4c422a, %f28;
+    fma.rn.f32 %f30, 0f3d372713, %f11, %f3;
+    mul.rn.f32 %f31, 0f3f4c422a, %f30;
+    fma.rn.f32 %f32, 0f3d372713, %f17, %f12;
+    mul.rn.f32 %f33, 0f3f4c422a, %f32;
+    fma.rn.f32 %f34, 0f3d372713, %f19, %f13;
+    mul.rn.f32 %f35, 0f3f4c422a, %f34;
+    fma.rn.f32 %f36, 0f3d372713, %f21, %f14;
+    mul.rn.f32 %f37, 0f3f4c422a, %f36;
+    fma.rn.f32 %f38, 0f3d372713, %f23, %f15;
+    mul.rn.f32 %f39, 0f3f4c422a, %f38;
+    // act = 0.5 * gate * (1.0 + tanh(inner))
+    mul.rn.f32 %f40, 0f3f000000, %f0;
+    tanh.approx.f32 %f41, %f25;
+    add.rn.f32 %f42, 0f3f800000, %f41;
+    mul.rn.f32 %f43, %f40, %f42;
+    mul.rn.f32 %f44, 0f3f000000, %f1;
+    tanh.approx.f32 %f45, %f27;
+    add.rn.f32 %f46, 0f3f800000, %f45;
+    mul.rn.f32 %f47, %f44, %f46;
+    mul.rn.f32 %f48, 0f3f000000, %f2;
+    tanh.approx.f32 %f49, %f29;
+    add.rn.f32 %f50, 0f3f800000, %f49;
+    mul.rn.f32 %f51, %f48, %f50;
+    mul.rn.f32 %f52, 0f3f000000, %f3;
+    tanh.approx.f32 %f53, %f31;
+    add.rn.f32 %f54, 0f3f800000, %f53;
+    mul.rn.f32 %f55, %f52, %f54;
+    mul.rn.f32 %f56, 0f3f000000, %f12;
+    tanh.approx.f32 %f57, %f33;
+    add.rn.f32 %f58, 0f3f800000, %f57;
+    mul.rn.f32 %f59, %f56, %f58;
+    mul.rn.f32 %f60, 0f3f000000, %f13;
+    tanh.approx.f32 %f61, %f35;
+    add.rn.f32 %f62, 0f3f800000, %f61;
+    mul.rn.f32 %f63, %f60, %f62;
+    mul.rn.f32 %f64, 0f3f000000, %f14;
+    tanh.approx.f32 %f65, %f37;
+    add.rn.f32 %f66, 0f3f800000, %f65;
+    mul.rn.f32 %f67, %f64, %f66;
+    mul.rn.f32 %f68, 0f3f000000, %f15;
+    tanh.approx.f32 %f69, %f39;
+    add.rn.f32 %f70, 0f3f800000, %f69;
+    mul.rn.f32 %f71, %f68, %f70;
+    // y = act * up
+    add.u64 %rd7, %rd1, %rd3;
+    ld.global.v4.f32 {%f72, %f73, %f74, %f75}, [%rd7];
+    mul.rn.f32 %f76, %f43, %f72;
+    mul.rn.f32 %f77, %f47, %f73;
+    mul.rn.f32 %f78, %f51, %f74;
+    mul.rn.f32 %f79, %f55, %f75;
+    add.u64 %rd8, %rd2, %rd3;
+    st.global.v4.f32 [%rd8], {%f76, %f77, %f78, %f79};
+    mov.f32 %f80, 0f00000000;
+    mov.f32 %f81, 0f00000000;
+    mov.f32 %f82, 0f00000000;
+    mov.f32 %f83, 0f00000000;
+    add.u64 %rd9, %rd1, %rd5;
+    @%p1 ld.global.v4.f32 {%f80, %f81, %f82, %f83}, [%rd9];
+    mul.rn.f32 %f84, %f59, %f80;
+    mul.rn.f32 %f85, %f63, %f81;
+    mul.rn.f32 %f86, %f67, %f82;
+    mul.rn.f32 %f87, %f71, %f83;
+    add.u64 %rd10, %rd2, %rd5;
+    @%p1 st.global.v4.f32 [%rd10], {%f84, %f85, %f86, %f87};
+    ret;
+}

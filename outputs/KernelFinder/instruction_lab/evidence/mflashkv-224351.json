@@ -1,0 +1,47 @@
+{
+  "upstream_commit": "d9abc9d4d152347b2ddcc4bfca6352596f69c326",
+  "block_bytes": 4096,
+  "queue_depth": 256,
+  "staging_pages": 8,
+  "reader_bytes": [
+    65536,
+    65536,
+    8192,
+    8192
+  ],
+  "candidates": {
+    "per_reader": {
+      "read_requests": 86,
+      "payload_bytes": 352256,
+      "submit_finish_pairs": 12,
+      "queue_waves": 12,
+      "peak_staging_bytes": 32768
+    },
+    "shared_pages": {
+      "read_requests": 67,
+      "payload_bytes": 274432,
+      "submit_finish_pairs": 9,
+      "queue_waves": 9,
+      "peak_staging_bytes": 32768
+    }
+  },
+  "selected_by_io_counts": "shared_pages",
+  "native_plan": "shared_pages",
+  "evidence": "cpu_file_replay",
+  "archive_reader_sha256": [
+    "a372c8b3907644ef6a25b6c4c937d3c204262c9c39ac6d8753b58d0ddb3d1720",
+    "a372c8b3907644ef6a25b6c4c937d3c204262c9c39ac6d8753b58d0ddb3d1720",
+    "b6fd054f67029963e727c38d882597a381cebbc7a6539dd2c6710da6ee1e0b98",
+    "b6fd054f67029963e727c38d882597a381cebbc7a6539dd2c6710da6ee1e0b98"
+  ],
+  "output_sha256": [
+    "9af31b7c4aacd9b4a44b47f00304c21cc6c627f82947a1c8e3c162d356799bd5",
+    "9af31b7c4aacd9b4a44b47f00304c21cc6c627f82947a1c8e3c162d356799bd5",
+    "ae9f5f2fe1a4b816a529d087fa174f4203d190a79f5be096f12020e888d72a91",
+    "ae9f5f2fe1a4b816a529d087fa174f4203d190a79f5be096f12020e888d72a91"
+  ],
+  "case_id": 224351,
+  "epoch": 0,
+  "synthetic_row_bytes": 256,
+  "trace_sha256": "7b03461dd77b8ccfb67f9b6f737f055f5a16dda527638972891405581b4f8bd4"
+}

@@ -1,0 +1,18 @@
+evidence-4060/** linguist-generated=true
+evidence-centered/** linguist-generated=true
+evidence-3840-gemma/** linguist-generated=true
+evidence-3840-moe-gate/** linguist-generated=true
+evidence-looped-gemma-tala/** linguist-generated=true
+evidence-fp4-e2m1/** linguist-generated=true
+benchmarks/** linguist-generated=true
+benchmarks/selection_ascend/*.sh text eol=lf
+benchmarks/selection_ascend/*.cpp text eol=lf
+benchmarks/selection_ascend/*.py text eol=lf
+evidence/selection-910b3-20261208/** text=auto eol=lf
+evidence/selection-910b3-20261208/**/*.gz binary
+evidence/xtrace-fa3/** text eol=lf
+evidence/xtrace-fa3/upstream/** -text
+alphatensor-4060*.json text eol=lf linguist-generated=true
+fp32-4060-*.json text eol=lf linguist-generated=true
+ascend_fp32_probe.cpp text eol=lf
+window-handoff-evidence/** linguist-generated=true

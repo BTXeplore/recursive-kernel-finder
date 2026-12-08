@@ -4,3 +4,5 @@ __pycache__/
 *.lock
 *.sqlite3-shm
 *.sqlite3-wal
+*.cubin
+*.jit.txt

@@ -1,0 +1,1 @@
+{"init": 0, "visible_nodes": ["davinci5", "davinci_manager", "devmm_svm", "hisi_hdc"], "count": [1, 0], "set_device": 0, "stream": 0, "malloc": 0, "memset": 0, "sync": 0, "free": 0, "destroy_stream": 0, "reset_device": 0, "finalize": 0}

@@ -2,6 +2,10 @@
 
 给出一组张量等式和必须返回的输出，寻找器推导元素依赖，递归枚举合法的连续切分，生成 FP32 CUDA 内核。在同一设备上核对每个输出，再用不同输入筛选和复核整段程序。运行这条流程无需调用语言模型。
 
+**接手续跑或贡献搜索策略。** 通过 SQLite 状态恢复提名及剩余预算，可在本机重放四种侦察策略、六小时消融和同程序计时噪声。[研究入口、复现命令与待验证候选](docs/research-loop.md)
+
+**从 Top-k 到 SSD 读页。** RKF 可以为多个读者生成 MFlashKV 读取计划，按秩和阶段合并重复页，再逐字节回放稀疏输出。[读页实验与原生接口](docs/mflashkv.md)
+
 **从图谱开始。** 下载仓库后双击 [kernel-atlas.html](outputs/KernelFinder/kernel-atlas.html)。选择一个切点可以看到两个核各自读写哪些张量。切换缓存条件可以查看每一轮测量。GitHub 网页展示 HTML 源码，下载到本地可以离线操作。
 
 ![RTX 4070 Ti 分核实测图谱](docs/atlas-preview.png)
@@ -39,6 +43,7 @@ python -m unittest discover
 
 ## 研究档案
 
+- [指令级融合实验](outputs/KernelFinder/instruction_lab/README.md)从公式直接生成 PTX，附带 RTX 4060 Laptop 的 SASS、数值校验、周期和频率记录。
 - [工作原理与实验调度](outputs/KernelFinder/README.md)，[GPU 实验库](outputs/KernelFinder/state/search.sqlite3)，[CPU 实验库](outputs/KernelFinder/state-cpu/search.sqlite3)。SQLite 保存完整实验历史，小型 JSON 是特定实验或导出视图。
 - [Lean 形式化实现](formal/current)，[各阶段冻结源码](formal/snapshots)，[桥 1 原始独立验收](formal/verification/Bridge1Verification.txt)。在 `formal/snapshots/bridge1-acceptance-c25483ad` 执行 `lake build` 和 `lake env lean -DwarningAsError=true Bridge1Acceptance.lean`。本次从空构建目录完成 12 项构建并通过桥 1 验收。证明适用于其中定义的抽象机器和候选集合。
 - [Gemma 实机输出头](outputs/Gemma-4-12B/megakernel)，[llama.cpp / SGLang 对照](outputs/Gemma-AB)，[本机部署与基准](outputs/Gemma-4-12B)，[实验脚本及压缩日志](work)。权重、厂商运行时、下载缓存由各自上游提供；原始实验记录中的本机路径在另一台电脑上需要重新登记。

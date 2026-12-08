@@ -1,0 +1,1893 @@
+{
+  "planner_mode": "bellman_dp",
+  "shape": {
+    "row": 724,
+    "feature": 3840
+  },
+  "block": 256,
+  "vector_io": true,
+  "use_fma": true,
+  "analysis": {
+    "axis_sizes": {
+      "row": 724,
+      "feature": 3840
+    },
+    "input_axes": {
+      "x": [
+        "row",
+        "feature"
+      ],
+      "skip": [
+        "row",
+        "feature"
+      ],
+      "gate_in": [
+        "row",
+        "feature"
+      ],
+      "w1": [
+        "feature"
+      ],
+      "w2": [
+        "feature"
+      ]
+    },
+    "output_reads": {
+      "r": {
+        "x": [
+          [
+            "row"
+          ]
+        ],
+        "w1": [
+          [
+            "feature"
+          ]
+        ],
+        "skip": [
+          [
+            "row",
+            "feature"
+          ]
+        ]
+      },
+      "y": {
+        "x": [
+          [
+            "row"
+          ]
+        ],
+        "w1": [
+          []
+        ],
+        "skip": [
+          [
+            "row"
+          ]
+        ],
+        "w2": [
+          [
+            "feature"
+          ]
+        ],
+        "gate_in": [
+          [
+            "row",
+            "feature"
+          ]
+        ]
+      }
+    },
+    "steps": [
+      {
+        "name": "s1",
+        "axes": [
+          "row"
+        ],
+        "uses": [
+          "x"
+        ]
+      },
+      {
+        "name": "u1",
+        "axes": [
+          "row",
+          "feature"
+        ],
+        "uses": [
+          "x",
+          "s1",
+          "w1"
+        ]
+      },
+      {
+        "name": "r",
+        "axes": [
+          "row",
+          "feature"
+        ],
+        "uses": [
+          "u1",
+          "skip"
+        ]
+      },
+      {
+        "name": "s2",
+        "axes": [
+          "row"
+        ],
+        "uses": [
+          "r"
+        ]
+      },
+      {
+        "name": "h",
+        "axes": [
+          "row",
+          "feature"
+        ],
+        "uses": [
+          "r",
+          "s2",
+          "w2"
+        ]
+      },
+      {
+        "name": "g",
+        "axes": [
+          "row",
+          "feature"
+        ],
+        "uses": [
+          "gate_in"
+        ]
+      },
+      {
+        "name": "m",
+        "axes": [
+          "row",
+          "feature"
+        ],
+        "uses": [
+          "h",
+          "g"
+        ]
+      },
+      {
+        "name": "y",
+        "axes": [
+          "row",
+          "feature"
+        ],
+        "uses": [
+          "m"
+        ]
+      }
+    ],
+    "reductions": [
+      {
+        "in": "s1",
+        "op": "mean",
+        "axis": "feature",
+        "group_axes": [
+          "row"
+        ],
+        "depth": 1
+      },
+      {
+        "in": "s2",
+        "op": "mean",
+        "axis": "feature",
+        "group_axes": [
+          "row"
+        ],
+        "depth": 2
+      }
+    ],
+    "reduction_depth": {
+      "r": 1,
+      "y": 2
+    },
+    "cuts": [
+      {
+        "after": "s1",
+        "suffix_needs": [
+          "s1"
+        ],
+        "crossing_elements": 724,
+        "outputs_already_produced": [],
+        "inputs_read_on_both_sides": [
+          "x"
+        ],
+        "shared_input_elements": 2780160,
+        "extra_logical_access_elements_vs_fused": 2781608
+      },
+      {
+        "after": "u1",
+        "suffix_needs": [
+          "u1"
+        ],
+        "crossing_elements": 2780160,
+        "outputs_already_produced": [],
+        "inputs_read_on_both_sides": [],
+        "shared_input_elements": 0,
+        "extra_logical_access_elements_vs_fused": 5560320
+      },
+      {
+        "after": "r",
+        "suffix_needs": [
+          "r"
+        ],
+        "crossing_elements": 2780160,
+        "outputs_already_produced": [
+          "r"
+        ],
+        "inputs_read_on_both_sides": [],
+        "shared_input_elements": 0,
+        "extra_logical_access_elements_vs_fused": 2780160
+      },
+      {
+        "after": "s2",
+        "suffix_needs": [
+          "r",
+          "s2"
+        ],
+        "crossing_elements": 2780884,
+        "outputs_already_produced": [
+          "r"
+        ],
+        "inputs_read_on_both_sides": [],
+        "shared_input_elements": 0,
+        "extra_logical_access_elements_vs_fused": 2781608
+      },
+      {
+        "after": "h",
+        "suffix_needs": [
+          "h"
+        ],
+        "crossing_elements": 2780160,
+        "outputs_already_produced": [
+          "r"
+        ],
+        "inputs_read_on_both_sides": [],
+        "shared_input_elements": 0,
+        "extra_logical_access_elements_vs_fused": 5560320
+      },
+      {
+        "after": "g",
+        "suffix_needs": [
+          "h",
+          "g"
+        ],
+        "crossing_elements": 5560320,
+        "outputs_already_produced": [
+          "r"
+        ],
+        "inputs_read_on_both_sides": [],
+        "shared_input_elements": 0,
+        "extra_logical_access_elements_vs_fused": 11120640
+      },
+      {
+        "after": "m",
+        "suffix_needs": [
+          "m"
+        ],
+        "crossing_elements": 2780160,
+        "outputs_already_produced": [
+          "r"
+        ],
+        "inputs_read_on_both_sides": [],
+        "shared_input_elements": 0,
+        "extra_logical_access_elements_vs_fused": 5560320
+      }
+    ],
+    "minimum_cuts_after": {
+      "crossing_elements": [
+        "s1"
+      ],
+      "extra_logical_access_elements_vs_fused": [
+        "r"
+      ]
+    }
+  },
+  "stages": [
+    {
+      "name": "stage_0_1",
+      "equations": [
+        "s1"
+      ],
+      "reads": [
+        "x"
+      ],
+      "writes": [
+        "s1"
+      ]
+    },
+    {
+      "name": "stage_0_2",
+      "equations": [
+        "s1",
+        "u1"
+      ],
+      "reads": [
+        "x",
+        "w1"
+      ],
+      "writes": [
+        "u1"
+      ]
+    },
+    {
+      "name": "stage_0_3",
+      "equations": [
+        "s1",
+        "u1",
+        "r"
+      ],
+      "reads": [
+        "x",
+        "w1",
+        "skip"
+      ],
+      "writes": [
+        "r"
+      ]
+    },
+    {
+      "name": "stage_0_4",
+      "equations": [
+        "s1",
+        "u1",
+        "r",
+        "s2"
+      ],
+      "reads": [
+        "x",
+        "w1",
+        "skip"
+      ],
+      "writes": [
+        "r",
+        "s2"
+      ]
+    },
+    {
+      "name": "stage_0_8",
+      "equations": [
+        "s1",
+        "u1",
+        "r",
+        "s2",
+        "h",
+        "g",
+        "m",
+        "y"
+      ],
+      "reads": [
+        "x",
+        "w1",
+        "skip",
+        "w2",
+        "gate_in"
+      ],
+      "writes": [
+        "r",
+        "y"
+      ]
+    },
+    {
+      "name": "stage_1_2",
+      "equations": [
+        "u1"
+      ],
+      "reads": [
+        "x",
+        "s1",
+        "w1"
+      ],
+      "writes": [
+        "u1"
+      ]
+    },
+    {
+      "name": "stage_1_3",
+      "equations": [
+        "u1",
+        "r"
+      ],
+      "reads": [
+        "x",
+        "s1",
+        "w1",
+        "skip"
+      ],
+      "writes": [
+        "r"
+      ]
+    },
+    {
+      "name": "stage_1_4",
+      "equations": [
+        "u1",
+        "r",
+        "s2"
+      ],
+      "reads": [
+        "x",
+        "s1",
+        "w1",
+        "skip"
+      ],
+      "writes": [
+        "r",
+        "s2"
+      ]
+    },
+    {
+      "name": "stage_1_8",
+      "equations": [
+        "u1",
+        "r",
+        "s2",
+        "h",
+        "g",
+        "m",
+        "y"
+      ],
+      "reads": [
+        "x",
+        "s1",
+        "w1",
+        "skip",
+        "w2",
+        "gate_in"
+      ],
+      "writes": [
+        "r",
+        "y"
+      ]
+    },
+    {
+      "name": "stage_2_3",
+      "equations": [
+        "r"
+      ],
+      "reads": [
+        "u1",
+        "skip"
+      ],
+      "writes": [
+        "r"
+      ]
+    },
+    {
+      "name": "stage_2_8",
+      "equations": [
+        "r",
+        "s2",
+        "h",
+        "g",
+        "m",
+        "y"
+      ],
+      "reads": [
+        "u1",
+        "skip",
+        "w2",
+        "gate_in"
+      ],
+      "writes": [
+        "r",
+        "y"
+      ]
+    },
+    {
+      "name": "stage_3_4",
+      "equations": [
+        "s2"
+      ],
+      "reads": [
+        "r"
+      ],
+      "writes": [
+        "s2"
+      ]
+    },
+    {
+      "name": "stage_3_5",
+      "equations": [
+        "s2",
+        "h"
+      ],
+      "reads": [
+        "r",
+        "w2"
+      ],
+      "writes": [
+        "h"
+      ]
+    },
+    {
+      "name": "stage_3_8",
+      "equations": [
+        "s2",
+        "h",
+        "g",
+        "m",
+        "y"
+      ],
+      "reads": [
+        "r",
+        "w2",
+        "gate_in"
+      ],
+      "writes": [
+        "y"
+      ]
+    },
+    {
+      "name": "stage_4_5",
+      "equations": [
+        "h"
+      ],
+      "reads": [
+        "r",
+        "s2",
+        "w2"
+      ],
+      "writes": [
+        "h"
+      ]
+    },
+    {
+      "name": "stage_4_8",
+      "equations": [
+        "h",
+        "g",
+        "m",
+        "y"
+      ],
+      "reads": [
+        "r",
+        "s2",
+        "w2",
+        "gate_in"
+      ],
+      "writes": [
+        "y"
+      ]
+    },
+    {
+      "name": "stage_5_6",
+      "equations": [
+        "g"
+      ],
+      "reads": [
+        "gate_in"
+      ],
+      "writes": [
+        "g"
+      ]
+    },
+    {
+      "name": "stage_5_8",
+      "equations": [
+        "g",
+        "m",
+        "y"
+      ],
+      "reads": [
+        "gate_in",
+        "h"
+      ],
+      "writes": [
+        "y"
+      ]
+    },
+    {
+      "name": "stage_6_7",
+      "equations": [
+        "m"
+      ],
+      "reads": [
+        "h",
+        "g"
+      ],
+      "writes": [
+        "m"
+      ]
+    },
+    {
+      "name": "stage_6_8",
+      "equations": [
+        "m",
+        "y"
+      ],
+      "reads": [
+        "h",
+        "g"
+      ],
+      "writes": [
+        "y"
+      ]
+    },
+    {
+      "name": "stage_7_8",
+      "equations": [
+        "y"
+      ],
+      "reads": [
+        "m"
+      ],
+      "writes": [
+        "y"
+      ]
+    }
+  ],
+  "nvidia_stage_profiles": [
+    {
+      "stage": "stage_0_1",
+      "equations": [
+        "s1"
+      ],
+      "reads": [
+        "x"
+      ],
+      "writes": [
+        "s1"
+      ],
+      "read_elements": 2780160,
+      "write_elements": 724,
+      "logical_io_elements": 2780884,
+      "logical_io_bytes": 11123536,
+      "peak_live_feature_tensors": 1,
+      "row_working_bytes": 15360,
+      "fits_onchip_single_row": true,
+      "recommended_tile_rows": 3,
+      "recommended_tile_count": 242,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_0_2",
+      "equations": [
+        "s1",
+        "u1"
+      ],
+      "reads": [
+        "x",
+        "w1"
+      ],
+      "writes": [
+        "u1"
+      ],
+      "read_elements": 2784000,
+      "write_elements": 2780160,
+      "logical_io_elements": 5564160,
+      "logical_io_bytes": 22256640,
+      "peak_live_feature_tensors": 3,
+      "row_working_bytes": 46080,
+      "fits_onchip_single_row": true,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_0_3",
+      "equations": [
+        "s1",
+        "u1",
+        "r"
+      ],
+      "reads": [
+        "x",
+        "w1",
+        "skip"
+      ],
+      "writes": [
+        "r"
+      ],
+      "read_elements": 5564160,
+      "write_elements": 2780160,
+      "logical_io_elements": 8344320,
+      "logical_io_bytes": 33377280,
+      "peak_live_feature_tensors": 4,
+      "row_working_bytes": 61440,
+      "fits_onchip_single_row": false,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_0_4",
+      "equations": [
+        "s1",
+        "u1",
+        "r",
+        "s2"
+      ],
+      "reads": [
+        "x",
+        "w1",
+        "skip"
+      ],
+      "writes": [
+        "r",
+        "s2"
+      ],
+      "read_elements": 5564160,
+      "write_elements": 2780884,
+      "logical_io_elements": 8345044,
+      "logical_io_bytes": 33380176,
+      "peak_live_feature_tensors": 4,
+      "row_working_bytes": 61440,
+      "fits_onchip_single_row": false,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_0_8",
+      "equations": [
+        "s1",
+        "u1",
+        "r",
+        "s2",
+        "h",
+        "g",
+        "m",
+        "y"
+      ],
+      "reads": [
+        "x",
+        "w1",
+        "skip",
+        "w2",
+        "gate_in"
+      ],
+      "writes": [
+        "r",
+        "y"
+      ],
+      "read_elements": 8348160,
+      "write_elements": 5560320,
+      "logical_io_elements": 13908480,
+      "logical_io_bytes": 55633920,
+      "peak_live_feature_tensors": 6,
+      "row_working_bytes": 92160,
+      "fits_onchip_single_row": false,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_1_2",
+      "equations": [
+        "u1"
+      ],
+      "reads": [
+        "x",
+        "s1",
+        "w1"
+      ],
+      "writes": [
+        "u1"
+      ],
+      "read_elements": 2784724,
+      "write_elements": 2780160,
+      "logical_io_elements": 5564884,
+      "logical_io_bytes": 22259536,
+      "peak_live_feature_tensors": 3,
+      "row_working_bytes": 46080,
+      "fits_onchip_single_row": true,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_1_3",
+      "equations": [
+        "u1",
+        "r"
+      ],
+      "reads": [
+        "x",
+        "s1",
+        "w1",
+        "skip"
+      ],
+      "writes": [
+        "r"
+      ],
+      "read_elements": 5564884,
+      "write_elements": 2780160,
+      "logical_io_elements": 8345044,
+      "logical_io_bytes": 33380176,
+      "peak_live_feature_tensors": 4,
+      "row_working_bytes": 61440,
+      "fits_onchip_single_row": false,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_1_4",
+      "equations": [
+        "u1",
+        "r",
+        "s2"
+      ],
+      "reads": [
+        "x",
+        "s1",
+        "w1",
+        "skip"
+      ],
+      "writes": [
+        "r",
+        "s2"
+      ],
+      "read_elements": 5564884,
+      "write_elements": 2780884,
+      "logical_io_elements": 8345768,
+      "logical_io_bytes": 33383072,
+      "peak_live_feature_tensors": 4,
+      "row_working_bytes": 61440,
+      "fits_onchip_single_row": false,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_1_8",
+      "equations": [
+        "u1",
+        "r",
+        "s2",
+        "h",
+        "g",
+        "m",
+        "y"
+      ],
+      "reads": [
+        "x",
+        "s1",
+        "w1",
+        "skip",
+        "w2",
+        "gate_in"
+      ],
+      "writes": [
+        "r",
+        "y"
+      ],
+      "read_elements": 8348884,
+      "write_elements": 5560320,
+      "logical_io_elements": 13909204,
+      "logical_io_bytes": 55636816,
+      "peak_live_feature_tensors": 6,
+      "row_working_bytes": 92160,
+      "fits_onchip_single_row": false,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_2_3",
+      "equations": [
+        "r"
+      ],
+      "reads": [
+        "u1",
+        "skip"
+      ],
+      "writes": [
+        "r"
+      ],
+      "read_elements": 5560320,
+      "write_elements": 2780160,
+      "logical_io_elements": 8340480,
+      "logical_io_bytes": 33361920,
+      "peak_live_feature_tensors": 3,
+      "row_working_bytes": 46080,
+      "fits_onchip_single_row": true,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_2_8",
+      "equations": [
+        "r",
+        "s2",
+        "h",
+        "g",
+        "m",
+        "y"
+      ],
+      "reads": [
+        "u1",
+        "skip",
+        "w2",
+        "gate_in"
+      ],
+      "writes": [
+        "r",
+        "y"
+      ],
+      "read_elements": 8344320,
+      "write_elements": 5560320,
+      "logical_io_elements": 13904640,
+      "logical_io_bytes": 55618560,
+      "peak_live_feature_tensors": 5,
+      "row_working_bytes": 76800,
+      "fits_onchip_single_row": false,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_3_4",
+      "equations": [
+        "s2"
+      ],
+      "reads": [
+        "r"
+      ],
+      "writes": [
+        "s2"
+      ],
+      "read_elements": 2780160,
+      "write_elements": 724,
+      "logical_io_elements": 2780884,
+      "logical_io_bytes": 11123536,
+      "peak_live_feature_tensors": 1,
+      "row_working_bytes": 15360,
+      "fits_onchip_single_row": true,
+      "recommended_tile_rows": 3,
+      "recommended_tile_count": 242,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_3_5",
+      "equations": [
+        "s2",
+        "h"
+      ],
+      "reads": [
+        "r",
+        "w2"
+      ],
+      "writes": [
+        "h"
+      ],
+      "read_elements": 2784000,
+      "write_elements": 2780160,
+      "logical_io_elements": 5564160,
+      "logical_io_bytes": 22256640,
+      "peak_live_feature_tensors": 3,
+      "row_working_bytes": 46080,
+      "fits_onchip_single_row": true,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_3_8",
+      "equations": [
+        "s2",
+        "h",
+        "g",
+        "m",
+        "y"
+      ],
+      "reads": [
+        "r",
+        "w2",
+        "gate_in"
+      ],
+      "writes": [
+        "y"
+      ],
+      "read_elements": 5564160,
+      "write_elements": 2780160,
+      "logical_io_elements": 8344320,
+      "logical_io_bytes": 33377280,
+      "peak_live_feature_tensors": 4,
+      "row_working_bytes": 61440,
+      "fits_onchip_single_row": false,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_4_5",
+      "equations": [
+        "h"
+      ],
+      "reads": [
+        "r",
+        "s2",
+        "w2"
+      ],
+      "writes": [
+        "h"
+      ],
+      "read_elements": 2784724,
+      "write_elements": 2780160,
+      "logical_io_elements": 5564884,
+      "logical_io_bytes": 22259536,
+      "peak_live_feature_tensors": 3,
+      "row_working_bytes": 46080,
+      "fits_onchip_single_row": true,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_4_8",
+      "equations": [
+        "h",
+        "g",
+        "m",
+        "y"
+      ],
+      "reads": [
+        "r",
+        "s2",
+        "w2",
+        "gate_in"
+      ],
+      "writes": [
+        "y"
+      ],
+      "read_elements": 5564884,
+      "write_elements": 2780160,
+      "logical_io_elements": 8345044,
+      "logical_io_bytes": 33380176,
+      "peak_live_feature_tensors": 4,
+      "row_working_bytes": 61440,
+      "fits_onchip_single_row": false,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_5_6",
+      "equations": [
+        "g"
+      ],
+      "reads": [
+        "gate_in"
+      ],
+      "writes": [
+        "g"
+      ],
+      "read_elements": 2780160,
+      "write_elements": 2780160,
+      "logical_io_elements": 5560320,
+      "logical_io_bytes": 22241280,
+      "peak_live_feature_tensors": 2,
+      "row_working_bytes": 30720,
+      "fits_onchip_single_row": true,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_5_8",
+      "equations": [
+        "g",
+        "m",
+        "y"
+      ],
+      "reads": [
+        "gate_in",
+        "h"
+      ],
+      "writes": [
+        "y"
+      ],
+      "read_elements": 5560320,
+      "write_elements": 2780160,
+      "logical_io_elements": 8340480,
+      "logical_io_bytes": 33361920,
+      "peak_live_feature_tensors": 3,
+      "row_working_bytes": 46080,
+      "fits_onchip_single_row": true,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_6_7",
+      "equations": [
+        "m"
+      ],
+      "reads": [
+        "h",
+        "g"
+      ],
+      "writes": [
+        "m"
+      ],
+      "read_elements": 5560320,
+      "write_elements": 2780160,
+      "logical_io_elements": 8340480,
+      "logical_io_bytes": 33361920,
+      "peak_live_feature_tensors": 3,
+      "row_working_bytes": 46080,
+      "fits_onchip_single_row": true,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_6_8",
+      "equations": [
+        "m",
+        "y"
+      ],
+      "reads": [
+        "h",
+        "g"
+      ],
+      "writes": [
+        "y"
+      ],
+      "read_elements": 5560320,
+      "write_elements": 2780160,
+      "logical_io_elements": 8340480,
+      "logical_io_bytes": 33361920,
+      "peak_live_feature_tensors": 3,
+      "row_working_bytes": 46080,
+      "fits_onchip_single_row": true,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    },
+    {
+      "stage": "stage_7_8",
+      "equations": [
+        "y"
+      ],
+      "reads": [
+        "m"
+      ],
+      "writes": [
+        "y"
+      ],
+      "read_elements": 2780160,
+      "write_elements": 2780160,
+      "logical_io_elements": 5560320,
+      "logical_io_bytes": 22241280,
+      "peak_live_feature_tensors": 2,
+      "row_working_bytes": 30720,
+      "fits_onchip_single_row": true,
+      "recommended_tile_rows": 1,
+      "recommended_tile_count": 724,
+      "recommended_handoff_slots": 2,
+      "target": "nvidia_sm89"
+    }
+  ],
+  "plans": {
+    "stage_0_8": [
+      [
+        "s1",
+        "u1",
+        "r",
+        "s2",
+        "h",
+        "g",
+        "m",
+        "y"
+      ]
+    ],
+    "stage_0_3/stage_3_8": [
+      [
+        "s1",
+        "u1",
+        "r"
+      ],
+      [
+        "s2",
+        "h",
+        "g",
+        "m",
+        "y"
+      ]
+    ],
+    "stage_0_1/stage_1_3/stage_3_8": [
+      [
+        "s1"
+      ],
+      [
+        "u1",
+        "r"
+      ],
+      [
+        "s2",
+        "h",
+        "g",
+        "m",
+        "y"
+      ]
+    ],
+    "stage_0_1/stage_1_3/stage_3_4/stage_4_8": [
+      [
+        "s1"
+      ],
+      [
+        "u1",
+        "r"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "h",
+        "g",
+        "m",
+        "y"
+      ]
+    ],
+    "stage_0_1/stage_1_2/stage_2_3/stage_3_4/stage_4_8": [
+      [
+        "s1"
+      ],
+      [
+        "u1"
+      ],
+      [
+        "r"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "h",
+        "g",
+        "m",
+        "y"
+      ]
+    ],
+    "stage_0_1/stage_1_2/stage_2_3/stage_3_4/stage_4_5/stage_5_8": [
+      [
+        "s1"
+      ],
+      [
+        "u1"
+      ],
+      [
+        "r"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "h"
+      ],
+      [
+        "g",
+        "m",
+        "y"
+      ]
+    ],
+    "stage_0_1/stage_1_2/stage_2_3/stage_3_4/stage_4_5/stage_5_6/stage_6_8": [
+      [
+        "s1"
+      ],
+      [
+        "u1"
+      ],
+      [
+        "r"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "h"
+      ],
+      [
+        "g"
+      ],
+      [
+        "m",
+        "y"
+      ]
+    ],
+    "stage_0_1/stage_1_2/stage_2_3/stage_3_4/stage_4_5/stage_5_6/stage_6_7/stage_7_8": [
+      [
+        "s1"
+      ],
+      [
+        "u1"
+      ],
+      [
+        "r"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "h"
+      ],
+      [
+        "g"
+      ],
+      [
+        "m"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "stage_0_1/stage_1_8": [
+      [
+        "s1"
+      ],
+      [
+        "u1",
+        "r",
+        "s2",
+        "h",
+        "g",
+        "m",
+        "y"
+      ]
+    ],
+    "stage_0_4/stage_4_8": [
+      [
+        "s1",
+        "u1",
+        "r",
+        "s2"
+      ],
+      [
+        "h",
+        "g",
+        "m",
+        "y"
+      ]
+    ],
+    "stage_0_2/stage_2_8": [
+      [
+        "s1",
+        "u1"
+      ],
+      [
+        "r",
+        "s2",
+        "h",
+        "g",
+        "m",
+        "y"
+      ]
+    ],
+    "stage_0_3/stage_3_4/stage_4_8": [
+      [
+        "s1",
+        "u1",
+        "r"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "h",
+        "g",
+        "m",
+        "y"
+      ]
+    ],
+    "stage_0_1/stage_1_4/stage_4_8": [
+      [
+        "s1"
+      ],
+      [
+        "u1",
+        "r",
+        "s2"
+      ],
+      [
+        "h",
+        "g",
+        "m",
+        "y"
+      ]
+    ],
+    "stage_0_2/stage_2_3/stage_3_8": [
+      [
+        "s1",
+        "u1"
+      ],
+      [
+        "r"
+      ],
+      [
+        "s2",
+        "h",
+        "g",
+        "m",
+        "y"
+      ]
+    ],
+    "stage_0_1/stage_1_2/stage_2_3/stage_3_8": [
+      [
+        "s1"
+      ],
+      [
+        "u1"
+      ],
+      [
+        "r"
+      ],
+      [
+        "s2",
+        "h",
+        "g",
+        "m",
+        "y"
+      ]
+    ],
+    "stage_0_1/stage_1_3/stage_3_5/stage_5_8": [
+      [
+        "s1"
+      ],
+      [
+        "u1",
+        "r"
+      ],
+      [
+        "s2",
+        "h"
+      ],
+      [
+        "g",
+        "m",
+        "y"
+      ]
+    ]
+  },
+  "plan_costs": {
+    "stage_0_8": {
+      "kernels": 1,
+      "logical_io_elements": 13908480,
+      "score": 13908480,
+      "intervals": [
+        [
+          0,
+          8
+        ]
+      ]
+    },
+    "stage_0_3/stage_3_8": {
+      "kernels": 2,
+      "logical_io_elements": 16688640,
+      "score": 16688640,
+      "intervals": [
+        [
+          0,
+          3
+        ],
+        [
+          3,
+          8
+        ]
+      ]
+    },
+    "stage_0_1/stage_1_3/stage_3_8": {
+      "kernels": 3,
+      "logical_io_elements": 19470248,
+      "score": 19470248,
+      "intervals": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          8
+        ]
+      ]
+    },
+    "stage_0_1/stage_1_3/stage_3_4/stage_4_8": {
+      "kernels": 4,
+      "logical_io_elements": 22251856,
+      "score": 22251856,
+      "intervals": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          8
+        ]
+      ]
+    },
+    "stage_0_1/stage_1_2/stage_2_3/stage_3_4/stage_4_8": {
+      "kernels": 5,
+      "logical_io_elements": 27812176,
+      "score": 27812176,
+      "intervals": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          8
+        ]
+      ]
+    },
+    "stage_0_1/stage_1_2/stage_2_3/stage_3_4/stage_4_5/stage_5_8": {
+      "kernels": 6,
+      "logical_io_elements": 33372496,
+      "score": 33372496,
+      "intervals": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          8
+        ]
+      ]
+    },
+    "stage_0_1/stage_1_2/stage_2_3/stage_3_4/stage_4_5/stage_5_6/stage_6_8": {
+      "kernels": 7,
+      "logical_io_elements": 38932816,
+      "score": 38932816,
+      "intervals": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    "stage_0_1/stage_1_2/stage_2_3/stage_3_4/stage_4_5/stage_5_6/stage_6_7/stage_7_8": {
+      "kernels": 8,
+      "logical_io_elements": 44493136,
+      "score": 44493136,
+      "intervals": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          7,
+          8
+        ]
+      ]
+    },
+    "stage_0_1/stage_1_8": {
+      "kernels": 2,
+      "logical_io_elements": 16690088,
+      "score": 16690088,
+      "intervals": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    "stage_0_4/stage_4_8": {
+      "kernels": 2,
+      "logical_io_elements": 16690088,
+      "score": 16690088,
+      "intervals": [
+        [
+          0,
+          4
+        ],
+        [
+          4,
+          8
+        ]
+      ]
+    },
+    "stage_0_2/stage_2_8": {
+      "kernels": 2,
+      "logical_io_elements": 19468800,
+      "score": 19468800,
+      "intervals": [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    "stage_0_3/stage_3_4/stage_4_8": {
+      "kernels": 3,
+      "logical_io_elements": 19470248,
+      "score": 19470248,
+      "intervals": [
+        [
+          0,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          8
+        ]
+      ]
+    },
+    "stage_0_1/stage_1_4/stage_4_8": {
+      "kernels": 3,
+      "logical_io_elements": 19471696,
+      "score": 19471696,
+      "intervals": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          4,
+          8
+        ]
+      ]
+    },
+    "stage_0_2/stage_2_3/stage_3_8": {
+      "kernels": 3,
+      "logical_io_elements": 22248960,
+      "score": 22248960,
+      "intervals": [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          8
+        ]
+      ]
+    },
+    "stage_0_1/stage_1_2/stage_2_3/stage_3_8": {
+      "kernels": 4,
+      "logical_io_elements": 25030568,
+      "score": 25030568,
+      "intervals": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          8
+        ]
+      ]
+    },
+    "stage_0_1/stage_1_3/stage_3_5/stage_5_8": {
+      "kernels": 4,
+      "logical_io_elements": 25030568,
+      "score": 25030568,
+      "intervals": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          5,
+          8
+        ]
+      ]
+    }
+  },
+  "ascend_handoff_plan": {
+    "target": {
+      "name": "ascend_910c",
+      "vendor": "Huawei",
+      "arch": "ascend910c",
+      "backend": "ascend_c_plan",
+      "disassembler": "llvm-objdump",
+      "engines": [
+        "mat",
+        "vec",
+        "dma"
+      ],
+      "warp_or_vector_lanes": 64,
+      "vec_fp32_width": 8,
+      "candidate_blocks": [
+        64,
+        128,
+        256
+      ],
+      "onchip_fast_bytes": 262144,
+      "l2_bytes": 201326592,
+      "sync_protocol": "mode2_cross_core_event_flags",
+      "notes": "DaVinci AIC:AIV 1:2, 256 KiB AIV UB, 512 KiB AIC L1, GM/L2 tile handoff via mode 2 flags."
+    },
+    "execution_status": "planning_only_no_ascend_npu",
+    "shape": {
+      "row": 724,
+      "feature": 3840
+    },
+    "plan_key": "stage_0_8",
+    "stages": [
+      {
+        "stage": "stage_0_8",
+        "equations": [
+          "s1",
+          "u1",
+          "r",
+          "s2",
+          "h",
+          "g",
+          "m",
+          "y"
+        ],
+        "reads": [
+          "x",
+          "w1",
+          "skip",
+          "w2",
+          "gate_in"
+        ],
+        "writes": [
+          "r",
+          "y"
+        ],
+        "read_elements": 8348160,
+        "write_elements": 5560320,
+        "logical_io_elements": 13908480,
+        "logical_io_bytes": 55633920,
+        "peak_live_feature_tensors": 6,
+        "row_working_bytes": 92160,
+        "fits_onchip_single_row": true,
+        "recommended_tile_rows": 2,
+        "recommended_tile_count": 362,
+        "recommended_handoff_slots": 2,
+        "target": "ascend_910c"
+      }
+    ],
+    "handoffs": [],
+    "total_logical_io_elements": 13908480,
+    "total_logical_io_bytes": 55633920
+  }
+}

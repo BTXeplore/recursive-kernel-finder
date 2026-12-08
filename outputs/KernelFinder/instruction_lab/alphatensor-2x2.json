@@ -1,0 +1,58 @@
+{
+  "source": "https://github.com/google-deepmind/alphatensor",
+  "commit": "1949163da3bef7e3eb268a3ac015fd1c2dbfc767",
+  "attribution": "Fawzi et al., Discovering faster matrix multiplication algorithms with reinforcement learning (2022), DeepMind Technologies Limited",
+  "license": "CC-BY-4.0",
+  "key": "2,2,2",
+  "output": "row-major transpose of AB",
+  "archives": {
+    "Z": {
+      "file": "factorizations_r.npz",
+      "sha256": "4d59571a2537a9472e8229176d5ebe2925f3e041ad403c095b41853026caec33",
+      "factors": [
+        [
+          [0, 1, 1, 0, 1, 1, 0],
+          [0, 0, -1, 1, 0, 0, 0],
+          [1, 1, 1, 0, 1, 0, 0],
+          [-1, -1, -1, 0, 0, 0, 1]
+        ],
+        [
+          [0, 0, 0, 0, 1, 1, 0],
+          [1, 1, 0, 0, 1, 0, 1],
+          [0, 1, 1, 1, 1, 0, 0],
+          [0, 1, 1, 0, 1, 0, 1]
+        ],
+        [
+          [0, 0, 0, 1, 0, 1, 0],
+          [0, -1, 0, 0, 1, -1, -1],
+          [-1, 1, -1, -1, 0, 0, 0],
+          [1, 0, 0, 0, 0, 0, 1]
+        ]
+      ]
+    },
+    "F2": {
+      "file": "factorizations_f2.npz",
+      "sha256": "70f09f349d8d2874ef0e0e089459c7320f5aa3eef277df5ffa67f573709db2da",
+      "factors": [
+        [
+          [0, 0, 0, 0, 1, 1, 0],
+          [0, 0, 1, 1, 0, 1, 1],
+          [1, 1, 0, 1, 0, 1, 0],
+          [1, 0, 0, 1, 0, 1, 1]
+        ],
+        [
+          [0, 1, 0, 0, 1, 0, 0],
+          [0, 1, 0, 1, 0, 1, 1],
+          [1, 1, 1, 1, 0, 0, 0],
+          [1, 1, 0, 1, 0, 0, 1]
+        ],
+        [
+          [0, 0, 1, 0, 1, 0, 0],
+          [0, 1, 1, 1, 0, 0, 1],
+          [1, 0, 1, 1, 0, 1, 0],
+          [1, 0, 1, 1, 0, 0, 1]
+        ]
+      ]
+    }
+  }
+}
