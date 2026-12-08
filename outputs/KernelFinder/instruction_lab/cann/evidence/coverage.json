@@ -1,0 +1,30 @@
+{
+  "source_declarations": {
+    "unresolved": 214,
+    "reviewed_partial": 5
+  },
+  "fixture_declarations": 116,
+  "dsl_chains": {
+    "source/unresolved": 14,
+    "fixture/unresolved": 806,
+    "source/closed_symbolic_topology": 14,
+    "fixture/closed_symbolic_topology": 33
+  },
+  "partial_topology_fragments_per_repo": {
+    "ops-nn": 1332,
+    "ge": 3256,
+    "ops-transformer": 64,
+    "ops-math": 142,
+    "ops-cv": 16,
+    "cann-ops-competitions": 0
+  },
+  "reviewed_profiles": [
+    "MultiAddRmsNormDynamicQuant",
+    "MatMulBiasAdd",
+    "AddLayerNorm",
+    "MatMulReshapeBiasAdd",
+    "MulAddN"
+  ],
+  "fully_qualified_vendor_replacements": 0,
+  "complete_public_rule_count": null
+}

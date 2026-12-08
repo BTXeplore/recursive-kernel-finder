@@ -1,0 +1,416 @@
+{
+  "pages": [
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=1",
+      "sha256": "4602dd2d7e3ed1aad665d64ae2e55515aca48d1869cfec4c524a7d3cdf31ae8c",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:42:35.523535+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=2",
+      "sha256": "65e5fb033c555c9f9ae134f4f26b99f4ea7d1ded3a75f46633ead21e68ec3d9e",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:42:43.450133+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=3",
+      "sha256": "c889053dc9d9096b012e9b2f3cc6f3d3b11473c82ef57170c9062349576e2cd0",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:42:52.417542+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=4",
+      "sha256": "9a198859f8133f8207be25178f4664362a12a38e0d017f49aa1387fbc67546fc",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:42:38.031713+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=5",
+      "sha256": "7bf3257833f60d010c9977da43853c5f765a27b7038b18c944b2df3b2f20fb32",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:42:39.861945+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=6",
+      "sha256": "eba5c925afa8dc1c51ea7d2bafa7b592ba12bdcc210f6e6fdc41d052ccdadc8f",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:42:45.164364+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=7",
+      "sha256": "310986e55f98010a5e4a38faccba875a25fc7ae66d2f4e1f136b2c00b85ecd0b",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:42:41.256290+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=8",
+      "sha256": "0e61859af6fe73a570e3566f8871093d973c74a669b6e95c0b07293b89e24a4f",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:42:51.618015+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=9",
+      "sha256": "487bd2d64859acb1d6a73f6e2c959d161c1133152159d54e1e828b32b081b950",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:42:56.077741+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=10",
+      "sha256": "7cea4d7921cfd39fd9929d16fc7c6079a4b0f04d73f4289f7225a57ea1b60b1b",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:42:49.873021+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=11",
+      "sha256": "f6ecd86dc53c2aa8aa1cbe6baa59260f705f2e1a22bb658b825c307281d23c6f",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:42:51.583478+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=12",
+      "sha256": "fe2ae16dbca34ec19b229ef3633d4c401e2ca5bf6b1b2621656b758544f9e56c",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:42:53.910250+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=13",
+      "sha256": "9791682d9cff3e0299562f41efa07eadec3cffac33e5ccf3b128a63d15d52e5c",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:42:59.514829+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=14",
+      "sha256": "e9f373791e48defce235dd2a96cc5019dc6a4e3bc1f77c603cae2329069f61c1",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:42:58.513826+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=15",
+      "sha256": "4ab6b4ef538e8e38330887828318d2b6945e07e8a5c87f6697beb94383cee2cc",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:42:56.811771+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=16",
+      "sha256": "2a3d99c174de50e0444d27dc9ab83faca62d00efd825ed918997d674f54b31f7",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:04.811337+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=17",
+      "sha256": "2c64c0f1eb99ce30c4485a0bda526e3c9febbec8d869c4a2eba36e4081a5ebd7",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:44:09.162005+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=18",
+      "sha256": "e0cdf21a02919823846ddf7627d726c33a11da8406248a271836e7e6cbf5eb36",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:05.384091+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=19",
+      "sha256": "808c6f2c68c9f2024d454648a97306332655eaa849cb330fe67a02590ecbc4dc",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:01.686108+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=20",
+      "sha256": "f8a4b1c80ba991e997247730418f78776d81a66b40c305cc652188a70796bc28",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:06.533881+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=21",
+      "sha256": "6795eb4932ea13503388627ba9e47ffc96b3727a40729e2aac3c0b6c9c014b2a",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:01.677788+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=22",
+      "sha256": "377fb48c9123c883d4925d44d3e5242b17c2926fcfd3b11e7350c571b4720049",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:04.749416+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=23",
+      "sha256": "5a715c620357f4fb7e596edd1d655d68b276ce645c666bdd15d3be990509adc2",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:04.656696+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=24",
+      "sha256": "e7c730e0642947d308d976999be542e1a72ddcbfcd91a3e60894940eebddb1d5",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:07.176195+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=25",
+      "sha256": "db08a367beca7af40780bb2abaca3baff47cc974fb7ed03395f12b0ba8419629",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:06.764120+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=26",
+      "sha256": "da08599a29c9bea76c0f8882f54b7e91bc08419f79a875a999882358534409a4",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:07.359762+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=27",
+      "sha256": "1ef0f0a14e883b9219ca89645f8b538e33e73b3b60eda4abbf1e7dc3e2e1a714",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:11.391403+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=28",
+      "sha256": "47614951bc07deb3d2f8ee03a78575eb605d3a38c5bb90e3349c1fe5107b8680",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:11.774908+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=29",
+      "sha256": "3812f7bbfda21605d2bc3bb9d24d216bc3f594349a2d0b4799e36065cdd54180",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:10.840433+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=30",
+      "sha256": "c3ba6573de390d80a8a5b82d96a65898e10dcf9f4c7e86733c7e25d331040067",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:12.166154+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=31",
+      "sha256": "da545e29ce203f2cb88a6f90fbe0a1bbc5e36b96e4058d07579a7250e6092d4a",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:10.377379+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=32",
+      "sha256": "a0b03eb9ee1d5bc4c4d74759c67b6743f2320888b9286c921c40b7640c7cedfa",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:12.690334+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=33",
+      "sha256": "9e83a6e53a8041abeb919a49fb91f7091ae2dfd27bbaa24fbe78812c789f105c",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:13.313792+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=34",
+      "sha256": "d96ede6afb59248eae155e4c71efe79c2e82e7aa3509d617cec159794d0895b0",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:13.765851+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=35",
+      "sha256": "f3d401f0f5b88f663abd9b7e85fb0f933d6e24c625a006a407a4365055ba6577",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:14.024393+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=36",
+      "sha256": "4466d349479b4e1672fec986309b2c882ed892b70daebda0fa3223075dc8ae39",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:14.740407+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=37",
+      "sha256": "74156da63c514bc313c74328fe7f18824883885a06812925466942994f67f773",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:14.086146+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=38",
+      "sha256": "d6803ecd6c9d22168fdd5d8694c834aab4b0fb9402c05de6997fb0fc722b1a0f",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:15.524735+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=39",
+      "sha256": "64c909bdd36e79f712cf0713f948ec8e0854f23fb44e235098cb9c3fa8ef5082",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:15.969894+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=40",
+      "sha256": "be2d9e23e3bdb16e2c67dd8c9d54b35fbe36312e5c07f74b7e4f25a3ca5086b9",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:15.688151+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=41",
+      "sha256": "90f4ba1e7f7826c0b1f2fd0443746661ba6ee89d796eb121a13feb744c545d9f",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:16.166525+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=42",
+      "sha256": "4f423fece2fa5ba454c0c5ea6e674a23e2785fb44ac2f06bb0000114bf335da3",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:17.053593+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=43",
+      "sha256": "452befb5e6e2070274e2cac5882236c486ba92f976afcdecdfe18ccb5d7b0afb",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:18.497980+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=44",
+      "sha256": "8af88d1f35ae2af5cd8fa4c345d6c30f8727df49888c427e66b217f6e949956f",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:17.488837+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=45",
+      "sha256": "9af8b636fc61b53d1733b7baaf1f5d4e46a12b05f567a7ba3cae9f9ac215fb0d",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:19.250524+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=46",
+      "sha256": "5c826f88e463d0f14c83468607ff3f966f5fe6a18c444e44a225cfc692a1adab",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:18.659761+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=47",
+      "sha256": "a5be45cb632ea8b50745a44ffd03a1e2f2ffc99b88b26c88818ffcb978d32abb",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:19.409219+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=48",
+      "sha256": "20a98017baaeef6c2499d8752a0672163e1b90b38dbec3b3294e08b407081aa2",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:19.661924+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=49",
+      "sha256": "e3202bae46f856c6987f325ebf2850edab5bcadea350c7f304942a6cd7cc5e87",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:20.491418+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=50",
+      "sha256": "ced8810c0f5fed0990d7e43561a7d0e3b54b5278a5a4b47a3e58d7d43ca5771d",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:20.615026+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=51",
+      "sha256": "8227483b6235525ca35fc5790fde10e755e17a02e45225ca55215f56edb6ec5f",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:21.308026+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=52",
+      "sha256": "786ecaf0029419f63555c15bc8b91eb8df0a608e42c445c115a0b2a0f861260e",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:21.687170+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=53",
+      "sha256": "289af296c7b50b4189ea935bb567c64d1ee811b0b58c3f949cccf1ab44161e20",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:21.943347+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=54",
+      "sha256": "390c9e885ed490305bad4ec5b1b02b807ba914e4951e9439d73f785300d5965e",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:22.418652+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=55",
+      "sha256": "476a7176daabdfb3c95bb8624f0240622d31882a2f98d7c30f1d40251be3712f",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:22.506705+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=56",
+      "sha256": "bcf9e0df549bc62510e112553fed55f510a14cbc0067508582ed8636dfa9a306",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:23.665449+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=57",
+      "sha256": "7182bc32d1d6075c262c88afb3b26d4cfd4806ad14e2f2c1432c9501dd2d67ad",
+      "count": 100,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:23.916377+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/ops-math/issues?state=all&sort=created&direction=asc&per_page=100&page=58",
+      "sha256": "6ff7de6ad41b5feeaa8f1bf19d0f1de7bdbc2994960c97631fe79ca42e2789c0",
+      "count": 3,
+      "total_at_read": 5703,
+      "utc": "2026-12-08T06:43:22.506868+00:00"
+    }
+  ],
+  "issues": 5703,
+  "initial_total": 5703,
+  "topic_matches": 291,
+  "unresolved": [],
+  "selection": "all issue types, title/body keyword triage; repository-wide comments are indexed by discussions.py",
+  "index_sha256": "7e6535064db6e98b9b1947b773c5b570e2f59ae0f83769ea65965db590e2f36e"
+}

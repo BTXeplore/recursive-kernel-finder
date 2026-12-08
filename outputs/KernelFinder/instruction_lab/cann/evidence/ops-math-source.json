@@ -1,0 +1,22 @@
+{
+  "url": "https://gitcode.com/cann/ops-math",
+  "ref": "master",
+  "commit": "0e1cbf222cf30d48e0135b2cf949af38f3160ac9",
+  "root_license": "LicenseRef-CANN-Open-Software-2.0",
+  "tree": "f94bb2186575a9343b1a73506cb42055bdaa4b30",
+  "commit_time": "2026-12-08T14:06:36+08:00",
+  "root_license_sha256": "cb282ac2b66d7d6734c3fb354db792b28cf23ab29fbc16d5cfd8bd542bedeb1e",
+  "tracked": 16956,
+  "status": {
+    "no_signal": 15801,
+    "topic_only": 750,
+    "candidate": 308,
+    "opaque": 97
+  },
+  "structural_files": 115,
+  "registration_sites_including_tests": 30,
+  "artifacts": {
+    "files": "724519e93754df44aee1feeb76acd2e40b359d391dd7cb68dfb6fcf8c74d9e8d",
+    "candidates": "3efcd8a04de39f20acf3b3ed0769204f09cb2d73309cbb841ec384bc6cfb7503"
+  }
+}

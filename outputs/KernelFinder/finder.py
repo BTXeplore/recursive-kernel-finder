@@ -647,10 +647,13 @@ def run(db,path,args):
                 elif stage=="confirm":
                     screen = db.execute("SELECT result FROM jobs WHERE target=? AND region=? AND rows=? AND stage='screen' AND status='done'",
                                         (target,region,rows)).fetchone()
+                    if screen is None: raise ValueError(f"#{jid} needs a completed screen for {target}/{region}/{rows}")
                     result = adapter.confirm(region,model,rows,json.loads(screen[0]))
                 elif stage=="repeat":
-                    first=json.loads(db.execute("SELECT result FROM jobs WHERE target=? AND region=? AND rows=? AND stage='confirm'",
-                                                (target,region,rows)).fetchone()[0])
+                    confirmed=db.execute("SELECT result FROM jobs WHERE target=? AND region=? AND rows=? AND stage='confirm' AND status='done'",
+                                         (target,region,rows)).fetchone()
+                    if confirmed is None: raise ValueError(f"#{jid} needs a completed confirmation for {target}/{region}/{rows}")
+                    first=json.loads(confirmed[0])
                     result=adapter.measure(region,model,rows,83639+rows,first["blocks"])
                     edges={}
                     for k,old in first["edges"].items():
@@ -700,12 +703,16 @@ def run(db,path,args):
 def main():
     import formula_cuda
     from instruction_lab import mflashkv, precision_search, scout
+    from instruction_lab.cann import __main__ as cann
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state",type=Path,default=HERE/"state",help="campaign directory")
     sub = parser.add_subparsers(dest="command",required=True)
     scout.add_arguments(sub)
     mflashkv.add_arguments(sub)
     precision_search.add_arguments(sub)
+    p = sub.add_parser("prefix-graph", help="find shared ordered row prefixes in a torch.export graph")
+    p.add_argument("file", type=Path, help="a local .pt2 ExportedProgram")
+    cann.add_arguments(sub.add_parser("cann", help="inspect pinned fusion knowledge and search pure typed SSA on CPU"))
     p = sub.add_parser("offline-search", help="run the isolated Windows CPU selection and decoder-layout campaign")
     p.add_argument("--source", required=True, type=Path, help="pinned 1017 decoder model.py")
     p.add_argument("--directory", required=True, type=Path, help="a new private results directory")
@@ -760,6 +767,13 @@ def main():
         except (ValueError, OSError) as exc:
             parser.error(str(exc))
         print(json.dumps(result, ensure_ascii=False, indent=2))
+        return
+    if args.command == "prefix-graph":
+        from instruction_lab.prefix_graph import inspect_file
+        print(json.dumps(inspect_file(args.file), indent=2))
+        return
+    if args.command == "cann":
+        cann.execute(args)
         return
     if args.command == "mflashkv":
         try:

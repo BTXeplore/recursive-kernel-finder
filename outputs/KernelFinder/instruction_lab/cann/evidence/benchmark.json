@@ -1,0 +1,55 @@
+{
+  "cases": 69,
+  "by_family_split": {
+    "extraction": 33,
+    "held_out": 24,
+    "unseen": 12
+  },
+  "indexed_candidates": 1050,
+  "exhaustive_candidates": 2427,
+  "bound_multi_abis": 30,
+  "illegal_tests": 414,
+  "illegal_accepted": 0,
+  "unseen_legal_regions": 172,
+  "unseen_discovered_regions": 172,
+  "structural_rediscovery": {
+    "found": 57,
+    "tested": 57
+  },
+  "unseen_compositions": {
+    "found": 12,
+    "tested": 12,
+    "distinct_topologies": 4
+  },
+  "candidate_reduction_fraction": 0.5673671199011125,
+  "sum_per_case_median_ms": {
+    "indexed": 48.0245,
+    "exhaustive": 44.9379
+  },
+  "vendor_math_equivalence": {
+    "proved": 0,
+    "reviewed": 5
+  },
+  "soc_benchmark": null,
+  "numeric_counterexample": {
+    "dtype": "binary16 inputs",
+    "graph_x": 0.0,
+    "kernel_order_x": 1.0,
+    "input": [
+      2048,
+      1,
+      -2048
+    ],
+    "observable": "AddRmsNorm.x -> fused slot 2",
+    "same_fp32_additions": {
+      "input": [
+        32768,
+        0.0009765625,
+        -32768
+      ],
+      "source_order": 0.0,
+      "normal_kernel_order": 0.0009765625
+    }
+  },
+  "corpus_digest": "663292384e18f5260f4c2662b24d611a3d9f1fecd05a2e2d79437dbfb2e0e1ee"
+}

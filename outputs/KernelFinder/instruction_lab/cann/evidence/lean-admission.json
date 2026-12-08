@@ -1,0 +1,249 @@
+{
+  "protocol": 1,
+  "ordered": {
+    "MultiAddRmsNormDynamicQuant": 30,
+    "MatMulBiasAdd": 3,
+    "MatMulReshapeBiasAdd": 3,
+    "AddLayerNorm": 1,
+    "MulAddN": 15
+  },
+  "view_reordered": {
+    "MultiAddRmsNormDynamicQuant": 15,
+    "MatMulReshapeBiasAdd": 3
+  },
+  "composition": {
+    "nodes": [
+      "mul",
+      "view",
+      "add",
+      "view",
+      "quant_rows",
+      "cast"
+    ],
+    "region": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "rewrites": [
+      {
+        "node": 2,
+        "operand": 1,
+        "rule": "bias_before_view"
+      },
+      {
+        "node": 4,
+        "operand": 0,
+        "rule": "quant_before_view"
+      }
+    ],
+    "live_bindings": [
+      [
+        [
+          2,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          3,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          5,
+          0
+        ],
+        2
+      ],
+      [
+        [
+          5,
+          1
+        ],
+        3
+      ]
+    ],
+    "materialized_bytes": 136
+  },
+  "controls": {
+    "residual-rounding-order": [
+      "unproved",
+      "ordered_semantics_unproved"
+    ],
+    "epsilon-one-ulp": [
+      "unproved",
+      "ordered_semantics_unproved"
+    ],
+    "opaque-backend-kernel": [
+      "unproved",
+      "unsupported_operation_or_arity"
+    ],
+    "target-forward-reference": [
+      "rejected",
+      "unknown_producer"
+    ],
+    "dropped-input": [
+      "rejected",
+      "wrong_imports"
+    ],
+    "non-dense-output": [
+      "rejected",
+      "unsupported_output_descriptor"
+    ],
+    "missing-epsilon": [
+      "rejected",
+      "missing_epsilon"
+    ],
+    "swap-identically-typed-layer-statistics": [
+      "unproved",
+      "ordered_semantics_unproved"
+    ],
+    "live-rstd-without-slot": [
+      "rejected",
+      "missing_live_export"
+    ],
+    "widen-matmul-and-delay-rounding": [
+      "unproved",
+      "ordered_semantics_unproved"
+    ],
+    "flatten-visible-view": [
+      "rejected",
+      "observable_descriptor_changed"
+    ],
+    "capacity-exact-ordered": [
+      "admitted",
+      "exact_flat_port_semantics"
+    ],
+    "capacity-ordered-minus-one": [
+      "rejected",
+      "candidate_capacity"
+    ],
+    "capacity-reordered-extra-materializations": [
+      "rejected",
+      "candidate_capacity"
+    ],
+    "changed-quant-row-width": [
+      "rejected",
+      "observable_descriptor_changed"
+    ],
+    "row-width-hidden-scale": [
+      "unproved",
+      "ordered_semantics_unproved"
+    ],
+    "whole-tensor-quantizer": [
+      "unproved",
+      "unsupported_operation_or_arity"
+    ],
+    "outside-path-reenters": [
+      "rejected",
+      "contraction_cycle"
+    ],
+    "bounded-diamond-comparison": [
+      "unproved",
+      "comparison_budget"
+    ]
+  },
+  "budget_trial": {
+    "node_count": 17,
+    "budget": 32,
+    "plain": {
+      "candidates": 32,
+      "complete": false,
+      "whole_found": false
+    },
+    "guided": {
+      "candidates": 32,
+      "complete": false,
+      "whole_found": true
+    },
+    "anchor_attempts": {
+      "probes": 15,
+      "complete": true,
+      "unique_groups": 1
+    }
+  },
+  "row_width_counterexample": {
+    "input_shape": [
+      2,
+      4
+    ],
+    "view_shape": [
+      4,
+      2
+    ],
+    "flat_input": [
+      1,
+      3,
+      101,
+      201,
+      101,
+      201,
+      1,
+      3
+    ],
+    "observed": "q only",
+    "q_after_view": [
+      42,
+      127,
+      64,
+      127,
+      64,
+      127,
+      42,
+      127
+    ],
+    "q_before_view_then_reshape": [
+      1,
+      2,
+      64,
+      127,
+      64,
+      127,
+      1,
+      2
+    ],
+    "different_lanes": 4
+  },
+  "reference_decoder": {
+    "source_commit": "70d99e998b4955e0049d13a98d77ae1b14db1f45",
+    "slices": [
+      {
+        "edge": "reference-decoder/f32/add/layer_norm",
+        "capture_sha256": "679c8399b78f8392f07d2e5148baa6d42680faa98eae360eecd4f2aab3e4dd6e",
+        "request_sha256": "8ef1955b3be2d28251047bf4960d7153bda1a9aa1d0760b13c3c4dd0c46711ee"
+      },
+      {
+        "edge": "reference-decoder/f32/add_1/layer_norm_1",
+        "capture_sha256": "3a0227bc5bf581debad71ca722260d35eda70c4959986fc9c34c055950635dc2",
+        "request_sha256": "8ef1955b3be2d28251047bf4960d7153bda1a9aa1d0760b13c3c4dd0c46711ee"
+      },
+      {
+        "edge": "reference-decoder/f32/add_2/layer_norm_2",
+        "capture_sha256": "d47dbedc09d62c6ec5129d5c833a4b4ed978fc416aa04e1905800947ee323ab9",
+        "request_sha256": "8ef1955b3be2d28251047bf4960d7153bda1a9aa1d0760b13c3c4dd0c46711ee"
+      },
+      {
+        "edge": "reference-decoder/f16/add/layer_norm",
+        "capture_sha256": "f4313615888b09f404f48d3bbafda3ab663360e66802055d1559c860bb2e2b80",
+        "request_sha256": "c38c33e36149e12d4349e4aba1a323224786cac477ff8ebab05b8ab316e74e36"
+      },
+      {
+        "edge": "reference-decoder/f16/add_1/layer_norm_1",
+        "capture_sha256": "c282d95dd73401776a8dde57bf1136d8bc09da3f07e39bf2c5e1d5bd1b098ca5",
+        "request_sha256": "c38c33e36149e12d4349e4aba1a323224786cac477ff8ebab05b8ab316e74e36"
+      },
+      {
+        "edge": "reference-decoder/f16/add_2/layer_norm_2",
+        "capture_sha256": "b86cad486c27430dd2bd263a40c057d69706de5f8b9534170c0250cf6181995a",
+        "request_sha256": "c38c33e36149e12d4349e4aba1a323224786cac477ff8ebab05b8ab316e74e36"
+      }
+    ],
+    "distinct_requests": 2
+  }
+}

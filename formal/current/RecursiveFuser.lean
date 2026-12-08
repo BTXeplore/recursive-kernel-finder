@@ -2,3 +2,11 @@ import RecursiveFuser.ExecModel
 import RecursiveFuser.CutSummary
 import RecursiveFuser.SoundPruning
 import RecursiveFuser.Bridge1
+import RecursiveFuser.FusionRule
+import RecursiveFuser.FusionEvidence
+import RecursiveFuser.FusionAdmission
+import RecursiveFuser.FusionBudget
+import RecursiveFuser.CutObservations
+import RecursiveFuser.BudgetPolicy
+import RecursiveFuser.BudgetWitness
+import RecursiveFuser.BudgetPrice
