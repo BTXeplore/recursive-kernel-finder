@@ -1,0 +1,41 @@
+name: CANN offline fusion evidence
+on:
+  pull_request:
+    paths:
+      - "outputs/KernelFinder/instruction_lab/cann/**"
+      - "outputs/KernelFinder/instruction_lab/planner.py"
+      - "outputs/KernelFinder/cut_contract.py"
+      - "outputs/KernelFinder/finder.py"
+      - "formal/current/**"
+      - ".github/workflows/cann-offline.yml"
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test CPU admission, boundaries and frozen receipts
+        working-directory: outputs/KernelFinder
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cann-env"
+          "$RUNNER_TEMP/cann-env/bin/pip" install 'numpy>=1.26,<3'
+          "$RUNNER_TEMP/cann-env/bin/python" -m unittest instruction_lab.cann.test_cann
+          python3 -m instruction_lab.cann.certificates ../../formal/current/RecursiveFuser/FusionEvidence.lean --check
+          python3 -m instruction_lab.cann.cpu_perf --out "$RUNNER_TEMP/cpu-model.json"
+          python3 finder.py cann coverage
+      - name: Build the complete RKF Lean library
+        working-directory: formal/current
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y elan
+          elan toolchain install "$(cat lean-toolchain)"
+          elan run "$(cat lean-toolchain)" lake build
+      - name: Replay search admissions, composed rewrites and adversarial programs
+        working-directory: outputs/KernelFinder
+        run: |
+          "$RUNNER_TEMP/cann-env/bin/python" -m unittest instruction_lab.cann.test_admission
+          python3 -m instruction_lab.cann.admission_study --check --kernel-check

@@ -700,12 +700,14 @@ def run(db,path,args):
 def main():
     import formula_cuda
     from instruction_lab import mflashkv, precision_search, scout
+    from instruction_lab.cann import __main__ as cann
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state",type=Path,default=HERE/"state",help="campaign directory")
     sub = parser.add_subparsers(dest="command",required=True)
     scout.add_arguments(sub)
     mflashkv.add_arguments(sub)
     precision_search.add_arguments(sub)
+    cann.add_arguments(sub.add_parser("cann", help="inspect pinned fusion knowledge and search pure typed SSA on CPU"))
     p = sub.add_parser("offline-search", help="run the isolated Windows CPU selection and decoder-layout campaign")
     p.add_argument("--source", required=True, type=Path, help="pinned 1017 decoder model.py")
     p.add_argument("--directory", required=True, type=Path, help="a new private results directory")
@@ -760,6 +762,9 @@ def main():
         except (ValueError, OSError) as exc:
             parser.error(str(exc))
         print(json.dumps(result, ensure_ascii=False, indent=2))
+        return
+    if args.command == "cann":
+        cann.execute(args)
         return
     if args.command == "mflashkv":
         try:

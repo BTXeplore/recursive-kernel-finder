@@ -1,0 +1,22 @@
+{
+  "url": "https://gitcode.com/cann/ge",
+  "ref": "master",
+  "commit": "52d441ea603e329435e66ba74bb7876708ac16c5",
+  "root_license": "LicenseRef-CANN-Open-Software-2.0",
+  "tree": "15de7c97c8a1c6364f4f6018719fbb90ed8b3589",
+  "commit_time": "2026-12-07T19:44:05+08:00",
+  "root_license_sha256": "32a9fe9e42ffbeef62ad2a4cb6e0d9acba4bf95f84b78a1e16c05c5c4d34072e",
+  "tracked": 15861,
+  "status": {
+    "no_signal": 11298,
+    "topic_only": 2407,
+    "candidate": 1622,
+    "opaque": 534
+  },
+  "structural_files": 1073,
+  "registration_sites_including_tests": 369,
+  "artifacts": {
+    "files": "48b1a229f5cdb526c8b16a7885a03845cee18f2f7a798b604f42ca34066bb56d",
+    "candidates": "fd1cac9160d7e480335b65d226b5b7b9207b3e63e53a3621b089218d1205c4af"
+  }
+}

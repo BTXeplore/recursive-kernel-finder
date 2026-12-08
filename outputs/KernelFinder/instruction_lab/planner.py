@@ -96,15 +96,23 @@ def pareto_plan_dp(recipe, sizes, max_plans=64, max_kernels=None,
     Lean-backed hard prune certificate for a stage (e.g., register spill or fast-memory
     overflow), that stage is skipped in O(1).
     """
+    report = derive(recipe, sizes)
+    stages, metrics = stage_catalog(recipe, report)
+    return pareto_from_catalog(recipe, report, stages, metrics, max_plans, max_kernels, launch_penalty_elements,
+                               max_stage_live_features, top_k_per_depth, witness_store, dtype_bits)
+
+
+def pareto_from_catalog(recipe, report, stages, metrics, max_plans=64, max_kernels=None, launch_penalty_elements=0,
+                        max_stage_live_features=None, top_k_per_depth=4, witness_store=None, dtype_bits=32,
+                        io_metric="logical_io_elements"):
+    """Bellman replay on a supplied catalog. Sparse catalogs restrict cuts to complete physical stages."""
     if max_plans < 1 or top_k_per_depth < 1 or launch_penalty_elements < 0:
         raise ValueError("DP limits must be positive and launch penalty nonnegative")
-    report = derive(recipe, sizes)
     steps = report["steps"]
     n = len(steps)
     limit = n if max_kernels is None else min(n, max_kernels)
     if limit < 1:
         raise ValueError("max_kernels must be positive")
-    stages, metrics = stage_catalog(recipe, report)
 
     # dp[pos][k] = sorted list of up to top_k_per_depth entries: (score, logical_io, intervals_tuple)
     dp = [{} for _ in range(n + 1)]
@@ -113,14 +121,16 @@ def pareto_plan_dp(recipe, sizes, max_plans=64, max_kernels=None,
     for stop in range(1, n + 1):
         buckets = {}
         for first in range(stop):
-            stage = stages[first, stop]
+            stage = stages.get((first, stop))
+            if stage is None:
+                continue
             stage_info = metrics[first, stop]
             if (max_stage_live_features is not None
                     and stage_info["peak_live_features"] > max_stage_live_features):
                 continue
             if witness_store is not None and witness_store.is_stage_all_pruned(stage.name, dtype_bits=dtype_bits):
                 continue
-            stage_io = stage_info["logical_io_elements"]
+            stage_io = stage_info[io_metric]
             feedback_pen = (
                 witness_store.stage_feedback_penalty(stage.name, dtype_bits=dtype_bits)
                 if witness_store is not None else 0
@@ -187,7 +197,7 @@ def pareto_plan_dp(recipe, sizes, max_plans=64, max_kernels=None,
         plans[key] = chain
         plan_costs[key] = {
             "kernels": k,
-            "logical_io_elements": io_elems,
+            io_metric: io_elems,
             "score": score,
             "intervals": [list(iv) for iv in intervals],
         }
