@@ -68,6 +68,8 @@ RKF 现有依赖公式和 `stage_catalog` 提供阶段读写集合，`cut_contra
 
 ## CPU 验收
 
+MultiAddRmsNormDynamicQuant 还支持按不同片上容量搜索布局与驻留方式。两轮 CPU 实验覆盖 32 张图，附带抹去布局后丢失最优解的具体例子。[多预算搜索、计时与 Lean 证书](cann-multi-budget.md)
+
 搜索输入只含类型化原始操作。归一化族作为知识提取侧，矩阵尾处理族和乘积求和族整体留出，两个矩阵规则在同一侧。参数化小图的来源和固定实现可见，独立性来自对搜索器隐藏规则名、期望分组和模板，以及用第二种算法确定正确答案。这是受控的合成测试，尚无来自外部模型的盲测样本。[完整样本](../outputs/KernelFinder/instruction_lab/cann/evidence/benchmark-cases.jsonl.gz) · [414 个负样本](../outputs/KernelFinder/instruction_lab/cann/evidence/negative-cases.jsonl.gz)
 
 | 指标 | 本次实测 |

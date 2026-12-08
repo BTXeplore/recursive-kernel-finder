@@ -39,3 +39,23 @@ jobs:
         run: |
           "$RUNNER_TEMP/cann-env/bin/python" -m unittest instruction_lab.cann.test_admission
           python3 -m instruction_lab.cann.admission_study --check --kernel-check
+      - name: Replay MultiAdd placement choices, budget optima, witnesses and negative controls
+        working-directory: outputs/KernelFinder
+        run: |
+          py="$RUNNER_TEMP/cann-env/bin/python"
+          "$py" -m unittest instruction_lab.cann.test_budget_search
+          "$py" -m instruction_lab.cann.budget_study --replay
+          "$py" -m instruction_lab.cann.budget_certificate ../../formal/current/RecursiveFuser/MultiAddBudgetEvidence.lean --check
+      - name: Check the finite interface graph in the Lean kernel
+        working-directory: formal/current
+        run: |
+          elan run "$(cat lean-toolchain)" lake env lean -DwarningAsError=true RecursiveFuser/MultiAddBudgetEvidence.lean > "$RUNNER_TEMP/multiadd-axioms"
+          python3 - "$RUNNER_TEMP/multiadd-axioms" <<'PY'
+          from pathlib import Path
+          import re, sys
+          output = Path(sys.argv[1]).read_text()
+          print(output)
+          groups = re.findall(r"depends on axioms:\s*\[([^]]*)\]", output)
+          assert len(groups) + output.count("does not depend on any axioms") == 10
+          assert {s.strip() for group in groups for s in group.split(",")} <= {"Quot.sound","Classical.choice","propext"}
+          PY
