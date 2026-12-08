@@ -27,6 +27,8 @@ GLM-5.3-Flash 的 RMSNorm 公式已在 910B2 上完成与 TorchNPU 厂商算子�
 
 ## 复现
 
+混合精度搜索可以分别选择每个收缩算子的 A、B 输入格式和分块。在 `outputs/KernelFinder` 运行 `python finder.py precision --target nvidia_sm89 --error-budget 478`，可查看预算内搬运量最低的八个算子方案。误差预算使用 RKF 的 Hessian 加权代理单位。[自定义输入与验证范围](outputs/KernelFinder/instruction_lab/README.md#按误差预算搜索混合精度)
+
 在 Python 3.12 下进入 `outputs/KernelFinder`。公式推导只用标准库。GPU 生成和测试需要 NumPy、与驱动匹配的 CuPy/CUDA 和 NVIDIA 设备。
 
 ```sh

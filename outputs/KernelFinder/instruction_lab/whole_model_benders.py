@@ -13,6 +13,7 @@ from .combinatorial_solver import (
     solve_contraction_tiling,
 )
 from .pipeline_certificates import ATLAS_LAYER
+from .precision_search import build_precision_frontier
 
 
 def _pareto_prune_2d(items: list[dict]) -> list[dict]:
@@ -68,7 +69,7 @@ def layer_sensitivity_multiplier(layer_idx: int, num_layers: int) -> int:
 
 
 def _build_layer_frontier_options(target_name: str, mult: int) -> list[dict]:
-    """Collect representative supported schedules of the 8-op model by rational scalarization."""
+    """Reproduce the archived price-sampled menu for historical experiments."""
     op_frontiers = []
     for op in ATLAS_LAYER:
         scaled = ContractionOp(
@@ -201,9 +202,19 @@ def solve_whole_model_80l(
     budget_fraction: float = 0.22,
 ) -> dict:
     """Solve an entire 80-layer (640-contraction) heterogeneous LLM via Benders/Lagrangian Duality."""
-    # Cache per unique Hessian multiplier (only 3 unique multipliers: 4, 2, 1 -> ultra-fast!).
-    frontier_by_mult = {m: _build_layer_frontier_options(target_name, m) for m in (1, 2, 4)}
+    if type(num_layers) is not int or num_layers <= 0 or not 0 <= budget_fraction <= 1:
+        raise ValueError("expected a positive layer count and a budget fraction in [0, 1]")
     layer_mults = [layer_sensitivity_multiplier(i, num_layers) for i in range(num_layers)]
+    # Multiplying all layer errors by the same positive sensitivity preserves dominance
+    # and the cost order. Reuse the physical tiles and precision witnesses across tiers.
+    physical = build_precision_frontier(ATLAS_LAYER, target_name)
+    bit_widths = [round(sum(op["bits_a"] + op["bits_b"] for op in row["ops"]) / (2 * len(row["ops"])), 2)
+                  for row in physical]
+    frontier_by_mult = {
+        m: [{"cost": row["cost"], "err": m * row["err"], "avg_bits": bits,
+             "label": f"L_mult{m}_{bits:.2f}b"} for row, bits in zip(physical, bit_widths, strict=True)]
+        for m in sorted(set(layer_mults))
+    }
     layer_options = [frontier_by_mult[m] for m in layer_mults]
 
     log10_space = sum(math.log10(len(opts)) for opts in layer_options)
@@ -222,6 +233,11 @@ def solve_whole_model_80l(
     layer0_bits = layer_options[0][chosen_idxs[0]]["avg_bits"]
     mid_bits = layer_options[num_layers // 2][chosen_idxs[num_layers // 2]]["avg_bits"]
     last_bits = layer_options[-1][chosen_idxs[-1]]["avg_bits"]
+    precision_runs = []
+    for (mult, index), group in groupby(zip(layer_mults, chosen_idxs, strict=True)):
+        ops = [{**op, "err": mult * op["err"]} for op in physical[index]["ops"]]
+        precision_runs.append({"layers": sum(1 for _ in group), "sensitivity_multiplier": mult,
+                               "frontier_index": index, "ops": ops})
 
     return {
         "target": target_name,
@@ -232,6 +248,9 @@ def solve_whole_model_80l(
         "primal_cost_bytes": primal_cost,
         "primal_err": primal_err,
         "chosen_indices": chosen_idxs,
+        "precision_runs": precision_runs,
+        "layer_menu": "complete additive precision/tiling Pareto frontier",
+        "proved_optimal": primal_cost == dual["dual_lower_bound"],
         "dual_lower_bound_bytes": dual["dual_lower_bound"],
         "certified_duality_gap_pct": dual["certified_duality_gap_pct"],
         "lambda_numerator": dual["lambda_numerator"],

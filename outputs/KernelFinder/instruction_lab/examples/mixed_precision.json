@@ -1,0 +1,5 @@
+[
+  {"name": "sensitive_A", "m": 193, "n": 65, "k": 129, "hessian_a": 17, "hessian_b": 1},
+  {"name": "sensitive_B", "m": 193, "n": 65, "k": 129, "hessian_a": 1, "hessian_b": 17},
+  {"name": "smaller", "m": 31, "n": 131, "k": 65, "hessian_a": 0, "hessian_b": 3, "bits_c": 16}
+]
