@@ -43,6 +43,7 @@ python -m unittest discover
 
 ## 研究档案
 
+- 在同一张候选表上查询多个误差预算，可以复用经 Lean 验证的后缀前沿。六个 CPU 实例各查 128 个预算，计入建表后比逐次 A* 快 11.34 倍。[数学适用范围、单预算反例与消融](docs/number-theory-suffix-search.md)
 - [指令级融合实验](outputs/KernelFinder/instruction_lab/README.md)从公式直接生成 PTX，附带 RTX 4060 Laptop 的 SASS、数值校验、周期和频率记录。
 - [工作原理与实验调度](outputs/KernelFinder/README.md)，[GPU 实验库](outputs/KernelFinder/state/search.sqlite3)，[CPU 实验库](outputs/KernelFinder/state-cpu/search.sqlite3)。SQLite 保存完整实验历史，小型 JSON 是特定实验或导出视图。
 - [Lean 形式化实现](formal/current)，[各阶段冻结源码](formal/snapshots)，[桥 1 原始独立验收](formal/verification/Bridge1Verification.txt)。在 `formal/snapshots/bridge1-acceptance-c25483ad` 执行 `lake build` 和 `lake env lean -DwarningAsError=true Bridge1Acceptance.lean`。本次从空构建目录完成 12 项构建并通过桥 1 验收。证明适用于其中定义的抽象机器和候选集合。

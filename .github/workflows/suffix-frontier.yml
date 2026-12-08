@@ -1,0 +1,37 @@
+name: Exact suffix search
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/suffix-frontier.yml"
+      - "formal/current/lean-toolchain"
+      - "outputs/KernelFinder/instruction_lab/**"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/suffix-frontier.yml"
+      - "formal/current/lean-toolchain"
+      - "outputs/KernelFinder/instruction_lab/**"
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: outputs/KernelFinder
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare against enumeration and replay every recorded budget
+        run: |
+          python3 -B -m unittest instruction_lab.test_suffix_frontier
+          python3 -B -m instruction_lab.suffix_study --replay
+      - name: Check generated schedules, symbolic intervals and kernel dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y elan
+          export ELAN_TOOLCHAIN="$(cat "$GITHUB_WORKSPACE/formal/current/lean-toolchain")"
+          elan toolchain install "$ELAN_TOOLCHAIN"
+          python3 -B -m instruction_lab.suffix_certificates --lean "$(elan which lean)"
