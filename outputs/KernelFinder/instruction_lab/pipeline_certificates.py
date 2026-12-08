@@ -120,8 +120,11 @@ def check_certificates(lean):
         raise ValueError("AtlasPipelineCerts.lean differs from the current atlas or grid; regenerate the atlas")
     if Path(lean).is_file():
         lean = str(Path(lean).resolve())
-    modules = ("PrecisionLattice", "ContractionTiling", "PipelineBounds", "ContractionPipeline", "AtlasPipelineCerts",
-               "PrecisionProjection", "PrecisionProjectionCerts")
+    modules = (
+        "PrecisionLattice", "ContractionTiling", "PeriodicCost", "SM89Projection",
+        "PipelineBounds", "ContractionPipeline", "AtlasPipelineCerts",
+        "PrecisionProjection", "PrecisionProjectionCerts",
+    )
     with TemporaryDirectory(prefix="kernel-finder-lean-") as tmp:
         env = {**os.environ, "LEAN_PATH": tmp}
         for name in modules:
@@ -133,4 +136,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lean", default="lean", help="Lean 4.36.0 executable")
     check_certificates(parser.parse_args().lean)
-    print("Checked AtlasPipelineCerts for SM89, Ascend 910C and Blackhole.")
+    print("Checked the SM89 periodic tile dispatch and AtlasPipelineCerts for SM89, Ascend 910C and Blackhole.")

@@ -18,6 +18,8 @@ jobs:
           persist-credentials: false
       - name: Check contracts, restart and paired scoring
         run: python3 -B -m unittest instruction_lab.test_scout instruction_lab.test_summary_search instruction_lab.test_xtrace_import instruction_lab.test_precision_search ascend.test_replay
+      - name: Compare periodic tile selection with the exhaustive solver
+        run: python3 -B -m unittest instruction_lab.test_periodic_dispatch
       - name: Obtain pinned MFlashKV public headers
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
