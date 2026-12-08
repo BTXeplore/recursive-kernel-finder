@@ -1,0 +1,57 @@
+{
+  "sha256": "db867d64011ca37c34a6940834185c77ef31a35efad134db4a86af988feb4fe9",
+  "policy": {
+    "schema": "rkf-frozen-prefix-v1",
+    "calibration_sha256": "7e430f31279a5055417cb7f7e595e1464be372a1eee507c3132f2e9e90d4d44f",
+    "calibration_requests": [
+      "test-economy-thsptr-con04a",
+      "test-environment-chbwtlgcc-pro02a",
+      "test-international-atiahblit-pro04a",
+      "test-law-rmelhrilhbiw-con03a",
+      "test-philosophy-elhbrd-pro03a",
+      "test-politics-gvhbhlsbr-con03a"
+    ],
+    "calibration_rows_per_rank": 2048,
+    "calibration_data_sha256": "a63cb0edaba2cc8b2cd6bc18a13ae74daa734528cfffa9be91438cc79f9a7426",
+    "source": "BEIR/ArguAna lexical overlap v1 cfdf79adce27a401b3cd3ea267903134dbfab2c6afeb95d7fe5724a00bf7557b",
+    "deployment": {
+      "backend": "gloo",
+      "world_size": 2,
+      "ranks": [
+        {
+          "torch": "2.11.0+cu128",
+          "python": "3.14.0",
+          "device": "CPU",
+          "local_rank": 0
+        },
+        {
+          "torch": "2.11.0+cu128",
+          "python": "3.14.0",
+          "device": "CPU",
+          "local_rank": 1
+        }
+      ],
+      "clock": "max of barrier-aligned host microseconds through device synchronization",
+      "sources_sha256": {
+        "prefix_bench.py": "5beab2f2afc1dfcf8be2b907ec836313ebe47180a797171e3d1d4e75d9ab4761",
+        "distributed_prefix.py": "d23236b22fda6e03fd1deb78af1bc9b1f56538470f4182ce021f57105ee73f85",
+        "prefix_graph.py": "2f6e2483a55dbab8f47bec30dfe80b364aa10e1bdefb440bfc1e4fab15b28e9d",
+        "summary_search.py": "c933e642e87937b5dcad21d874612b5da34a0a796354982c56a104c74540e94c",
+        "layout_search.py": "de7a7503bb86515e0de0bf9f7e6e84f68901101d38b36286dc8e02f50c00133c",
+        "collective_handoff.py": "745f5bcf7016a4652b7a97baa02e598db938604894e6c8a42d69580770a24e37",
+        "frozen_prefix.py": "0ead02334d1159d39bfab067ba597981887dba5f5024a38869aa76cb04a553e4"
+      }
+    },
+    "target_sha256": "7664b29e10e916442efb3307eea4522bfc9cdd67cf7bf701e549a44d11ba3805",
+    "rows_per_rank": 4337,
+    "metric": "max-rank synchronized host us, scores ready to four decoded reader ports",
+    "controls": [
+      "dense_shared",
+      "local_shared",
+      "root_shared"
+    ],
+    "selected": "dense_shared",
+    "baseline": "dense_shared",
+    "rounds": 10
+  }
+}
