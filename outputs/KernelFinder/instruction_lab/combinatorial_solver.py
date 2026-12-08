@@ -12,6 +12,7 @@ from fractions import Fraction
 import heapq
 
 from .joint_planner import DTYPES, DEFAULT_DTYPES_BY_TARGET
+from .suffix_frontier import SuffixFrontier
 from .targets import get_target
 
 
@@ -272,16 +273,25 @@ def branch_and_bound_pipeline(
     block_options: list[list[dict]],
     error_budget: int,
     max_expansions: int = 50000,
+    *,
+    tail_stages: int = 0,
+    tail_pair_budget: int = 4096,
 ) -> dict:
     """Exact A* / Branch-and-Bound solver over a multi-block neural pipeline under an error budget.
 
     Each block `i` has a Pareto-pruned list of feasible `(cost, err, option)` choices.
     Bound each suffix by its minimum cost, minimum error, and a separable
     Lagrangian evaluated at the remaining error budget (PipelineBounds.lean).
+    With tail_stages > 0, compile the final independent stages into an exact
+    budget-to-witness table, stopping before the pair budget would be exceeded.
     """
     n = len(block_options)
     if n == 0:
         raise ValueError("pipeline must contain at least one block")
+    if type(tail_stages) is not int or not 0 <= tail_stages <= n:
+        raise ValueError("tail_stages must lie within the pipeline")
+    if type(tail_pair_budget) is not int or tail_pair_budget < 0:
+        raise ValueError("tail_pair_budget must be a nonnegative integer")
 
     # Sort each block's Pareto options by ascending cost (descending err).
     sorted_blocks = [sorted(opts, key=lambda o: (o["cost"], o["err"])) for opts in block_options]
@@ -324,6 +334,10 @@ def branch_and_bound_pipeline(
         for opts in sorted_blocks
     )
 
+    tail = SuffixFrontier.build(sorted_blocks, tail_stages, tail_pair_budget) if tail_stages else None
+    cut_at = n - tail.stages if tail else n
+    tail_queries = options_tested = 0
+
     # A* min-heap: (f_cost_lb, -depth, tie_id, depth, g_cost, g_err, choice_tuple)
     # Also keep per-depth 2D dominance table to prune dominated partial states immediately.
     pq = [(lower_bound(0, 0, 0), 0, 0, 0, 0, 0, ())]
@@ -359,7 +373,19 @@ def branch_and_bound_pipeline(
             continue
         best_err_seen_at[(depth, g_cost)] = g_err
 
+        if tail and depth == cut_at:
+            tail_queries += 1
+            point = tail.best(error_budget - g_err)
+            if point is not None:
+                c, e, witness = point
+                if g_cost + c < incumbent_cost:
+                    incumbent_cost = g_cost + c
+                    incumbent_err = g_err + e
+                    incumbent_choice = (*chosen, *witness)
+            continue
+
         nodes_expanded += 1
+        options_tested += len(sorted_blocks[depth])
         for opt_idx, opt in enumerate(sorted_blocks[depth]):
             next_cost = g_cost + opt["cost"]
             next_err = g_err + opt["err"]
@@ -396,12 +422,49 @@ def branch_and_bound_pipeline(
             "blocks": n,
             "raw_combinatorial_space": raw_space,
             "nodes_expanded": nodes_expanded,
+            "option_tests": options_tested,
+            "tail_pairs": tail.pairs_scored if tail else 0,
+            "tail_queries": tail_queries,
+            "tail_points": len(tail.points) if tail else 0,
+            "tail_stages": tail.stages if tail else 0,
             "fathomed_by_bound": fathomed_by_bound,
             "fathomed_by_budget": fathomed_by_budget,
             "fathomed_by_dominance": fathomed_by_dominance,
             "effective_pruning_pct": pruning_pct,
         },
     }
+
+
+def pipeline_budget_sweep(block_options, budgets, *, pair_budget=65536, max_expansions=50000):
+    """Solve many budgets on exactly the same option tables. Return one indexed witness per optimum.
+
+    The compiled table must cover the entire pipeline. Otherwise route the requests to the
+    existing bounded solver and propagate its individual completion statuses.
+    """
+    if not block_options or any(not opts for opts in block_options):
+        raise ValueError("expected a nonempty pipeline with options for each block")
+    if type(pair_budget) is not int or pair_budget < 0:
+        raise ValueError("pair_budget must be a nonnegative integer")
+    budgets = list(budgets)
+    if any(type(b) is not int for b in budgets):
+        raise ValueError("expected integer error budgets")
+    if not budgets:
+        return {"method": "empty", "pairs_scored": 0, "points": 0, "results": []}
+    table = SuffixFrontier.build(block_options, len(block_options), pair_budget)
+    if table.stages != len(block_options):
+        return {"method": "bounded_search", "pairs_scored": table.pairs_scored, "points": 0,
+                "results": [branch_and_bound_pipeline(block_options, b, max_expansions) for b in budgets]}
+    results = []
+    for b in budgets:
+        point = table.best(b)
+        if point is None:
+            results.append({"status": "infeasible", "error_budget": b})
+        else:
+            cost, err, ids = point
+            results.append({"status": "optimal", "proved_optimal": True, "error_budget": b,
+                            "optimal_cost": cost, "optimal_err": err,
+                            "selected": [opts[j] for opts, j in zip(block_options, ids, strict=True)]})
+    return {"method": "table", "pairs_scored": table.pairs_scored, "points": len(table.points), "results": results}
 
 
 def lagrangian_dual_certificate(
