@@ -26,6 +26,10 @@ ATLAS_TARGETS = ("nvidia_sm89", "ascend_910c", "tenstorrent_blackhole")
 
 
 def render_case(target, tilings, bnb, dual):
+    if not bnb.get("proved_optimal") or dual.get("dual_status") == "unbounded_infeasible":
+        # Emitting `optimal` for an unproved incumbent only fails later inside Lean.
+        raise ValueError(f"{target}: branch and bound did not prove optimality ({bnb.get('status')}); "
+                         "raise max_expansions before emitting a certificate")
     formats = DEFAULT_DTYPES_BY_TARGET[target]
     capacity = tilings[0]["target"]["onchip_fast_bytes"]
     tile_align = tilings[0]["target"].get("tile_align", 1)

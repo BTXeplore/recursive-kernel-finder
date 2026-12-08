@@ -46,6 +46,16 @@ class CodegenTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "feature-axis"):
             lower({**GEMMA, "equations": [["m", "sum(x, 'row')"]], "outputs": ["m"]})
 
+    def test_constants_must_be_normal_fp32(self):
+        recipe = {"axes": {"row": 2, "feature": 4}, "inputs": {"x": ["row", "feature"]}, "outputs": ["y"]}
+        for literal in ("1" + "0" * 400, "1e39"):
+            with self.assertRaisesRegex(ValueError, "finite FP32"):
+                lower({**recipe, "equations": [["y", f"x * {literal}"]]})
+        with self.assertRaisesRegex(ValueError, "normal FP32"):
+            lower({**recipe, "equations": [["y", "x * 1e-50"]]})
+        _, _, _, stages, _ = lower({**recipe, "equations": [["y", "x * 0.0 + 1e-30"]]})
+        self.assertIn("1.00000000000000008e-30f", stages[0, 1].source)
+
     @unittest.skipUnless(os.environ.get("KERNELFINDER_TEST_CUDA") == "1", "set KERNELFINDER_TEST_CUDA=1 on a CUDA machine")
     def test_cuda_edge_shapes(self):
         recipe = {**CENTERED,

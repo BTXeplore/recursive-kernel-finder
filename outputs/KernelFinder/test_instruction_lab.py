@@ -355,6 +355,27 @@ class InstructionLabTests(unittest.TestCase):
             capped = lagrangian_dual_certificate(blocks, budget, steps=0)
             self.assertLessEqual(capped["dual_lower_bound"], min(feasible))
 
+    def test_certificate_requires_proved_optimum_and_normal_ptx_constants(self):
+        from instruction_lab.combinatorial_solver import branch_and_bound_pipeline, lagrangian_dual_certificate
+        from instruction_lab.pipeline_certificates import render_case
+        from instruction_lab.ptx import immediate
+
+        blocks = [[{"cost": c, "err": e} for c, e in ((0, 5), (3, 2), (6, 0))] for _ in range(6)]
+        capped = branch_and_bound_pipeline(blocks, error_budget=12, max_expansions=0)
+        self.assertFalse(capped["proved_optimal"])
+        dual = lagrangian_dual_certificate(blocks, 12, primal_cost=capped["optimal_cost"])
+        with self.assertRaisesRegex(ValueError, "did not prove optimality"):
+            render_case("nvidia_sm89", [], capped, dual)
+        infeasible = branch_and_bound_pipeline(blocks, error_budget=-1)
+        with self.assertRaisesRegex(ValueError, "did not prove optimality"):
+            render_case("nvidia_sm89", [], infeasible, {"dual_status": "unbounded_infeasible"})
+
+        self.assertEqual(immediate(1.0), "0f3f800000")
+        self.assertEqual(immediate(0.0), "0f00000000")
+        for value in (1e-50, -1e-40, 10**400, 1e39):
+            with self.assertRaises(ValueError):
+                immediate(value)
+
     def test_contraction_tiling_branch_and_bound_and_lagrangian_duality(self):
         import itertools
         import torch
