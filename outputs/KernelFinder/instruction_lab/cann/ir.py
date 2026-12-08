@@ -27,7 +27,7 @@ def infer(op, args, attrs):
     if not args:
         raise ValueError("missing operands")
     a = args[0]
-    if a.dtype not in FLOATS:
+    if op != "view" and a.dtype not in FLOATS:
         raise ValueError("floating input required")
     if op in ("add", "mul", "bias_add", "sum_n"):
         if len(args) < 2 or (op != "sum_n" and len(args) != 2) or any(t.dtype != a.dtype for t in args):

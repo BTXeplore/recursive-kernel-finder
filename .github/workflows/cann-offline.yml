@@ -34,3 +34,8 @@ jobs:
           sudo apt-get install -y elan
           elan toolchain install "$(cat lean-toolchain)"
           elan run "$(cat lean-toolchain)" lake build
+      - name: Replay search admissions, composed rewrites and adversarial programs
+        working-directory: outputs/KernelFinder
+        run: |
+          "$RUNNER_TEMP/cann-env/bin/python" -m unittest instruction_lab.cann.test_admission
+          python3 -m instruction_lab.cann.admission_study --check --kernel-check

@@ -1,6 +1,10 @@
 name = "recursive-fuser"
 version = "0.1.0"
-defaultTargets = ["RecursiveFuser"]
+defaultTargets = ["RecursiveFuser", "rkf_fusion_check"]
 
 [[lean_lib]]
 name = "RecursiveFuser"
+
+[[lean_exe]]
+name = "rkf_fusion_check"
+root = "FusionCheckMain"

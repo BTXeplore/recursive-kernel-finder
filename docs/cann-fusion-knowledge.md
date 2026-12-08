@@ -47,6 +47,25 @@ RKF 现有依赖公式和 `stage_catalog` 提供阶段读写集合，`cut_contra
 
 现有 GroundEGraph 和代数回放适用于已知等式。这里用 Lean 证明任意长度残差折叠重排需要的结合律、交换律，及保持末轴索引和标量加法精度时逐元素 bias 能与视图交换。前一条定理的前提对浮点加法无法普遍成立。端口重放定理则证明，只要两个阶段在后续程序读取的全部值上相同，替换后最终观察也相同。30 对源图到 ABI 的映射由提取物和独立构造的图生成、交给 Lean 检查。它们证明的是槽位顺序。库中已有的 CutSummary、ExecModel 和资源剪枝证明继续承担设备调度部分。[通用定理](../formal/current/RecursiveFuser/FusionRule.lean) · [实例端口证书](../formal/current/RecursiveFuser/FusionEvidence.lean)
 
+## 让搜索到的程序进入 Lean 基座
+
+现在运行 `finder.py cann search`，搜索器会用上游端口图提名融合区域，把**整张原图、候选阶段的有序运算、输入和输出槽**一起交给 Lean。检查器从原图重新求外部读者和图输出，检查区域能否原子收缩、形状与精度、epsilon 位型、每个输出槽和指定的物化容量。通过的 RKF 程序带着完整指令和来源进入候选列表。无法证明的算术、超预算和不可用的检查器都保留原因，原始切分仍可搜索。[Lean 入口](../formal/current/RecursiveFuser/FusionAdmission.lean) · [接入搜索与阶段生成](../outputs/KernelFinder/instruction_lab/cann/lowerings.py)
+
+从 MatMulReshapeBiasAdd 和 MultiAddRmsNormDynamicQuant 提炼出了两条可组合的知识。第一条允许尾轴 bias 加法跨越稠密 Reshape，矩阵乘积仍在原精度舍入，bias 的操作数顺序也保留。第二条允许按原来的完整行做量化，再分别恢复 INT8 数据及每行 scale 的形状。两条规则都要求尾轴宽度一致，可在任意已发现的合法区域里应用。行量化在本 IR 中是确定性的，拥有同一套逐行运算、smooth 输入和舍入语义。新的后端实现需要满足这套语义。[两条规则的生成器](../outputs/KernelFinder/instruction_lab/cann/view_rules.py) · [符号回放、末轴索引和行切片定理](../formal/current/RecursiveFuser/FusionCheck.lean)
+
+| CPU 离线实验 | 实际结果 |
+|---|---|
+| 五族图上的 RKF 保序实现 | 52/52 通过。其中 MultiAddRmsNormDynamicQuant 30 个、MatMulBiasAdd 3 个、MatMulReshapeBiasAdd 3 个、AddLayerNorm 1 个、MulAddN 15 个 |
+| 跨 Reshape 的不同指令序列 | 15 个量化改写和 3 个 bias 改写全部通过 |
+| 没有对应厂商整图模板的组合 | 在 Mul → Reshape → Add → Reshape → Quant 中同时应用两条规则。首个视图还有阶段外 Cast 消费者，四个出口均保留。独立 NumPy 执行在三组输入上核对了形状、dtype 和全部字节 |
+| 公开参考解码器 | 固定 PyTorch 导出的 FP16 和 FP32 图中，共 6 处 Add → LayerNorm 切片进入准入检查，全部通过。6 处对应 2 种有类型的请求，实际激活和独立 CPU 数值回放保留在原始证据中 |
+| 19 个定向对照 | 一个刚好满足容量的合法程序通过，10 个违反显式契约的候选被拒，8 个候选保留为未证明。覆盖浮点重排、延迟舍入、统计量互换、丢弃 rstd、量化末轴改变、少一个字节及符号比较预算 |
+| 相同区域检查预算 | 16 路 MulAddN 有 17 个节点。普通搜索检查 32 个区域后尚未找到整组，知识优先搜索在同样 32 次检查内找到了整组，另做了 15 次模式锚点尝试。两次搜索都在穷尽空间前到达上限 |
+
+末轴反例可以只观察 INT8。输入两行为 [1,3,101,201] 和 [101,201,1,3]。先变为 (4,2) 再量化，前两个字节是 [42,127]。按原先 4 列量化后恢复成同样的 (4,2)，前两个字节是 [1,2]。全部 8 个字节中有 4 个不同，隐藏 scale 后 Lean 仍然不接纳这次改写。[逐值反例](../outputs/KernelFinder/instruction_lab/cann/evidence/lean-admission.json)
+
+78 份完整输入保留了原图、候选和逐项裁决。原生 Lean 可执行文件批量处理候选，离线验收还把其中全部 96 项裁决还原成封闭命题，用 Lean 4.36.0 的 `decide +kernel` 逐项复核。准入定理给出有类型的输出一致性证书，纯后续阶段可在读取通过认证的出口和未改动数据时复用。稠密行优先布局和上述原语属于语义边界。物化字节计入输入和每个局部结果，包括视图，是指定的不复用缓冲方案上界。设备 workspace、分核及延迟需要后端证据。五个厂商整核的等价证明仍为 0/5。[原图及正负候选](../outputs/KernelFinder/instruction_lab/cann/evidence/lean-admission-cases.jsonl.gz)
+
 ## CPU 验收
 
 搜索输入只含类型化原始操作。归一化族作为知识提取侧，矩阵尾处理族和乘积求和族整体留出，两个矩阵规则在同一侧。参数化小图的来源和固定实现可见，独立性来自对搜索器隐藏规则名、期望分组和模板，以及用第二种算法确定正确答案。这是受控的合成测试，尚无来自外部模型的盲测样本。[完整样本](../outputs/KernelFinder/instruction_lab/cann/evidence/benchmark-cases.jsonl.gz) · [414 个负样本](../outputs/KernelFinder/instruction_lab/cann/evidence/negative-cases.jsonl.gz)
@@ -77,6 +96,17 @@ python -m instruction_lab.cann.decoder --replay
 python -m instruction_lab.cann.certificates ../../formal/current/RecursiveFuser/FusionEvidence.lean --check
 python finder.py cann search graph.json --partition --soc Ascend910B
 ```
+
+要复放当前搜索作出的具体裁决，在 `formal/current` 运行 `lake build`，然后在 `outputs/KernelFinder` 运行下面的命令。第一条输出中，`rkf_lowerings.admitted` 包含已验证的 RKF 指令，`vendor_proposals` 给出厂商替换自身的状态。DP 以逻辑 I/O 字节数排序，将可用实现列在每个阶段下。
+
+```sh
+python finder.py cann search graph.json --partition --emit-check request.json
+python finder.py cann check request.json --lean-out Replay.lean
+python -m unittest instruction_lab.cann.test_admission
+python -m instruction_lab.cann.admission_study --check --kernel-check
+```
+
+单独检查导出的命题时，在 `formal/current` 运行 `lake env lean /absolute/path/to/Replay.lean`。逐项核验的耗时与图和观察端口的大小有关。日常搜索只批量运行原生检查器。
 
 `graph.json` 可以直接取一个已发布样本的 `graph` 字段。下面从第一份样本生成它。
 

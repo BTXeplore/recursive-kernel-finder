@@ -2,7 +2,7 @@
 from instruction_lab.planner import pareto_from_catalog, stage_catalog
 
 
-def partition(g, regions):
+def partition(g, regions, implementations=()):
     # Each stored output gets one SSA equation. A physical invocation is indivisible.
     def axes(t):
         return tuple(f"extent_{d}" for d in t.shape)
@@ -27,8 +27,19 @@ def partition(g, regions):
     if not set(range(len(g.nodes))).issubset(i for ids in regions for i in ids):
         return {}
     try:
-        return pareto_from_catalog(recipe, report, allowed, metrics, io_metric="logical_io_bytes")[3]
+        plans = pareto_from_catalog(recipe, report, allowed, metrics, io_metric="logical_io_bytes")[3]
     except ValueError as exc:
         if str(exc) != "no legal partition satisfies the stage resource constraint":
             raise
         return {}
+    alternatives = {}
+    for entry in implementations:
+        if entry.get("status") != "admitted":
+            continue
+        ids = tuple(entry["nodes"])
+        if ids in regions and ids == tuple(range(ids[0], ids[-1] + 1)):
+            alternatives.setdefault((cuts[ids[0]], cuts[ids[-1]+1]), []).append(entry["id"])
+    if alternatives:
+        for plan in plans.values():
+            plan["verified_alternatives_per_stage"] = [alternatives.get(tuple(iv), []) for iv in plan["intervals"]]
+    return plans

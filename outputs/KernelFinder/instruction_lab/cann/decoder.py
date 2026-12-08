@@ -14,6 +14,23 @@ TORCH_REVISION = "70d99e998b4955e0049d13a98d77ae1b14db1f45"
 TRANSFORMER_SHA256 = "ebf4e5af7173d1d8cd2738a3b410843e162915e7a011b4d6f0886fb1fe5437ca"
 
 
+def probe_graph(sample):
+    def shape(value):
+        if not isinstance(value, list):
+            return ()
+        if not value:
+            raise ValueError("empty captured decoder operand")
+        child = shape(value[0])
+        if any(shape(x) != child for x in value[1:]):
+            raise ValueError("ragged captured decoder operand")
+        return (len(value), *child)
+    names = ("lhs", "rhs", "weight", "bias")
+    g = Graph({k: Tensor(shape(x), sample["dtype"]) for k, x in zip(names, sample["operands"], strict=True)})
+    x, = g.emit("sum", "add", "lhs", "rhs")
+    y, _, _ = g.emit("norm", "layer_norm", x, "weight", "bias", epsilon=sample["epsilon"])
+    return g.observe(y, *([x] if sample["other_sum_users"] else []))
+
+
 def replay(sample):
     import numpy as np
     dtype = sample["dtype"]
@@ -25,10 +42,7 @@ def replay(sample):
     ref = ((centered*inv)*w.astype(np.float32) + bias.astype(np.float32)).astype(storage)
     actual = np.array(sample["observed_output"], dtype=storage)
     tolerance = 2e-3 if dtype == "f16" else 2e-5
-    g = Graph({key: Tensor(x.shape, dtype) for key, x in zip(("lhs", "rhs", "weight", "bias"), (a, b, w, bias))})
-    x, = g.emit("sum", "add", "lhs", "rhs")
-    y, _, _ = g.emit("norm", "layer_norm", x, "weight", "bias", epsilon=sample["epsilon"])
-    g.observe(y, *([x] if sample["other_sum_users"] else []))
+    g = probe_graph(sample)
     search, _ = RegionSearch(g).enumerate()
     region = search[(0, 1)]
     oracle = all_regions(g)[(0, 1)]

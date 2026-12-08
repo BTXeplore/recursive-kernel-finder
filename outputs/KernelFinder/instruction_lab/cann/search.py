@@ -87,16 +87,26 @@ class RegionSearch:
         verify_interfaces(steps, self.g.inputs, self.g.outputs, stages)
         return Region(tuple(sorted(group)), reads, writes, size)
 
-    def enumerate(self, mode="indexed", max_nodes=8, budget=100000, capacity=None):
+    def enumerate(self, mode="indexed", max_nodes=8, budget=100000, capacity=None, preferred=()):
         if mode not in ("indexed", "exhaustive") or max_nodes < 1 or budget < 1:
             raise ValueError("invalid search controls")
         n = len(self.g.nodes)
         def indexed():
             queue = deque(frozenset([i]) for i in range(n))
             seen = set(queue)
+            # Keep singleton baselines first. Early hints do not suppress later BFS expansion.
+            yield from queue
+            early = set()
+            for proposal in preferred:
+                group = frozenset(proposal)
+                if (1 < len(group) <= max_nodes and group not in early and
+                        all(0 <= i < n for i in group)):
+                    early.add(group)
+                    yield group
             while queue:
                 group = queue.popleft()
-                yield group
+                if len(group) > 1 and group not in early:
+                    yield group
                 if len(group) < max_nodes:
                     for i in sorted(set.union(*(self.adj[j] for j in group)) - group):
                         new = group | {i}
