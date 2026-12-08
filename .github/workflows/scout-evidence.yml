@@ -28,6 +28,14 @@ jobs:
           persist-credentials: false
       - name: Replay sparse page gathers and check the native request ABI
         run: MFLASHKV_INCLUDE="$GITHUB_WORKSPACE/.mflashkv-upstream/include" python3 -B -m unittest instruction_lab.test_mflashkv
+      - name: Verify every timed Ascend selection port and the copy control
+        run: |
+          fixture=instruction_lab/evidence/offline-20261207/fixture-224351.json
+          evidence=instruction_lab/evidence/selection-910b3-20261208
+          for run in primary repeat copy-control; do
+            python3 -B instruction_lab/benchmarks/selection_ascend/verify.py "$fixture" "$evidence/$run" > "$RUNNER_TEMP/selection.json"
+            python3 -c 'import json,sys; assert json.load(open(sys.argv[1])) == json.load(open(sys.argv[2]))' "$RUNNER_TEMP/selection.json" "$evidence/$run/verified.json"
+          done
       - name: Resume a bounded live study in a clean process
         run: |
           state="$RUNNER_TEMP/scout-state"

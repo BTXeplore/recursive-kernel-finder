@@ -1,0 +1,49 @@
+{
+  "pairs": 96,
+  "input_seeds": 12,
+  "blocks": 8,
+  "first": {
+    "generated": 48,
+    "balanced": 48
+  },
+  "exact_port_comparisons": {
+    "balanced": 384,
+    "generated": 384
+  },
+  "port_bytes_verified": 1105920,
+  "median_us": {
+    "balanced": 503.59,
+    "generated": 219.815
+  },
+  "p95_us": {
+    "balanced": 529.305,
+    "generated": 244.3425
+  },
+  "paired_saving_median_pct": 56.34712744257445,
+  "paired_saving_seed_cluster_bootstrap_95pct": [
+    55.799376834265956,
+    56.782898718617744
+  ],
+  "paired_saving_median_pct_by_first": {
+    "generated": 52.082043983948225,
+    "balanced": 59.96374513387927
+  },
+  "generated_faster_pairs": 96,
+  "generated_faster_seed_medians": 12,
+  "marshaled_payload": {
+    "balanced": {
+      "wire": 4352,
+      "cross": 2048,
+      "messages": 9,
+      "decodes": 544
+    },
+    "generated": {
+      "wire": 2304,
+      "cross": 1792,
+      "messages": 5,
+      "decodes": 544
+    }
+  },
+  "fixture_sha256": "f8547e2c31c8f50feb8caed6bfc148755382afcbc14d7b5a355a473558897c17",
+  "uncompressed_output_sha256": "aa9184830dae5d1158868f89780e96381cc79510771a7ce8767583b140120aff"
+}

@@ -1,0 +1,19 @@
+{
+  "pairs": 256,
+  "copies_per_arm": 5,
+  "first": {
+    "4352": 128,
+    "2304": 128
+  },
+  "median_us": {
+    "2304": 21.83,
+    "4352": 21.94
+  },
+  "small_faster_pairs": 135,
+  "ties": 2,
+  "paired_large_minus_small_median_us": 0.11,
+  "paired_delta_us_bootstrap_95pct_stratified_by_order": [
+    -0.105,
+    0.25
+  ]
+}
