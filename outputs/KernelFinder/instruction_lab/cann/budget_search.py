@@ -116,34 +116,79 @@ class Model:
         rows, pitch = self.geom[p]
         return self.sizes[p] if layout == "dense" else rows * pitch
 
+    def direct_moves(self, stage, keep, spilled=0):
+        """All output choices after the entry evictions; keep is compatible with this stage."""
+        live = self.future[stage.stop]
+        keepable = tuple(p for p in stage.writes if p in live) if self.mode == "persistent" else ()
+        held = dict(keep)
+        loaded = sum(self.sizes[p] for p in stage.reads if p not in held)
+        carry = tuple(item for item in keep if item[0] in live)
+        work = stage.local_bytes + sum(self.full_size(p, layout) for p, layout in keep)
+        for p, _ in keep:
+            if p in stage.reads:
+                work -= self.sizes[p] if stage.layout == "dense" else self.geom[p][1]
+        for newly in subsets(keepable):
+            written = sum(self.sizes[p] for p in stage.writes if p in self.outputs or p not in newly)
+            peak = work
+            if stage.layout == "rows32":
+                peak += sum(self.full_size(p, "rows32") - self.geom[p][1] for p in newly)
+            after = tuple(sorted((*carry, *((p, stage.layout) for p in newly))))
+            yield Move(stage, keep, (stage.stop, after), spilled + loaded + written, peak)
+
+    def dirty_bytes(self, held):
+        return sum(self.sizes[p] for p, _ in held if p not in self.outputs)
+
     def moves(self, state):
         pos, incoming = state
         for stage in self.stages[pos]:
-            live = self.future[stage.stop]
-            keepable = tuple(p for p in stage.writes if p in live) if self.mode == "persistent" else ()
             # Evict to global before execution, retain compatible inputs, drop dead ports after use.
             compatible = tuple(
                 (p, layout) for p, layout in incoming if p not in stage.reads or layout == stage.layout
             )
             for keep in subsets(compatible):
-                held = dict(keep)
-                spilled = sum(self.sizes[p] for p, _ in incoming if p not in held and p not in self.outputs)
-                loaded = sum(self.sizes[p] for p in stage.reads if p not in held)
-                carry = tuple((p, layout) for p, layout in keep if p in live)
-                work = stage.local_bytes + sum(self.full_size(p, layout) for p, layout in keep)
-                for p, _ in keep:
-                    if p in stage.reads:
-                        work -= self.sizes[p] if stage.layout == "dense" else self.geom[p][1]
-                for newly in subsets(keepable):
-                    written = sum(self.sizes[p] for p in stage.writes if p in self.outputs or p not in newly)
-                    peak = work
-                    if stage.layout == "rows32":
-                        peak += sum(self.full_size(p, "rows32") - self.geom[p][1] for p in newly)
-                    after = tuple(sorted((*carry, *((p, stage.layout) for p in newly))))
-                    yield Move(stage, keep, (stage.stop, after), spilled + loaded + written, peak)
+                spilled = sum(
+                    self.sizes[p] for p, layout in incoming if p not in self.outputs and (p, layout) not in keep
+                )
+                yield from self.direct_moves(stage, keep, spilled)
 
 
-class ScheduleDAG:
+class _PlanWitness:
+    """Decode a path into the ordinary physical stages, including entry evictions."""
+
+    def plan(self, point, state=None):
+        if point is None:
+            return {"status": "infeasible"}
+        cost, peak, path = point
+        selected = []
+        state = self.start if state is None else state
+        for i in path:
+            m = self.moves[i]
+            s = m.stage
+            selected.append(
+                {
+                    "nodes": [s.start, s.stop],
+                    "implementation": s.impl,
+                    "layout": s.layout,
+                    "keep_at_entry": m.keep,
+                    "resident_at_exit": m.target[1],
+                    "traffic_bytes": self.stage_traffic(state, m),
+                    "peak_bytes": m.peak,
+                }
+            )
+            state = m.target
+        return {
+            "status": "optimal",
+            "traffic_bytes": cost,
+            "peak_bytes": peak,
+            "certified_error": 0,
+            "stages": selected,
+        }
+
+    def stage_traffic(self, state, move):
+        return move.traffic
+
+
+class ScheduleDAG(_PlanWitness):
     """Reachable states only. IDs in witnesses refer to immutable transitions of this graph."""
 
     def __init__(self, model, limit):
@@ -168,33 +213,6 @@ class ScheduleDAG:
         self.end = (model.n, ())
         self.start = (0, ())
         self.outgoing[self.end] = []
-
-    def plan(self, point):
-        if point is None:
-            return {"status": "infeasible"}
-        cost, peak, path = point
-        selected = []
-        for i in path:
-            m = self.moves[i]
-            s = m.stage
-            selected.append(
-                {
-                    "nodes": [s.start, s.stop],
-                    "implementation": s.impl,
-                    "layout": s.layout,
-                    "keep_at_entry": m.keep,
-                    "resident_at_exit": m.target[1],
-                    "traffic_bytes": m.traffic,
-                    "peak_bytes": m.peak,
-                }
-            )
-        return {
-            "status": "optimal",
-            "traffic_bytes": cost,
-            "peak_bytes": peak,
-            "certified_error": 0,
-            "stages": selected,
-        }
 
     def single(self, cap):
         """Original forward Bellman recurrence, lifted to the same interface and one hard capacity."""
@@ -237,8 +255,112 @@ class ScheduleDAG:
         return tables, work
 
 
+class FactoredScheduleDAG(_PlanWitness):
+    """Share the continuation after eviction, while retaining complete cut interfaces."""
+
+    def __init__(self, model, limit):
+        if type(limit) is not int or limit < 1:
+            raise ValueError("work_limit must be positive")
+        self.model, self.limit = model, limit
+        self.start, self.end = (0, ()), (model.n, ())
+        self.outgoing, self.choices, self.dirty = {}, {}, {}
+        self.moves, self.cuts = [], []
+        layers = [{()}] + [set() for _ in range(model.n)]
+        choice_count = 0
+        for pos in range(model.n):
+            # A state may discard any subset immediately before executing a stage.
+            # Unlike a physical boundary this intermediate choice carries no peak.
+            kept_sets = set()
+            states = [(pos, held) for held in sorted(layers[pos])]
+            self.cuts.append(states)
+            if not model.stages[pos]:
+                for state in states:
+                    self.choices[state] = []
+                    self.outgoing[state] = []
+                continue
+            for state in states:
+                incoming = state[1]
+                dirty = model.dirty_bytes(incoming)
+                choices = []
+                for kept in subsets(incoming):
+                    choice_count += 1
+                    if choice_count > limit:
+                        raise WorkLimit("interface_subset_limit")
+                    after_evict = (pos, kept)
+                    if kept not in kept_sets:
+                        kept_sets.add(kept)
+                        self.dirty[after_evict] = model.dirty_bytes(kept)
+                        self.outgoing[after_evict] = []
+                    choices.append((after_evict, dirty - self.dirty[after_evict]))
+                self.choices[state] = choices
+            # IDs respect the same relative ordering as Model.moves for each
+            # incoming interface: stage, subset cardinality/order, then outputs.
+            ordered = sorted(kept_sets, key=lambda k: (len(k), k))
+            for stage in model.stages[pos]:
+                for keep in ordered:
+                    if any(p in stage.reads and layout != stage.layout for p, layout in keep):
+                        continue
+                    direct = self.outgoing[pos, keep]
+                    for move in model.direct_moves(stage, keep):
+                        if len(self.moves) >= limit:
+                            raise WorkLimit("transition_limit")
+                        direct.append(len(self.moves))
+                        self.moves.append(move)
+                        stop, after = move.target
+                        layers[stop].add(after)
+        self.choices[self.end] = []
+        self.outgoing[self.end] = []
+        self.choice_count = choice_count
+
+    def stage_traffic(self, state, move):
+        return move.traffic + self.dirty[state] - self.dirty[move.stage.start, move.keep]
+
+    def frontiers(self):
+        terminal = SuffixFrontier(((0, 0, ()),), (0,), 0, 0)
+        tables = {self.end: terminal}
+        direct_work = eviction_work = 0
+        for states in reversed(self.cuts):
+            direct = {}
+            for state in states:
+                for kept, _ in self.choices[state]:
+                    if kept in direct:
+                        continue
+                    candidates = []
+                    for i in self.outgoing[kept]:
+                        move = self.moves[i]
+                        suffix = tables[move.target].points
+                        direct_work += len(suffix)
+                        if direct_work + eviction_work > self.limit:
+                            raise WorkLimit("frontier_pair_limit")
+                        candidates.extend(
+                            (move.traffic + c, max(move.peak, p), (i, *path)) for c, p, path in suffix
+                        )
+                    direct[kept] = (_prune_2d_entries(candidates, record_pruned=False)[0], len(candidates))
+            for state in states:
+                choices = self.choices[state]
+                if len(choices) == 1:
+                    kept, extended = direct[state]
+                else:
+                    candidates = []
+                    for after_evict, spill in choices:
+                        front, _ = direct[after_evict]
+                        eviction_work += len(front)
+                        if direct_work + eviction_work > self.limit:
+                            raise WorkLimit("frontier_pair_limit")
+                        candidates.extend((c + spill, p, path) for c, p, path in front)
+                    kept = _prune_2d_entries(candidates, record_pruned=False)[0]
+                    extended = len(candidates)
+                points = tuple(reversed(kept))
+                tables[state] = SuffixFrontier(
+                    points, tuple(p for _, p, _ in points), self.model.n - state[0], extended
+                )
+        self.direct_extensions, self.eviction_extensions = direct_work, eviction_work
+        return tables, direct_work + eviction_work
+
+
 def budget_sweep(
-    g, regions, admitted, capacities, *, complete, errors=(0,), mode="materialized", work_limit=250000
+    g, regions, admitted, capacities, *, complete, errors=(0,), mode="materialized", work_limit=250000,
+    factor_evictions=True,
 ):
     capacities, errors = tuple(capacities), tuple(errors)
     if not capacities or not errors or any(type(x) is not int or x < 0 for x in (*capacities, *errors)):
@@ -251,8 +373,11 @@ def budget_sweep(
         "objective": "logical_global_transfer_bytes",
     }
     try:
-        dag = ScheduleDAG(Model(g, regions, admitted, mode), work_limit)
-        if len(set(capacities)) == 1:
+        single = len(set(capacities)) == 1
+        factored = factor_evictions and mode == "persistent" and not single
+        model = Model(g, regions, admitted, mode)
+        dag = FactoredScheduleDAG(model, work_limit) if factored else ScheduleDAG(model, work_limit)
+        if single:
             plan, work = dag.single(capacities[0])
             plans = {capacities[0]: plan}
             method, n_points = "single_capacity_bellman", None
@@ -270,13 +395,29 @@ def budget_sweep(
             plan = {**plan, "status": "feasible_incomplete" if plan["status"] == "optimal" else "unknown"}
         for e in errors:
             rows.append({"capacity_bytes": cap, "error_budget": e, **plan})
+    # Keep #states and #transitions comparable with the unfactored logical graph.
+    # Counting the implied edges uses outdegrees, without constructing the moves.
+    if factored:
+        states = len(dag.choices)
+        transitions = sum(len(dag.outgoing[k]) for options in dag.choices.values() for k, _ in options)
+        details = {
+            "stored_stage_templates": len(dag.moves),
+            "eviction_choices": dag.choice_count,
+            "direct_score_extensions": dag.direct_extensions,
+            "eviction_score_extensions": dag.eviction_extensions,
+        }
+    else:
+        states, transitions = len(dag.outgoing), len(dag.moves)
+        details = {}
     return {
         **result,
         "status": "complete" if complete else "incomplete",
-        "states": len(dag.outgoing),
-        "transitions": len(dag.moves),
+        "states": states,
+        "transitions": transitions,
         "method": method,
         "score_extensions": work,
+        "factored_evictions": factored,
+        **details,
         "breakpoints": n_points,
         "results": rows,
     }
