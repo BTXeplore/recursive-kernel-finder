@@ -4,6 +4,8 @@
 
 [后续实验](WINDOW-AND-HANDOFF.md)记录了 128 位读写的实测、16 条计划的 Lean 回放和双槽交接模型。
 
+公开的 FlashAttention-3 时间轴可在 CPU 上重放。导入器按 lane 保留阶段边界，分别统计时长之和、覆盖和首尾跨度。[Xtrace 示例图与离线验收](evidence/xtrace-fa3/README.md)
+
 **从前沿仓库接入公式候选。** 已从 AlphaTensor 的整数与模 2 档案导入两份 2×2 矩阵乘法，并用 Lean 证明各自的适用域。独立检查入口 `python -m instruction_lab.run_seven_axis --lean lean --independent` 可用 con-ron 重放七轴与矩阵证书。[十个研究仓库、数学结论与复现记录](FRONTIER-TRANSFER.md)
 
 **AlphaTensor 七乘法与寄存器占用。** 在 RTX 4060 Laptop GPU 上，384 个原生整数 GEMM 候选经过两轮实测。固定每象限 8×32 的分块时，4 个 uint32 条件重复达到切换门槛。允许两族自由选块时，16 个条件均保留普通乘法。Lean 覆盖带符号复用、槽分配、模算术与实测表上的有限最优性。[分块切换表、反例与复现命令](ALPHATENSOR-4060.md)
