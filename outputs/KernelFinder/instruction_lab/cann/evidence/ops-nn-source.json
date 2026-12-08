@@ -1,0 +1,22 @@
+{
+  "url": "https://gitcode.com/cann/ops-nn",
+  "ref": "master",
+  "commit": "918939e07ff15e7957360795cf0b51532930ab03",
+  "root_license": "LicenseRef-CANN-Open-Software-2.0",
+  "tree": "ada05191dfeb7fb86b689120060a50a52a4e9927",
+  "commit_time": "2026-12-08T14:18:28+08:00",
+  "root_license_sha256": "cb282ac2b66d7d6734c3fb354db792b28cf23ab29fbc16d5cfd8bd542bedeb1e",
+  "tracked": 30768,
+  "status": {
+    "no_signal": 26061,
+    "topic_only": 3212,
+    "candidate": 947,
+    "opaque": 548
+  },
+  "structural_files": 493,
+  "registration_sites_including_tests": 105,
+  "artifacts": {
+    "files": "fbf573831f0a086187ad79a8d02ffa9ee2c04f9ac685080d80366c20910138ab",
+    "candidates": "c5dac42f6c767efbcce861fcf009bf28c7e9e7a85ca328ceb5434d544158cb95"
+  }
+}

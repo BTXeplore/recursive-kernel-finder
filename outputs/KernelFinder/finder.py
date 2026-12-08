@@ -700,6 +700,7 @@ def run(db,path,args):
 def main():
     import formula_cuda
     from instruction_lab import mflashkv, precision_search, scout
+    from instruction_lab.cann import __main__ as cann
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state",type=Path,default=HERE/"state",help="campaign directory")
     sub = parser.add_subparsers(dest="command",required=True)
@@ -708,6 +709,7 @@ def main():
     precision_search.add_arguments(sub)
     p = sub.add_parser("prefix-graph", help="find shared ordered row prefixes in a torch.export graph")
     p.add_argument("file", type=Path, help="a local .pt2 ExportedProgram")
+    cann.add_arguments(sub.add_parser("cann", help="inspect pinned fusion knowledge and search pure typed SSA on CPU"))
     p = sub.add_parser("offline-search", help="run the isolated Windows CPU selection and decoder-layout campaign")
     p.add_argument("--source", required=True, type=Path, help="pinned 1017 decoder model.py")
     p.add_argument("--directory", required=True, type=Path, help="a new private results directory")
@@ -766,6 +768,9 @@ def main():
     if args.command == "prefix-graph":
         from instruction_lab.prefix_graph import inspect_file
         print(json.dumps(inspect_file(args.file), indent=2))
+        return
+    if args.command == "cann":
+        cann.execute(args)
         return
     if args.command == "mflashkv":
         try:

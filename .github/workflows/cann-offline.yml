@@ -1,0 +1,150 @@
+name: CANN offline fusion evidence
+on:
+  pull_request:
+    paths:
+      - "outputs/KernelFinder/instruction_lab/cann/**"
+      - "outputs/KernelFinder/instruction_lab/planner.py"
+      - "outputs/KernelFinder/cut_contract.py"
+      - "outputs/KernelFinder/finder.py"
+      - "formal/current/**"
+      - ".github/workflows/cann-offline.yml"
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test CPU admission, boundaries and frozen receipts
+        working-directory: outputs/KernelFinder
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cann-env"
+          "$RUNNER_TEMP/cann-env/bin/pip" install 'numpy>=1.26,<3'
+          "$RUNNER_TEMP/cann-env/bin/python" -m unittest instruction_lab.cann.test_cann
+          python3 -m instruction_lab.cann.certificates ../../formal/current/RecursiveFuser/FusionEvidence.lean --check
+          python3 -m instruction_lab.cann.cpu_perf --out "$RUNNER_TEMP/cpu-model.json"
+          python3 finder.py cann coverage
+      - name: Build the complete RKF Lean library
+        working-directory: formal/current
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y elan
+          elan toolchain install "$(cat lean-toolchain)"
+          elan run "$(cat lean-toolchain)" lake build
+      - name: Replay search admissions, composed rewrites and adversarial programs
+        working-directory: outputs/KernelFinder
+        run: |
+          "$RUNNER_TEMP/cann-env/bin/python" -m unittest instruction_lab.cann.test_admission
+          python3 -m instruction_lab.cann.admission_study --check --kernel-check
+      - name: Replay MultiAdd placement choices, budget optima, witnesses and negative controls
+        working-directory: outputs/KernelFinder
+        run: |
+          py="$RUNNER_TEMP/cann-env/bin/python"
+          "$py" -m unittest instruction_lab.cann.test_budget_search instruction_lab.cann.test_cut_study
+          "$py" -m instruction_lab.cann.budget_study --replay
+          "$py" -m instruction_lab.cann.budget_certificate ../../formal/current/RecursiveFuser/MultiAddBudgetEvidence.lean --check
+          "$py" -m instruction_lab.cann.cut_certificate ../../formal/current/RecursiveFuser/MultiAddCutTables.lean --check
+      - name: Check the finite interface graph in the Lean kernel
+        working-directory: formal/current
+        run: |
+          elan run "$(cat lean-toolchain)" lake env lean -DwarningAsError=true RecursiveFuser/MultiAddBudgetEvidence.lean > "$RUNNER_TEMP/multiadd-axioms"
+          python3 - "$RUNNER_TEMP/multiadd-axioms" <<'PY'
+          from pathlib import Path
+          import re, sys
+          output = Path(sys.argv[1]).read_text()
+          print(output)
+          groups = re.findall(r"depends on axioms:\s*\[([^]]*)\]", output)
+          assert len(groups) + output.count("does not depend on any axioms") == 10
+          assert {s.strip() for group in groups for s in group.split(",")} <= {"Quot.sound","Classical.choice","propext"}
+          PY
+      - name: Verify cut distinguishability and factored scores for all capacities
+        working-directory: formal/current
+        run: |
+          elan run "$(cat lean-toolchain)" lake build RecursiveFuser.MultiAddCutEvidence
+          elan run "$(cat lean-toolchain)" lake env lean -DwarningAsError=true RecursiveFuser/MultiAddCutEvidence.lean > "$RUNNER_TEMP/cut-axioms"
+          python3 - "$RUNNER_TEMP/cut-axioms" <<'PY'
+          from pathlib import Path
+          import re, sys
+          output = Path(sys.argv[1]).read_text()
+          print(output)
+          groups = re.findall(r"depends on axioms:\s*\[([^]]*)\]", output)
+          assert len(groups) + output.count("does not depend on any axioms") == 11
+          assert {s.strip() for group in groups for s in group.split(",")} <= {"Quot.sound","Classical.choice","propext"}
+          PY
+      - name: Audit the hard budget policy, physical path and price theorems
+        working-directory: formal/current
+        run: |
+          lake build RecursiveFuser.MultiAddPriceEvidence RecursiveFuser.MultiAddPolicyEvidence
+          for module in BudgetPolicy BudgetWitness BudgetPrice MultiAddPriceEvidence MultiAddPolicyEvidence; do
+            lake env lean -DwarningAsError=true "RecursiveFuser/$module.lean"
+          done
+          cat > "$RUNNER_TEMP/policy-audit.lean" <<'LEAN'
+          import RecursiveFuser.MultiAddPolicyEvidence
+          import RecursiveFuser.MultiAddPriceEvidence
+          open RecursiveFuser.FusionBudget.BudgetPolicy RecursiveFuser.FusionBudget.BudgetPrice MultiAddPriceEvidence
+          #print axioms choose_graph_spec
+          #print axioms choose_ext
+          #print axioms choose_exact_eq
+          #print axioms choose_rightmost
+          #print axioms accepts_some_iff
+          #print axioms accepts_none_iff
+          #print axioms acceptsCanonical_implies_accepts
+          #print axioms acceptsCanonical_unique
+          #print axioms acceptsCanonical_exists
+          #print axioms acceptsCanonical_exact_eq
+          #print axioms MultiAddPolicyEvidence.exactly_one
+          #print axioms penalizedOpt_iff
+          #print axioms middles_never_win
+          #print axioms uniform_exact_iff
+          LEAN
+          lake env lean -DwarningAsError=true "$RUNNER_TEMP/policy-audit.lean" > "$RUNNER_TEMP/policy-axioms"
+          python3 - "$RUNNER_TEMP/policy-axioms" <<'PY'
+          from pathlib import Path
+          import re, sys
+          output = Path(sys.argv[1]).read_text()
+          print(output)
+          groups = re.findall(r"depends on axioms:\s*\[([^]]*)\]", output)
+          assert len(groups) + output.count("does not depend on any axioms") == 14
+          assert {s.strip() for group in groups for s in group.split(",")} <= {"Quot.sound","Classical.choice","propext"}
+          PY
+      - name: Replay physical compiler decisions and check stable witnesses across Python hash seeds
+        working-directory: outputs/KernelFinder
+        run: |
+          py="$RUNNER_TEMP/cann-env/bin/python"
+          "$py" -B -m instruction_lab.cann.policy_replay
+          for seed in 21 9991; do
+            PYTHONHASHSEED=$seed "$py" -B -m instruction_lab.cann.budget_policy_study > "$RUNNER_TEMP/policy-$seed.json"
+          done
+          "$py" - "$RUNNER_TEMP" <<'PY'
+          from pathlib import Path
+          import json, sys
+          root = Path(sys.argv[1])
+          a, b = [json.loads((root / f"policy-{seed}.json").read_text()) for seed in (21, 9991)]
+          assert a.pop("hash_seed") == "21" and b.pop("hash_seed") == "9991"
+          assert a == b and a["graphs"] == 32 and a["boundary_queries"] == 4107
+          assert a["witness_sha256"] == "f582dd766195b14f4b979baeefac80fe91bf27b95c607d7bb37f0acce0af00f0"
+          print(a)
+          PY
+      - name: Obtain the original physical-interface search for the CPU comparison
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 725691a5d1726af67eb2aa9eacbb0538a631d3e5
+          path: .cut-baseline
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: outputs/KernelFinder/instruction_lab/cann/budget_search.py
+      - name: Recompute the 32-graph cut observations and all returned optimums
+        working-directory: outputs/KernelFinder
+        run: |
+          py="$RUNNER_TEMP/cann-env/bin/python"
+          "$py" -B -m instruction_lab.cann.cut_study --reps 0 --baseline-checkout "$GITHUB_WORKSPACE/.cut-baseline" --out "$RUNNER_TEMP/cuts.json"
+          "$py" - "$RUNNER_TEMP/cuts.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          fresh = json.loads(Path(sys.argv[1]).read_bytes())
+          frozen = json.loads(Path("instruction_lab/cann/evidence/cut-observations.json").read_bytes())
+          assert fresh["cases"] == frozen["cases"]
+          PY
