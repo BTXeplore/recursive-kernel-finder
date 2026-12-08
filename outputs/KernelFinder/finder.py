@@ -647,10 +647,13 @@ def run(db,path,args):
                 elif stage=="confirm":
                     screen = db.execute("SELECT result FROM jobs WHERE target=? AND region=? AND rows=? AND stage='screen' AND status='done'",
                                         (target,region,rows)).fetchone()
+                    if screen is None: raise ValueError(f"#{jid} needs a completed screen for {target}/{region}/{rows}")
                     result = adapter.confirm(region,model,rows,json.loads(screen[0]))
                 elif stage=="repeat":
-                    first=json.loads(db.execute("SELECT result FROM jobs WHERE target=? AND region=? AND rows=? AND stage='confirm'",
-                                                (target,region,rows)).fetchone()[0])
+                    confirmed=db.execute("SELECT result FROM jobs WHERE target=? AND region=? AND rows=? AND stage='confirm' AND status='done'",
+                                         (target,region,rows)).fetchone()
+                    if confirmed is None: raise ValueError(f"#{jid} needs a completed confirmation for {target}/{region}/{rows}")
+                    first=json.loads(confirmed[0])
                     result=adapter.measure(region,model,rows,83639+rows,first["blocks"])
                     edges={}
                     for k,old in first["edges"].items():

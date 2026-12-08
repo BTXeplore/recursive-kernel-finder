@@ -18,6 +18,8 @@ from plan_selection import select
 
 
 HERE = Path(__file__).resolve().parent
+FP32_MAX = 3.4028234663852886e38
+FP32_MIN_NORMAL = 1.1754943508222875e-38
 OPS = {ast.Add: ("+", operator.add), ast.Sub: ("-", operator.sub),
        ast.Mult: ("*", operator.mul), ast.Div: ("/", operator.truediv)}
 
@@ -64,9 +66,15 @@ def generate_stage(steps, first, last, trees, shapes, returned, dims, block):
                 return local[node.id] + ("[k]" if "feature" in shapes[node.id] else "")
             return f"{ptrs[node.id]}[{index_expr(shapes[node.id], dims)}]"
         if isinstance(node, ast.Constant):
-            value = float(node.value)
-            if not math.isfinite(value) or abs(value) > 3.4028234663852886e38:
+            try:
+                value = float(node.value)
+            except OverflowError:
+                value = math.inf
+            if not math.isfinite(value) or abs(value) > FP32_MAX:
                 raise ValueError("constant exceeds finite FP32 range")
+            if value and abs(value) < FP32_MIN_NORMAL:
+                # The FP64 reference would keep this value while FP32 flushes or denormalizes it.
+                raise ValueError("nonzero constant is below the normal FP32 range")
             return f"{value:.17e}f"
         if isinstance(node, ast.UnaryOp):
             sign = "-" if isinstance(node.op, ast.USub) else "+"
