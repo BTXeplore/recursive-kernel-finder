@@ -30,6 +30,14 @@
 
 ### 八个收缩算子的最优性证书
 
+对于 `Attn_Q_Proj` 和 `Attn_O_Proj` 这类投影，默认的 `solve_contraction_tiling` 会按行数直接选择 BF16 输入对的分块。适用条件是 SM89、48 KiB 容量、对齐 1、无缩放元数据、FP32 输出、`N=K=3840`、`M≥145`，且原候选网格允许单缓冲。令 `r=M%192`，在 65–96 或 129–191 取 `(tm,tn)=(96,64)`，其余取 `(64,96)`。两者的 `tk=64`、`bufs=1`；`r=0` 打平时，后者的 `tm` 更小，符合原搜索器的同分排序。在 144 行，`(48,128)` 更省搬运，搜索器会正常枚举。[周期代价定理](lean/PeriodicCost.lean) · [分块最优性与同分证明](lean/SM89Projection.lean)
+
+数学上，两个周期增量序列的累计代价差满足 `Δ(kP+r)=Δ(r)+kD`，其中 `P` 为共同周期，`D` 为一个周期积累的差。通用 Lean 模块由此判定某个整数代价差是否可达，投影证书从原始流量公式导出 `P=192` 的分块规则。这个特例由 RKF 独立证明。[Skolem 问题的原始陈述包](https://alpo.ge/statements_only.tar.gz)
+
+默认多精度搜索只对满足条件的格式对使用这条规则。返回值保留完整分块、流量、容量下界和 Pareto 前沿，`stats.periodic_dtype_pairs` 记录命中的格式对数。可传 `use_periodic_dispatch=False` 用原网格枚举复核结果。下方 benchmark 对完整 CPU 搜索调用计时，搜索目标是固定输出驻留模型下的搬运量。
+
+在本次 CPU 回放的七轮中，192 个 BF16 形状的整批耗时中位数由 282.16 ms 降至 5.73 ms，深度候选探测由 189,504 次降至 192 次。对 8 个形状按默认 16 种输入格式组合搜索，整批由 188.41 ms 降至 178.47 ms；每个形状只有 BF16×BF16 命中规则。两组共 200 个返回结果的所有决策字段均相同。[原始逐轮计时与探测数](benchmarks/periodic-dispatch-cpu.json)
+
 在固定的候选分块、精度格式和整数误差预算下，Lean 从网格重新计算每种格式组合的流量下界，逐块核对所选 tile 的容量、流量和误差，然后排除所有至少便宜一个字节的可行方案。表中的组合数是八个局部 Pareto 前沿大小的乘积，节点数是 A* 展开的前缀数。[图谱数据](combinatorial-atlas.json) · [三组实例定理](lean/AtlasPipelineCerts.lean)
 
 | 目标 | 前沿组合数 | A* 展开节点 | 方案误差 / 预算 | 校准后最优模型流量（B） | 对偶下界（B） |
@@ -49,11 +57,12 @@ A* 对每个后缀使用有理乘子 `p/q`。它逐块取 `q × 字节 + p × �
 - **NVIDIA SM89 / OCP MXFP4**：计入每 32 个值 1 字节 E8M0 块缩放因子（1024 元素 = **544 B**）。原贴边选出的 `fp4_e2m1×fp8_e4m3@(128,64,128)` 占用 `49,664 B` 溢出 48 KiB SMEM 共 512 B，3 个 MLP 算子（`MLP_Gate/Up/Down`）自动退守合法的 `tk=64`。
 - 设备实测延迟与任务精度仍需在真实硬件上另行测量。[Tenstorrent 的 BFP 编码](https://docs.tenstorrent.com/tt-metal/latest/ttnn/ttnn/api/ttnn.from_torch.html) · [tile 布局](https://github.com/tenstorrent/tt-metal/blob/main/docs/source/tt-metalium/tt_metal/advanced_topics/tiles.rst)
 
-在 `outputs/KernelFinder` 运行以下命令。第二条会检查图谱与证书的一致性，再用 Lean 4.36.0 从空的构建目录编译四个依赖模块并核验证书。可用 `--lean` 指定可执行文件。
+在 `outputs/KernelFinder` 运行以下命令。`pipeline_certificates` 会检查图谱与证书的一致性，再用 Lean 4.36.0 从空的构建目录核验周期分块与图谱证书。可用 `--lean` 指定可执行文件。
 
 ```powershell
 py -m instruction_lab.run_combinatorial_atlas
 py -m instruction_lab.pipeline_certificates
+py -m instruction_lab.periodic_dispatch_benchmark --repeats 7
 py -m instruction_lab.run_v2_showcase --lean <lean.exe>
 py -m instruction_lab.run_v3_v4_grand_atlas --lean <lean.exe>
 py -m instruction_lab.run_seven_axis --lean <lean.exe>

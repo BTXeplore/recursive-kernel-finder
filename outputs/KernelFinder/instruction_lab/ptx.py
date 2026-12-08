@@ -9,15 +9,20 @@ WARP = 32
 ALLOWED_BLOCKS = (32, 64, 128, 256, 512)
 MAX_SLOTS_PER_THREAD = 32
 LOG2_E = 1.4426950408889634
+FP32_MIN_NORMAL = 1.1754943508222875e-38
 OPS = {ast.Add: "add.rn.f32", ast.Sub: "sub.rn.f32",
        ast.Mult: "mul.rn.f32", ast.Div: "div.rn.f32"}
 
 
 def immediate(value):
     try:
-        return "0f" + struct.pack(">f", value).hex()
+        encoded = struct.pack(">f", value)
     except (OverflowError, struct.error) as error:
         raise ValueError(f"constant outside the FP32 range: {value}") from error
+    if value and abs(value) < FP32_MIN_NORMAL:
+        # The FP64 reference keeps tiny constants that FP32 would flush or denormalize.
+        raise ValueError(f"nonzero constant below the normal FP32 range: {value}")
+    return "0f" + encoded.hex()
 
 
 class Writer:

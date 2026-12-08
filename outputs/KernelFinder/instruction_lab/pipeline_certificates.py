@@ -26,6 +26,10 @@ ATLAS_TARGETS = ("nvidia_sm89", "ascend_910c", "tenstorrent_blackhole")
 
 
 def render_case(target, tilings, bnb, dual):
+    if not bnb.get("proved_optimal") or dual.get("dual_status") == "unbounded_infeasible":
+        # Emitting `optimal` for an unproved incumbent only fails later inside Lean.
+        raise ValueError(f"{target}: branch and bound did not prove optimality ({bnb.get('status')}); "
+                         "raise max_expansions before emitting a certificate")
     formats = DEFAULT_DTYPES_BY_TARGET[target]
     capacity = tilings[0]["target"]["onchip_fast_bytes"]
     tile_align = tilings[0]["target"].get("tile_align", 1)
@@ -116,8 +120,11 @@ def check_certificates(lean):
         raise ValueError("AtlasPipelineCerts.lean differs from the current atlas or grid; regenerate the atlas")
     if Path(lean).is_file():
         lean = str(Path(lean).resolve())
-    modules = ("PrecisionLattice", "ContractionTiling", "PipelineBounds", "ContractionPipeline", "AtlasPipelineCerts",
-               "PrecisionProjection", "PrecisionProjectionCerts")
+    modules = (
+        "PrecisionLattice", "ContractionTiling", "PeriodicCost", "SM89Projection",
+        "PipelineBounds", "ContractionPipeline", "AtlasPipelineCerts",
+        "PrecisionProjection", "PrecisionProjectionCerts",
+    )
     with TemporaryDirectory(prefix="kernel-finder-lean-") as tmp:
         env = {**os.environ, "LEAN_PATH": tmp}
         for name in modules:
@@ -129,4 +136,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lean", default="lean", help="Lean 4.36.0 executable")
     check_certificates(parser.parse_args().lean)
-    print("Checked AtlasPipelineCerts for SM89, Ascend 910C and Blackhole.")
+    print("Checked the SM89 periodic tile dispatch and AtlasPipelineCerts for SM89, Ascend 910C and Blackhole.")

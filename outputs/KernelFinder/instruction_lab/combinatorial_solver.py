@@ -12,7 +12,8 @@ from fractions import Fraction
 import heapq
 
 from .joint_planner import DTYPES, DEFAULT_DTYPES_BY_TARGET
-from .targets import get_target
+from .suffix_frontier import SuffixFrontier
+from .targets import TargetSpec, get_target
 
 
 def ceil_div(a: int, b: int) -> int:
@@ -148,17 +149,55 @@ def contraction_grid(op: ContractionOp) -> tuple[list[int], list[int], list[int]
     )
 
 
+def _periodic_projection_tile(
+    op: ContractionOp, target: TargetSpec, bufs: tuple,
+    rows: list[int], cols: list[int], depths: list[int],
+) -> TileSpec | None:
+    """Match the SM89Projection certificate against the actual search domain."""
+    if target.name != "nvidia_sm89" or target.onchip_fast_bytes != 49152 or target.tile_align != 1:
+        return None
+    if (any(type(value) is not int for value in (op.m, op.n, op.k, op.bits_c))
+            or op.m < 145 or (op.n, op.k, op.bits_c) != (3840, 3840, 32)):
+        return None
+    if (not isinstance(bufs, (tuple, list)) or 1 not in bufs
+            or not all(type(count) is int and count > 0 for count in bufs)):
+        return None
+
+    # These are the proof's hypotheses. A change to the production grid must
+    # either satisfy a new certificate or go through ordinary enumeration.
+    dims = [1, 4, 8, 16, 24, 32, 48, 64, 96, 128, 256, 512]
+    row_cap = min(op.m, 512)
+    if (rows != [x for x in dims if x < row_cap] + [row_cap] or cols != dims
+            or depths != [64, 128, 256, 512, 1024, 2048, 3840]):
+        return None
+
+    r = op.m % 192
+    if 65 <= r <= 96 or r >= 129:
+        return TileSpec(96, 64, 64, 1)
+    # Both shapes tie at r=0. The lexicographic rank favors the smaller tm.
+    return TileSpec(64, 96, 64, 1)
+
+
+def _projection_capacity_extent(grid: list[int]) -> int:
+    # In this symmetric BF16 footprint the largest feasible coordinate is
+    # attained with the other extent, depth and buffer count at their minima.
+    return next(x for x in reversed(grid) if tile_onchip_bytes(x, 1, 64, 16, 16, 32, 1) <= 49152)
+
+
 def solve_contraction_tiling(
     op: ContractionOp,
     target_name: str,
     allowed_dtypes_a: tuple | None = None,
     allowed_dtypes_b: tuple | None = None,
     bufs_options: tuple = DEFAULT_BUFFERS,
+    *,
+    use_periodic_dispatch: bool = True,
 ) -> dict:
     """Exact capacity-constrained `(tm, tn, tk, bufs, dtype_a, dtype_b)` contraction co-optimizer.
 
-    Enumerate the candidate grid, report the capacity strip bound for each
-    surviving dtype pair, and return the non-dominated (traffic, error) scores.
+    Select the canonical best tile for each dtype pair, report its capacity
+    strip bound, and return the non-dominated (traffic, error) scores. Disable
+    use_periodic_dispatch to enumerate the original grid for every pair.
     """
     target = get_target(target_name)
     fast_cap = target.onchip_fast_bytes
@@ -167,9 +206,13 @@ def solve_contraction_tiling(
     dtypes_b = tuple(allowed_dtypes_b or DEFAULT_DTYPES_BY_TARGET[target_name])
 
     tm_grid, tn_grid, tk_grid = contraction_grid(op)
+    projection = None
+    if use_periodic_dispatch and "bf16" in dtypes_a and "bf16" in dtypes_b:
+        projection = _periodic_projection_tile(op, target, bufs_options, tm_grid, tn_grid, tk_grid)
 
     evaluated = 0
     infeasible_cap = 0
+    periodic_pairs = 0
     best_per_dtype_pair = []
 
     for da in dtypes_a:
@@ -180,19 +223,27 @@ def solve_contraction_tiling(
             best_opt = None
             max_feasible_tm = 0
             max_feasible_tn = 0
-            for bufs in bufs_options:
-                for tm in tm_grid:
-                    for tn in tn_grid:
+            rows, cols, depths, buffers = tm_grid, tn_grid, tk_grid, bufs_options
+            if (projection is not None and da == db == "bf16"
+                    and spec_a.bits == spec_b.bits == 16 and spec_a.scale_group == spec_b.scale_group == 0):
+                rows, cols = (projection.tm,), (projection.tn,)
+                depths, buffers = (projection.tk,), (projection.bufs,)
+                max_feasible_tm = _projection_capacity_extent(tm_grid)
+                max_feasible_tn = _projection_capacity_extent(tn_grid)
+                periodic_pairs += 1
+            for bufs in buffers:
+                for tm in rows:
+                    for tn in cols:
                         # Quick check with smallest tk to skip impossible (tm, tn).
                         if tile_onchip_bytes(
-                            tm, tn, tk_grid[0], spec_a.bits, spec_b.bits, op.bits_c, bufs,
+                            tm, tn, depths[0], spec_a.bits, spec_b.bits, op.bits_c, bufs,
                             scale_a=spec_a.scale_group, scale_b=spec_b.scale_group, tile_align=align,
                         ) > fast_cap:
-                            infeasible_cap += len(tk_grid)
+                            infeasible_cap += len(depths)
                             continue
                         # Pick largest feasible tk for streaming efficiency (minimizes loop overhead).
                         best_tk = None
-                        for tk in reversed(tk_grid):
+                        for tk in reversed(depths):
                             evaluated += 1
                             oc = tile_onchip_bytes(
                                 tm, tn, tk, spec_a.bits, spec_b.bits, op.bits_c, bufs,
@@ -259,6 +310,7 @@ def solve_contraction_tiling(
         "stats": {
             "evaluated_tiles": evaluated,
             "capacity_rejected": infeasible_cap,
+            "periodic_dtype_pairs": periodic_pairs,
             "dtype_pairs_feasible": len(best_per_dtype_pair),
             "pareto_frontier_size": len(frontier),
             "pareto_pruned_pairs": pruned,
@@ -272,16 +324,25 @@ def branch_and_bound_pipeline(
     block_options: list[list[dict]],
     error_budget: int,
     max_expansions: int = 50000,
+    *,
+    tail_stages: int = 0,
+    tail_pair_budget: int = 4096,
 ) -> dict:
     """Exact A* / Branch-and-Bound solver over a multi-block neural pipeline under an error budget.
 
     Each block `i` has a Pareto-pruned list of feasible `(cost, err, option)` choices.
     Bound each suffix by its minimum cost, minimum error, and a separable
     Lagrangian evaluated at the remaining error budget (PipelineBounds.lean).
+    With tail_stages > 0, compile the final independent stages into an exact
+    budget-to-witness table, stopping before the pair budget would be exceeded.
     """
     n = len(block_options)
     if n == 0:
         raise ValueError("pipeline must contain at least one block")
+    if type(tail_stages) is not int or not 0 <= tail_stages <= n:
+        raise ValueError("tail_stages must lie within the pipeline")
+    if type(tail_pair_budget) is not int or tail_pair_budget < 0:
+        raise ValueError("tail_pair_budget must be a nonnegative integer")
 
     # Sort each block's Pareto options by ascending cost (descending err).
     sorted_blocks = [sorted(opts, key=lambda o: (o["cost"], o["err"])) for opts in block_options]
@@ -324,6 +385,10 @@ def branch_and_bound_pipeline(
         for opts in sorted_blocks
     )
 
+    tail = SuffixFrontier.build(sorted_blocks, tail_stages, tail_pair_budget) if tail_stages else None
+    cut_at = n - tail.stages if tail else n
+    tail_queries = options_tested = 0
+
     # A* min-heap: (f_cost_lb, -depth, tie_id, depth, g_cost, g_err, choice_tuple)
     # Also keep per-depth 2D dominance table to prune dominated partial states immediately.
     pq = [(lower_bound(0, 0, 0), 0, 0, 0, 0, 0, ())]
@@ -359,7 +424,19 @@ def branch_and_bound_pipeline(
             continue
         best_err_seen_at[(depth, g_cost)] = g_err
 
+        if tail and depth == cut_at:
+            tail_queries += 1
+            point = tail.best(error_budget - g_err)
+            if point is not None:
+                c, e, witness = point
+                if g_cost + c < incumbent_cost:
+                    incumbent_cost = g_cost + c
+                    incumbent_err = g_err + e
+                    incumbent_choice = (*chosen, *witness)
+            continue
+
         nodes_expanded += 1
+        options_tested += len(sorted_blocks[depth])
         for opt_idx, opt in enumerate(sorted_blocks[depth]):
             next_cost = g_cost + opt["cost"]
             next_err = g_err + opt["err"]
@@ -396,12 +473,49 @@ def branch_and_bound_pipeline(
             "blocks": n,
             "raw_combinatorial_space": raw_space,
             "nodes_expanded": nodes_expanded,
+            "option_tests": options_tested,
+            "tail_pairs": tail.pairs_scored if tail else 0,
+            "tail_queries": tail_queries,
+            "tail_points": len(tail.points) if tail else 0,
+            "tail_stages": tail.stages if tail else 0,
             "fathomed_by_bound": fathomed_by_bound,
             "fathomed_by_budget": fathomed_by_budget,
             "fathomed_by_dominance": fathomed_by_dominance,
             "effective_pruning_pct": pruning_pct,
         },
     }
+
+
+def pipeline_budget_sweep(block_options, budgets, *, pair_budget=65536, max_expansions=50000):
+    """Solve many budgets on exactly the same option tables. Return one indexed witness per optimum.
+
+    The compiled table must cover the entire pipeline. Otherwise route the requests to the
+    existing bounded solver and propagate its individual completion statuses.
+    """
+    if not block_options or any(not opts for opts in block_options):
+        raise ValueError("expected a nonempty pipeline with options for each block")
+    if type(pair_budget) is not int or pair_budget < 0:
+        raise ValueError("pair_budget must be a nonnegative integer")
+    budgets = list(budgets)
+    if any(type(b) is not int for b in budgets):
+        raise ValueError("expected integer error budgets")
+    if not budgets:
+        return {"method": "empty", "pairs_scored": 0, "points": 0, "results": []}
+    table = SuffixFrontier.build(block_options, len(block_options), pair_budget)
+    if table.stages != len(block_options):
+        return {"method": "bounded_search", "pairs_scored": table.pairs_scored, "points": 0,
+                "results": [branch_and_bound_pipeline(block_options, b, max_expansions) for b in budgets]}
+    results = []
+    for b in budgets:
+        point = table.best(b)
+        if point is None:
+            results.append({"status": "infeasible", "error_budget": b})
+        else:
+            cost, err, ids = point
+            results.append({"status": "optimal", "proved_optimal": True, "error_budget": b,
+                            "optimal_cost": cost, "optimal_err": err,
+                            "selected": [opts[j] for opts, j in zip(block_options, ids, strict=True)]})
+    return {"method": "table", "pairs_scored": table.pairs_scored, "points": len(table.points), "results": results}
 
 
 def lagrangian_dual_certificate(
