@@ -230,11 +230,18 @@ def run_case(case, args, device, sync, save):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--backend", choices=("gloo", "hccl"), required=True)
-    parser.add_argument("--case", choices=("archive", "wide", "both"), default="both")
+    parser.add_argument("--case", choices=("archive", "wide", "both", "scores"), default="both")
+    parser.add_argument("--dataset", type=Path, help="external complete score rows for --case scores")
+    parser.add_argument("--policy", type=Path, help="frozen decision to execute on held-out score rows")
+    parser.add_argument("--policy-sha256", help="digest emitted by freeze before receiving holdout data")
     parser.add_argument("--rows-per-rank", type=int, default=4096, help="wide case only")
     parser.add_argument("--rounds", type=int, default=15, help="interleaved rounds per input phase")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if (args.case == "scores") != (args.dataset is not None) or (args.policy and args.case != "scores"):
+        parser.error("--case scores requires --dataset; --policy applies only to this case")
+    if bool(args.policy_sha256) != bool(args.policy) or (args.case == "scores" and args.rounds < 10):
+        parser.error("supply --policy with --policy-sha256; external scores require at least 10 rounds")
     if args.rounds < 1 or args.rows_per_rank < 1:
         parser.error("rounds and rows per rank must be positive")
     local_rank = int(os.environ["LOCAL_RANK"])
@@ -266,6 +273,9 @@ def main():
         sources = {name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
                    for name in ("prefix_bench.py", "distributed_prefix.py", "prefix_graph.py",
                                 "summary_search.py")}
+        if args.case == "scores":
+            from . import frozen_prefix
+            sources = frozen_prefix.source_hashes()
         report = {"schema": 1, "status": "running", "backend": args.backend, "world_size": world,
                   "revision": revision, "ranks": devices, "rounds_per_phase": args.rounds,
                   "sources_sha256": sources, "fixture_sha256": hashlib.sha256(FIXTURE.read_bytes()).hexdigest(),
@@ -285,7 +295,10 @@ def main():
         try:
             with torch.no_grad():
                 for case in cases:
-                    run_case(case, args, device, sync, save)
+                    if case == "scores":
+                        frozen_prefix.run_external(args, report, device, sync, save)
+                    else:
+                        run_case(case, args, device, sync, save)
         except Exception as exc:
             report.update(status="failed", error=f"{type(exc).__name__}: {exc}")
             save()
