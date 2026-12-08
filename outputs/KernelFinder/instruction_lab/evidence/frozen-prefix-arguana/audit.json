@@ -1,0 +1,34 @@
+{
+  "holdout_id_sha256": "27c46abf4bce2871f97dcb0e9000ff3d6a7f9f7dc900141e165bbb187d60b747",
+  "holdout_dataset_sha256": "0e74c817e3372d0dd3f95a9966cc603269c972b971cfd9b617fc4a75c221966d",
+  "policy_sha256": "db867d64011ca37c34a6940834185c77ef31a35efad134db4a86af988feb4fe9",
+  "selected": "dense_shared",
+  "frozen_control": "dense_shared",
+  "world_size": 2,
+  "train_requests": 6,
+  "heldout_requests": 16,
+  "readers_verified": 64,
+  "paired_rounds": 160,
+  "paired_control_comparisons": 480,
+  "sums_of_request_p50_us": {
+    "dense_shared": 11189.70004272461,
+    "local_shared": 12258.950012207031,
+    "root_shared": 12279.199981689453,
+    "rkf_tree": 15884.650085449219,
+    "selected": 11109.200012207031
+  },
+  "frozen_vs_control_reduction": 0.007194118717232079,
+  "posthoc_best_single_control": "dense_shared",
+  "frozen_vs_best_single_control_reduction": 0.007194118717232079,
+  "posthoc_best_per_request_p50_sum_us": 11060.950012207031,
+  "frozen_vs_best_per_request_reduction": -0.004362193116029811,
+  "posthoc_wins": {
+    "dense_shared": 13,
+    "local_shared": 2,
+    "root_shared": 1
+  },
+  "independently_rebuilt_from_arguana_zip": {
+    "calibration": "a63cb0edaba2cc8b2cd6bc18a13ae74daa734528cfffa9be91438cc79f9a7426",
+    "holdout": "0e74c817e3372d0dd3f95a9966cc603269c972b971cfd9b617fc4a75c221966d"
+  }
+}

@@ -26,6 +26,15 @@ def fingerprint(obj):
     return hashlib.sha256(data).hexdigest()
 
 
+def read_policy(path, expected_sha256):
+    lock = json.loads(path.read_bytes())
+    require(isinstance(lock, dict) and isinstance(lock.get("policy"), dict)
+            and lock["policy"].get("schema") == "rkf-frozen-prefix-v1", "invalid frozen policy file")
+    require(expected_sha256 == fingerprint(lock["policy"]) == lock.get("sha256"),
+            "supply the previously recorded policy SHA-256")
+    return lock
+
+
 def source_hashes():
     names = ("prefix_bench.py", "distributed_prefix.py", "prefix_graph.py",
              "summary_search.py", "layout_search.py", "collective_handoff.py", "frozen_prefix.py")
@@ -149,10 +158,7 @@ def run_external(args, report, device, sync, save):
     from .prefix_bench import digest, oracle, sample
 
     # The policy has already been published before this process opens the held-out data.
-    lock = json.loads(args.policy.read_bytes()) if args.policy else None
-    if lock:
-        require(args.policy_sha256 == fingerprint(lock["policy"]) == lock["sha256"],
-                "supply the previously recorded policy SHA-256")
+    lock = read_policy(args.policy, args.policy_sha256) if args.policy is not None else None
     data = args.dataset.read_bytes()
     dataset = json.loads(data)
     world = report["world_size"]

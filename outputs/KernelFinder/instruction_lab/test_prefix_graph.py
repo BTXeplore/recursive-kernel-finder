@@ -14,6 +14,48 @@ from . import frozen_prefix
 
 
 class FrozenPolicyTest(unittest.TestCase):
+    def test_invalid_lock_cannot_silently_start_calibration(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "lock.json"
+            for malformed in (None, {}, [], {"policy": {"schema": "unknown"}}):
+                path.write_text(json.dumps(malformed))
+                with self.assertRaises(ValueError):
+                    frozen_prefix.read_policy(path, "incorrect")
+
+    def test_published_arguana_holdout_replays_the_frozen_decision(self):
+        evidence = Path(__file__).parent / "evidence" / "frozen-prefix-arguana"
+        lock = json.loads((evidence / "policy.json").read_bytes())
+        audit = json.loads((evidence / "audit.json").read_bytes())
+        train, test = (json.loads(gzip.decompress((evidence / name).read_bytes()))
+                       for name in ("calibration.json.gz", "holdout.json.gz"))
+        policy = lock["policy"]
+        self.assertEqual(frozen_prefix.fingerprint(policy), audit["policy_sha256"])
+        self.assertEqual(lock["sha256"], test["cases"]["scores"]["policy_sha256"])
+        self.assertEqual(lock["sha256"], audit["policy_sha256"])
+        self.assertEqual(frozen_prefix.fingerprint(train), policy["calibration_sha256"])
+        self.assertEqual(test["status"], "complete")
+        case = test["cases"]["scores"]
+        self.assertEqual(case["target_sha256"], policy["target_sha256"])
+        self.assertEqual(case["dataset_sha256"], audit["holdout_dataset_sha256"])
+        controls = tuple(policy["controls"])
+        arms = (*controls, "rkf_tree", "selected")
+        train_times = [frozen_prefix.samples(r["rounds_rank_us"], arms[:-1], train["world_size"],
+                                             policy["rounds"]) for r in train["cases"]["scores"]["requests"]]
+        self.assertEqual(frozen_prefix.locked_choice(train_times), (policy["selected"], policy["baseline"]))
+        totals = dict.fromkeys(arms, 0.0)
+        ids = [row["request_id"] for row in case["requests"]]
+        self.assertEqual(len(set(ids)), audit["heldout_requests"])
+        self.assertEqual(len(ids), audit["heldout_requests"])
+        self.assertTrue(set(ids).isdisjoint(policy["calibration_requests"]))
+        for row in case["requests"]:
+            self.assertEqual(len(row["reader_sha256"]), 4)
+            times = frozen_prefix.samples(row["rounds_rank_us"], arms, test["world_size"], policy["rounds"])
+            for arm in arms:
+                totals[arm] += median(times[arm])
+        self.assertEqual(totals, audit["sums_of_request_p50_us"])
+        self.assertEqual(min(controls, key=totals.get), audit["posthoc_best_single_control"])
+        self.assertEqual(case["heldout"]["fallback_requests"], len(ids) if policy["selected"] in controls else 0)
+
     def test_tree_can_only_displace_every_calibration_control(self):
         def observation(root, tree):
             return {a: [v]*10 for a,v in zip(frozen_prefix.ARMS, (20,15,root,tree), strict=True)}

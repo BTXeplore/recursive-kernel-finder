@@ -242,11 +242,16 @@ def main():
         parser.error("--case scores requires --dataset; --policy applies only to this case")
     if bool(args.policy_sha256) != bool(args.policy) or (args.case == "scores" and args.rounds < 10):
         parser.error("supply --policy with --policy-sha256; external scores require at least 10 rounds")
+    if any(p is not None and args.output.resolve() == p.resolve() for p in (args.dataset, args.policy)):
+        parser.error("use a separate path for the timing receipt")
     if args.rounds < 1 or args.rows_per_rank < 1:
         parser.error("rounds and rows per rank must be positive")
     local_rank = int(os.environ["LOCAL_RANK"])
     torch.set_num_threads(1)
     env = {"torch": str(torch.__version__), "python": platform.python_version()}
+    if args.case == "scores":
+        env.update(os=platform.system(), architecture=platform.machine(),
+                   processor=platform.processor(), torch_threads=torch.get_num_threads())
     if args.backend == "hccl":
         import torch_npu
         torch.npu.set_device(local_rank)

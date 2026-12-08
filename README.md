@@ -4,6 +4,8 @@
 
 **接手续跑或贡献搜索策略。** 通过 SQLite 状态恢复提名及剩余预算，可在本机重放四种侦察策略、六小时消融和同程序计时噪声。[研究入口、复现命令与待验证候选](docs/research-loop.md)
 
+**在新查询上检验自动选择。** 冻结检索程序后，在 16 个 ArguAna 留出查询上比较生成树与三种手写实现。双进程 CPU/Gloo 实验保留了回退决定和每个读者的输出校验。[留出实验与原始计时](docs/distributed-prefix.md#arguana-公开查询的前瞻留出结果)
+
 **从 Top-k 到 SSD 读页。** RKF 可以为多个读者生成 MFlashKV 读取计划，按秩和阶段合并重复页，再逐字节回放稀疏输出。[读页实验与原生接口](docs/mflashkv.md)
 
 **从图谱开始。** 下载仓库后双击 [kernel-atlas.html](outputs/KernelFinder/kernel-atlas.html)。选择一个切点可以看到两个核各自读写哪些张量。切换缓存条件可以查看每一轮测量。GitHub 网页展示 HTML 源码，下载到本地可以离线操作。
