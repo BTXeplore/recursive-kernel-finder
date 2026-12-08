@@ -18,6 +18,11 @@ from .whole_model_benders import _build_layer_frontier_options
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "evidence" / "suffix-frontier"
 WINDOWS = (0, 1, 2, 4)
+FOUR_LAYER_SCORES = {
+    "nvidia_sm89": "4a71e366fc61789e198477affcb76327214892d9c433598b70ef64b37cb298e5",
+    "ascend_910c": "d3c141d9987f4d54f10ddb37731fc0e475de0a61cea9e5e84dc39d8a2b6f050c",
+    "tenstorrent_blackhole": "e38274b7ea91b25ba9eceed7f6b47378938872059b720fd002e05ef355a0e6eb",
+}
 
 
 def fingerprint(x):
@@ -53,17 +58,14 @@ def workloads():
         atlas = atlas_blocks(target)
         for repeat in (1, 2, 4):
             yield "atlas" if repeat == 1 else "repeated-atlas", target, atlas * repeat, (0, 5, 18, 50, 90, 100)
-        # Four leading layers from RKF's separate 80-layer model. Check the regenerated tables
-        # against their frozen Lean literals. Optimality is over the exported options.
+        # Fingerprints of the four-layer Lean score tables at the published
+        # experiment's base (46ac4d8). The live 80-layer model has a larger menu.
         held = {m: _build_layer_frontier_options(target, m) for m in (4, 2)}
-        text = (HERE / "lean" / "WholeModel80LCerts.lean").read_text(encoding="utf-8")
-        section = text.split("namespace " + target + "\n", 1)[1].split("\nend " + target, 1)[0]
-        for m, opts in held.items():
-            line = next(s for s in section.splitlines() if s.startswith(f"def tier_{m} :"))
-            scores = [(int(c), int(e)) for c, e in re.findall(r"⟨(\d+), (\d+)⟩", line)]
-            if scores != [(o["cost"], o["err"]) for o in opts]:
-                raise ValueError("80-layer fixture differs from its Lean table")
-        yield "held-out-four-layer", target, [held[m] for m in (4, 2, 2, 2)], (5, 22, 90)
+        blocks = [held[m] for m in (4, 2, 2, 2)]
+        scores = [[(row["cost"], row["err"]) for row in block] for block in blocks]
+        if fingerprint(scores) != FOUR_LAYER_SCORES[target]:
+            raise ValueError("historical four-layer input differs from its certified score table")
+        yield "held-out-four-layer", target, blocks, (5, 22, 90)
 
 
 def check_witness(r, blocks, budget, oracle):
