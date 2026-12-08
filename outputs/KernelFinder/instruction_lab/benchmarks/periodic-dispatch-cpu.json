@@ -1,0 +1,108 @@
+{
+  "python": "3.14.0",
+  "platform": "Windows-11-10.0.22621-SP0",
+  "machine": "AMD64",
+  "workload": "SM89 model, CPU solver wall time",
+  "repeats": 7,
+  "bf16": {
+    "shape_count": 192,
+    "first_shape": 512,
+    "last_shape": 631,
+    "allowed_dtypes": [
+      "bf16"
+    ],
+    "full_results_matched": 192,
+    "work_per_batch": {
+      "grid": {
+        "evaluated_tiles": 189504,
+        "capacity_rejected": 293952,
+        "periodic_dtype_pairs": 0
+      },
+      "dispatch": {
+        "evaluated_tiles": 192,
+        "capacity_rejected": 0,
+        "periodic_dtype_pairs": 192
+      }
+    },
+    "batch_time_ns": {
+      "grid": [
+        294678900,
+        279519200,
+        294205500,
+        276392100,
+        288429100,
+        282160600,
+        279418800
+      ],
+      "dispatch": [
+        6186200,
+        5729900,
+        5644700,
+        5528300,
+        5858900,
+        5784700,
+        5649600
+      ]
+    },
+    "median_ms": {
+      "grid": 282.1606,
+      "dispatch": 5.7299
+    },
+    "speedup": 49.24354700780118
+  },
+  "bf16_rows": "512 + (73 * i) % 1536 for i in range(192)",
+  "default_rows": [
+    145,
+    192,
+    255,
+    511,
+    512,
+    1024,
+    1025,
+    1152
+  ],
+  "default_dtypes": {
+    "shape_count": 8,
+    "first_shape": 145,
+    "last_shape": 1152,
+    "allowed_dtypes": null,
+    "full_results_matched": 8,
+    "work_per_batch": {
+      "grid": {
+        "evaluated_tiles": 120716,
+        "capacity_rejected": 176516,
+        "periodic_dtype_pairs": 0
+      },
+      "dispatch": {
+        "evaluated_tiles": 112775,
+        "capacity_rejected": 164783,
+        "periodic_dtype_pairs": 8
+      }
+    },
+    "batch_time_ns": {
+      "grid": [
+        185792900,
+        199993200,
+        188408700,
+        187290000,
+        197475600,
+        187087800,
+        727538000
+      ],
+      "dispatch": [
+        174542000,
+        174116500,
+        189089900,
+        177237800,
+        182064700,
+        178470000,
+        763615500
+      ]
+    },
+    "median_ms": {
+      "grid": 188.4087,
+      "dispatch": 178.47
+    },
+    "speedup": 1.0556883509833586
+  }
+}
