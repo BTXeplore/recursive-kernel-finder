@@ -1,0 +1,22 @@
+{
+  "url": "https://gitcode.com/cann/cann-ops-competitions",
+  "ref": "master",
+  "commit": "e044b1bce790e4cf7b3037f82a487058fe732a71",
+  "root_license": "MIT",
+  "tree": "db0a4a1136d71aaa0fd3709fd89572a6433c9868",
+  "commit_time": "2026-12-08T14:15:13+08:00",
+  "root_license_sha256": "9b2634c6bb0725ccad41a75378656a988a3a425b240007f97a91cbf964507b7d",
+  "tracked": 11864,
+  "status": {
+    "no_signal": 10000,
+    "topic_only": 1669,
+    "candidate": 2,
+    "opaque": 193
+  },
+  "structural_files": 1,
+  "registration_sites_including_tests": 0,
+  "artifacts": {
+    "files": "dd2bb717d90577e13c5bdd8258b5e6641790e4efb18d475a32e3a64b74c3c708",
+    "candidates": "c940b24805ef033d310a569461ce29137de2225cd40e218458adf4e6e944efcc"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "pages": [
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/cann-ops-competitions/issues?state=all&sort=created&direction=asc&per_page=100&page=1",
+      "sha256": "194ed3e9ffd02b5264d900488a55b8d5b502bd935d417ea6bfe2fa6a236b2d67",
+      "count": 100,
+      "total_at_read": 141,
+      "utc": "2026-12-08T06:43:18.126989+00:00"
+    },
+    {
+      "url": "https://gitcode.com/api/v5/repos/cann/cann-ops-competitions/issues?state=all&sort=created&direction=asc&per_page=100&page=2",
+      "sha256": "34872daf0443cf1c86eb713cb31873cdc2c862e4ee6ada870d3bb1b2d740e98b",
+      "count": 41,
+      "total_at_read": 141,
+      "utc": "2026-12-08T06:43:18.940606+00:00"
+    }
+  ],
+  "issues": 141,
+  "initial_total": 141,
+  "topic_matches": 17,
+  "unresolved": [],
+  "selection": "all issue types, title/body keyword triage; repository-wide comments are indexed by discussions.py",
+  "index_sha256": "de613a889ec80c6b9873b77ec9c61b6558058de9919709183a11401b19e04905"
+}

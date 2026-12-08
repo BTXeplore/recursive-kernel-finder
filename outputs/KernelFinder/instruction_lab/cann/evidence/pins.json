@@ -1,0 +1,38 @@
+{
+  "ops-nn": {
+    "url": "https://gitcode.com/cann/ops-nn",
+    "ref": "master",
+    "commit": "918939e07ff15e7957360795cf0b51532930ab03",
+    "root_license": "LicenseRef-CANN-Open-Software-2.0"
+  },
+  "ge": {
+    "url": "https://gitcode.com/cann/ge",
+    "ref": "master",
+    "commit": "52d441ea603e329435e66ba74bb7876708ac16c5",
+    "root_license": "LicenseRef-CANN-Open-Software-2.0"
+  },
+  "ops-transformer": {
+    "url": "https://gitcode.com/cann/ops-transformer",
+    "ref": "master",
+    "commit": "8d72e23b121bc1b840a15a108dfd87760d9818bd",
+    "root_license": "LicenseRef-CANN-Open-Software-2.0"
+  },
+  "ops-math": {
+    "url": "https://gitcode.com/cann/ops-math",
+    "ref": "master",
+    "commit": "0e1cbf222cf30d48e0135b2cf949af38f3160ac9",
+    "root_license": "LicenseRef-CANN-Open-Software-2.0"
+  },
+  "ops-cv": {
+    "url": "https://gitcode.com/cann/ops-cv",
+    "ref": "master",
+    "commit": "2f7f35dab6aeb295f8289ac159c4df53411f19bc",
+    "root_license": "LicenseRef-CANN-Open-Software-2.0"
+  },
+  "cann-ops-competitions": {
+    "url": "https://gitcode.com/cann/cann-ops-competitions",
+    "ref": "master",
+    "commit": "e044b1bce790e4cf7b3037f82a487058fe732a71",
+    "root_license": "MIT"
+  }
+}

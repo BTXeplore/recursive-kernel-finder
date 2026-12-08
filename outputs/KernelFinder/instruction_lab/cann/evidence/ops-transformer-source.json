@@ -1,0 +1,22 @@
+{
+  "url": "https://gitcode.com/cann/ops-transformer",
+  "ref": "master",
+  "commit": "8d72e23b121bc1b840a15a108dfd87760d9818bd",
+  "root_license": "LicenseRef-CANN-Open-Software-2.0",
+  "tree": "da4b376816a4cb49dde3a0859f0630599f8a25ad",
+  "commit_time": "2026-12-08T14:19:43+08:00",
+  "root_license_sha256": "89b1c114df62cfd183004f38d18d07f186436c3b37203dd69c3e84becf9d2282",
+  "tracked": 19623,
+  "status": {
+    "no_signal": 15874,
+    "topic_only": 3418,
+    "candidate": 148,
+    "opaque": 183
+  },
+  "structural_files": 47,
+  "registration_sites_including_tests": 16,
+  "artifacts": {
+    "files": "65e69a69ba7ebe8b5e792bd110da5086d024d2c9b2323925a2c5a1287a8f1a09",
+    "candidates": "94736c201cb7641638d4f9687d377bdd0213294fce0c7bacc8c85e316d1be5da"
+  }
+}

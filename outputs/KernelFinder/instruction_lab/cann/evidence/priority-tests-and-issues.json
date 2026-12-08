@@ -1,0 +1,2766 @@
+{
+  "MultiAddRmsNormDynamicQuant": {
+    "source_tests": [
+      {
+        "path": "norm/multi_add_rms_norm_dynamic_quant/tests/ut/op_graph/test_multi_add_rms_norm_dynamic_quant_fusion_pass.cpp",
+        "file_sha256": "cc6aacb5292e1b1523e1bc2b19cfa2a44c314686d4a5c4c099d21f7829c77405",
+        "test": "test_wrong_dtype",
+        "line": 174,
+        "assertions": 2,
+        "polarity": "asserts_fused_op_absent"
+      },
+      {
+        "path": "norm/multi_add_rms_norm_dynamic_quant/tests/ut/op_graph/test_multi_add_rms_norm_dynamic_quant_fusion_pass.cpp",
+        "file_sha256": "cc6aacb5292e1b1523e1bc2b19cfa2a44c314686d4a5c4c099d21f7829c77405",
+        "test": "test_gamma_wrong_shape",
+        "line": 212,
+        "assertions": 2,
+        "polarity": "asserts_fused_op_absent"
+      },
+      {
+        "path": "norm/multi_add_rms_norm_dynamic_quant/tests/ut/op_graph/test_multi_add_rms_norm_dynamic_quant_fusion_pass.cpp",
+        "file_sha256": "cc6aacb5292e1b1523e1bc2b19cfa2a44c314686d4a5c4c099d21f7829c77405",
+        "test": "test_wrong_platform",
+        "line": 250,
+        "assertions": 2,
+        "polarity": "asserts_fused_op_absent"
+      }
+    ],
+    "issue_mentions": [
+      {
+        "repo": "ops-math",
+        "number": "4664",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "5273",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10309",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10997",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "11297",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "11427",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "11731",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "1602",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "1775",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "2027",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "259",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "264",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "3067",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "3131",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "314",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "3203",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "3648",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "3738",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4018",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4372",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "444",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4481",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4483",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4818",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4970",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5170",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5456",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6458",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7144",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7152",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7527",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7907",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7910",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8331",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "9602",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "9711",
+        "fields": [
+          "issue"
+        ]
+      }
+    ],
+    "evidence_limit": "identifier mentions including comments; issue claims do not prove rules"
+  },
+  "MatMulBiasAdd": {
+    "source_tests": [
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "batchMatMulBiasAddFp16FusionSuccess",
+        "line": 239,
+        "assertions": 2,
+        "polarity": "asserts_epilogue_removed"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "batchMatMulAddMmFirstFp16FusionSuccess",
+        "line": 254,
+        "assertions": 2,
+        "polarity": "asserts_epilogue_removed"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "batchMatMulAddMmSecondFp16FusionSuccess",
+        "line": 269,
+        "assertions": 2,
+        "polarity": "asserts_epilogue_removed"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "batchMatMulAddNot1DBiasFail",
+        "line": 284,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "matMulAddMmFirstFp16FusionSuccess",
+        "line": 296,
+        "assertions": 2,
+        "polarity": "asserts_epilogue_removed"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "matMulAddMmSecondFp16FusionSuccess",
+        "line": 311,
+        "assertions": 2,
+        "polarity": "asserts_epilogue_removed"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "matMulBiasAddFp16FusionSuccess",
+        "line": 327,
+        "assertions": 2,
+        "polarity": "asserts_epilogue_removed"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "matMulAddBf16FusionSuccess",
+        "line": 342,
+        "assertions": 2,
+        "polarity": "asserts_epilogue_removed"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "matMulAddDynamicShapeFusionSuccess",
+        "line": 356,
+        "assertions": 2,
+        "polarity": "asserts_epilogue_removed"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "matMulV2AddFp16FusionSuccess",
+        "line": 370,
+        "assertions": 2,
+        "polarity": "asserts_epilogue_removed"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "batchMatMulV2AddFp16FusionSuccess",
+        "line": 385,
+        "assertions": 2,
+        "polarity": "asserts_epilogue_removed"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "batchMatMulV2BiasAddBf16FusionSuccess",
+        "line": 400,
+        "assertions": 2,
+        "polarity": "asserts_epilogue_removed"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "matMulAddBiasDimMismatchFail",
+        "line": 414,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "batchMatMulBiasAddWithReluFp16FusionSuccess",
+        "line": 426,
+        "assertions": 3,
+        "polarity": "asserts_epilogue_removed"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "matMulAlreadyHasBiasFail",
+        "line": 500,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "matMulOutputToMultipleNodesFail",
+        "line": 563,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "addNon1DBiasMmFirstFail",
+        "line": 634,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "addNon1DBiasMmSecondFail",
+        "line": 646,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "matMulAddMmFirstNon2DOutputFail",
+        "line": 658,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "matMulAddMmSecondNon2DOutputFail",
+        "line": 670,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "biasAddOutputToMultipleNodesFusionSuccess",
+        "line": 682,
+        "assertions": 4,
+        "polarity": "asserts_epilogue_removed"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_biasadd_fusion_pass.cpp",
+        "file_sha256": "fc724fe9847d5a3d292dbd9e19e7841803368f1867151fe6b749275758135ab4",
+        "test": "matMulBiasAddWithCtrlEdgesFusionSuccess",
+        "line": 768,
+        "assertions": 5,
+        "polarity": "asserts_epilogue_removed"
+      }
+    ],
+    "issue_mentions": [
+      {
+        "repo": "ge",
+        "number": "692",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "12035",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "1262",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "1475",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "1744",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "3515",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "3961",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4452",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4654",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4884",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5222",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5628",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "9495",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      }
+    ],
+    "evidence_limit": "identifier mentions including comments; issue claims do not prove rules"
+  },
+  "AddLayerNorm": {
+    "source_tests": [
+      {
+        "path": "norm/add_layer_norm/tests/ut/op_graph/test_add_layer_norm_fusion_pass.cpp",
+        "file_sha256": "efbc95d0a4d4c2cb947e0143ad3e6c1f007a7e50c16ecf63515e16923d8ddd70",
+        "test": "p1_lnv4_fp16",
+        "line": 207,
+        "assertions": 3,
+        "polarity": "unclassified_expectations"
+      },
+      {
+        "path": "norm/add_layer_norm/tests/ut/op_graph/test_add_layer_norm_fusion_pass.cpp",
+        "file_sha256": "efbc95d0a4d4c2cb947e0143ad3e6c1f007a7e50c16ecf63515e16923d8ddd70",
+        "test": "legacy_p1_v4_fp16_bias",
+        "line": 216,
+        "assertions": 5,
+        "polarity": "unclassified_expectations"
+      },
+      {
+        "path": "norm/add_layer_norm/tests/ut/op_graph/test_add_layer_norm_fusion_pass.cpp",
+        "file_sha256": "efbc95d0a4d4c2cb947e0143ad3e6c1f007a7e50c16ecf63515e16923d8ddd70",
+        "test": "p3_lnv3_bf16",
+        "line": 228,
+        "assertions": 4,
+        "polarity": "unclassified_expectations"
+      },
+      {
+        "path": "norm/add_layer_norm/tests/ut/op_graph/test_add_layer_norm_fusion_pass.cpp",
+        "file_sha256": "efbc95d0a4d4c2cb947e0143ad3e6c1f007a7e50c16ecf63515e16923d8ddd70",
+        "test": "input_cast_before_add",
+        "line": 242,
+        "assertions": 9,
+        "polarity": "unclassified_expectations"
+      },
+      {
+        "path": "norm/add_layer_norm/tests/ut/op_graph/test_add_layer_norm_fusion_pass.cpp",
+        "file_sha256": "efbc95d0a4d4c2cb947e0143ad3e6c1f007a7e50c16ecf63515e16923d8ddd70",
+        "test": "invalid_axis_reject",
+        "line": 262,
+        "assertions": 8,
+        "polarity": "asserts_graph_unchanged"
+      }
+    ],
+    "issue_mentions": [
+      {
+        "repo": "ge",
+        "number": "309",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "4627",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10004",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10030",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10077",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10141",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10150",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10197",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10208",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10246",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10294",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10328",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10466",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10505",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10522",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10729",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10736",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10753",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10767",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10769",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10795",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10796",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10827",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10839",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10860",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10862",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10863",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10887",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10910",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10924",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10942",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "10999",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "11025",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "11168",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "11229",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "11267",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "11445",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "11501",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "11684",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "11696",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "11770",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "11801",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "11806",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "11826",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "1184",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "11841",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "11852",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "11930",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "1207",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "12084",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "12117",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "12157",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "1381",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "1386",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "1449",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "1453",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "1692",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "1775",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "1780",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "1863",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "1872",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "1974",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "2114",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "216",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "226",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "2264",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "2578",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "2653",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "2829",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "3067",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "3173",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "3297",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "34",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "3422",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "3544",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "3652",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "3729",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "3827",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "3872",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "3937",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4111",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4172",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4212",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4236",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4286",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4287",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4393",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4442",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4496",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4530",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4531",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4532",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4543",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4591",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4626",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4718",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4795",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4814",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4845",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4856",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4858",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4872",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4909",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4937",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4968",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4973",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4989",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "4991",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5032",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5035",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5099",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5108",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "541",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5459",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5473",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "55",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "550",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5623",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5639",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5699",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5744",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5810",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5852",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5856",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6041",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6149",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6156",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6186",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6231",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6281",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6284",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6353",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6367",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6387",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6388",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6391",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6558",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6575",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6761",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6888",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6914",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "6921",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7014",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7015",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7016",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7017",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7018",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7019",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7054",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7055",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7056",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7124",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7130",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7213",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7221",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7307",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7313",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7367",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7373",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7442",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7450",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7505",
+        "fields": [
+          "comment"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7554",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7660",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7688",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7840",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "7852",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "790",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8079",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8107",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8166",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8203",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8304",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8314",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8336",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8433",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8663",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8747",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8748",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8750",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8788",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8789",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8791",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8795",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8796",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8799",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8835",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8886",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8921",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8960",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8993",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "8997",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "9032",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "904",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "9055",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "9107",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "9200",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "9358",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "9408",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "941",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "9531",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "9677",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "9764",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "9885",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "9902",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "9904",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "9910",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-transformer",
+        "number": "7491",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-transformer",
+        "number": "7723",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-transformer",
+        "number": "9380",
+        "fields": [
+          "issue"
+        ]
+      }
+    ],
+    "evidence_limit": "identifier mentions including comments; issue claims do not prove rules"
+  },
+  "MatMulReshapeBiasAdd": {
+    "source_tests": [
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeAddFp16FusionSuccess",
+        "line": 267,
+        "assertions": 1,
+        "polarity": "unclassified_expectations"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeBiasAddFp16FusionSuccess",
+        "line": 282,
+        "assertions": 1,
+        "polarity": "unclassified_expectations"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeAddReshapeSecondFp16FusionSuccess",
+        "line": 297,
+        "assertions": 1,
+        "polarity": "unclassified_expectations"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeBiasAddBf16FusionSuccess",
+        "line": 312,
+        "assertions": 1,
+        "polarity": "unclassified_expectations"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeBiasAddFp32FusionSuccess",
+        "line": 326,
+        "assertions": 1,
+        "polarity": "unclassified_expectations"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulV2ReshapeAddFp16FusionSuccess",
+        "line": 341,
+        "assertions": 1,
+        "polarity": "unclassified_expectations"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeAddWithDownstreamFusionSuccess",
+        "line": 356,
+        "assertions": 2,
+        "polarity": "unclassified_expectations"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeAddNon2DOutputFail",
+        "line": 423,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeAddSplitLastDimFail",
+        "line": 435,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeAddBiasDimMismatchFail",
+        "line": 447,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeAddBiasBroadcastFail",
+        "line": 459,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeAddReshapeMultiOutputFail",
+        "line": 471,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeAddUnknownShapeFail",
+        "line": 536,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeAddDiffBiasDtypeFusionSuccess",
+        "line": 548,
+        "assertions": 1,
+        "polarity": "unclassified_expectations"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeAddMatMulAlreadyHasBiasFail",
+        "line": 562,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeBiasAddBiasDimMismatchFail",
+        "line": 618,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeAddNonMatMulTypeFail",
+        "line": 630,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeAddMatMulMultiOutputFail",
+        "line": 680,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeAddIdentityShapeFusionSuccess",
+        "line": 745,
+        "assertions": 1,
+        "polarity": "unclassified_expectations"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeAddReshapeOutputToOtherOpFail",
+        "line": 759,
+        "assertions": 1,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeAddBiasOutputToMultipleNodesFusionSuccess",
+        "line": 827,
+        "assertions": 2,
+        "polarity": "unclassified_expectations"
+      },
+      {
+        "path": "matmul/mat_mul_v3/tests/ut/op_graph/test_matmul_reshape_biasadd_fusion_pass.cpp",
+        "file_sha256": "ca7f87cc2782c5733b6b1ac834cc171e0d66d0d52d58e228e215b19c44473475",
+        "test": "matMulReshapeBiasAddWithCtrlEdgesFusionSuccess",
+        "line": 899,
+        "assertions": 4,
+        "polarity": "unclassified_expectations"
+      }
+    ],
+    "issue_mentions": [
+      {
+        "repo": "ops-nn",
+        "number": "12035",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5222",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-nn",
+        "number": "5628",
+        "fields": [
+          "issue"
+        ]
+      }
+    ],
+    "evidence_limit": "identifier mentions including comments; issue claims do not prove rules"
+  },
+  "MulAddN": {
+    "source_tests": [
+      {
+        "path": "math/fused_mul_add_n/tests/ut/op_graph/test_mul_addn_fusion_pass.cpp",
+        "file_sha256": "94e850c7140ab51435719f5740019a6e0d427f7324709b1660289df46254297b",
+        "test": "patternTest",
+        "line": 213,
+        "assertions": 1,
+        "polarity": "unclassified_expectations"
+      },
+      {
+        "path": "math/fused_mul_add_n/tests/ut/op_graph/test_mul_addn_fusion_pass.cpp",
+        "file_sha256": "94e850c7140ab51435719f5740019a6e0d427f7324709b1660289df46254297b",
+        "test": "twoInputFusionSuccessOn91093",
+        "line": 222,
+        "assertions": 6,
+        "polarity": "asserts_pass_success_and_target_found"
+      },
+      {
+        "path": "math/fused_mul_add_n/tests/ut/op_graph/test_mul_addn_fusion_pass.cpp",
+        "file_sha256": "94e850c7140ab51435719f5740019a6e0d427f7324709b1660289df46254297b",
+        "test": "twoInputFusionSuccessOn950",
+        "line": 273,
+        "assertions": 6,
+        "polarity": "asserts_pass_success_and_target_found"
+      },
+      {
+        "path": "math/fused_mul_add_n/tests/ut/op_graph/test_mul_addn_fusion_pass.cpp",
+        "file_sha256": "94e850c7140ab51435719f5740019a6e0d427f7324709b1660289df46254297b",
+        "test": "twoInputScalarSideNotFoundFail",
+        "line": 324,
+        "assertions": 5,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "math/fused_mul_add_n/tests/ut/op_graph/test_mul_addn_fusion_pass.cpp",
+        "file_sha256": "94e850c7140ab51435719f5740019a6e0d427f7324709b1660289df46254297b",
+        "test": "multiInputFusionSuccessOn91093",
+        "line": 368,
+        "assertions": 6,
+        "polarity": "asserts_pass_success_and_target_found"
+      },
+      {
+        "path": "math/fused_mul_add_n/tests/ut/op_graph/test_mul_addn_fusion_pass.cpp",
+        "file_sha256": "94e850c7140ab51435719f5740019a6e0d427f7324709b1660289df46254297b",
+        "test": "multiInputFusionSuccessOn910B",
+        "line": 402,
+        "assertions": 4,
+        "polarity": "asserts_pass_success_and_target_found"
+      },
+      {
+        "path": "math/fused_mul_add_n/tests/ut/op_graph/test_mul_addn_fusion_pass.cpp",
+        "file_sha256": "94e850c7140ab51435719f5740019a6e0d427f7324709b1660289df46254297b",
+        "test": "multiInputPlatformFailOn950",
+        "line": 433,
+        "assertions": 3,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "math/fused_mul_add_n/tests/ut/op_graph/test_mul_addn_fusion_pass.cpp",
+        "file_sha256": "94e850c7140ab51435719f5740019a6e0d427f7324709b1660289df46254297b",
+        "test": "multiInputDtypeFail",
+        "line": 458,
+        "assertions": 3,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "math/fused_mul_add_n/tests/ut/op_graph/test_mul_addn_fusion_pass.cpp",
+        "file_sha256": "94e850c7140ab51435719f5740019a6e0d427f7324709b1660289df46254297b",
+        "test": "multiInputShapeFail",
+        "line": 482,
+        "assertions": 3,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "math/fused_mul_add_n/tests/ut/op_graph/test_mul_addn_fusion_pass.cpp",
+        "file_sha256": "94e850c7140ab51435719f5740019a6e0d427f7324709b1660289df46254297b",
+        "test": "multiInputX1DimFail",
+        "line": 506,
+        "assertions": 3,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "math/fused_mul_add_n/tests/ut/op_graph/test_mul_addn_fusion_pass.cpp",
+        "file_sha256": "94e850c7140ab51435719f5740019a6e0d427f7324709b1660289df46254297b",
+        "test": "mixedAddNInputNotMatched",
+        "line": 530,
+        "assertions": 6,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "math/fused_mul_add_n/tests/ut/op_graph/test_mul_addn_fusion_pass.cpp",
+        "file_sha256": "94e850c7140ab51435719f5740019a6e0d427f7324709b1660289df46254297b",
+        "test": "twoInputMulMultiConsumerFail",
+        "line": 577,
+        "assertions": 6,
+        "polarity": "asserts_graph_unchanged"
+      },
+      {
+        "path": "math/fused_mul_add_n/tests/ut/op_graph/test_mul_addn_fusion_pass.cpp",
+        "file_sha256": "94e850c7140ab51435719f5740019a6e0d427f7324709b1660289df46254297b",
+        "test": "multiInputMulMultiConsumerFail",
+        "line": 629,
+        "assertions": 7,
+        "polarity": "asserts_graph_unchanged"
+      }
+    ],
+    "issue_mentions": [
+      {
+        "repo": "ops-math",
+        "number": "110",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "1222",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "135",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "1690",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "2305",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "2309",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "2413",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "2564",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "2827",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "2831",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "2852",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "2875",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "2896",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "2985",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "3312",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "3432",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "3514",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "3515",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "3522",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "3558",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "3649",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "3809",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "4351",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "4441",
+        "fields": [
+          "comment",
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "4664",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "4679",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "4736",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "4887",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "4889",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "4892",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "4900",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "4902",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "4946",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "5249",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "5273",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "5288",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "547",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "5511",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "5591",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "5722",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "5773",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "5812",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "63",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-math",
+        "number": "847",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-transformer",
+        "number": "1974",
+        "fields": [
+          "issue"
+        ]
+      },
+      {
+        "repo": "ops-transformer",
+        "number": "2041",
+        "fields": [
+          "issue"
+        ]
+      }
+    ],
+    "evidence_limit": "identifier mentions including comments; issue claims do not prove rules"
+  }
+}
