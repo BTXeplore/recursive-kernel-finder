@@ -4,6 +4,25 @@ from .multi import proposals
 from .records import DATA, read, write_json
 
 
+def quantized_cancellation(anchor):
+    import numpy as np
+    first = np.array([2048, anchor, 0, 0], dtype=np.float16)
+    other = np.array([1, 0, 0, 0], dtype=np.float16)
+    residual_row = np.array([-2048, 0, 0, 0], dtype=np.float16)
+    staged_x = (first + other).astype(np.float32) + residual_row.astype(np.float32)
+    reordered_x = (first.astype(np.float32) + residual_row.astype(np.float32)) + other.astype(np.float32)
+    def outputs(x):
+        inverse = np.float32(1) / np.sqrt(np.mean(x*x, dtype=np.float32) + np.float32(1e-6))
+        y = (x * inverse).astype(np.float16)
+        val = y.astype(np.float32)
+        scale = np.max(np.abs(val)) / np.float32(127)
+        q = np.rint(val / (scale if scale else np.float32(1))).astype(np.int8)
+        return {"x": x.astype(np.float16).tolist(), "y": y.tolist(), "scale": float(scale), "q": q.tolist()}
+    return {"x1": [first.tolist(), other.tolist()], "x2": residual_row.tolist(), "gamma": [1]*4,
+            "epsilon": 1e-6, "rounding": "nearest-even; identical FP16 y store before quantization",
+            "source_order": outputs(staged_x), "public_accumulation_order": outputs(reordered_x)}
+
+
 def witnesses():
     import numpy as np
     f16, f32 = np.float16, np.float32
@@ -34,7 +53,8 @@ def witnesses():
         "AddLayerNorm": {"input_row": row.tolist(), "epsilon": 1e-5, "stored_f32": normalized.tolist(),
                          "stored_f16_as_f32": downcast.tolist(),
                          "different_features": int(np.count_nonzero(normalized != downcast))},
-        "MultiAddRmsNormDynamicQuant": {"shape_losing_candidate": {"graph": g.record(), "result": with_view},
+        "MultiAddRmsNormDynamicQuant": {"quantized_cancellation": [quantized_cancellation(v) for v in (0, 0.5)],
+                                        "shape_losing_candidate": {"graph": g.record(), "result": with_view},
                                         "missing_rstd_candidate": {"graph": fan.record(), "result": with_rstd}}
     }
 

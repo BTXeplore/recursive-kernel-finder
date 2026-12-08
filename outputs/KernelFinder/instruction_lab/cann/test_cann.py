@@ -5,6 +5,7 @@ import unittest
 
 from .benchmark import model_counterexample, run
 from .adversaries import witnesses
+from .decoder import replay
 from .partition import partition
 from .certificates import generate
 from .fixtures import matrix, residual
@@ -83,6 +84,10 @@ class CannOffline(unittest.TestCase):
         self.assertEqual(audit["MatMulBiasAdd"]["bias_before_store"], 1)
         self.assertNotEqual(audit["MulAddN"]["wide_product_then_sum"], audit["MulAddN"]["rounded_product_then_sum"])
         self.assertGreater(audit["AddLayerNorm"]["different_features"], 0)
+        nonzero = audit["MultiAddRmsNormDynamicQuant"]["quantized_cancellation"][1]
+        self.assertGreater(nonzero["source_order"]["scale"], 0)
+        self.assertEqual(nonzero["source_order"]["q"], [0, 127, 0, 0])
+        self.assertEqual(nonzero["public_accumulation_order"]["q"], [127, 64, 0, 0])
         g = residual(1, 2, None)
         regions, _ = RegionSearch(g).enumerate()
         plans = partition(g, regions)
@@ -113,3 +118,12 @@ class CannOffline(unittest.TestCase):
             {"op": "declare_output", "args": [{"ref": "a"}], "span": [3, 3, ""], "chain": [20, 35]},
         ]}
         self.assertEqual([s["status"] for s in recover(item)], ["unresolved", "unresolved"])
+
+    def test_frozen_decoder_activations(self):
+        external = read(DATA / "decoder-probe.json")
+        self.assertEqual(external["unresolved"], [])
+        self.assertEqual(len(external["cases"]), 6)
+        for case in external["cases"]:
+            r = replay(case)
+            self.assertTrue(r["within_predeclared_tolerance"])
+            self.assertTrue(r["boundary_matches_oracle"])

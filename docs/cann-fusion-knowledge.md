@@ -29,6 +29,8 @@ Issue 和评论按各自 API 的时间采样，独立于 Git commit。六个列�
 
 带 Reshape 的路径还要检查可观察形状。公开替换丢开 shape 操作数，宿主按 x2 的形状设置 y、x 和 y1。输入形状为 (2,4)，源图要求输出 (1,2,4) 时，两者虽有同样多的元素，调用方看到的类型不同。非默认 epsilon 的传递也缺少依据。在能够证明形状、精度、消费者、平台及内核契约之前，搜索只保留候选。[宿主形状推导](https://gitcode.com/cann/ops-nn/blob/918939e07ff15e7957360795cf0b51532930ab03/norm/multi_add_rms_norm_dynamic_quant/op_host/multi_add_rms_norm_dynamic_quant_infershape.cpp) · [保留的失败样本](../outputs/KernelFinder/instruction_lab/cann/evidence/adversaries.json)
 
+这个差异能穿过后续算子。令 x1 两个向量分别为 [2048, 0.5, 0, 0] 和 [1, 0, 0, 0]，x2 为 [−2048, 0, 0, 0]，gamma 全为 1。两边使用相同的 RMSNorm、epsilon、FP16 输出舍入和逐行对称量化。CPU 计算的 INT8 行分别为 **[0, 127, 0, 0]** 和 **[127, 64, 0, 0]**。两边 scale 都大于零，因此这个反例不依赖全零行的量化约定。[端到端算术反例](../outputs/KernelFinder/instruction_lab/cann/evidence/adversaries.json)
+
 ## 统一 IR、搜索与 Lean
 
 | 项目 | 已转成什么 | 仍影响结论的条件 |
@@ -62,6 +64,8 @@ RKF 现有依赖公式和 `stage_catalog` 提供阶段读写集合，`cut_contra
 
 容量正好等于上界与少 1 字节均检查。这个上界对应指定的不复用缓冲的物化方案。搜索保留其他可行的调度与切分。CPU 数字包含从已分配输入到全部输出写回的算术，分配在计时外。两组各预热 3 次，交替测 15 次；单一形状的约 2% 差距没有建立加速结论。[原始时间与编译参数](../outputs/KernelFinder/instruction_lab/cann/evidence/cpu-performance.json) · [搜索原始指标](../outputs/KernelFinder/instruction_lab/cann/evidence/benchmark.json)
 
+另做了一项独立前端检验。冻结搜索器后，用 PyTorch 官方 TransformerDecoderLayer 的固定源码和随机初始化权重，分别在 CPU 导出 FP32 和 FP16 静态图。每图 70 个 ATen 调用，每图有 3 个直接 Add → LayerNorm 位置，全数进入测试。六组真实执行捕获的中间激活都通过独立边界检查和 NumPy 数值比对。FP32 最大绝对误差 3.58×10⁻⁷，FP16 的三个样本逐值相同。这项检验使用参考解码层，仅覆盖所述边；训练模型在真实请求上的激活分布与整个 decoder 的候选召回率仍待测。[外部图和实际张量](../outputs/KernelFinder/instruction_lab/cann/evidence/decoder-probe.json) · [固定的 PyTorch 来源](https://github.com/pytorch/pytorch/blob/70d99e998b4955e0049d13a98d77ae1b14db1f45/torch/nn/modules/transformer.py)
+
 ## 复跑
 
 在 `outputs/KernelFinder` 下运行以下命令。`archive` 是 RKF 检出目录以外的路径，原始 Git 与可变的 API 响应写在该目录。已发布证据的 CPU 回放只需 Python 和 NumPy，重新做 C++ AST 提取还需固定的 tree-sitter 依赖。
@@ -69,6 +73,7 @@ RKF 现有依赖公式和 `stage_catalog` 提供阶段读写集合，`cut_contra
 ```sh
 python finder.py cann coverage
 python -m unittest instruction_lab.cann.test_cann
+python -m instruction_lab.cann.decoder --replay
 python -m instruction_lab.cann.certificates ../../formal/current/RecursiveFuser/FusionEvidence.lean --check
 python finder.py cann search graph.json --partition --soc Ascend910B
 ```
