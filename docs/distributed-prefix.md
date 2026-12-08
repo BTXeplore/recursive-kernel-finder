@@ -61,3 +61,23 @@ torchrun --standalone --nproc-per-node=2 -m instruction_lab.prefix_bench \
 初筛在两个用例、两次启动中均选中手写单根。宽图的搜索结果也把归并放到 rank 0，只把所需前缀发给读者。生成树的截断消息每行用八字节，手写单根用四字节，两者的调度实现也有差别。当前实验测得的是这些差别合在一起的耗时。[三对照冻结提交](https://github.com/BTXeplore/recursive-kernel-finder/commit/123da9fce763b7de60a5bfe29da4d13e3334fdfb)
 
 早一版只对比两个 AllGather，宽图两次启动都把生成树判为通过。检查生成的拓扑后加入了手写单根，并在计时前更换初筛和复核输入。归档保留前后两版共四次运行。执行 `python -m unittest instruction_lab.test_prefix_graph.ReceiptTest` 可仅用标准库从原始 rank 样本重算判定，同时核对 #224351 的输出摘要。[两对照冻结提交](https://github.com/BTXeplore/recursive-kernel-finder/commit/077da06bc49f0ba27dab11ca72569f20cf36aae8) · [全部原始回执](../outputs/KernelFinder/instruction_lab/evidence/distributed-prefix-gloo8.json.gz)
+
+## 冻结后在新请求、新形状上计时
+
+外部工作负载提供完整行分数和打包值表。JSON 根对象含非空 `source` 和 `inputs` 数组，每个请求有唯一字符串 `request_id`、−63 至 63 的整数数组 `scores`、同长的字节数组 `values`。行 ID 是数组下标。每份文件至少两个请求，各请求行数相同并能等分给所有进程。两份文件的 `source` 应标识同一数据来源、计分和编码方法。预先划定不同的请求 ID 和行数。输入构造属于应用适配的一部分，报告应写清记录来自生产、公开检索集还是合成数据。
+
+在 `outputs/KernelFinder` 运行。下面示例的留出文件每个进程 4,337 行。冻结命令读取校准回执与目标行数，在看到留出计时之前固定实现、比较基线、目标图和归并树。保存打印的摘要以便正式执行时核对。
+
+```sh
+torchrun --standalone --nproc-per-node=2 -m instruction_lab.prefix_bench \
+  --backend gloo --case scores --dataset train.json --rounds 10 --output calibration.json
+digest=$(python -m instruction_lab.frozen_prefix freeze calibration.json \
+  --rows-per-rank 4337 --output policy.json)
+torchrun --standalone --nproc-per-node=2 -m instruction_lab.prefix_bench \
+  --backend gloo --case scores --dataset holdout.json --rounds 10 \
+  --policy policy.json --policy-sha256 "$digest" --output holdout-result.json
+```
+
+每个校准请求都对照全量 AllGather、局部前缀 AllGather、按读者分发的单根和生成树。固定对照取各请求 p50 之和最小的手写实现。只有生成树在每个校准请求上对三种对照均越过 5% 配对降幅、80% 胜率和 p95 门槛，才在留出形状上启用树，否则整批回退到选定对照。
+
+正式执行核对源文件指纹、部署元数据、进程数、目标图和计划、请求 ID 隔离。每轮把冻结选择作为第五次独立调用，与四个原程序随机交错。每次校验四个读者的行 ID、原分数、两个解码值。结果中 `cases.scores.heldout` 报告逐请求对各手写实现的配对耗时，以及冻结选择与固定对照的各请求 p50 总和。选择器回退时，两个计时分别执行同一程序，差值用于观察 A/A 噪声。计时从分数就绪开始，因此应用级报告还需要独立计入打分和服务开销。本入口只比较此实验包含的三种手写控制，厂商融合实现需另外接入后才能参与胜负判定。

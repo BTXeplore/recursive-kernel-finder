@@ -10,6 +10,55 @@ from pathlib import Path
 from statistics import median
 
 from .prefix_graph import bind_readers, discover, export_readers, inspect_file
+from . import frozen_prefix
+
+
+class FrozenPolicyTest(unittest.TestCase):
+    def test_tree_can_only_displace_every_calibration_control(self):
+        def observation(root, tree):
+            return {a: [v]*10 for a,v in zip(frozen_prefix.ARMS, (20,15,root,tree), strict=True)}
+        self.assertEqual(frozen_prefix.locked_choice([observation(10,8)]), ("rkf_tree","root_shared"))
+        self.assertEqual(frozen_prefix.locked_choice([observation(10,8),observation(10,11)]),
+                         ("root_shared","root_shared"))
+        self.assertEqual(frozen_prefix.locked_choice([observation(18,16)]), ("local_shared","local_shared"))
+
+    def test_incomplete_timing_cannot_drop_a_control_or_rank(self):
+        row = {a:[2.0,3.0] for a in frozen_prefix.ARMS}
+        self.assertEqual(frozen_prefix.samples([row]*10,frozen_prefix.ARMS,2,10)["root_shared"],[3.]*10)
+        for invalid in (dict(row,root_shared=[2]), dict(row,root_shared=[2,math.nan]),
+                        {k:v for k,v in row.items() if k!="root_shared"}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                frozen_prefix.samples([invalid]*10,frozen_prefix.ARMS,2,10)
+
+    def test_reject_overlap_shape_drift_and_unbound_metric(self):
+        from copy import deepcopy
+        env = dict(backend="gloo",world_size=2,ranks=[{},{}],clock="max-rank",sources_sha256={})
+        report = {**env,"rounds_per_phase":10}
+        data = {"source":"example","inputs":[{"request_id":"new"}]}
+        pol = dict(schema="rkf-frozen-prefix-v1", metric=frozen_prefix.METRIC,
+                   controls=list(frozen_prefix.CONTROLS),selected="rkf_tree",baseline="root_shared",
+                   deployment=env,source="example",rounds=10,rows_per_rank=256,calibration_rows_per_rank=128,
+                   target_sha256="graph",calibration_requests=["old"])
+        def lock(q):
+            return {"sha256":frozen_prefix.fingerprint(q),"policy":q}
+        frozen_prefix.check_policy(lock(pol),report,data,256,"graph")
+        for changes in ({"metric":"mean enqueue latency"},{"controls":["local_shared"]},
+                        {"calibration_requests":["new"]},{"rows_per_rank":512},{"target_sha256":"other"}):
+            with self.subTest(changes=changes),self.assertRaises(ValueError):
+                frozen_prefix.check_policy(lock({**pol,**changes}),report,data,256,"graph")
+        corrupt = deepcopy(lock(pol)); corrupt["policy"]["selected"]="local_shared"
+        with self.assertRaises(ValueError):
+            frozen_prefix.check_policy(corrupt,report,data,256,"graph")
+
+    def test_external_ids_and_byte_contract(self):
+        item = {"scores":[0]*128, "values":[255]*128, "request_id":"a"}
+        def check(second):
+            return frozen_prefix.checked_inputs({"source":"test","inputs":[item,second]},2)
+        self.assertEqual(check(dict(item,request_id="b")),64)
+        for bad in [item,dict(item,request_id="b",scores=[1.5]*128),
+                    dict(item,request_id="b",values=[256]*128)]:
+            with self.assertRaises(ValueError):
+                check(bad)
 
 
 class ReceiptTest(unittest.TestCase):
