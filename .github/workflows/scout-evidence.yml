@@ -6,6 +6,36 @@ on:
 permissions:
   contents: read
 jobs:
+  distributed-prefix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: outputs/KernelFinder
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install CPU PyTorch
+        run: |
+          python3 -m venv "$RUNNER_TEMP/prefix-env"
+          "$RUNNER_TEMP/prefix-env/bin/pip" install --index-url https://download.pytorch.org/whl/cpu torch==2.9.1 numpy
+          echo "$RUNNER_TEMP/prefix-env/bin" >> "$GITHUB_PATH"
+      - name: Check graph recognition and refusal witnesses
+        run: python -B -m unittest instruction_lab.test_prefix_graph
+      - name: Run both exported regions through all reader outputs on Gloo
+        run: |
+          torchrun --standalone --nproc-per-node=2 -m instruction_lab.prefix_bench \
+            --backend gloo --rounds 2 --output "$RUNNER_TEMP/prefix.json"
+          python - "$RUNNER_TEMP/prefix.json" <<'PY'
+          import json, sys
+          r = json.load(open(sys.argv[1]))
+          assert r["status"] == "complete" and r["world_size"] == 2
+          assert {k: len(v["verified_inputs"]) for k, v in r["cases"].items()} == {"archive": 12, "wide": 3}
+          for case in r["cases"].values():
+              assert len(case["phases"]) == 3 and case["decision"] == "retain_shared_control"
+              assert all(len(x["reader_sha256"]) == 4 for x in case["verified_inputs"])
+          PY
   cpu-replay:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
