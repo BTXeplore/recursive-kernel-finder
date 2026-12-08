@@ -61,16 +61,28 @@ py -m instruction_lab.build_dashboard
 py -m unittest discover -v
 ```
 
+### 按误差预算搜索混合精度
+
+从 `outputs/KernelFinder` 运行。下面两个预算共用一次建表，返回每个算子的 A、B 格式、具体分块、片上占用、模型搬运字节和误差。最优性只覆盖目标设备的有限分块网格和所选格式。三种设备各自的默认格式见 [格式表](joint_planner.py)。
+
+```sh
+python finder.py precision --target nvidia_sm89 --error-budget 478 3544
+python finder.py precision --target nvidia_sm89 --ops instruction_lab/examples/mixed_precision.json --error-budget 20
+```
+
+`ops.json` 接受有序收缩列表，例如 `[{"name":"proj","m":257,"n":3840,"k":3840,"hessian_a":18,"hessian_b":24,"bits_c":32}]`。输出位宽固定。每阶段误差为两输入各自的 Hessian 敏感度乘以格式误差单位，再求和。选择只比较独立阶段的模型搬运量，跨算子强制共用的张量格式、转换开销以及端到端任务精度需要另外建模或测量。不可行预算返回 `infeasible`。
+
+小例子的三个输入对依次为 FP32×BF16、FP8×FP32 和 FP4×BF16，总搬运量为 401,482 B。可用 `--dtype-a fp32 bf16` 和 `--dtype-b fp32 fp8_e4m3` 分别限制两个输入的允许格式。
+
+在 SM89 的标准八算子网格上，误差预算 478 的精确最优为 7,772,536,832 B。原价格采样菜单最低为 9,121,267,712 B。完整前沿按可达分数合并，保留各阶段的原始格式和分块，支持打平时还原一条最优路径。[搜索实现](precision_search.py) · [逐格式分块投影证明](lean/PrecisionProjection.lean) · [物理枚举与 CLI 测试](test_precision_search.py)
+
 ### V3 与 V4 的 80 层候选表、空间布局与通信模型
 
-80 层对偶下界量化的是每层导出的候选表。层内代表点由有理乘子标量化产生，层敏感度乘数按位置取 4、2、1。三个目标各导出 80 个索引；Lean 回放层内成员资格、总误差、预算与原始上界的字节数，再将可行上界与同表的对偶下界合并。空间与多卡部分另按各自的拓扑建模。[逐层回放](lean/WholeModel80LCerts.lean)
+80 层入口复用同一完整层内前沿。模型按位置将误差乘以 4、2 或 1，该正数缩放保持支配关系。整网继续用有理价格计算下界，并搜索一条预算内可行路径。`precision_runs` 按层序压缩相同选择，记录实际格式与分块。Lean 在导出表上核对 80 个索引、总误差、可行上界和对偶下界。上下界相等时报告 `proved_optimal`。[逐层回放](lean/WholeModel80LCerts.lean)
 
 - **V3 大规模归约：Treewidth 分支 DAG + 80 层整网 Benders / 拉格朗日对偶（[`whole_model_benders.py`](whole_model_benders.py)、[`lean/TreewidthBenders.lean`](lean/TreewidthBenders.lean)、[`lean/WholeModel80LCerts.lean`](lean/WholeModel80LCerts.lean)）**：
   - 证明并行分支 Pareto 剪枝同余 `parallel_pareto_congruence`、率失真单调性 `scaleRD_preserves_monotone` 与全模型多层对偶下界定理 `checkWholeModelDual_sound`。
-  - 在 80 层（640 个收缩算子、组合空间 $\approx 10^{130}$）异构敏感度大模型上，结合精确有理对偶与背包边际效率（`save / delta_err`）原问题打磨：
-    - **Tenstorrent Blackhole** 在该候选表上的可行上界为 `55.13 GB`，对偶下界为 `55.12 GB`，间隙为 `0.0131%`。方案的平均位数为 `L0=13.5b / 中间=9.25b / L79=13.5b`。
-    - **Ascend 910C**：`119.75 GB` vs Lean 核验下界 `119.74 GB`（**认证对偶间隙 `0.0140%`**，`12.0b / 8.75b / 12.0b`）
-    - **NVIDIA SM89**：`221.49 GB` vs Lean 核验下界 `221.39 GB`（**认证对偶间隙 `0.0445%`**，`12.5b / 8.75b / 12.5b`）
+  - 在 80 层、640 个收缩算子的模型上，三个设备的可行解与 Lean 核验下界分别相差 0.0044%（Blackhole）、0.0020%（910C）和 0.0185%（SM89）。[完整字节数、分块与精度见证](v3-v4-grand-atlas.json)
 - **V4 空间与通信几何（轴 $L, C$）（[`spatial_noc_router.py`](spatial_noc_router.py)、[`lean/SpatialCommGeometry.lean`](lean/SpatialCommGeometry.lean)、[`lean/SpatialNoCCerts.lean`](lean/SpatialNoCCerts.lean)）**：
   - 证明 2D 曼哈顿 NoC 度量三角不等式 `manhattan_triangle`、共享张量站点凸包半周长下界 `pairwise_le_bboxHalfPerim`、偏移子网格双射防越界定理 `sharded_offset_grid_safe`（直击多核 Sharded 偏移 Bug）与 2D Mesh 通信跳数严格优于 1D Ring（`mesh2D_strictly_fewer_steps_than_ring`）。
   - 在 Blackhole `10×12` Tensix 上，`4×4` 紧凑子网格相对分散布局将凸包跨度压缩 **3.33×**（`20 → 6` 跳）；在 32 卡 **Galaxy Blackhole (`4×8`)** 上，2D Mesh AllReduce 将同步跳数从 `62` 降至 `20`（**3.1×**）。

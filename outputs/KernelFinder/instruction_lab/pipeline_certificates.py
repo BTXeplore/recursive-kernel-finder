@@ -116,7 +116,8 @@ def check_certificates(lean):
         raise ValueError("AtlasPipelineCerts.lean differs from the current atlas or grid; regenerate the atlas")
     if Path(lean).is_file():
         lean = str(Path(lean).resolve())
-    modules = ("PrecisionLattice", "ContractionTiling", "PipelineBounds", "ContractionPipeline", "AtlasPipelineCerts")
+    modules = ("PrecisionLattice", "ContractionTiling", "PipelineBounds", "ContractionPipeline", "AtlasPipelineCerts",
+               "PrecisionProjection", "PrecisionProjectionCerts")
     with TemporaryDirectory(prefix="kernel-finder-lean-") as tmp:
         env = {**os.environ, "LEAN_PATH": tmp}
         for name in modules:

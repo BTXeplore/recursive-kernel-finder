@@ -163,6 +163,7 @@ def collect_data():
         "PipelineBounds.lean",
         "ContractionTiling.lean",
         "PrecisionLattice.lean",
+        "PrecisionProjection.lean",
         "HardwareWitness.lean",
         "MeasuredWitnessCerts.lean",
         "JointFrontierCerts.lean",
@@ -177,6 +178,8 @@ def collect_data():
     combinatorial = _read_json(HERE / "combinatorial-atlas.json")
     v2_showcase = _read_json(HERE / "v2-showcase.json")
     v3_v4_atlas = _read_json(HERE / "v3-v4-grand-atlas.json")
+    for model in (v3_v4_atlas or {}).get("v3_whole_model_80l", []):
+        model.pop("precision_runs", None)  # The dashboard displays the aggregate bounds.
 
     return {
         "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -596,7 +599,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
     <div class="grid-2">
       <div class="card">
-        <h2>🌌 V3 大规模：80 层（640 算子 · 10¹³⁰ 空间）Benders + 拉格朗日对偶证书</h2>
+        <h2>80 层混合精度搜索与对偶证书（640 个算子）</h2>
         <div id="v3Box"></div>
       </div>
       <div class="card">
@@ -1253,7 +1256,7 @@ function renderCombinatorial() {
           </tr>`;
         }).join("")}</tbody>
       </table>
-      <p class="note">全部 80 层对偶下界由 <code>WholeModel80LCerts.lean</code> 在 Lean 4.36.0 内核独立验真（零人工写死首尾层规则，自动对称保护 L0 与 L79）。</p>`;
+      <p class="note">层敏感度按位置取 4、2、1。<code>WholeModel80LCerts.lean</code> 核验导出表的可行方案与对偶下界。</p>`;
 
     const s16 = v34.v4_spatial_layout_16c;
     document.getElementById("v4Box").innerHTML = `

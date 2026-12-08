@@ -189,7 +189,7 @@ def estimate_hessian_sensitivity(recipe, sizes, num_samples: int = 6, seed: int 
     return hessian_int
 
 
-def _prune_2d_entries(entries):
+def _prune_2d_entries(entries, *, record_pruned=True):
     """Exact 2D Pareto frontier filter over entries `(hw_cost, err, plan_tuple)`."""
     # Sort lexicographically by (hw_cost, err); in a sorted pass, a point survives iff its `err`
     # is strictly smaller than the minimum `err` seen so far! O(M log M).
@@ -204,7 +204,7 @@ def _prune_2d_entries(entries):
             survivors.append(entry)
             best_err = err
             best_entry = entry
-        else:
+        elif record_pruned:
             pruned_pairs.append((best_entry, entry))
     return survivors, pruned_pairs
 
