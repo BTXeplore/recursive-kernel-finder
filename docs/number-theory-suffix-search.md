@@ -52,7 +52,7 @@ Vᵢ(b) = min { c + Vᵢ₊₁(b − e) | (c, e) ∈ Oᵢ, e ≤ b }
 
 ## CPU 消融
 
-基线为 `46ac4d8` 上的现有 A*（误差界、精确有理数拉格朗日下界和同深度支配），在同一进程、同一候选表上比较。三个设备模型分别为 NVIDIA SM89、Ascend 910C 和 Tenstorrent Blackhole。每个使用已有八阶段投影及注意力/MLP contraction 表，再以同一表重复至 16、32 阶段检验规模变化。这两组重复输入共享结构。另从各自已记录的 80 层模型取前四层，重新生成候选并逐项匹配仓库的 Lean 表。共 63 个单预算场景。全部计时在 Windows、Core i9-13900HX、Python 3.14.0 上完成。候选生成和独立校验在计时外，建表、搜索和还原方案均在计时内。
+基线为 `46ac4d8` 上的现有 A*（误差界、精确有理数拉格朗日下界和同深度支配），在同一进程、同一候选表上比较。三个设备模型分别为 NVIDIA SM89、Ascend 910C 和 Tenstorrent Blackhole。每个使用已有八阶段投影及注意力/MLP contraction 表，再以同一表重复至 16、32 阶段检验规模变化。这两组重复输入共享结构。另取各目标已归档的 80 层模型的前四层，按原价格采样重建候选，用指纹核对当时的 [Lean 表](https://github.com/BTXeplore/recursive-kernel-finder/blob/46ac4d8de8914c4fbf9ed12c07a3172b03fd6d52/outputs/KernelFinder/instruction_lab/lean/WholeModel80LCerts.lean)。当前主线的 80 层搜索使用完整精度前沿。共 63 个单预算场景。全部计时在 Windows、Core i9-13900HX、Python 3.14.0 上完成。候选生成和独立校验在计时外，建表、搜索和还原方案均在计时内。
 
 单次求解每个配置预热后配对轮换执行 12 轮。耗时为各场景中位数之和。选项扩展是 A* 实际尝试的阶段选项数，基线与各变体都启用这一计数，建表配对另计。单次建表最多评估 4,096 对，超限时只使用已完整折叠的后缀。
 
