@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "date_utc": "2026-12-09T02:02:27Z",
+  "platform": {
+    "provider": "Google Colab Pro",
+    "gpu": "NVIDIA Tesla T4",
+    "arch": "sm_75",
+    "sms": 40,
+    "l2_mib": 4.0,
+    "vram_gib": 14.6,
+    "driver": "580.82.07",
+    "torch": "2.14.1+cu130",
+    "triton": "3.8.0",
+    "measured_dram_copy_bw_gbs": 241.6
+  },
+  "same_chip_fp16_node21_vs_torchinductor": {
+    "task": "DeepSeek-V4.1-Flash (1017) Node #21: X[M, 4, 5120] HcPre(4-lane) + RMSNorm + Dynamic INT8 Quant (FP16)",
+    "inductor_skip_warnings": [],
+    "seeds": [1009, 3011, 5011],
+    "rounds_per_seed": 20,
+    "inner_repeats": 6,
+    "results": [
+      {"M": 4, "cfg": "w16s1", "eager_us": 273.2, "inductor_default_us": 79.0, "inductor_reduce_overhead_us": 186.1, "rkf_us": 32.5, "speedup_vs_inductor_default": 2.50, "win_pct": 100.0, "p95_ratio": 0.487, "eff_bw_gbs": 6, "max_qerr": 0},
+      {"M": 16, "cfg": "w8s2", "eager_us": 269.5, "inductor_default_us": 89.5, "inductor_reduce_overhead_us": 194.4, "rkf_us": 32.4, "speedup_vs_inductor_default": 2.85, "win_pct": 100.0, "p95_ratio": 0.365, "eff_bw_gbs": 23, "max_qerr": 0},
+      {"M": 64, "cfg": "w16s3", "eager_us": 318.4, "inductor_default_us": 89.4, "inductor_reduce_overhead_us": 193.7, "rkf_us": 32.0, "speedup_vs_inductor_default": 2.79, "win_pct": 100.0, "p95_ratio": 0.387, "eff_bw_gbs": 92, "max_qerr": 1},
+      {"M": 256, "cfg": "w4s1", "eager_us": 942.4, "inductor_default_us": 106.6, "inductor_reduce_overhead_us": 222.2, "rkf_us": 66.6, "speedup_vs_inductor_default": 1.60, "win_pct": 100.0, "p95_ratio": 0.609, "eff_bw_gbs": 177, "max_qerr": 1},
+      {"M": 1024, "cfg": "w16s3", "eager_us": 3318.2, "inductor_default_us": 307.5, "inductor_reduce_overhead_us": 678.6, "rkf_us": 199.3, "speedup_vs_inductor_default": 1.54, "win_pct": 100.0, "p95_ratio": 0.651, "eff_bw_gbs": 237, "max_qerr": 1},
+      {"M": 4096, "cfg": "w16s1", "eager_us": 13086.2, "inductor_default_us": 1146.6, "inductor_reduce_overhead_us": 2587.8, "rkf_us": 745.6, "speedup_vs_inductor_default": 1.54, "win_pct": 100.0, "p95_ratio": 0.650, "eff_bw_gbs": 253, "max_qerr": 1}
+    ]
+  },
+  "same_chip_rkf_native_ptx_cuda_graph_l2_cliff": {
+    "anchor": "stage_0_4/stage_4_5 @ b256-vec4-fma-serial",
+    "rtx4060_reference_l2_mib": 24.0,
+    "rtx4060_724x3840_winner": "stage_0_4/stage_4_5 @ b256-vec4-fma-serial (153.22 us vs 178.18 us fused)",
+    "t4_l2_mib": 4.0,
+    "audit_seeds": [7013, 9011],
+    "results": [
+      {"shape": "724x3840", "tensor_mib": 10.6, "selected": "stage_0_5 @ b512-vec4-fma-serial", "anchor_us_7013": 238.99, "selected_us_7013": 187.81, "gain_pct_7013": 21.60, "anchor_us_9011": 238.75, "selected_us_9011": 187.31, "gain_pct_9011": 21.57, "p95_ratio_max": 0.7818, "wins_pct": 100.0, "confirmed": true},
+      {"shape": "724x5120", "tensor_mib": 14.1, "selected": "stage_0_5 @ b512-vec4-fma-serial", "anchor_us_7013": 318.90, "selected_us_7013": 252.87, "gain_pct_7013": 20.68, "anchor_us_9011": 318.89, "selected_us_9011": 252.84, "gain_pct_9011": 20.71, "p95_ratio_max": 0.7921, "wins_pct": 100.0, "confirmed": true},
+      {"shape": "724x7168", "tensor_mib": 19.8, "selected": "stage_0_5 @ b256-vec4-fma-serial", "anchor_us_7013": 449.28, "selected_us_7013": 361.13, "gain_pct_7013": 19.64, "anchor_us_9011": 449.33, "selected_us_9011": 360.90, "gain_pct_9011": 19.68, "p95_ratio_max": 0.8032, "wins_pct": 100.0, "confirmed": true},
+      {"shape": "256x5120", "tensor_mib": 5.0, "selected": "stage_0_5 @ b256-vec4-fma-serial", "anchor_us_7013": 115.14, "selected_us_7013": 92.48, "gain_pct_7013": 19.69, "anchor_us_9011": 115.11, "selected_us_9011": 92.67, "gain_pct_9011": 19.54, "p95_ratio_max": 0.8047, "wins_pct": 100.0, "confirmed": true},
+      {"shape": "1024x5120", "tensor_mib": 20.0, "selected": "stage_0_5 @ b512-vec4-fma-serial", "anchor_us_7013": 450.45, "selected_us_7013": 353.05, "gain_pct_7013": 21.62, "anchor_us_9011": 450.65, "selected_us_9011": 353.26, "gain_pct_9011": 21.65, "p95_ratio_max": 0.7836, "wins_pct": 100.0, "confirmed": true},
+      {"shape": "2048x5120", "tensor_mib": 40.0, "selected": "stage_0_5 @ b512-vec4-fma-serial", "anchor_us_7013": 896.63, "selected_us_7013": 712.19, "gain_pct_7013": 20.57, "anchor_us_9011": 896.27, "selected_us_9011": 711.95, "gain_pct_9011": 20.56, "p95_ratio_max": 0.7943, "wins_pct": 100.0, "confirmed": true},
+      {"shape": "1448x3840", "tensor_mib": 21.2, "selected": "stage_0_5 @ b512-vec4-fma-serial", "anchor_us_7013": 472.74, "selected_us_7013": 370.78, "gain_pct_7013": 21.56, "anchor_us_9011": 472.57, "selected_us_9011": 370.71, "gain_pct_9011": 21.56, "p95_ratio_max": 0.7846, "wins_pct": 100.0, "confirmed": true},
+      {"shape": "1024x7168", "tensor_mib": 28.0, "selected": "stage_0_5 @ b256-vec4-fma-serial", "anchor_us_7013": 633.08, "selected_us_7013": 500.36, "gain_pct_7013": 20.94, "anchor_us_9011": 633.17, "selected_us_9011": 500.48, "gain_pct_9011": 20.96, "p95_ratio_max": 0.7902, "wins_pct": 100.0, "confirmed": true}
+    ]
+  },
+  "cross_chip_selection_224351_t4": {
+    "balanced_us": 1213.67,
+    "candidate_224351_us": 691.14,
+    "speedup": 1.77,
+    "min_win_pct": 100.0,
+    "parity": "SHA256_EXACT",
+    "ascend_910b3_reference_speedup": "2.28x (490.12 -> 215.25 us)"
+  }
+}
