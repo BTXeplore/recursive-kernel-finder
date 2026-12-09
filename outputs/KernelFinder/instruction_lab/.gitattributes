@@ -10,6 +10,10 @@ benchmarks/selection_ascend/*.cpp text eol=lf
 benchmarks/selection_ascend/*.py text eol=lf
 evidence/selection-910b3-20261208/** text=auto eol=lf
 evidence/selection-910b3-20261208/**/*.gz binary
+evidence/ascend-910b3-topk-133285/*.json -text
+evidence/ascend-910b3-topk-133285/summary.json text eol=lf
+evidence/ascend-910b3-topk-133285/audit.py -text
+evidence/ascend-910b3-topk-133285/runtime.zip binary
 evidence/xtrace-fa3/** text eol=lf
 evidence/xtrace-fa3/upstream/** -text
 alphatensor-4060*.json text eol=lf linguist-generated=true

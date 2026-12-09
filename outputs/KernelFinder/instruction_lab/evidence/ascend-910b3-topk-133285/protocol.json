@@ -1,0 +1,97 @@
+{
+  "frozen_utc": "2026-12-09T01:46:27+00:00",
+  "source_case": 133285,
+  "original_replay": 133375,
+  "source_zip": "campaign/exports/0133184-0133695.zip",
+  "source_zip_sha256": "14b4db1884598efe40583a78a5f0ac61129ae72a316af3a9e9c9d944fb6c4995",
+  "shape": {
+    "universe": 65536,
+    "n": 65536,
+    "k": 64,
+    "layout": "permuted",
+    "parts": 2
+  },
+  "arms": {
+    "direct": {
+      "name": "direct.binding1.key-decode",
+      "binding": 1,
+      "output": 1,
+      "code": [
+        [
+          0,
+          0,
+          65536
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ]
+    },
+    "batch": {
+      "name": "batch.2s0.binding1.key-decode",
+      "binding": 1,
+      "output": 1,
+      "code": [
+        [
+          0,
+          0,
+          65536
+        ],
+        [
+          3,
+          2,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ]
+    }
+  },
+  "contract": "Resident FP32 integral scores [-31,31] and globally unique permuted blocks of 8 IDs -> ordered global IDs (ties by ascending ID) and original scores. Equal sibling groups of 32768 values; the terminal Top-K and key decoder are shared.",
+  "hardware": "one HiDev Ascend 910B3",
+  "seed_namespace": "rkf/133285/matched-keydecode/20261209/v1",
+  "build_order": [
+    [
+      "direct",
+      "batch"
+    ],
+    [
+      "batch",
+      "direct"
+    ],
+    [
+      "batch",
+      "direct"
+    ],
+    [
+      "direct",
+      "batch"
+    ]
+  ],
+  "warmup_inputs": 10,
+  "heldout_inputs": 50,
+  "paired_rounds_per_input": 4,
+  "bootstrap_resamples": 2000,
+  "ratio_gate": 1.05,
+  "primary_statistic": "exp(median across inputs of median of four log(direct_ns/batch_ns) paired observations); percentile bootstrap resamples entire inputs within launch",
+  "timing": "CANN dispatch plus synchronized NPU stream; load, compile, readback and bitwise validation occur outside the timer",
+  "success": "In each of four new processes: zero mismatches, speed ratio > 1.05 and bootstrap 95% lower bound > 1. Otherwise retain direct; no early stopping for speed.",
+  "sources": {
+    "device.cpp": "b48438f5517104044d968c163c0649e5fad66c036d15158277c4d180ea2b58e7",
+    "arena.hpp": "0211ec60509e66eaa6b6df2d790eb3cff257d17c5a1905f1957358308ea3e380",
+    "search.py": "5ef289b7000e6d90a039b34c39a1ac08e5c917d54c1760200d22ae0c956ee030",
+    "verify.py": "cc7a2ba443cd1997bc0a7631760ec723b02b7b3760243d4fa5c2203d88cecdb0",
+    "instruction_lab/__init__.py": "5ea7d7c05687462cc5df35df9d3c81476bdcc3374a541e110435ada4f7de685f",
+    "instruction_lab/collective_handoff.py": "745f5bcf7016a4652b7a97baa02e598db938604894e6c8a42d69580770a24e37",
+    "instruction_lab/layout_search.py": "de7a7503bb86515e0de0bf9f7e6e84f68901101d38b36286dc8e02f50c00133c",
+    "instruction_lab/summary_search.py": "c933e642e87937b5dcad21d874612b5da34a0a796354982c56a104c74540e94c",
+    "matched.py": "834b33875e4977236ca13f7bd2f8cc7857f2b74fc4734d17d084f2ae102faada",
+    "audit.py": "700ecc7e65895e3034426235a654a7c94a6a082e8d61fede7518afb220b2052a",
+    "run.sh": "8defb541e74bfbda397b589ad04f9e343da20653817d987e7e2bd94f71e1883b"
+  }
+}

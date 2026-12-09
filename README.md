@@ -1,6 +1,50 @@
-# 巨核寻找器 · Recursive Kernel Finder
+# 🤯 巨核寻找器 RKF · 五个算子，一发带走！
 
-给出一组张量等式和必须返回的输出，寻找器推导元素依赖，递归枚举合法的连续切分，生成 FP32 CUDA 内核。在同一设备上核对每个输出，再用不同输入筛选和复核整段程序。运行这条流程无需调用语言模型。
+**Recursive Kernel Finder** is an experimental operator-fusion compiler. Give it tensor equations and the outputs you need. It enumerates legal cuts, emits FP32 CUDA kernels and times whole plans on the same GPU. Try the CPU replay below, or [bring a hardware result](#hardware-results).
+
+在 RTX 4070 Ti 上，RKF 把双 RMSNorm 的五个等式编成一个 CUDA kernel。在 724 × 3840、FP32、预热 CUDA Graph 下，跟五个独立 kernel 相比，两个复核输入的整段耗时分别下降 **71.56%** 和 **70.19%**。换成 RTX 4060 Laptop 上另一份同形状的 Gemma 归档，最快的切法却留下了两个 kernel。你手上的卡会选谁？[4070 Ti 实测](outputs/KernelFinder/state/generated-cuts-gemma.json) · [4060 Laptop 实测](outputs/KernelFinder/instruction_lab/evidence-3840-gemma/report.json)
+
+**确定性能让搜索快多少？** 同一批精度和分块候选要查 128 档误差预算时，RKF 只建一次后缀表。六个 CPU 实例总耗时从 839.34 ms 降到 74.01 ms，**计入建表仍快 11.34 倍**。独立动态规划核对了全部 768 个最优值。这个搜索过程可以离线运行，无需调用语言模型。[逐轮计时与适用条件](docs/number-theory-suffix-search.md)
+
+## 拿来跑 · Try RKF on CPU
+
+从仓库根目录运行这两条 Python 命令。第一条列出公式切开后必须保留的张量，第二条用归档的 SASS 估算 16 个计划的排序，再与同卡记录的最快计划核对。Python 3.12、标准库即可。
+
+```sh
+cd outputs/KernelFinder
+python finder.py derive --size row=724
+python -m instruction_lab.hardware_feedback_v2 gemma
+```
+
+第二条应给出 `predicted_fastest = measured_fastest = stage_0_4/stage_4_5`。把 `gemma` 换成 `small` 可看到全融合胜出。这是对既有实测的回放。对新硬件的预测能力，要用另一张卡来检验。
+
+<a id="hardware-results"></a>
+
+## 带你的卡来打擂 · Hardware results welcome
+
+**同一张卡、同一批输入，你最强的基线对上 RKF，谁快，差多少？** 请附可运行命令、所有返回值的校验、同步边界和逐轮计时。RKF 跑输、打平、结果对不上，都值得提交。[硬件实测 PR 模板](.github/PULL_REQUEST_TEMPLATE/hardware.md) · [在 GitHub 比较分支并开 PR](https://github.com/BTXeplore/recursive-kernel-finder/compare)
+
+| 手上的设备 | 可以贡献的第一个结果 |
+|---|---|
+| NVIDIA CUDA | 用下方 `finder.py generate` 枚举双 RMSNorm 切分，在相同精度和输出下加入你常用的手写或编译器基线。 |
+| AMD ROCm | 用 `portable_trial.py --backend rocm` 做 Torch 分段对照。分别运行全段和 `--cut-after r`，保留两份 JSON 并注明 eager 或 compile。 |
+| 华为昇腾 | 用 `--backend ascend` 跑同一公式，或复核有序 Top-k。910B3 上 #133285 的两段方案在 800 对留出计时中未通过晋级门槛。[原始计时与 CPU 验证器](outputs/KernelFinder/instruction_lab/evidence/ascend-910b3-topk-133285/README.md) |
+
+<details>
+<summary>Run a first ROCm comparison and save both reports</summary>
+
+With ROCm PyTorch and NumPy installed, run these from `outputs/KernelFinder`. Each report records errors for both outputs and per-seed, synchronized end-to-end samples. These eager runs compare logical partitions. For compiled stages, add `--compile` to both commands, use fresh output names and record the compiler version.
+
+```sh
+python portable_trial.py --backend rocm --rows 724 --width 3840 --input-domain signed-small-row --output rocm-whole.json
+python portable_trial.py --backend rocm --rows 724 --width 3840 --input-domain signed-small-row --cut-after r --output rocm-cut-r.json
+```
+
+For a speed claim, repeat with alternating run order and an independently tuned baseline.
+
+</details>
+
+## 继续探索
 
 **接手续跑或贡献搜索策略。** 通过 SQLite 状态恢复提名及剩余预算，可在本机重放四种侦察策略、六小时消融和同程序计时噪声。[研究入口、复现命令与待验证候选](docs/research-loop.md)
 
@@ -16,7 +60,7 @@
 
 | 对照 | 结果 | 适用范围 |
 |---|---|---|
-| 自动生成的双 RMSNorm | 5 个等式，16 种切分。在两组独立复核输入上，全融合相对五个单独内核少耗时 71.56% 和 70.19% | RTX 4070 Ti，724 × 3840，FP32，每块 256 线程，预热后单次 CUDA Graph 回放 |
+| 首页的双 RMSNorm 对决 | 枚举全部 16 种连续切分，核对每个返回值，用独立输入复核胜者 | RTX 4070 Ti，724 × 3840，FP32，每块 256 线程，预热后单次 CUDA Graph 回放 |
 | 手写双缓存对照 | 只传 724 个行系数的方案比传残差耗时多约 43%–46%（预热）和 22%–23%（缓存压力） | 每块 512 线程，三组输入，每组 31 轮，两个输出逐位一致 |
 | 第二个公式 | 13 × 67 居中门控，4 种切分均通过数值校验，复核胜率不足，自动保留基线 | 同卡短核微基准 |
 | 硬件校准 | 48 MiB L2 来自驱动。2 / 192 MiB 复制工作集的有效读写带宽约 1118 / 354 GB/s | 包含缓存服务的读写。逐核 DRAM 字节数和 L2 命中率未取得 |
@@ -47,7 +91,8 @@ python -m unittest discover
 
 ## 研究档案
 
-- 在同一张候选表上查询多个误差预算，可以复用经 Lean 验证的后缀前沿。六个 CPU 实例各查 128 个预算，计入建表后比逐次 A* 快 11.34 倍。[数学适用范围、单预算反例与消融](docs/number-theory-suffix-search.md)
+- 12 月 9 日研究提交中的 SASS 排序器可用上面的命令回放。相应 Lean 文件给出资源支配、流量下界和分隔变量消去的适用条件。T4 对照还需发布逐轮样本并补验量化 scale，昇腾自动运行器还需在设备上逐项核对两方输出。[原始研究提交](https://github.com/BTXeplore/recursive-kernel-finder/commit/deb9c8120cac0f23800272b7fdb48bf67b09e4a7) · [形式化资源模型](outputs/KernelFinder/instruction_lab/lean/HardwareGraphWitness.lean)
+- 一次建表的成本在单预算查询里可能收不回来。归档包含逐次 A*、后缀前沿和独立最优值对照。[单预算反例与完整消融](docs/number-theory-suffix-search.md)
 - [指令级融合实验](outputs/KernelFinder/instruction_lab/README.md)从公式直接生成 PTX，附带 RTX 4060 Laptop 的 SASS、数值校验、周期和频率记录。
 - [工作原理与实验调度](outputs/KernelFinder/README.md)，[GPU 实验库](outputs/KernelFinder/state/search.sqlite3)，[CPU 实验库](outputs/KernelFinder/state-cpu/search.sqlite3)。SQLite 保存完整实验历史，小型 JSON 是特定实验或导出视图。
 - [Lean 形式化实现](formal/current)，[各阶段冻结源码](formal/snapshots)，[桥 1 原始独立验收](formal/verification/Bridge1Verification.txt)。在 `formal/snapshots/bridge1-acceptance-c25483ad` 执行 `lake build` 和 `lake env lean -DwarningAsError=true Bridge1Acceptance.lean`。本次从空构建目录完成 12 项构建并通过桥 1 验收。证明适用于其中定义的抽象机器和候选集合。

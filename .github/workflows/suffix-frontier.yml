@@ -35,3 +35,8 @@ jobs:
           export ELAN_TOOLCHAIN="$(cat "$GITHUB_WORKSPACE/formal/current/lean-toolchain")"
           elan toolchain install "$ELAN_TOOLCHAIN"
           python3 -B -m instruction_lab.suffix_certificates --lean "$(elan which lean)"
+          cd instruction_lab/lean
+          export LEAN_PATH="$(mktemp -d)"
+          for module in HardwareGraphWitness MaxPlusPipeline SeparatorSchedule BilinearCut VectorBilinearCut SpatialCommGeometry PipelineBackpressure; do
+            lean -DwarningAsError=true -o "$LEAN_PATH/$module.olean" "$module.lean"
+          done

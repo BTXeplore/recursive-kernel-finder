@@ -1,0 +1,143 @@
+{
+  "protocol_sha256": "e5828d1c2b32d973516d41bf7c8914811a2e7553ba9838775378beaabd6ddd12",
+  "runtime_zip_sha256": "fcca7cca725a090e2eba2b7a8b6f50e5770d68451cd8319ec1ffa37ae0461926",
+  "device_library_sha256": "58546f64c527f89e349a4bb0e8e40090775fd77355cc6bad9f1bccf07b037e40",
+  "raw_files_sha256": {
+    "run-0.json": "ed907c600c6b20416604187bf3c07613b61c2a5b66b31f29b838578af9023e72",
+    "run-1.json": "7f0a3debbf59d2ca3758285f417e76e3ed5dbb9e7f8674ad1c52f5a07a720315",
+    "run-2.json": "d0fc14e2f6743cef4fa0e8ca267306dd78e79e481988bd1f805a453641d6117a",
+    "run-3.json": "f337331aaac274d86ee3fe0af782ca15129b7ff3fed277233c183536af61c794"
+  },
+  "independent_input_hashes": 240,
+  "launches": [
+    {
+      "launch": 0,
+      "heldout_inputs": 50,
+      "paired_rounds": 200,
+      "warmup_invocations": 40,
+      "paired_wins": 33,
+      "latency_us": {
+        "direct": {
+          "p50": 97.9675,
+          "p95": 102.76599999999999
+        },
+        "batch": {
+          "p50": 100.375,
+          "p95": 106.07024999999999
+        }
+      },
+      "speed_ratio": 0.9648419748704393,
+      "ci95": [
+        0.9599212321286142,
+        0.9696052880792144
+      ],
+      "passed_gate": false,
+      "input_patterns": {
+        "broad": 10,
+        "ties": 10,
+        "flat": 10,
+        "cluster_boundary": 10,
+        "tail": 10
+      }
+    },
+    {
+      "launch": 1,
+      "heldout_inputs": 50,
+      "paired_rounds": 200,
+      "warmup_invocations": 40,
+      "paired_wins": 47,
+      "latency_us": {
+        "direct": {
+          "p50": 98.215,
+          "p95": 102.88275
+        },
+        "batch": {
+          "p50": 101.0875,
+          "p95": 105.69075
+        }
+      },
+      "speed_ratio": 0.9655441165346083,
+      "ci95": [
+        0.9607673472399382,
+        0.9751381623317052
+      ],
+      "passed_gate": false,
+      "input_patterns": {
+        "broad": 10,
+        "ties": 10,
+        "flat": 10,
+        "cluster_boundary": 10,
+        "tail": 10
+      }
+    },
+    {
+      "launch": 2,
+      "heldout_inputs": 50,
+      "paired_rounds": 200,
+      "warmup_invocations": 40,
+      "paired_wins": 43,
+      "latency_us": {
+        "direct": {
+          "p50": 103.1,
+          "p95": 107.446
+        },
+        "batch": {
+          "p50": 107.10249999999999,
+          "p95": 110.8085
+        }
+      },
+      "speed_ratio": 0.9623588279704003,
+      "ci95": [
+        0.9600177229149757,
+        0.964385236265781
+      ],
+      "passed_gate": false,
+      "input_patterns": {
+        "broad": 10,
+        "ties": 10,
+        "flat": 10,
+        "cluster_boundary": 10,
+        "tail": 10
+      }
+    },
+    {
+      "launch": 3,
+      "heldout_inputs": 50,
+      "paired_rounds": 200,
+      "warmup_invocations": 40,
+      "paired_wins": 46,
+      "latency_us": {
+        "direct": {
+          "p50": 102.97749999999999,
+          "p95": 106.41825
+        },
+        "batch": {
+          "p50": 105.38,
+          "p95": 109.69924999999999
+        }
+      },
+      "speed_ratio": 0.9745994182028954,
+      "ci95": [
+        0.9675853891968801,
+        0.9811743178821684
+      ],
+      "passed_gate": false,
+      "input_patterns": {
+        "broad": 10,
+        "ties": 10,
+        "flat": 10,
+        "cluster_boundary": 10,
+        "tail": 10
+      }
+    }
+  ],
+  "heldout_pairs": 800,
+  "verified_invocations": 1760,
+  "port_mismatches": 0,
+  "heldout_pooled_p50_us": {
+    "direct": 101.6175,
+    "batch": 104.23
+  },
+  "passed_launches": 0,
+  "decision": "retain_direct"
+}
