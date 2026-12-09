@@ -77,11 +77,14 @@ py -m unittest discover -v
 ```sh
 python finder.py precision --target nvidia_sm89 --error-budget 478 3544
 python finder.py precision --target nvidia_sm89 --ops instruction_lab/examples/mixed_precision.json --error-budget 20
+python finder.py precision --target nvidia_sm89 --error-budget 558 4821 --maximize-fp4-within-bytes 8483602432
 ```
 
 `ops.json` 接受有序收缩列表，例如 `[{"name":"proj","m":257,"n":3840,"k":3840,"hessian_a":18,"hessian_b":24,"bits_c":32}]`。输出位宽固定。每阶段误差为两输入各自的 Hessian 敏感度乘以格式误差单位，再求和。选择只比较独立阶段的模型搬运量，跨算子强制共用的张量格式、转换开销以及端到端任务精度需要另外建模或测量。不可行预算返回 `infeasible`。
 
 小例子的三个输入对依次为 FP32×BF16、FP8×FP32 和 FP4×BF16，总搬运量为 401,482 B。可用 `--dtype-a fp32 bf16` 和 `--dtype-b fp32 fp8_e4m3` 分别限制两个输入的允许格式。
+
+`--maximize-fp4-within-bytes` 在误差和搬运上限内，最大化用 E2M1 存储的输入元素数。每次算子使用 A 和 B 分别计入 M×K 和 K×N，共享输入按使用次数计。覆盖相同则优先少搬运，再选误差小的方案。SM89 八算子示例共 210,862,080 个输入元素次，上述两档预算分别允许 0 个和 121,896,960 个使用 E2M1。规划器给每 32 个 E2M1 值计 1 字节尺度，仓库的 SM89 KV 点积内核给每 32 个值计 4 字节尺度。实际延迟和任务质量应按具体格式测量。
 
 在 SM89 的标准八算子网格上，误差预算 478 的精确最优为 7,772,536,832 B。原价格采样菜单最低为 9,121,267,712 B。完整前沿按可达分数合并，保留各阶段的原始格式和分块，支持打平时还原一条最优路径。[搜索实现](precision_search.py) · [逐格式分块投影证明](lean/PrecisionProjection.lean) · [物理枚举与 CLI 测试](test_precision_search.py)
 

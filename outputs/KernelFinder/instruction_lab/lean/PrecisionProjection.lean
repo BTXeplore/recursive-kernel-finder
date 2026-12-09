@@ -41,6 +41,36 @@ theorem precision_pair_minimum {g : Grid} {d : Device} (hg : StripRealizable g)
   · intro u hu
     exact low _ (legal_cost_mem (d := d) (g := g) (x := ⟨a,b,u⟩) hu)
 
+/-- Logical input elements of this contraction held in literal E2M1, counted per operand use. -/
+def Grid.fp4InputElements (g : Grid) (x : Choice) : Nat :=
+  (if x.a = .fp4_e2m1 then g.m * g.k else 0) +
+  (if x.b = .fp4_e2m1 then g.k * g.n else 0)
+
+/-- Projecting a fixed input-format pair to its cheapest legal tile preserves E2M1 coverage. -/
+theorem precision_pair_minimum_fp4 {g : Grid} {d : Device} (hg : StripRealizable g)
+    {a b : DType} (ha : a ∈ d.formats) (hb : b ∈ d.formats) {cost : Nat}
+    (hmin : (g.stripCosts d a b).min? = some cost) :
+    ∃ t, Legal d g ⟨a,b,t⟩ ∧ (g.score d ⟨a,b,t⟩).hwCost = cost ∧
+      ∀ u, Legal d g ⟨a,b,u⟩ →
+        ParetoDom (g.score d ⟨a,b,t⟩) (g.score d ⟨a,b,u⟩) ∧
+        g.fp4InputElements ⟨a,b,t⟩ = g.fp4InputElements ⟨a,b,u⟩ := by
+  obtain ⟨t, ht, hs, best⟩ := precision_pair_minimum hg ha hb hmin
+  have hc := congrArg JointScore.hwCost hs
+  refine ⟨t, ht, hc, ?_⟩
+  intro u hu
+  exact ⟨⟨Nat.le_trans (Nat.le_of_eq hc) (best u hu), Nat.le_refl _⟩, rfl⟩
+
+/-- At a common suffix interface, replacing a feasible prefix by a reachable one with
+    lower or equal cost and error and at least as many E2M1 input elements is safe. -/
+theorem fp4_coverage_safe_replacement {a b suffix : JointScore}
+    {coveredA coveredB coveredSuffix byteCap errorCap : Nat}
+    (dom : ParetoDom a b) (coverage : coveredB ≤ coveredA)
+    (bytes : (b.add suffix).hwCost ≤ byteCap) (error : (b.add suffix).err ≤ errorCap) :
+    (a.add suffix).hwCost ≤ byteCap ∧ (a.add suffix).err ≤ errorCap ∧
+      coveredB + coveredSuffix ≤ coveredA + coveredSuffix := by
+  obtain ⟨hc, he⟩ := paretoDom_add_right suffix dom
+  exact ⟨Nat.le_trans hc bytes, Nat.le_trans he error, Nat.add_le_add_right coverage coveredSuffix⟩
+
 private theorem precision_option_real {g : Grid} {d : Device} (hg : StripRealizable g)
     {s : JointScore} (hs : s ∈ g.options d) : Offers d g s := by
   obtain ⟨a, ha, hbs⟩ := List.mem_flatMap.mp hs
