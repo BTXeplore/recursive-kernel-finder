@@ -748,5 +748,398 @@
         "max_p95_ratio": 0.684
       }
     }
+  },
+  "exp2_true_boss_fight_vs_wio_g31_g122_g119": {
+    "audit_note": "Zero-strawman audit directly pitting RKF against wio1997's EXACT VERBATIM strongest Triton-Ascend kernels from Inference-Foundry (fusion-sglang @ 26d746fd): G31 _hc_split_sinkhorn_triton, G122 sglang_mhc_small122.py (BM=32, BK=64, slices=16), and G119 sglang_mhc_projection119.py (BM=128, BK=64, slices=16, 3-kernel). Earlier exp2_g42_* entries measured stock-image PyTorch Sinkhorn fallback before patching wio1997's G31/G122/G119.",
+    "key_rkf_discoveries": [
+      "Offline coalesced [20480, 32] weight packing eliminates wio1997's 24 disjoint 40 KiB strided HBM loads.",
+      "Ascend 910C-native BLOCK_K=256 and slices=4..8 replaces NVIDIA-copied BLOCK_K=64, slices=16.",
+      "2-kernel fused reduce+sinkhorn eliminates G119's middle reduce launch in Prefill.",
+      "NPUGraph-native screening discovers exact Pure-AIV (M<=12) -> Coalesced Cube-Dot (M>=24) crossover inside NPUGraph."
+    ],
+    "eager_9_shapes": [
+      {
+        "M": 1,
+        "wio_dispatched": "wio_G42_G31(rms+fp32lin+tritSink)",
+        "wio_all_us": {
+          "G42_G31": 203.84,
+          "G122_BM32": 155.01,
+          "G119_BM128": 210.86
+        },
+        "wio_us": 196.48,
+        "rkf_selected": "rkf_aiv_sk4_bk512",
+        "rkf_us": 128.74,
+        "speedup": 1.543,
+        "min_win_pct": 100.0,
+        "max_p95": 0.659,
+        "max_abs_err": 1.192e-07,
+        "cands": 20,
+        "pruned": 0,
+        "top3": [
+          [
+            "rkf_aiv_sk4_bk512",
+            134.0
+          ],
+          [
+            "rkf_aiv_sk8_bk512",
+            136.22
+          ],
+          [
+            "rkf_aiv_sk16_bk256",
+            136.42
+          ]
+        ]
+      },
+      {
+        "M": 6,
+        "wio_dispatched": "wio_G122_small(BM32_BK64_s16)",
+        "wio_all_us": {
+          "G42_G31": 204.75,
+          "G122_BM32": 153.62,
+          "G119_BM128": 208.87
+        },
+        "wio_us": 146.82,
+        "rkf_selected": "rkf_aiv_sk20_bk256",
+        "rkf_us": 128.62,
+        "speedup": 1.142,
+        "min_win_pct": 100.0,
+        "max_p95": 0.882,
+        "max_abs_err": 1.192e-07,
+        "cands": 20,
+        "pruned": 0,
+        "top3": [
+          [
+            "rkf_aiv_sk20_bk256",
+            132.65
+          ],
+          [
+            "rkf_aiv_sk4_bk512",
+            134.68
+          ],
+          [
+            "rkf_aiv_sk8_bk512",
+            136.69
+          ]
+        ]
+      },
+      {
+        "M": 12,
+        "wio_dispatched": "wio_G122_small(BM32_BK64_s16)",
+        "wio_all_us": {
+          "G42_G31": 208.13,
+          "G122_BM32": 150.92,
+          "G119_BM128": 203.81
+        },
+        "wio_us": 145.28,
+        "rkf_selected": "rkf_aiv_sk16_bk256",
+        "rkf_us": 126.81,
+        "speedup": 1.145,
+        "min_win_pct": 100.0,
+        "max_p95": 0.884,
+        "max_abs_err": 1.192e-07,
+        "cands": 20,
+        "pruned": 0,
+        "top3": [
+          [
+            "rkf_aiv_sk16_bk256",
+            131.59
+          ],
+          [
+            "rkf_aiv_sk8_bk512",
+            131.77
+          ],
+          [
+            "rkf_aiv_sk20_bk256",
+            131.85
+          ]
+        ]
+      },
+      {
+        "M": 24,
+        "wio_dispatched": "wio_G122_small(BM32_BK64_s16)",
+        "wio_all_us": {
+          "G42_G31": 211.21,
+          "G122_BM32": 149.61,
+          "G119_BM128": 205.43
+        },
+        "wio_us": 146.12,
+        "rkf_selected": "rkf_aiv_sk8_bk512",
+        "rkf_us": 127.33,
+        "speedup": 1.146,
+        "min_win_pct": 100.0,
+        "max_p95": 0.871,
+        "max_abs_err": 1.192e-07,
+        "cands": 20,
+        "pruned": 0,
+        "top3": [
+          [
+            "rkf_aiv_sk8_bk512",
+            130.81
+          ],
+          [
+            "rkf_aiv_sk20_bk256",
+            130.89
+          ],
+          [
+            "rkf_aiv_sk16_bk256",
+            131.48
+          ]
+        ]
+      },
+      {
+        "M": 64,
+        "wio_dispatched": "wio_G42_G31(rms+fp32lin+tritSink)",
+        "wio_all_us": {
+          "G42_G31": 206.51,
+          "G122_BM32": 150.3,
+          "G119_BM128": 205.43
+        },
+        "wio_us": 203.22,
+        "rkf_selected": "rkf_aiv_sk8_bk512",
+        "rkf_us": 130.13,
+        "speedup": 1.562,
+        "min_win_pct": 100.0,
+        "max_p95": 0.648,
+        "max_abs_err": 1.192e-07,
+        "cands": 20,
+        "pruned": 0,
+        "top3": [
+          [
+            "rkf_aiv_sk8_bk512",
+            134.53
+          ],
+          [
+            "rkf_aiv_sk16_bk256",
+            135.55
+          ],
+          [
+            "rkf_aiv_sk4_bk512",
+            135.62
+          ]
+        ]
+      },
+      {
+        "M": 256,
+        "wio_dispatched": "wio_G42_G31(rms+fp32lin+tritSink)",
+        "wio_all_us": {
+          "G42_G31": 247.28,
+          "G122_BM32": 158.65,
+          "G119_BM128": 209.09
+        },
+        "wio_us": 244.71,
+        "rkf_selected": "rkf_dotT_BM128_BK256_s8",
+        "rkf_us": 148.54,
+        "speedup": 1.647,
+        "min_win_pct": 100.0,
+        "max_p95": 0.616,
+        "max_abs_err": 1.788e-07,
+        "cands": 35,
+        "pruned": 0,
+        "top3": [
+          [
+            "rkf_dotT_BM128_BK256_s8",
+            154.72
+          ],
+          [
+            "rkf_dotT_BM128_BK128_s16",
+            154.93
+          ],
+          [
+            "rkf_dotT_BM32_BK256_s8",
+            155.22
+          ]
+        ]
+      },
+      {
+        "M": 1024,
+        "wio_dispatched": "wio_G42_G31(rms+fp32lin+tritSink)",
+        "wio_all_us": {
+          "G42_G31": 469.9,
+          "G122_BM32": 448.51,
+          "G119_BM128": 340.77
+        },
+        "wio_us": 469.46,
+        "rkf_selected": "rkf_dotT_BM128_BK256_s8",
+        "rkf_us": 265.32,
+        "speedup": 1.744,
+        "min_win_pct": 100.0,
+        "max_p95": 0.577,
+        "max_abs_err": 2.98e-07,
+        "cands": 22,
+        "pruned": 0,
+        "top3": [
+          [
+            "rkf_dotT_BM128_BK256_s8",
+            275.22
+          ],
+          [
+            "rkf_dotT_BM128_BK256_s2",
+            278.51
+          ],
+          [
+            "rkf_dotT_BM128_BK256_s4",
+            278.7
+          ]
+        ]
+      },
+      {
+        "M": 2048,
+        "wio_dispatched": "wio_G119_prefill(BM128_BK64_s16+3k)",
+        "wio_all_us": {
+          "G42_G31": 907.04,
+          "G122_BM32": 857.58,
+          "G119_BM128": 637.76
+        },
+        "wio_us": 627.11,
+        "rkf_selected": "rkf_dotT_BM128_BK256_s4",
+        "rkf_us": 485.42,
+        "speedup": 1.292,
+        "min_win_pct": 100.0,
+        "max_p95": 0.776,
+        "max_abs_err": 2.757e-07,
+        "cands": 22,
+        "pruned": 0,
+        "top3": [
+          [
+            "rkf_dotT_BM128_BK256_s4",
+            493.73
+          ],
+          [
+            "rkf_dotT_BM128_BK256_s8",
+            496.59
+          ],
+          [
+            "rkf_nosplitT_BM128_BK256",
+            508.92
+          ]
+        ]
+      },
+      {
+        "M": 4096,
+        "wio_dispatched": "wio_G119_prefill(BM128_BK64_s16+3k)",
+        "wio_all_us": {
+          "G42_G31": 2043.3,
+          "G122_BM32": 1689.0,
+          "G119_BM128": 1221.4
+        },
+        "wio_us": 1214.02,
+        "rkf_selected": "rkf_dotT_BM128_BK256_s8",
+        "rkf_us": 942.35,
+        "speedup": 1.289,
+        "min_win_pct": 100.0,
+        "max_p95": 0.781,
+        "max_abs_err": 2.384e-07,
+        "cands": 22,
+        "pruned": 0,
+        "top3": [
+          [
+            "rkf_dotT_BM128_BK256_s8",
+            934.39
+          ],
+          [
+            "rkf_dotT_BM128_BK256_s2",
+            946.45
+          ],
+          [
+            "rkf_dotT_BM128_BK256_s4",
+            954.15
+          ]
+        ]
+      }
+    ],
+    "npu_graph_eager_screened": [
+      {
+        "M": 1,
+        "wio_baseline": "wio_G42_G31(rms+fp32lin+tritSink)",
+        "wio_graph_us": 54.72,
+        "rkf_selected": "rkf_aiv_sk4_bk512",
+        "rkf_graph_us": 22.83,
+        "speedup": 2.397,
+        "min_win_pct": 95.8,
+        "max_p95": 0.418
+      },
+      {
+        "M": 1,
+        "wio_baseline": "wio_G122_hypothetical(BM32_BK64_s16)",
+        "wio_graph_us": 34.62,
+        "rkf_selected": "rkf_aiv_sk4_bk512",
+        "rkf_graph_us": 22.72,
+        "speedup": 1.524,
+        "min_win_pct": 100.0,
+        "max_p95": 0.663
+      },
+      {
+        "M": 6,
+        "wio_baseline": "wio_G122_small(BM32_BK64_s16)",
+        "wio_graph_us": 36.29,
+        "rkf_selected": "rkf_aiv_sk20_bk256",
+        "rkf_graph_us": 27.52,
+        "speedup": 1.321,
+        "min_win_pct": 95.8,
+        "max_p95": 0.755
+      },
+      {
+        "M": 12,
+        "wio_baseline": "wio_G122_small(BM32_BK64_s16)",
+        "wio_graph_us": 38.29,
+        "rkf_selected": "rkf_aiv_sk16_bk256",
+        "rkf_graph_us": 34.83,
+        "speedup": 1.099,
+        "min_win_pct": 95.8,
+        "max_p95": 0.907
+      },
+      {
+        "M": 24,
+        "wio_baseline": "wio_G122_small(BM32_BK64_s16)",
+        "wio_graph_us": 41.98,
+        "rkf_selected": "rkf_aiv_sk8_bk512",
+        "rkf_graph_us": 45.66,
+        "speedup": 0.921,
+        "min_win_pct": 0.0,
+        "max_p95": 1.082
+      },
+      {
+        "M": 64,
+        "wio_baseline": "wio_G42_G31(rms+fp32lin+tritSink)",
+        "wio_graph_us": 100.13,
+        "rkf_selected": "rkf_aiv_sk8_bk512",
+        "rkf_graph_us": 92.18,
+        "speedup": 1.086,
+        "min_win_pct": 100.0,
+        "max_p95": 0.925
+      },
+      {
+        "M": 64,
+        "wio_baseline": "wio_G122_hypothetical(BM32_BK64_s16)",
+        "wio_graph_us": 64.21,
+        "rkf_selected": "rkf_aiv_sk8_bk512",
+        "rkf_graph_us": 92.45,
+        "speedup": 0.694,
+        "min_win_pct": 0.0,
+        "max_p95": 1.442
+      }
+    ],
+    "npu_graph_native_screened_m24_m64": [
+      {
+        "M": 24,
+        "wio_g122_graph_us": 44.56,
+        "rkf_selected": "rkf_dotT_BM32_BK256_s8",
+        "rkf_graph_us": 33.09,
+        "speedup": 1.352,
+        "min_win_pct": 100.0,
+        "max_p95": 0.754,
+        "max_abs_err": 5.96e-08
+      },
+      {
+        "M": 64,
+        "wio_g122_graph_us": 69.4,
+        "rkf_selected": "rkf_dotT_BM64_BK256_s8",
+        "rkf_graph_us": 43.97,
+        "speedup": 1.579,
+        "min_win_pct": 100.0,
+        "max_p95": 0.64,
+        "max_abs_err": 1.192e-07
+      }
+    ]
   }
 }
