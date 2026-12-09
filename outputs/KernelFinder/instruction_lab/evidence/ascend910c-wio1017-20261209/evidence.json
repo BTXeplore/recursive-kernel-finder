@@ -1200,5 +1200,400 @@
         "max_p95": 0.549
       }
     ]
+  },
+  "int8_scale_dequant_and_residual_audit": {
+    "date_utc": "2026-12-09T11:05:00Z",
+    "hardware": "Huawei Ascend 910C (single isolated die, Ascend910_9382, CANN 9.1.0)",
+    "task": "Verify bit-exact residual consumer preservation (upd_max_abs), RMSNorm parity, INT8 DynamicQuant scale error, LSB mismatch rate, and dequantized RMS error vs FP32 norm across M=4..4096",
+    "summary": {
+      "residual_upd_max_abs_all_shapes": 0.0,
+      "rmsnorm_max_abs_all_shapes": 0.0,
+      "scale_max_rel_all_shapes": 1.059e-07,
+      "q_max_lsb_decode_M_le_256": 1,
+      "q_mismatch_pct_range_decode": [
+        0.0415,
+        0.166
+      ],
+      "q_mismatch_pct_prefill_M_ge_1024": 0.0,
+      "deq_vs_base_rms_prefill_M_ge_1024": 0.0,
+      "quant_rms_vs_fp32_norm_identical_3sigfig": true
+    },
+    "per_shape": [
+      {
+        "M": 4,
+        "regime": "1kern_tiled",
+        "upd_max_abs": 0.0,
+        "norm_max_abs": 0.0,
+        "scale_max_abs": 0.0,
+        "scale_max_rel": 0.0,
+        "q_max_lsb": 1,
+        "q_mismatch_pct": 0.0781,
+        "deq_vs_base_max": 0.03223,
+        "deq_vs_base_rms": 0.0008706,
+        "base_quant_rms": 0.008395,
+        "rkf_quant_rms": 0.008395
+      },
+      {
+        "M": 16,
+        "regime": "1kern_tiled",
+        "upd_max_abs": 0.0,
+        "norm_max_abs": 0.0,
+        "scale_max_abs": 0.0,
+        "scale_max_rel": 0.0,
+        "q_max_lsb": 1,
+        "q_mismatch_pct": 0.0452,
+        "deq_vs_base_max": 0.03322,
+        "deq_vs_base_rms": 0.0006495,
+        "base_quant_rms": 0.008619,
+        "rkf_quant_rms": 0.008619
+      },
+      {
+        "M": 24,
+        "regime": "1kern_tiled",
+        "upd_max_abs": 0.0,
+        "norm_max_abs": 0.0,
+        "scale_max_abs": 0.0,
+        "scale_max_rel": 0.0,
+        "q_max_lsb": 1,
+        "q_mismatch_pct": 0.0415,
+        "deq_vs_base_max": 0.03396,
+        "deq_vs_base_rms": 0.0006423,
+        "base_quant_rms": 0.008689,
+        "rkf_quant_rms": 0.008689
+      },
+      {
+        "M": 64,
+        "regime": "1kern_tiled",
+        "upd_max_abs": 0.0,
+        "norm_max_abs": 0.0,
+        "scale_max_abs": 1.863e-09,
+        "scale_max_rel": 6.335e-08,
+        "q_max_lsb": 1,
+        "q_mismatch_pct": 0.166,
+        "deq_vs_base_max": 0.03396,
+        "deq_vs_base_rms": 0.001268,
+        "base_quant_rms": 0.008638,
+        "rkf_quant_rms": 0.008638
+      },
+      {
+        "M": 256,
+        "regime": "1kern_tiled",
+        "upd_max_abs": 0.0,
+        "norm_max_abs": 0.0,
+        "scale_max_abs": 3.725e-09,
+        "scale_max_rel": 1.059e-07,
+        "q_max_lsb": 1,
+        "q_mismatch_pct": 0.1149,
+        "deq_vs_base_max": 0.03691,
+        "deq_vs_base_rms": 0.001052,
+        "base_quant_rms": 0.008696,
+        "rkf_quant_rms": 0.008696
+      },
+      {
+        "M": 1024,
+        "regime": "hybrid_aclnn",
+        "upd_max_abs": 0.0,
+        "norm_max_abs": 0.0,
+        "scale_max_abs": 0.0,
+        "scale_max_rel": 0.0,
+        "q_max_lsb": 0,
+        "q_mismatch_pct": 0.0,
+        "deq_vs_base_max": 0.0,
+        "deq_vs_base_rms": 0.0,
+        "base_quant_rms": 0.008802,
+        "rkf_quant_rms": 0.008802
+      },
+      {
+        "M": 4096,
+        "regime": "hybrid_aclnn",
+        "upd_max_abs": 0.0,
+        "norm_max_abs": 0.0,
+        "scale_max_abs": 0.0,
+        "scale_max_rel": 0.0,
+        "q_max_lsb": 0,
+        "q_mismatch_pct": 0.0,
+        "deq_vs_base_max": 0.0,
+        "deq_vs_base_rms": 0.0,
+        "base_quant_rms": 0.008815,
+        "rkf_quant_rms": 0.008815
+      }
+    ]
+  },
+  "lean4_formal_verification_audit": {
+    "date_utc": "2026-12-09T10:55:00Z",
+    "lean_version": "4.36.0",
+    "formal_current_lake_build_exit": 0,
+    "instruction_lab_lean_files_compiled": 42,
+    "instruction_lab_lean_files_total": 42,
+    "flags": [
+      "-DwarningAsError=true"
+    ],
+    "sorry_or_admit_count": 0,
+    "custom_axiom_count": 0,
+    "scope_disclosure": "Lean 4 proves structural, algebraic, dependency/deadlock, and engram-guard invariants; Triton FP32/BF16/INT8 numerical parity is verified empirically on real hardware."
+  },
+  "full_16die_ab_showdown_plan1": {
+    "date_utc": "2026-12-09T11:46:23Z",
+    "status": "MIXED_SINGLE_RUN_NOT_PROMOTED",
+    "hardware": "8x physical Huawei Ascend 910C (16 dies, 64 GiB HBM/die, 100% idle freshly rebooted host)",
+    "container_image": "quay.io/ascend/sglang:cann9.2.0-a3-20261111 (sha256:08367522c4f9803fb876808c2cd4afe459e7e2b0adaab5a0daf36061edf8e517)",
+    "software": {
+      "cann": "9.2.0",
+      "torch": "2.13.0+cpu",
+      "torch_npu": "2.13.0",
+      "triton_ascend": "3.6.0"
+    },
+    "model": "Eco-Tech/DeepSeek-V4.1-Flash-1017-w8a8 (728 GB / 538.2 GiB weights + DRAM Engram)",
+    "parallelism": "TP16 / DP4 / EP16 / ascend_fuseep / DSPARK (block=4, draft=5) / DRAM Engram / random-seed=827671776",
+    "baseline_disclosure": "Arm A is wio1997's complete pre-built 2026-11-30 CANN 9.2 G133 16-die stack (including all 19 private .so binaries, combined_qli, refill_route, G122, G119, G112, G31). It is NOT wio1997's newer 2026-12-08 CANN 9.3 MegaMoE (462 TPS) branch; no claim is made against CANN 9.3.",
+    "arm_b_delta_scope": "Identical to Arm A except _mix_stats_impl only: sglang_mhc_small122.py (RKF Pure-AIV M<=12 + Coalesced Cube-Dot M=13..64 + UB Sinkhorn), sglang_mhc_projection119.py (Coalesced [20480,32] BM128/BK256 s=4/8), and 1-line row guard widening in deepseek_v4_mhc.py to 1<=M<=64.",
+    "kernel_level_startup_and_prefill_gates": {
+      "arm_a": {
+        "small_hc_86_layers_pass_ranks": "16/16",
+        "small_hc_graph_captured_ranks": "16/16",
+        "small_hc_max_abs_err": 5.96e-07,
+        "projection_80_layers_pass_ranks": "16/16",
+        "projection_max_abs_err": 1.353e-05,
+        "persistent_weightparts_bytes": 253624320,
+        "runtime_tracebacks_or_fallbacks": 0
+      },
+      "arm_b": {
+        "small_hc_86_layers_pass_ranks": "16/16",
+        "small_hc_graph_captured_ranks": "16/16",
+        "small_hc_max_abs_err": 5.96e-07,
+        "small_hc_probe5_aiv_max_abs": 3.576e-07,
+        "small_hc_probe24_cube_max_abs": 3.576e-07,
+        "projection_80_layers_pass_ranks": "16/16",
+        "projection_max_abs_err": 1.551e-05,
+        "persistent_weightparts_bytes": 338165760,
+        "bos_outlier_stress_M1_to_64_real_L0_L20_L39_worst_err": 4.172e-07,
+        "runtime_tracebacks_or_fallbacks": 0
+      }
+    },
+    "end_to_end_logits_and_greedy_parity": {
+      "tok0_argmax_match": "8/8 (100%)",
+      "needle_ctx_M796_tok0_top5_max_diff": 0.0,
+      "needle_ctx_t1_decode_chosen_diff": 0.05167,
+      "needle_ctx_t1_decode_top5_max_diff": 0.07333,
+      "short_prompts_M23_to_51_tok0_top5_max_diff_range": [
+        0.26048,
+        1.68185
+      ],
+      "greedy_8_prompts_exact_full_128tok_match": "0/8",
+      "c1_8_prompts_exact_full_256tok_match": "1/8 (prompt #4: 1754/1754 chars bit-exact)",
+      "mean_chosen_logprob_abs_diff_matching_prefix": 0.035537,
+      "max_chosen_logprob_abs_diff_matching_prefix": 0.471186,
+      "max_top5_shared_logprob_abs_diff": 2.170797,
+      "root_cause": "Verified zero kernel bug (all 86/80 layers <=1.55e-5; M=1..64 BOS-outlier stress <=4.17e-7). In 40-layer W8A8 quantized 256-expert MoE, ~3e-7 FP32 mHC ULP differences (amplified on short prompts M=23..51 because widening FOOTPRINTS to 1..64 switched short-prompt prefill from FP32 F.linear to BF16x3 Cube-Dot) flip occasional INT8 quant boundaries and top-8 MoE expert routes. All mathematical/logical answers remain coherent."
+    },
+    "performance_single_ab_run": {
+      "c1_decode": {
+        "arm_a": {
+          "requests": 8,
+          "mean_ttft_ms": 415.33,
+          "median_tpot_ms": 18.751,
+          "mean_tpot_ms": 18.55,
+          "p95_tpot_ms": 19.329,
+          "mean_decode_tps": 53.91
+        },
+        "arm_b": {
+          "requests": 8,
+          "mean_ttft_ms": 411.79,
+          "median_tpot_ms": 18.515,
+          "mean_tpot_ms": 19.174,
+          "p95_tpot_ms": 24.124,
+          "mean_decode_tps": 52.15
+        },
+        "delta_pct": {
+          "mean_ttft_ms_gain_pct": 0.85,
+          "median_tpot_ms_gain_pct": 1.26,
+          "mean_tpot_ms_gain_pct": -3.36,
+          "mean_decode_tps_gain_pct": -3.26
+        }
+      },
+      "c16_4k_out512": {
+        "arm_a": {
+          "label": "C16_4K_out512",
+          "concurrency": 16,
+          "formal_requests": 32,
+          "avg_prompt_tokens": 2219.9,
+          "total_output_tokens": 16384,
+          "wall_s": 30.571,
+          "output_tps": 535.94,
+          "ttft_mean_s": 1.3873,
+          "ttft_p99_s": 2.8964,
+          "tpot_mean_ms": 25.166,
+          "tpot_p99_ms": 33.749,
+          "e2el_mean_s": 14.247,
+          "e2el_p99_s": 18.863,
+          "peak_hbm_max_die_mib": 64050,
+          "peak_hbm_min_die_mib": 63472,
+          "texts_sha256_sample": [
+            " The key hardware optimization principles are: 1. **Tensor Core Acceleration**: ",
+            " The key hardware optimization principles include: 1. **Routing and Bandwidth Op",
+            " The document focuses on hardware optimization principles for matrix computation",
+            " The key hardware optimization principles are: 1) **Quantization**: The document"
+          ]
+        },
+        "arm_b": {
+          "label": "C16_4K_out512",
+          "concurrency": 16,
+          "formal_requests": 32,
+          "avg_prompt_tokens": 2219.9,
+          "total_output_tokens": 16384,
+          "wall_s": 28.62,
+          "output_tps": 572.46,
+          "ttft_mean_s": 1.1663,
+          "ttft_p99_s": 2.4574,
+          "tpot_mean_ms": 23.793,
+          "tpot_p99_ms": 32.622,
+          "e2el_mean_s": 13.324,
+          "e2el_p99_s": 17.578,
+          "peak_hbm_max_die_mib": 63986,
+          "peak_hbm_min_die_mib": 63142,
+          "texts_sha256_sample": [
+            " The key hardware optimization principles are: 1. **Tensor Core Acceleration**: ",
+            " The key hardware optimization principles include: 1. **Routing and Bandwidth Op",
+            " The document focuses on hardware optimization principles, specifically: The har",
+            " The key hardware optimization principles include: 1. **Tensor Memory Layout**: "
+          ]
+        },
+        "delta_pct": {
+          "output_tps_gain_pct": 6.81,
+          "ttft_mean_gain_pct": 15.93,
+          "tpot_mean_gain_pct": 5.46,
+          "e2el_mean_gain_pct": 6.48,
+          "peak_hbm_max_die_delta_mib": -64
+        }
+      },
+      "c16_32k_out512": {
+        "arm_a": {
+          "label": "C16_32K_out512",
+          "concurrency": 16,
+          "formal_requests": 32,
+          "avg_prompt_tokens": 18315.7,
+          "total_output_tokens": 16384,
+          "wall_s": 55.259,
+          "output_tps": 296.49,
+          "ttft_mean_s": 5.9538,
+          "ttft_p99_s": 11.9967,
+          "tpot_mean_ms": 40.136,
+          "tpot_p99_ms": 75.14,
+          "e2el_mean_s": 26.463,
+          "e2el_p99_s": 41.613,
+          "peak_hbm_max_die_mib": 64838,
+          "peak_hbm_min_die_mib": 64378,
+          "texts_sha256_sample": [
+            " The document outlines several key hardware optimization principles. First, it e",
+            " The key hardware optimization principles are: 1. **Memory Hierarchy**: Register",
+            " The document outlines several key hardware optimization principles:\n1. **Memory",
+            " The key hardware optimization principles are: 1. **Quantization**: Reduces prec"
+          ]
+        },
+        "arm_b": {
+          "label": "C16_32K_out512",
+          "concurrency": 16,
+          "formal_requests": 32,
+          "avg_prompt_tokens": 18315.7,
+          "total_output_tokens": 16384,
+          "wall_s": 57.184,
+          "output_tps": 286.51,
+          "ttft_mean_s": 5.4304,
+          "ttft_p99_s": 11.9214,
+          "tpot_mean_ms": 42.315,
+          "tpot_p99_ms": 72.106,
+          "e2el_mean_s": 27.053,
+          "e2el_p99_s": 43.799,
+          "peak_hbm_max_die_mib": 64831,
+          "peak_hbm_min_die_mib": 64469,
+          "texts_sha256_sample": [
+            " The document outlines several key hardware optimization principles. First, it e",
+            " The key hardware optimization principles include: 1. **Quantization**: Reduces ",
+            " The hardware optimization principles are: 1. **Memory Hierarchy Management**: T",
+            " The key hardware optimization principles are: 1. **Quantization**: Reduces prec"
+          ]
+        },
+        "delta_pct": {
+          "output_tps_gain_pct": -3.37,
+          "ttft_mean_gain_pct": 8.79,
+          "tpot_mean_gain_pct": -5.43,
+          "e2el_mean_gain_pct": -2.23,
+          "peak_hbm_max_die_delta_mib": -7
+        }
+      }
+    },
+    "dspark_and_scheduling_confounders": {
+      "c1_accept_len": {
+        "arm_a": 2.263,
+        "arm_b": 2.14,
+        "norm_step_ms_a": 41.98,
+        "norm_step_ms_b": 41.05,
+        "norm_step_gain_pct": 2.22
+      },
+      "c16_4k_formal": {
+        "accept_len_a": 2.49,
+        "accept_len_b": 2.587,
+        "mean_running_req_a": 3.6,
+        "mean_running_req_b": 3.62,
+        "step_rate_a": 58.72,
+        "step_rate_b": 60.5,
+        "step_rate_gain_pct": 3.03,
+        "prefill_in_tps_a": 1339.5,
+        "prefill_in_tps_b": 1953.2
+      },
+      "c16_32k_formal": {
+        "accept_len_a": 2.613,
+        "accept_len_b": 2.667,
+        "mean_running_req_a": 3.6,
+        "mean_running_req_b": 3.46,
+        "step_rate_a": 49.17,
+        "step_rate_b": 46.24,
+        "prefill_in_tps_a": 5167.7,
+        "prefill_in_tps_b": 5420.9
+      },
+      "triton_cache_files_written_during_formal_windows": {
+        "arm_a_4k": 3,
+        "arm_a_32k": 6,
+        "arm_b_4k": 6,
+        "arm_b_32k": 6,
+        "note": "Both arms saw 3-6 SGLang chunk-shape Triton cache writes during formal windows (small122 was precompiled before capture)."
+      }
+    },
+    "hbm_16_dies_mib": {
+      "idle_arm_a_min_max": [
+        61727,
+        62088
+      ],
+      "idle_arm_b_min_max": [
+        61861,
+        62225
+      ],
+      "idle_delta_b_minus_a_range": [
+        130,
+        139
+      ],
+      "peak_c16_4k_max_die": {
+        "arm_a": 64050,
+        "arm_b": 63986,
+        "delta_mib": -64
+      },
+      "peak_c16_32k_max_die": {
+        "arm_a": 64838,
+        "arm_b": 64831,
+        "delta_mib": -7
+      }
+    },
+    "attribution_transparency": {
+      "rkf_independent": [
+        "#224351 multi-reader top-k merge tree (cross-chip 910B3/T4/910C)",
+        "T4/RTX4060 PTX L2-cliff automatic fusion boundary discovery",
+        "910C UB-overflow automatic pruning (1pass_full_H5120) and NPUGraph-native phase-transition selection (M<=12 Pure-AIV vs M>=24 Cube-Dot, M<=256 1-kernel vs M>=1024 Hybrid ACLNN)"
+      ],
+      "gemini_hand_authored_templates": [
+        "Offline coalesced [20480, 32] BF16x3 weight packing (WT_HI/MID/LO)",
+        "2-kernel fused Reduce+Sinkhorn Triton-Ascend templates",
+        "rkf_910c_mhc_dropin.py and Plan 1 sglang_mhc_{small122,projection119}.py integration glue"
+      ]
+    }
   }
 }

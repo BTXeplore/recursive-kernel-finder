@@ -105,9 +105,80 @@ To verify readiness for direct drop-in integration into `wio1997`'s 16-die `deep
 
 ---
 
-## 5. Archived Files & Reproduction Commands
+## 5. Dedicated INT8 `scale` / Dequantization, Residual Consumer & Lean 4 Verification Audits
 
-- `evidence.json`: consolidated machine-readable raw measurements, seed tables, and environment metadata.
+### 5A. INT8 `scale`, Dequantization Error & Bit-Exact Residual Consumer Preservation (910C Isolated Die)
+
+To ensure Exp [1]'s W8A8 boundary fusion (`rkf_boundary_w8a8_npu`) preserves **every downstream residual consumer (`upd`)** and matches native CANN `aclnnDynamicQuant` without hidden scale drift, we audited all 7 shapes (`M = 4..4096`) against native `aclnnMhcPost + sgl_hc_combine + aclnnRmsNorm + aclnnDynamicQuant`:
+
+| Batch `M` | Regime | Residual `upd_max_abs` | `norm_max_abs` | `scale_max_rel` | `q_max_lsb` | `q_mismatch_%` | `deq_vs_base_rms` | `base_quant_rms` vs `rkf_quant_rms` |
+|---:|---|---:|---:|---:|---:|---:|---:|:---:|
+| `4` | `1kern_tiled` | **`0.00e+00`** | **`0.00e+00`** | **`0.00e+00`** | `1` | `0.078%` | `8.71e-4` | `8.40e-3` vs `8.40e-3` |
+| `16` | `1kern_tiled` | **`0.00e+00`** | **`0.00e+00`** | **`0.00e+00`** | `1` | `0.045%` | `6.50e-4` | `8.62e-3` vs `8.62e-3` |
+| `24` | `1kern_tiled` | **`0.00e+00`** | **`0.00e+00`** | **`0.00e+00`** | `1` | `0.042%` | `6.42e-4` | `8.69e-3` vs `8.69e-3` |
+| `64` | `1kern_tiled` | **`0.00e+00`** | **`0.00e+00`** | `6.33e-08` | `1` | `0.166%` | `1.27e-3` | `8.64e-3` vs `8.64e-3` |
+| `256` | `1kern_tiled` | **`0.00e+00`** | **`0.00e+00`** | `1.06e-07` | `1` | `0.115%` | `1.05e-3` | `8.70e-3` vs `8.70e-3` |
+| `1024` | `hybrid_aclnn` | **`0.00e+00`** | **`0.00e+00`** | **`0.00e+00`** | **`0`** | **`0.000%`** | **`0.00e+00`** | `8.80e-3` vs `8.80e-3` |
+| `4096` | `hybrid_aclnn` | **`0.00e+00`** | **`0.00e+00`** | **`0.00e+00`** | **`0`** | **`0.000%`** | **`0.00e+00`** | `8.82e-3` vs `8.82e-3` |
+
+### 5B. Lean 4 Formal Verification Audit (`Lean 4.36.0`)
+
+- `formal/current` (`lake build`): **`exit=0`**.
+- `outputs/KernelFinder/instruction_lab/lean/`: **42 / 42 `.lean` files** compiled cleanly with `-DwarningAsError=true`, **0 `sorry`/`admit`**, **0 custom `axiom`**.
+- *Scope disclosure*: Lean 4 proves structural, algebraic, dependency/deadlock, and engram-guard invariants; Triton FP32/BF16/INT8 numerical parity is verified empirically on real hardware.
+
+---
+
+## 6. Full 16-Die End-to-End Model A/B Showdown (Plan 1: `_mix_stats_impl` Drop-In on `DeepSeek-V4.1-Flash-1017-w8a8`)
+
+> [!IMPORTANT]
+> **Baseline & Rigor Disclosure**:
+> - **Unified Platform**: Freshly rebooted 100% idle 8× Ascend 910C host (**16 dies**, 64 GiB HBM/die), identical image `quay.io/ascend/sglang:cann9.2.0-a3-20261111` (`CANN 9.2.0`, `torch 2.13.0+cpu`, `torch_npu 2.13.0`, `triton 3.6.0`), identical `728 GB` checkpoint (`Eco-Tech/DeepSeek-V4.1-Flash-1017-w8a8` + DRAM Engram), identical parallelism (`TP16 / DP4 / EP16 / ascend_fuseep / DSPARK block=4 draft=5 / random-seed=827671776`), and identical frozen prompts.
+> - **Baseline Identity**: **Arm A** is `wio1997`'s complete pre-built `2026-11-30` **CANN 9.2 `G133`** 16-die stack (including all 19 private `.so` binaries, `combined_qli`, `refill_route`, `G122`, `G119`, `G112`, `G31`). It is **NOT** `wio1997`'s newer `2026-12-08` CANN 9.3 MegaMoE (`462 TPS`) branch; no claim is made against CANN 9.3.
+> - **Arm B Scope**: Identical to Arm A except `_mix_stats_impl` (`sglang_mhc_small122.py`, `sglang_mhc_projection119.py`, and widening the `deepseek_v4_mhc.py` row guard to `1 <= M <= 64`).
+> - **Promotion Verdict**: **`MIXED_SINGLE_RUN_NOT_PROMOTED`**. Single-operator and 40-layer `NPUGraph` kernel wins are multi-seed confirmed, whereas end-to-end 16-die TPS on a single A/B pass is mixed (`+6.81%` on `C16 4K`, `-3.37%` on `C16 32K`) and within DSPARK/scheduling variance (`~3–5%`), and end-to-end greedy outputs are not bit-exact.
+
+### 6A. Kernel-Level Verification Inside Live 16-Die Server (All 16 Ranks)
+
+- **Arm A (`wio1997` CANN 9.2 `G133`)**: `16/16` ranks `G127_SMALL_HC_ACTUAL86_PUBLIC_PASS` (`max_abs = 5.96e-7`), `16/16` `GRAPH_CAPTURED`, `16/16` `G119_PROJECTION_ACTUAL80_PUBLIC_OUTPUTS_PASS` (`max_abs = 1.35e-5`), `0` tracebacks/fallbacks.
+- **Arm B (`RKF Plan 1`)**: `16/16` ranks `RKF_PLAN1_SMALL_HC_ACTUAL86_PUBLIC_PASS` (`max_abs = 5.96e-7`, `probe5_aiv = 3.58e-7`, `probe24_cube = 3.58e-7`), `16/16` `GRAPH_CAPTURED`, `16/16` `RKF_PLAN1_PROJECTION_ACTUAL80_PUBLIC_OUTPUTS_PASS` (`max_abs = 1.55e-5`), `0` tracebacks/fallbacks.
+- **Dedicated Real-Weight BOS-Outlier Stress (`M = 1..64`, real Layer 0/20/39 weights, BOS `std=150`)**: **`worst_err = 4.17e-7`** (`48×` tighter than `2e-5` gate).
+
+### 6B. End-to-End Logits & Greedy Consistency Audit (`temperature=0.0`, `logprobs=5`)
+
+- **`tok0` argmax agreement**: **`8 / 8 (100%)`**.
+- **Exact `tok0` parity when code paths match (`needle_ctx`, `prompt_tokens = 796`)**: **`0.00000`** bitwise identical top-5 logprobs at `t=0` (neither arm invokes `small122` or `projection119`), shifting by `0.0517` (chosen) / `0.0733` (top-5) on `t=1` when `M=5` decode invokes Pure-AIV vs `G122` Cube-Dot (`<= 3.58e-7` kernel diff).
+- **Short prompts (`M = 23..51`)**: Widening `FOOTPRINTS` from `(5,6,10,12,15,18,20,24)` to `1..64` routed short-prompt prefills through BF16x3 Cube-Dot instead of FP32 `F.linear`, producing `tok0` top-5 logprob deltas of `0.26–1.68` (`chosen` mean `0.0355`, max `0.4712` across matching prefixes) via W8A8 quantization + 256-expert top-8 MoE routing amplification.
+- **Full-sequence greedy exact match**: **`0 / 8`** on 128-token `GREEDY_PROMPTS` (all mathematical/logical answers remain coherent and correct, e.g., `n^2` / `49`, `2988`, 3-box logic) and **`1 / 8`** on 256-token `C=1` (`prompt #4`: `1754 / 1754` chars bit-exact across 256 decode tokens).
+- *Follow-up gate*: Revert short-prompt prefill widening (`keep decode/verify footprints only`) and run standard accuracy benchmarks (GSM8K/MMLU) before any production rollout.
+
+### 6C. Full 16-Die Performance, HBM & Confounder Telemetry (Single A/B Pass)
+
+| Workload (`TP16/DP4/EP16/DSPARK`) | Arm A (`wio1997 G133`) | Arm B (`RKF Plan 1`) | Raw Delta | Confounder / Forensic Audit |
+|---|---:|---:|---:|---|
+| **`C=1` (8×256)** `mean_TTFT` | `415.33 ms` | **`411.79 ms`** | `-0.85%` | Tie |
+| **`C=1` (8×256)** `median_TPOT` | `18.751 ms` | **`18.515 ms`** | **`-1.26%`** | Bit-exact prompt `#4`: `18.65 -> 18.41 ms` (`-1.29%`) |
+| **`C=1` (8×256)** `mean_TPS` | **`53.91 tok/s`** | `52.15 tok/s` | `-3.26%` | DSPARK `accept_len` `2.263 -> 2.140` (`-5.4%`); normalized step time `41.98 -> 41.05 ms` (`-2.2%`) |
+| **`C=16 4K out512`** (`avg_in=2220`) `TPS` | `535.94 tok/s` | **`572.46 tok/s`** | **`+6.81%`** | DSPARK `accept_len` `2.490 -> 2.587` (`+3.9%`); decode step-rate STILL `+3.03%` (`58.72 -> 60.50`) |
+| **`C=16 4K out512`** `TTFT mean / P99` | `1.387s / 2.896s` | **`1.166s / 2.457s`** | **`-15.9% / -15.2%`** | Prefill `in_tps` `1339.5 -> 1953.2` (`+45.8%`, immune to DSPARK) |
+| **`C=16 4K out512`** `TPOT mean / P99` | `25.17 / 33.75 ms` | **`23.79 / 32.62 ms`** | **`-5.46% / -3.34%`** | |
+| **`C=16 4K out512`** `Peak HBM (max die)` | `64,050 MiB` | **`63,986 MiB`** | `-64 MiB` | Idle HBM was `+130..139 MiB` higher (`+80.6 MiB` from `[20480,32]` padded pack), peak HBM lower |
+| **`C=16 32K out512`** (`avg_in=18316`) `TPS` | **`296.49 tok/s`** | `286.51 tok/s` | **`-3.37%`** | Regression: `mean_running_req` `3.60 -> 3.46` (`-3.9%`) under chunked-prefill interleaving (`TPOT P99` improved `75.14 -> 72.11 ms`) |
+| **`C=16 32K out512`** `TTFT mean / P99` | `5.954s / 11.997s` | **`5.430s / 11.921s`** | **`-8.79% / -0.63%`** | Prefill `in_tps` `5167.7 -> 5420.9` (`+4.9%`) |
+| **`C=16 32K out512`** `Peak HBM (max die)` | `64,838 MiB` | **`64,831 MiB`** | `-7 MiB` | |
+
+*(Triton cache mtime disclosure: both arms recorded `3–6` SGLang chunk-shape Triton cache file writes during the formal `4K`/`32K` windows; Arm B's `small122` regimes were fully precompiled outside `NPUGraph` capture.)*
+
+### 6D. Attribution Transparency (RKF Independent vs Hand-Authored Templates)
+
+- **RKF Independent**: `#224351` multi-reader top-k merge tree across 910B3/T4/910C; T4/RTX4060 PTX L2-cliff fusion boundary discovery; 910C UB-overflow automatic pruning (`1pass_full_H5120`) and `NPUGraph`-native hardware phase-transition selection (`M<=12` Pure-AIV vs `M>=24` Cube-Dot; `M<=256` 1-kernel vs `M>=1024` Hybrid ACLNN).
+- **Gemini Hand-Authored Templates & Integration**: Offline coalesced `[20480, 32]` BF16x3 weight packing (`WT_HI/MID/LO`), 2-kernel fused Reduce+Sinkhorn Triton-Ascend templates, `rkf_910c_mhc_dropin.py`, and Plan 1 SGLang integration glue.
+
+---
+
+## 7. Archived Files & Reproduction Commands
+
+- `evidence.json`: consolidated machine-readable raw measurements, seed tables, INT8 dequant audit, Lean 4 audit, 16-die A/B telemetry, and environment metadata.
 - `rkf_910c_exp1_boundary.py`: hardware calibration (`1,269 GB/s` HBM, `319 TFLOPS` Cube) + Exp [1] 3-seed cross-sublayer boundary search.
 - `rkf_910c_exp2_exp3.py`: Exp [2] G42 3-seed search + Exp [3] `#224351` 3-seed benchmark.
 - `rkf_910c_graph_and_prefill_audit.py`: fair `NPUGraph`-vs-`NPUGraph` audits (`[A]` & `[B]`), Prefill `M=1024/4096` Hybrid Cube+Sinkhorn rescue (`[C]`), and `#224351` tie-break audit (`[D]`).
