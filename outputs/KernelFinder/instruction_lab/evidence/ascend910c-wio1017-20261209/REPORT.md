@@ -61,7 +61,26 @@ Capturing both `wio_4op` and RKF inside `torch.npu.NPUGraph` exposes pure on-dev
 | **`2048`** | Eager | **`G119`** (`BM128_BK64_s16`, 3k) | `627.11 µs` | **`rkf_dotT_BM128_BK256_s4`** (2k) | **`485.42 µs`** | **1.29×** | **100% / `0.776`** | `2.76e-7` |
 | **`4096`** | Eager | **`G119`** (`BM128_BK64_s16`, 3k) | `1214.02 µs` | **`rkf_dotT_BM128_BK256_s8`** (2k) | **`942.35 µs`** | **1.29×** | **100% / `0.781`** | `2.38e-7` |
 
-### 2B. Historical Reference: Stock-Image PyTorch Sinkhorn Fallback (`lmsysorg/sglang:v1.0.0-cann9.1.0-a3` Unpatched)
+### 2B. Drop-In Production Module (`rkf_910c_mhc_dropin.py`): 97/97 80-Layer Acceptance Contract & Full 40-Layer `NPUGraph` Step Showdown
+
+To verify readiness for direct drop-in integration into `wio1997`'s 16-die `deepseek_v4_mhc.py` without single-layer extrapolation, we loaded **all 80 real checkpoint sublayers (`layers.0..39 × {attn, ffn}`)** simultaneously on Ascend 910C (`2.2 s` load + offline `[20480, 32]` pack):
+
+- **Strict 97/97 Acceptance Contract (`atol <= 2e-5, rtol <= 2e-5`)**:
+  - All 80 real sublayers (`M=32`): **`max_err = 3.58e-7`** (`56×` tighter than `2e-5`)
+  - All 13 row boundaries (`M = 0, 1, 5, 6, 12, 24, 64, 256, 1024, 2048, 4096, 4097, 8192`): **`max_err = 3.13e-7`**
+  - All 4 edge constants (`0.0, 1e-5, 1e-2, 10.0`): **`max_err = 2.24e-8`**
+  - `NPUGraph` changed-input bitwise exactness (`M=6` Pure-AIV & `M=24` Cube-Dot): **`100% True`**
+- **Full 40-Layer (80-Sublayer) Real-Weight `NPUGraph` Decode Step (`wio1997` verbatim `G133` vs `rkf_910c_mhc_dropin`, 3 seeds `1009, 3011, 5011`)**:
+
+| Batch `M` | `wio1997 G133` (40L `NPUGraph`) | `rkf_910c_mhc_dropin` (40L `NPUGraph`) | **Saved / Decode Step** | **Full-Depth Speedup** | Min Win / Max p95 |
+|---:|---:|---:|---:|---:|:---:|
+| **`1`** | `5.145 ms` | **`3.264 ms`** | **`-1.890 ms`** | **1.58×** | 100% / `0.633` |
+| **`6`** | `4.075 ms` | **`2.677 ms`** | **`-1.400 ms`** | **1.52×** | 100% / `0.658` |
+| **`12`** | `4.630 ms` | **`3.262 ms`** | **`-1.368 ms`** | **1.42×** | 100% / `0.705` |
+| **`24`** | `5.489 ms` | **`3.608 ms`** | **`-1.881 ms`** | **1.52×** | 100% / `0.657` |
+| **`64`** | `10.594 ms` | **`5.812 ms`** | **`-4.784 ms`** | **1.82×** | 100% / `0.549` |
+
+### 2C. Historical Reference: Stock-Image PyTorch Sinkhorn Fallback (`lmsysorg/sglang:v1.0.0-cann9.1.0-a3` Unpatched)
 
 *(Kept in `evidence.json` for audit transparency: when `wio1997`'s G31/G122/G119 patches are absent and CANN 9.1's `npu_mhc_sinkhorn` fails on `(4,4,4)` FP32, unpatched G42 falls back to 45+ PyTorch ops (`364.9–862.3 µs` inside `NPUGraph`), where RKF delivers `7.70×–17.96×`.)*
 
@@ -93,6 +112,7 @@ Capturing both `wio_4op` and RKF inside `torch.npu.NPUGraph` exposes pure on-dev
 - `rkf_910c_exp2_exp3.py`: Exp [2] G42 3-seed search + Exp [3] `#224351` 3-seed benchmark.
 - `rkf_910c_graph_and_prefill_audit.py`: fair `NPUGraph`-vs-`NPUGraph` audits (`[A]` & `[B]`), Prefill `M=1024/4096` Hybrid Cube+Sinkhorn rescue (`[C]`), and `#224351` tie-break audit (`[D]`).
 - `rkf_910c_true_boss_fight.py`: zero-strawman 9-shape showdown (`M=1..4096`, Eager + `NPUGraph`) against `wio1997`'s verbatim `G31`, `G122`, and `G119` Triton-Ascend kernels.
+- `rkf_910c_mhc_dropin.py`: production drop-in Ascend 910C module (`rkf_mix_stats_npu` + `rkf_boundary_w8a8_npu`), verified `97/97` across all 80 real `DeepSeek-V4.1-Flash-1017-w8a8` sublayers.
 
 ```bash
 # Run inside lmsysorg/sglang:v1.0.0-cann9.1.0-a3 with a single isolated 910C die
