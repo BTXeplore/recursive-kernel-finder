@@ -151,10 +151,77 @@ GOOGLE_TPU_V6E = TargetSpec(
     core_counts=(("tensorcore", 1), ("mxu", 2)),
 )
 
+NVIDIA_SM100 = TargetSpec(
+    name="nvidia_sm100",
+    vendor="NVIDIA",
+    arch="sm_100",
+    backend="ptx_sass_tcgen05",
+    disassembler="nvdisasm",
+    engines=("vec", "mat", "dma", "comm"),
+    warp_or_vector_lanes=32,
+    vec_fp32_width=4,
+    candidate_blocks=(64, 128, 192, 240, 256),
+    onchip_fast_bytes=228 * 1024,
+    l2_bytes=126 * 1024 * 1024,
+    sync_protocol="tma_mbarrier_cluster_2cta_and_pdl",
+    notes=(
+        "Blackwell SM100 (DeepInfer production target): 2-CTA clusters, tcgen05 UMMA + 256 KiB TMEM (512 cols), "
+        "228 KiB usable SMEM, 64,512-reg warpgroup reconfiguration budget, TMA + PDL + NVLink SymBuffer, native MXFP8/MXFP4."
+    ),
+    tile_align=16,
+    usable_fast_bytes=228 * 1024,
+    tile_align_3d=(16, 128, 32),
+    mat_native_dtypes=("tf32", "bf16", "fp16", "fp8_e4m3", "fp4_e2m1"),
+    interconnect="nvlink_symm_mem",
+    memory_spaces=(
+        ("smem", 228 * 1024),
+        ("tmem", 256 * 1024),
+        ("reg_reconfig_budget", 64512 * 4),
+        ("l2", 126 * 1024 * 1024),
+    ),
+    core_counts=(("sm", 128), ("cta_cluster_2sm", 64)),
+)
+
+ASCEND_950DT = TargetSpec(
+    name="ascend_950dt",
+    vendor="Huawei",
+    arch="ascend950dt",
+    backend="ascend_c_bisheng_cann93",
+    disassembler="llvm-objdump",
+    engines=("mat", "vec", "dma", "comm"),
+    warp_or_vector_lanes=64,
+    vec_fp32_width=8,
+    candidate_blocks=(64, 128, 256),
+    onchip_fast_bytes=256 * 1024,
+    l2_bytes=192 * 1024 * 1024,
+    sync_protocol="mix_1aic_2aiv_intrablock_ffts_and_hccs_symm",
+    notes=(
+        "Ascend 950DT (DeepInfer CANN 9.3 target): __mix__(1, 2) 1 AIC : 2 AIV heterogeneous megakernels, "
+        "512 KiB AIC L1 (dual-bank), 64 KiB L0A/L0B, 256 KiB L0C, 256 KiB AIV UB, 16 intra-block flags, "
+        "32 buffer IDs, native HF32/BF16/FP8/MXFP4 + HCCS SymBuffer."
+    ),
+    tile_align=16,
+    usable_fast_bytes=256 * 1024,
+    tile_align_3d=(16, 16, 32),
+    mat_native_dtypes=("hf32", "bf16", "fp16", "fp8_e4m3", "fp4_e2m1", "int8"),
+    interconnect="hccs_symm_supernode",
+    memory_spaces=(
+        ("ub", 256 * 1024),
+        ("aic_l1", 512 * 1024),
+        ("l0a", 64 * 1024),
+        ("l0b", 64 * 1024),
+        ("l0c", 256 * 1024),
+        ("l2", 192 * 1024 * 1024),
+    ),
+    core_counts=(("aic", 32), ("aiv", 64)),
+)
+
 TARGETS = {
     NVIDIA_SM89.name: NVIDIA_SM89,
+    NVIDIA_SM100.name: NVIDIA_SM100,
     ASCEND_910B3.name: ASCEND_910B3,
     ASCEND_910C.name: ASCEND_910C,
+    ASCEND_950DT.name: ASCEND_950DT,
     TENSTORRENT_BLACKHOLE.name: TENSTORRENT_BLACKHOLE,
     GOOGLE_TPU_V6E.name: GOOGLE_TPU_V6E,
 }
