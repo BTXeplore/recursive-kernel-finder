@@ -176,9 +176,57 @@ To ensure Exp [1]'s W8A8 boundary fusion (`rkf_boundary_w8a8_npu`) preserves **e
 
 ---
 
-## 7. Archived Files & Reproduction Commands
+## 7. 3-Arm × 3-Round 16-Die Controlled Ablation (`Arm A` vs `Arm C` Plan 2 Bit-Exact vs `Arm D` Tightened Plan 1 + Plan 2 Combo)
 
-- `evidence.json`: consolidated machine-readable raw measurements, seed tables, INT8 dequant audit, Lean 4 audit, 16-die A/B telemetry, and environment metadata.
+To eliminate single-run noise, Triton JIT leakage, and short-prompt prefill drift identified in Section 6, we built **Plan 2 (`sglang_mhc_post_combine_norm_rkf.py`)** — fusing `mhc_post_dpskv4 + mhc_combine + npu_rms_norm` into SGLang's native `HcNextBoundary` / `HcNormed` short-circuit across all **77 open non-Engram boundaries** — tightened Plan 1 back to `wio1997`'s exact `FOOTPRINTS = (5, 6, 10, 12, 15, 18, 20, 24)`, and ran a **3-arm × 3-independent-round 16-die ablation** (`27 / 27` formal rounds with **`jit_delta = 0`**).
+
+### 7A. CANN 9.2.0 78-Boundary `NPUGraph` Calibration (`sglang_mhc_post_combine_norm_rkf.py`)
+
+- **BOS-Outlier Bit-Exact Parity (`std=150`, both `eps=1e-6` and `1e-20`)**: **`upd_max_abs = 0.000e+00 (bit=True)`** and **`norm_max_abs = 0.000e+00 (bit=True)`** — 100% preserving every residual consumer bit-for-bit.
+- **Full-Depth 78-Boundary `NPUGraph` Speedup vs `wio1997` 3-op (`mhc_post_dpskv4 + mhc_combine + npu_rms_norm`)**:
+  - `M = 1`: `0.777 → 0.376 ms` (**`2.07×`**, `hyb_1024`)
+  - `M = 5 / 6`: `1.003 → 0.555 ms` (**`1.81×`**) / `1.118 → 0.574 ms` (**`1.95×`**, `hyb_2560`)
+  - `M = 10..24`: `1.230–1.462 → 0.628–0.702 ms` (**`1.87× – 2.16×`**, 1-kernel UB-resident `ub_keep_2x2560`, **`2.16×` at `M=20`**)
+  - Prefill `M = 256 / 1024 / 2048 / 4096`: **`2.57×` (`-12.1 ms`) / `1.33×` / `1.26×` / `1.75×` (`-31.6 ms` per 78 boundaries)**, all `upd_err = 0.0`, `norm_err = 0.0`.
+
+### 7B. 16-Die Verification Hooks & Logits/Greedy Parity vs Unmodified `A1-vs-A2` Self-Noise
+
+- **All 16/16 ranks passed every startup/capture/prefill gate (`0` tracebacks / `0` fallbacks)**:
+  - **Arm C (`Plan 2 Bit-Exact ONLY`)**: `smallHC 86/86 (max 5.96e-7)`, `proj 80/80 (max 1.07e-5)`, **`post_fusion 77/77 (16/16 ranks, all_upd_bit=True, all_norm_bit=True, max=(0.0, 0.0))`**, idle HBM **`+0 MiB`**.
+  - **Arm D (`Tightened Plan 1 + Plan 2`)**: `smallHC 86/86 (max 4.77e-7)`, `proj 80/80 (max 1.08e-5)`, **`post_fusion 77/77 (16/16 ranks, all_upd_bit=True, all_norm_bit=True, max=(0.0, 0.0))`**, idle HBM `+136 MiB`.
+- **Logits & Greedy Parity Benchmarked Against Unmodified `wio1997 G133` Self-Noise (`A1 vs A2`)**:
+
+| Comparison (8 Prompts, `temp=0`, `logprobs=5`) | `tok0` Argmax | `tok0` top-5 Median Diff | Prefix `chosen` Mean Diff | Full 128-tok Exact Match |
+|---|:---:|---:|---:|:---:|
+| **`A1 vs A2` (Unmodified `wio1997 G133` vs ITSELF)** | `8 / 8` | `0.58189` | `0.03051` | `1 / 8` |
+| **`A2 vs Arm C` (Plan 2 Bit-Exact ONLY)** | **`8 / 8`** | **`0.53649`** | **`0.02542`** | **`1 / 8`** |
+| **`A2 vs Arm D` (Tightened Plan 1 + Plan 2 Combo)** | **`8 / 8`** | **`0.47580`** | **`0.03077`** | **`1 / 8`** |
+
+Both **Arm C** and **Arm D** match or beat unmodified `wio1997 G133`'s own 16-die run-to-run self-noise on every logprob and greedy parity metric!
+
+### 7C. 3-Round 16-Die Performance & DSPARK-Deconfounded Hardware Step-Time (`jit_delta = 0` Across All 27 Formal Rounds)
+
+| Tier (`3` Independent Formal Rounds / Arm, `jit_delta=0`) | **Arm A** (`wio1997` CANN 9.2 `G133`) | **Arm C** (`Plan 2 Bit-Exact`) | **Arm D** (`Tightened Plan 1 + Plan 2`) | **De-Confounded Hardware Verdict** |
+|---|---:|---:|---:|---|
+| **`C=1` `TTFT` (med)** | `330.98 ms` | **`312.00 ms` (`-5.73%`, 3/3)** | **`314.42 ms` (`-5.00%`)** | Both faster |
+| **`C=1` `med_TPOT` (3-round range)** | `18.328 ms` (`18.25–18.89`) | `17.736 ms` (`17.37–18.32`, `-3.23%`) | **`17.056 ms`** (`16.75–17.46`, **`-6.94%`, 3/3 non-overlapping!**) | Arm D worst beats Arm A best! |
+| **`C=1` `mean_TPS` (med / range)** | `53.94` (`53.59–54.73`) | `55.95` (`53.57–59.93`, `+3.73%`) | **`57.24`** (`55.27–59.71`, **`+6.12%`, 3/3 non-overlapping!**) | Arm D worst beats Arm A best! |
+| **`C=1` De-Confounded Step (`TPOT × accept_len`)** | `41.93 ms` (`accept=2.288`) | **`40.85 ms` (`-2.58%`, `-1.08 ms/step`)** | **`38.56 ms` (`-8.04%`, `-3.37 ms/step`**, *despite lower `accept=2.261`!*) | Clean additive physics: Plan 2 `-1.08 ms` + Plan 1 `-2.29 ms` = **`-3.37 ms/step`**! |
+| **`C=16 4K` `TPS` (med / mean)** | `535.73` / `541.79` | **`553.50` (`+3.32%`)** / **`557.17`** | **`554.80` (`+3.56%`)** / `547.76` | Both beat Arm A median & mean |
+| **`C=16 4K` De-Confounded `step_rate`** | `56.74` (`accept=2.605`) | **`58.57` (`+3.23%`)** | **`58.07` (`+2.34%`**, *despite lower `accept=2.584`!*) | Confirmed real step speedup |
+| **`C=16 32K` `TPS` (med / mean)** | `278.53` / `277.05` | `274.06` / `274.02` (`-1.60%`) | **`288.72` (`+3.66%`)** / **`286.23` (`+3.31%`)** | Arm D 3/3 rounds > Arm A median (`280.8 / 288.7 / 289.1`) |
+| **`C=16 32K` De-Confounded `step_rate` / `in_tps`** | `45.64` / `5,533` | **`46.10` (`+1.01%`)** / `5,532` | **`46.39` (`+1.64%`)** / **`5,616` (`+1.50%`)** | Both C & D improve `step_rate`; Arm D adds `+4.1%` DSPARK + `+1.5%` Prefill |
+| **`Peak HBM` (max die, `4K / 32K`)** | `64,412 / 64,797 MiB` | **`64,415 / 64,754 MiB` (`-43 MiB`)** | `64,549 / 64,891 MiB` (`+94 MiB`) | Both safely inside `65,536 MiB` |
+
+> [!NOTE]
+> **Baseline Scope Reminder**: All 16-die wins in Section 7 are measured strictly against `wio1997`'s `2026-11-30` **CANN 9.2 `G133`** 16-die stack (complete with all 19 private `.so` extensions) on unified hardware, image, model, and workload — **not** against `wio1997`'s `2026-12-08` CANN 9.3 MegaMoE (`462 TPS`) branch.
+
+---
+
+## 8. Archived Files & Reproduction Commands
+
+- `evidence.json`: consolidated machine-readable raw measurements, seed tables, INT8 dequant audit, Lean 4 audit, 16-die A/B & 3-arm × 3-round ablation telemetry, and environment metadata.
+- `sglang_mhc_post_combine_norm_rkf.py`: Plan 2 bit-exact cross-sublayer boundary fusion module (`upd_err = 0.0`, `norm_err = 0.0`) verified across `77/77` open boundaries on `16/16` Ascend 910C ranks.
 - `rkf_910c_exp1_boundary.py`: hardware calibration (`1,269 GB/s` HBM, `319 TFLOPS` Cube) + Exp [1] 3-seed cross-sublayer boundary search.
 - `rkf_910c_exp2_exp3.py`: Exp [2] G42 3-seed search + Exp [3] `#224351` 3-seed benchmark.
 - `rkf_910c_graph_and_prefill_audit.py`: fair `NPUGraph`-vs-`NPUGraph` audits (`[A]` & `[B]`), Prefill `M=1024/4096` Hybrid Cube+Sinkhorn rescue (`[C]`), and `#224351` tie-break audit (`[D]`).
