@@ -1,0 +1,752 @@
+{
+  "schema_version": 1,
+  "date_utc": "2026-12-09T10:22:13Z",
+  "platform": {
+    "hardware": "Huawei Ascend 910C (single isolated die, Ascend910_9382, 64 GiB HBM)",
+    "container": "lmsysorg/sglang:v1.0.0-cann9.1.0-a3",
+    "cann_home": "/usr/local/Ascend/cann-9.1.0",
+    "torch": "2.10.0+cpu",
+    "torch_npu": "2.10.0.post6",
+    "triton_ascend": "3.2.0",
+    "sglang": "1.0.0",
+    "measured_hbm_copy_bw_gbs": 1269.3,
+    "measured_bf16_cube_4096_tflops": 318.7
+  },
+  "baseline_reference": {
+    "repo": "wio1997/Inference-Foundry",
+    "branches": [
+      "fusion-sglang(xllm_deepinfer)-dsv4.1flash1017-910c @ 9c606f14",
+      "deepseek-v4.1-ascend-operator-optimization @ c0cce2c6"
+    ],
+    "checkpoint": "DeepSeek-V4.1-Flash-1017-w8a8 (real Layer-0 weights: hc_attn_{fn,scale,base}, ffn_norm.weight)",
+    "model_config": {
+      "hidden_size": 5120,
+      "hc_mult": 4,
+      "hc_sinkhorn_iters": 20,
+      "hc_eps": 1e-06,
+      "rms_norm_eps": 1e-20,
+      "num_hidden_layers": 40,
+      "mhc_boundaries_per_step": 80,
+      "g42_calls_per_step": 80
+    },
+    "protocol": "3 independent seeds (1009, 3011, 5011), paired randomized AB/BA torch.npu.Event timings"
+  },
+  "cann91_native_quirks_observed": [
+    "sgl_kernel_npu.operators.hyper_conn.mhc_post_dpskv4 rejects hidden_size=5120 (only 4096 or 7168); native torch_npu.npu_mhc_post (aclnnMhcPost) supports 5120 and was used as the fair baseline.",
+    "torch_npu.npu_mhc_sinkhorn fails on (4, 4, 4) FP32 in CANN 9.1 (MhcSinkhornKernelNpuOpApi.cpp:45 NPU function error); wio1997 G42 therefore falls back to PyTorch/NPU Sinkhorn (45+ micro-kernels)."
+  ],
+  "exp1_cross_sublayer_boundary_eager": {
+    "task": "aclnnMhcPost + sgl_hc_combine + aclnnRmsNorm + aclnnDynamicQuant (W8A8 boundary, 80x/step)",
+    "ub_overflow_pruned_candidate": "1pass_full_H5120 (MLIRCompilationError: ConvertLinalgRToBinary exceeding 256 KiB UB)",
+    "phase_transition": "M <= 256 selects 1-kernel UB-tiled fusion (1kern_tiled_BH512/2560); M >= 1024 flips to hybrid Triton Post+Combine + native ACLNN RMSNorm/DynamicQuant (hybrid_PC_sh1+aclnn, 802 GB/s, qerr=0)",
+    "results": [
+      {
+        "M": 4,
+        "wio_3op_bf16_us": 250.5,
+        "wio_4op_w8a8_us": 247.5,
+        "rkf_selected": "1kern_tiled_BH512",
+        "rkf_us": 79.0,
+        "vs_wio_4op_speedup": 3.3,
+        "min_win_pct": 100.0,
+        "max_p95_ratio": 0.316,
+        "confirmed": true,
+        "eff_bw_gbs": 5,
+        "max_qerr": 1,
+        "npu_graph_bitwise": null,
+        "search_cands": 10,
+        "pruned_cands": 1,
+        "search_s": 55.06
+      },
+      {
+        "M": 16,
+        "wio_3op_bf16_us": 257.4,
+        "wio_4op_w8a8_us": 289.8,
+        "rkf_selected": "1kern_tiled_BH2560",
+        "rkf_us": 82.5,
+        "vs_wio_4op_speedup": 3.44,
+        "min_win_pct": 100.0,
+        "max_p95_ratio": 0.303,
+        "confirmed": true,
+        "eff_bw_gbs": 21,
+        "max_qerr": 1,
+        "npu_graph_bitwise": null,
+        "search_cands": 10,
+        "pruned_cands": 1,
+        "search_s": 39.7
+      },
+      {
+        "M": 24,
+        "wio_3op_bf16_us": 217.9,
+        "wio_4op_w8a8_us": 245.8,
+        "rkf_selected": "1kern_tiled_BH2560",
+        "rkf_us": 77.0,
+        "vs_wio_4op_speedup": 3.14,
+        "min_win_pct": 100.0,
+        "max_p95_ratio": 0.325,
+        "confirmed": true,
+        "eff_bw_gbs": 34,
+        "max_qerr": 1,
+        "npu_graph_bitwise": true,
+        "search_cands": 10,
+        "pruned_cands": 1,
+        "search_s": 1.73
+      },
+      {
+        "M": 64,
+        "wio_3op_bf16_us": 227.2,
+        "wio_4op_w8a8_us": 258.5,
+        "rkf_selected": "1kern_tiled_BH2560",
+        "rkf_us": 78.6,
+        "vs_wio_4op_speedup": 3.28,
+        "min_win_pct": 100.0,
+        "max_p95_ratio": 0.306,
+        "confirmed": true,
+        "eff_bw_gbs": 88,
+        "max_qerr": 1,
+        "npu_graph_bitwise": null,
+        "search_cands": 10,
+        "pruned_cands": 1,
+        "search_s": 1.76
+      },
+      {
+        "M": 256,
+        "wio_3op_bf16_us": 223.0,
+        "wio_4op_w8a8_us": 252.7,
+        "rkf_selected": "1kern_tiled_BH2560",
+        "rkf_us": 87.0,
+        "vs_wio_4op_speedup": 2.91,
+        "min_win_pct": 100.0,
+        "max_p95_ratio": 0.347,
+        "confirmed": true,
+        "eff_bw_gbs": 316,
+        "max_qerr": 1,
+        "npu_graph_bitwise": null,
+        "search_cands": 10,
+        "pruned_cands": 1,
+        "search_s": 1.72
+      },
+      {
+        "M": 1024,
+        "wio_3op_bf16_us": 209.1,
+        "wio_4op_w8a8_us": 235.6,
+        "rkf_selected": "hybrid_PC_sh1+aclnn",
+        "rkf_us": 155.8,
+        "vs_wio_4op_speedup": 1.51,
+        "min_win_pct": 100.0,
+        "max_p95_ratio": 0.664,
+        "confirmed": true,
+        "eff_bw_gbs": 707,
+        "max_qerr": 0,
+        "npu_graph_bitwise": null,
+        "search_cands": 10,
+        "pruned_cands": 1,
+        "search_s": 1.82
+      },
+      {
+        "M": 4096,
+        "wio_3op_bf16_us": 890.4,
+        "wio_4op_w8a8_us": 956.6,
+        "rkf_selected": "hybrid_PC_sh1+aclnn",
+        "rkf_us": 548.9,
+        "vs_wio_4op_speedup": 1.74,
+        "min_win_pct": 100.0,
+        "max_p95_ratio": 0.57,
+        "confirmed": true,
+        "eff_bw_gbs": 802,
+        "max_qerr": 0,
+        "npu_graph_bitwise": null,
+        "search_cands": 10,
+        "pruned_cands": 1,
+        "search_s": 2.14
+      }
+    ]
+  },
+  "exp1_cross_sublayer_boundary_npu_graph": [
+    {
+      "M": 4,
+      "bh": 512,
+      "wio4_graph_us": 28.8,
+      "rkf_graph_us": 28.5,
+      "speedup": 1.01,
+      "min_win_pct": 91.7,
+      "max_p95": 0.988
+    },
+    {
+      "M": 16,
+      "bh": 2560,
+      "wio4_graph_us": 38.07,
+      "rkf_graph_us": 23.22,
+      "speedup": 1.639,
+      "min_win_pct": 100.0,
+      "max_p95": 0.615
+    },
+    {
+      "M": 24,
+      "bh": 2560,
+      "wio4_graph_us": 48.42,
+      "rkf_graph_us": 24.47,
+      "speedup": 1.984,
+      "min_win_pct": 100.0,
+      "max_p95": 0.512
+    },
+    {
+      "M": 64,
+      "bh": 2560,
+      "wio4_graph_us": 50.05,
+      "rkf_graph_us": 47.13,
+      "speedup": 1.062,
+      "min_win_pct": 100.0,
+      "max_p95": 0.953
+    }
+  ],
+  "exp2_g42_mix_stats_eager_pure_aiv_search": {
+    "task": "wio1997 G42 _mix_stats_impl on real Layer-0 hc_attn_{fn,scale,base} weights with strict atol <= 2e-5 parity gate",
+    "parity_pruned_candidates": "6 BF16-output Ozaki Cube candidates automatically pruned (max_abs_err = 1.43e-4 > 2e-5)",
+    "honest_crossover_note": "Pure-AIV Split-K loses to Cube GEMM at compute-bound M=4096 (0.591x, ok=False), triggering RKF's Hybrid FP32-Cube + Fused Triton Sinkhorn phase transition below.",
+    "has_npu_sinkhorn": false,
+    "results": [
+      {
+        "M": 1,
+        "wio_orig_us": 2095.02,
+        "wio_g42_fused_rms_us": 2069.21,
+        "rkf_selected": "aiv_1pass_sk8_bk512",
+        "rkf_us": 151.66,
+        "vs_wio_orig_speedup": 12.176,
+        "vs_wio_g42_speedup": 12.042,
+        "min_win_pct": 100.0,
+        "max_p95_ratio": 0.091,
+        "confirmed": true,
+        "max_abs_err": 1.192e-07,
+        "npu_graph_bitwise": null,
+        "search_cands": 10,
+        "pruned_cands": 6,
+        "search_s": 83.55,
+        "top3_screen_us": [
+          [
+            "aiv_1pass_sk8_bk512",
+            144.4
+          ],
+          [
+            "aiv_1pass_sk4_bk512",
+            153.9
+          ],
+          [
+            "aiv_1pass_sk16_bk256",
+            155.6
+          ]
+        ],
+        "seeds_vs_wio_g42": [
+          {
+            "base_us": 2069.21,
+            "cand_us": 151.66,
+            "gain_pct": 92.41,
+            "speedup": 13.643,
+            "win_pct": 100.0,
+            "p95_ratio": 0.079
+          },
+          {
+            "base_us": 1769.89,
+            "cand_us": 146.98,
+            "gain_pct": 91.71,
+            "speedup": 12.042,
+            "win_pct": 100.0,
+            "p95_ratio": 0.085
+          },
+          {
+            "base_us": 1758.41,
+            "cand_us": 147.65,
+            "gain_pct": 91.5,
+            "speedup": 11.909,
+            "win_pct": 100.0,
+            "p95_ratio": 0.091
+          }
+        ]
+      },
+      {
+        "M": 6,
+        "wio_orig_us": 1783.63,
+        "wio_g42_fused_rms_us": 1789.89,
+        "rkf_selected": "aiv_1pass_sk8_bk512",
+        "rkf_us": 157.07,
+        "vs_wio_orig_speedup": 11.809,
+        "vs_wio_g42_speedup": 11.397,
+        "min_win_pct": 100.0,
+        "max_p95_ratio": 0.088,
+        "confirmed": true,
+        "max_abs_err": 1.192e-07,
+        "npu_graph_bitwise": null,
+        "search_cands": 10,
+        "pruned_cands": 6,
+        "search_s": 74.43,
+        "top3_screen_us": [
+          [
+            "aiv_1pass_sk8_bk512",
+            148.0
+          ],
+          [
+            "aiv_1pass_sk20_bk256",
+            150.8
+          ],
+          [
+            "aiv_1pass_sk4_bk512",
+            152.5
+          ]
+        ],
+        "seeds_vs_wio_g42": [
+          {
+            "base_us": 1789.89,
+            "cand_us": 157.07,
+            "gain_pct": 91.34,
+            "speedup": 11.395,
+            "win_pct": 100.0,
+            "p95_ratio": 0.087
+          },
+          {
+            "base_us": 1876.19,
+            "cand_us": 158.89,
+            "gain_pct": 91.54,
+            "speedup": 11.808,
+            "win_pct": 100.0,
+            "p95_ratio": 0.085
+          },
+          {
+            "base_us": 1788.29,
+            "cand_us": 156.91,
+            "gain_pct": 91.18,
+            "speedup": 11.397,
+            "win_pct": 100.0,
+            "p95_ratio": 0.088
+          }
+        ]
+      },
+      {
+        "M": 24,
+        "wio_orig_us": 1839.65,
+        "wio_g42_fused_rms_us": 1825.42,
+        "rkf_selected": "aiv_1pass_sk4_bk512",
+        "rkf_us": 156.39,
+        "vs_wio_orig_speedup": 11.774,
+        "vs_wio_g42_speedup": 11.724,
+        "min_win_pct": 100.0,
+        "max_p95_ratio": 0.087,
+        "confirmed": true,
+        "max_abs_err": 1.192e-07,
+        "npu_graph_bitwise": true,
+        "search_cands": 10,
+        "pruned_cands": 6,
+        "search_s": 0.04,
+        "top3_screen_us": [
+          [
+            "aiv_1pass_sk4_bk512",
+            145.4
+          ],
+          [
+            "aiv_1pass_sk20_bk256",
+            145.5
+          ],
+          [
+            "aiv_1pass_sk16_bk256",
+            145.6
+          ]
+        ],
+        "seeds_vs_wio_g42": [
+          {
+            "base_us": 1825.42,
+            "cand_us": 156.39,
+            "gain_pct": 91.45,
+            "speedup": 11.672,
+            "win_pct": 100.0,
+            "p95_ratio": 0.085
+          },
+          {
+            "base_us": 1834.58,
+            "cand_us": 154.16,
+            "gain_pct": 91.56,
+            "speedup": 11.9,
+            "win_pct": 100.0,
+            "p95_ratio": 0.087
+          },
+          {
+            "base_us": 1834.71,
+            "cand_us": 156.5,
+            "gain_pct": 91.49,
+            "speedup": 11.724,
+            "win_pct": 100.0,
+            "p95_ratio": 0.087
+          }
+        ]
+      },
+      {
+        "M": 64,
+        "wio_orig_us": 1863.46,
+        "wio_g42_fused_rms_us": 1857.94,
+        "rkf_selected": "aiv_1pass_sk20_bk256",
+        "rkf_us": 146.91,
+        "vs_wio_orig_speedup": 12.621,
+        "vs_wio_g42_speedup": 12.639,
+        "min_win_pct": 100.0,
+        "max_p95_ratio": 0.081,
+        "confirmed": true,
+        "max_abs_err": 1.192e-07,
+        "npu_graph_bitwise": null,
+        "search_cands": 10,
+        "pruned_cands": 6,
+        "search_s": 71.01,
+        "top3_screen_us": [
+          [
+            "aiv_1pass_sk20_bk256",
+            144.2
+          ],
+          [
+            "aiv_1pass_sk16_bk256",
+            144.6
+          ],
+          [
+            "aiv_1pass_sk4_bk512",
+            149.9
+          ]
+        ],
+        "seeds_vs_wio_g42": [
+          {
+            "base_us": 1857.94,
+            "cand_us": 146.91,
+            "gain_pct": 92.13,
+            "speedup": 12.647,
+            "win_pct": 100.0,
+            "p95_ratio": 0.08
+          },
+          {
+            "base_us": 1852.85,
+            "cand_us": 146.88,
+            "gain_pct": 92.08,
+            "speedup": 12.615,
+            "win_pct": 100.0,
+            "p95_ratio": 0.08
+          },
+          {
+            "base_us": 1857.67,
+            "cand_us": 146.98,
+            "gain_pct": 92.09,
+            "speedup": 12.639,
+            "win_pct": 100.0,
+            "p95_ratio": 0.081
+          }
+        ]
+      },
+      {
+        "M": 256,
+        "wio_orig_us": 1868.8,
+        "wio_g42_fused_rms_us": 1860.45,
+        "rkf_selected": "aiv_1pass_sk8_bk512",
+        "rkf_us": 309.25,
+        "vs_wio_orig_speedup": 5.968,
+        "vs_wio_g42_speedup": 6.016,
+        "min_win_pct": 100.0,
+        "max_p95_ratio": 0.167,
+        "confirmed": true,
+        "max_abs_err": 2.384e-07,
+        "npu_graph_bitwise": null,
+        "search_cands": 10,
+        "pruned_cands": 6,
+        "search_s": 0.07,
+        "top3_screen_us": [
+          [
+            "aiv_1pass_sk8_bk512",
+            309.1
+          ],
+          [
+            "aiv_1pass_sk4_bk512",
+            313.5
+          ],
+          [
+            "aiv_1pass_sk20_bk256",
+            378.4
+          ]
+        ],
+        "seeds_vs_wio_g42": [
+          {
+            "base_us": 1860.45,
+            "cand_us": 309.25,
+            "gain_pct": 83.47,
+            "speedup": 6.016,
+            "win_pct": 100.0,
+            "p95_ratio": 0.166
+          },
+          {
+            "base_us": 1851.41,
+            "cand_us": 309.98,
+            "gain_pct": 83.27,
+            "speedup": 5.973,
+            "win_pct": 100.0,
+            "p95_ratio": 0.166
+          },
+          {
+            "base_us": 1869.42,
+            "cand_us": 310.27,
+            "gain_pct": 83.24,
+            "speedup": 6.025,
+            "win_pct": 100.0,
+            "p95_ratio": 0.167
+          }
+        ]
+      },
+      {
+        "M": 1024,
+        "wio_orig_us": 1868.45,
+        "wio_g42_fused_rms_us": 1867.21,
+        "rkf_selected": "aiv_1pass_sk8_bk512",
+        "rkf_us": 1146.98,
+        "vs_wio_orig_speedup": 1.629,
+        "vs_wio_g42_speedup": 1.628,
+        "min_win_pct": 100.0,
+        "max_p95_ratio": 0.606,
+        "confirmed": true,
+        "max_abs_err": 2.682e-07,
+        "npu_graph_bitwise": null,
+        "search_cands": 10,
+        "pruned_cands": 6,
+        "search_s": 0.2,
+        "top3_screen_us": [
+          [
+            "aiv_1pass_sk8_bk512",
+            1145.2
+          ],
+          [
+            "aiv_1pass_sk4_bk512",
+            1146.2
+          ],
+          [
+            "aiv_1pass_sk16_bk256",
+            1422.9
+          ]
+        ],
+        "seeds_vs_wio_g42": [
+          {
+            "base_us": 1867.21,
+            "cand_us": 1146.98,
+            "gain_pct": 38.65,
+            "speedup": 1.628,
+            "win_pct": 100.0,
+            "p95_ratio": 0.606
+          },
+          {
+            "base_us": 1839.99,
+            "cand_us": 1144.89,
+            "gain_pct": 37.94,
+            "speedup": 1.607,
+            "win_pct": 100.0,
+            "p95_ratio": 0.589
+          },
+          {
+            "base_us": 1911.24,
+            "cand_us": 1146.4,
+            "gain_pct": 40.01,
+            "speedup": 1.667,
+            "win_pct": 100.0,
+            "p95_ratio": 0.598
+          }
+        ]
+      },
+      {
+        "M": 4096,
+        "wio_orig_us": 2989.72,
+        "wio_g42_fused_rms_us": 2643.83,
+        "rkf_selected": "aiv_1pass_sk8_bk512",
+        "rkf_us": 4467.82,
+        "vs_wio_orig_speedup": 0.667,
+        "vs_wio_g42_speedup": 0.591,
+        "min_win_pct": 0.0,
+        "max_p95_ratio": 1.694,
+        "confirmed": false,
+        "max_abs_err": 2.98e-07,
+        "npu_graph_bitwise": null,
+        "search_cands": 10,
+        "pruned_cands": 6,
+        "search_s": 0.76,
+        "top3_screen_us": [
+          [
+            "aiv_1pass_sk8_bk512",
+            4465.9
+          ],
+          [
+            "aiv_1pass_sk4_bk512",
+            4466.6
+          ],
+          [
+            "aiv_1pass_sk16_bk256",
+            5592.5
+          ]
+        ],
+        "seeds_vs_wio_g42": [
+          {
+            "base_us": 2643.83,
+            "cand_us": 4467.82,
+            "gain_pct": -69.01,
+            "speedup": 0.592,
+            "win_pct": 0.0,
+            "p95_ratio": 1.69
+          },
+          {
+            "base_us": 2634.31,
+            "cand_us": 4471.56,
+            "gain_pct": -69.54,
+            "speedup": 0.589,
+            "win_pct": 0.0,
+            "p95_ratio": 1.694
+          },
+          {
+            "base_us": 2642.71,
+            "cand_us": 4473.21,
+            "gain_pct": -69.31,
+            "speedup": 0.591,
+            "win_pct": 0.0,
+            "p95_ratio": 1.689
+          }
+        ]
+      }
+    ]
+  },
+  "exp2_g42_npu_graph_vs_npu_graph": [
+    {
+      "M": 1,
+      "sk": 8,
+      "bk": 512,
+      "wio_g42_graph_us": 364.94,
+      "rkf_graph_us": 20.32,
+      "speedup": 17.962,
+      "min_win_pct": 100.0,
+      "max_p95": 0.094
+    },
+    {
+      "M": 6,
+      "sk": 8,
+      "bk": 512,
+      "wio_g42_graph_us": 397.93,
+      "rkf_graph_us": 27.58,
+      "speedup": 14.427,
+      "min_win_pct": 100.0,
+      "max_p95": 0.083
+    },
+    {
+      "M": 24,
+      "sk": 4,
+      "bk": 512,
+      "wio_g42_graph_us": 403.38,
+      "rkf_graph_us": 45.37,
+      "speedup": 8.89,
+      "min_win_pct": 100.0,
+      "max_p95": 0.113
+    },
+    {
+      "M": 64,
+      "sk": 20,
+      "bk": 256,
+      "wio_g42_graph_us": 862.28,
+      "rkf_graph_us": 111.83,
+      "speedup": 7.698,
+      "min_win_pct": 100.0,
+      "max_p95": 0.134
+    }
+  ],
+  "exp2_g42_prefill_hybrid_cube_sinkhorn_rescue": [
+    {
+      "M": 1024,
+      "candidate": "hybrid_fp32cube_sinkhorn",
+      "wio_g42_us": 2459.41,
+      "rkf_cube_sinkhorn_us": 500.06,
+      "speedup": 4.915,
+      "min_win_pct": 100.0,
+      "max_p95": 0.204,
+      "max_abs_err": 1.192e-07
+    },
+    {
+      "M": 1024,
+      "candidate": "hybrid_fusedcast_fp32cube_sinkhorn",
+      "wio_g42_us": 2117.71,
+      "rkf_cube_sinkhorn_us": 572.71,
+      "speedup": 3.687,
+      "min_win_pct": 100.0,
+      "max_p95": 0.27,
+      "max_abs_err": 1.788e-07
+    },
+    {
+      "M": 4096,
+      "candidate": "hybrid_fp32cube_sinkhorn",
+      "wio_g42_us": 2707.16,
+      "rkf_cube_sinkhorn_us": 2320.86,
+      "speedup": 1.164,
+      "min_win_pct": 100.0,
+      "max_p95": 0.861,
+      "max_abs_err": 1.788e-07
+    },
+    {
+      "M": 4096,
+      "candidate": "hybrid_fusedcast_fp32cube_sinkhorn",
+      "wio_g42_us": 2712.32,
+      "rkf_cube_sinkhorn_us": 2334.65,
+      "speedup": 1.161,
+      "min_win_pct": 100.0,
+      "max_p95": 0.866,
+      "max_abs_err": 1.788e-07
+    }
+  ],
+  "exp3_multi_reader_224351_ascend910c": {
+    "balanced_us": 1338.07,
+    "cand_224351_us": 894.08,
+    "speedup": 1.497,
+    "min_win_pct": 100.0,
+    "max_p95_ratio": 0.684,
+    "bit_exact": false,
+    "seeds": [
+      {
+        "base_us": 1338.07,
+        "cand_us": 894.08,
+        "gain_pct": 33.09,
+        "speedup": 1.497,
+        "win_pct": 100.0,
+        "p95_ratio": 0.663
+      },
+      {
+        "base_us": 1331.15,
+        "cand_us": 895.66,
+        "gain_pct": 32.79,
+        "speedup": 1.486,
+        "win_pct": 100.0,
+        "p95_ratio": 0.684
+      },
+      {
+        "base_us": 1335.03,
+        "cand_us": 889.57,
+        "gain_pct": 33.5,
+        "speedup": 1.501,
+        "win_pct": 100.0,
+        "p95_ratio": 0.673
+      }
+    ],
+    "tie_break_audit": {
+      "int_scores_exact": true,
+      "int_idx_exact_with_ties": false,
+      "distinct_scores_bit_exact": true
+    },
+    "cross_chip_comparison": {
+      "ascend_910b3": {
+        "speedup": 2.28,
+        "base_us": 490.12,
+        "cand_us": 215.25
+      },
+      "nvidia_tesla_t4_sm75": {
+        "speedup": 1.77,
+        "base_us": 1213.67,
+        "cand_us": 691.14,
+        "min_win_pct": 100.0
+      },
+      "ascend_910c_9382": {
+        "speedup": 1.497,
+        "base_us": 1338.07,
+        "cand_us": 894.08,
+        "min_win_pct": 100.0,
+        "max_p95_ratio": 0.684
+      }
+    }
+  }
+}
