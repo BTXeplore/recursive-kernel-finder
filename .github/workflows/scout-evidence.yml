@@ -23,6 +23,24 @@ jobs:
           echo "$RUNNER_TEMP/prefix-env/bin" >> "$GITHUB_PATH"
       - name: Check graph recognition and refusal witnesses
         run: python -B -m unittest instruction_lab.test_prefix_graph
+      - name: Reconstruct both outputs and the paired 910B3 Top-k decision on CPU
+        run: |
+          evidence=instruction_lab/evidence/ascend-910b3-topk-133285
+          python -B "$evidence/audit.py" > "$RUNNER_TEMP/topk.json"
+          python - "$RUNNER_TEMP/topk.json" "$evidence/summary.json" <<'PY'
+          import json, sys
+          from math import isclose
+          replay, archived = (json.load(open(path)) for path in sys.argv[1:])
+          assert replay["heldout_pairs"] == 800 and replay["verified_invocations"] == 1760
+          assert replay["port_mismatches"] == 0 and replay["decision"] == "retain_direct"
+          for key in ("protocol_sha256", "runtime_zip_sha256", "raw_files_sha256", "device_library_sha256",
+                      "heldout_pooled_p50_us", "independent_input_hashes", "passed_launches"):
+              assert replay[key] == archived[key], key
+          for a, b in zip(replay["launches"], archived["launches"], strict=True):
+              assert (a["paired_wins"], a["passed_gate"]) == (b["paired_wins"], b["passed_gate"])
+              for x, y in zip([a["speed_ratio"], *a["ci95"]], [b["speed_ratio"], *b["ci95"]], strict=True):
+                  assert isclose(x, y, rel_tol=1e-12)
+          PY
       - name: Run both exported regions through all reader outputs on Gloo
         run: |
           torchrun --standalone --nproc-per-node=2 -m instruction_lab.prefix_bench \
@@ -50,6 +68,8 @@ jobs:
         run: python3 -B -m unittest instruction_lab.test_scout instruction_lab.test_summary_search instruction_lab.test_xtrace_import instruction_lab.test_precision_search ascend.test_replay
       - name: Compare periodic tile selection with the exhaustive solver
         run: python3 -B -m unittest instruction_lab.test_periodic_dispatch
+      - name: Replay the three archived SM89 plan rankings on CPU
+        run: python3 -B -m unittest instruction_lab.test_hardware_feedback_v2
       - name: Obtain pinned MFlashKV public headers
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
