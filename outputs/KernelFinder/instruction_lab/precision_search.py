@@ -18,8 +18,7 @@ def _palette(allowed, native):
     return formats
 
 
-def build_precision_frontier(operators, target_name, *, allowed_dtypes_a=None, allowed_dtypes_b=None):
-    """Return one attainable schedule per Pareto score in increasing traffic order."""
+def _precision_stages(operators, target_name, allowed_dtypes_a, allowed_dtypes_b, score_table):
     if target_name not in DEFAULT_DTYPES_BY_TARGET:
         raise ValueError(f"unknown precision target {target_name}")
     native = DEFAULT_DTYPES_BY_TARGET[target_name]
@@ -39,13 +38,22 @@ def build_precision_frontier(operators, target_name, *, allowed_dtypes_a=None, a
             raise ValueError("the independent-stage traffic model requires zero fused epilogue savings")
     if not formats_a or not formats_b:
         return []
-    points = [(0, 0, ())]
     stages = []
     for op in operators:
-        choices = solve_contraction_tiling(op, target_name, formats_a, formats_b)["frontier"]
+        choices = solve_contraction_tiling(op, target_name, formats_a, formats_b)[score_table]
         if not choices:
             return []
         stages.append(choices)
+    return stages
+
+
+def build_precision_frontier(operators, target_name, *, allowed_dtypes_a=None, allowed_dtypes_b=None):
+    """Return one attainable schedule per Pareto score in increasing traffic order."""
+    stages = _precision_stages(operators, target_name, allowed_dtypes_a, allowed_dtypes_b, "frontier")
+    if not stages:
+        return []
+    points = [(0, 0, ())]
+    for choices in stages:
         candidates = ((cost + row["traffic_bytes"], error + row["err"], path + (j,))
                       for cost, error, path in points for j, row in enumerate(choices))
         points = _prune_2d_entries(candidates, record_pruned=False)[0]
@@ -61,6 +69,66 @@ def select_precision_plan(frontier, budget):
     return frontier[i] if i < len(frontier) else None
 
 
+def _coverage_frontier(candidates):
+    """Sweep increasing cost, then error. Prefix maxima track the best coverage at ≤ error."""
+    ordered = sorted(candidates)  # (cost, error, negative coverage, path)
+    error_index = {e: i for i, e in enumerate(sorted({row[1] for row in ordered}), start=1)}
+    tree = [-1] * (len(error_index) + 1)
+    frontier = []
+    for row in ordered:
+        index = error_index[row[1]]
+        coverage = -row[2]
+        i = index
+        best = -1
+        while i:
+            best = max(best, tree[i])
+            i -= i & -i
+        if best >= coverage:
+            continue
+        frontier.append(row)
+        i = index
+        while i < len(tree):
+            tree[i] = max(tree[i], coverage)
+            i += i & -i
+    return frontier
+
+
+def fp4_budget_plans(operators, target_name, error_budgets, traffic_budget, *,
+                     allowed_dtypes_a=None, allowed_dtypes_b=None):
+    """Maximize E2M1 operand elements, breaking ties by least traffic then least error."""
+    operators, budgets = tuple(operators), tuple(error_budgets)
+    if not budgets or type(traffic_budget) is not int or any(type(b) is not int for b in budgets):
+        raise ValueError("expected integer traffic and error budgets")
+    stages = _precision_stages(operators, target_name, allowed_dtypes_a, allowed_dtypes_b, "all_feasible")
+    points = [(0, 0, 0, ())] if stages else []
+    error_cap = max(budgets)
+    for op, rows in zip(operators, stages):
+        # Tile choice changes traffic but not the coverage of a fixed format pair.
+        choices = []
+        for j, row in enumerate(rows):
+            count = op.m * op.k if row["dtype_a"] == "fp4_e2m1" else 0
+            if row["dtype_b"] == "fp4_e2m1":
+                count += op.k * op.n
+            choices.append((row["traffic_bytes"], row["err"], count, j))
+        points = _coverage_frontier(
+            (cost + c, error + e, neg_count - count, path + (j,))
+            for cost, error, neg_count, path in points for c, e, count, j in choices
+            if cost + c <= traffic_budget and error + e <= error_cap
+        )
+    total = sum(op.k * (op.m + op.n) for op in operators)
+    results = []
+    for budget in budgets:
+        best = min(((neg, c, e, p) for c, e, neg, p in points if e <= budget), default=None)
+        result = {"error_budget": budget, "status": "infeasible" if best is None else "optimal"}
+        if best is not None:
+            neg, cost, error, path = best
+            result.update(cost=cost, err=error, fp4_elements=-neg, input_elements=total,
+                          ops=[rows[j] for rows, j in zip(stages, path, strict=True)])
+        results.append(result)
+    return {"target": target_name, "objective": "maximum E2M1 logical A+B operand elements",
+            "error_model": "additive Hessian proxy", "traffic_budget_bytes": traffic_budget, "results": results}
+
+
 def add_arguments(sub):
     parser = sub.add_parser("precision", help="search input precisions and tiles under an error budget")
     parser.add_argument("--target", required=True, choices=DEFAULT_DTYPES_BY_TARGET)
@@ -68,6 +136,8 @@ def add_arguments(sub):
     parser.add_argument("--ops", type=Path, help="JSON list of independent contractions (default: eight-op atlas)")
     parser.add_argument("--dtype-a", nargs="+", help="allowed formats for the first operand")
     parser.add_argument("--dtype-b", nargs="+", help="allowed formats for the second operand")
+    parser.add_argument("--maximize-fp4-within-bytes", type=int, metavar="BYTES",
+                        help="maximize E2M1 input elements under this modeled traffic cap and the error budget")
 
 
 def run(args):
@@ -82,6 +152,9 @@ def run(args):
             operators = [ContractionOp(**row) for row in records]
         except TypeError as exc:
             raise ValueError(f"invalid contraction in --ops: {exc}") from exc
+    if args.maximize_fp4_within_bytes is not None:
+        return fp4_budget_plans(operators, args.target, args.error_budget, args.maximize_fp4_within_bytes,
+                                allowed_dtypes_a=args.dtype_a, allowed_dtypes_b=args.dtype_b)
     frontier = build_precision_frontier(operators, args.target, allowed_dtypes_a=args.dtype_a,
                                         allowed_dtypes_b=args.dtype_b)
     results = []

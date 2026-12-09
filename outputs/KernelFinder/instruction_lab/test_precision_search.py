@@ -13,7 +13,7 @@ from instruction_lab.combinatorial_solver import (
     DEFAULT_BUFFERS, ContractionOp, TileSpec, contraction_grid, tile_onchip_bytes, tiled_traffic_bytes,
 )
 from instruction_lab.joint_planner import DTYPES
-from instruction_lab.precision_search import build_precision_frontier, select_precision_plan
+from instruction_lab.precision_search import build_precision_frontier, fp4_budget_plans, select_precision_plan
 from instruction_lab.targets import get_target
 from instruction_lab.whole_model_benders import solve_whole_model_80l
 
@@ -64,6 +64,33 @@ def finder(*args):
 
 
 class PrecisionSearchTest(unittest.TestCase):
+    def test_fp4_coverage_against_raw_tiles(self):
+        formats = ("fp32", "bf16", "fp4_e2m1")
+        choices = []
+        for op in OPERATORS:
+            stage = raw_stage(op, TARGET, formats, formats)
+            choices.append({(cost, error, op.k * (op.m * (a == "fp4_e2m1") + op.n * (b == "fp4_e2m1")))
+                            for (a, b, _), (cost, error) in stage.items()})
+        schedules = {tuple(map(sum, zip(*chain))) for chain in product(*choices)}
+        budgets = [-1, 0, 192, 2100, 4032]
+        for cap in sorted({0, min(c for c, _, _ in schedules), max(c for c, _, _ in schedules)}):
+            rows = fp4_budget_plans(OPERATORS, TARGET, budgets, cap,
+                                    allowed_dtypes_a=formats, allowed_dtypes_b=formats)["results"]
+            for budget, row in zip(budgets, rows, strict=True):
+                answer = min(((-f, c, e) for c, e, f in schedules if c <= cap and e <= budget), default=None)
+                if answer is None:
+                    self.assertEqual(row["status"], "infeasible")
+                else:
+                    self.assertEqual((-row["fp4_elements"], row["cost"], row["err"]), answer)
+                    self.assertEqual(row["input_elements"], sum(op.k * (op.m + op.n) for op in OPERATORS))
+
+    def test_fp4_cli_keeps_choices_dominated_in_two_dimensions(self):
+        strict, relaxed = finder("--target", TARGET, "--error-budget", "558", "4821",
+                                 "--maximize-fp4-within-bytes", "8483602432")["results"]
+        self.assertEqual(strict["fp4_elements"], 0)
+        self.assertEqual((relaxed["fp4_elements"], relaxed["input_elements"], relaxed["cost"], relaxed["err"]),
+                         (121896960, 210862080, 7970660352, 4820))
+
     def test_complete_frontier_matches_exhaustive_grid_and_replays(self):
         stages = [raw_stage(op, TARGET, FORMATS, FORMATS) for op in OPERATORS]
         expected = brute_chain(stages)
