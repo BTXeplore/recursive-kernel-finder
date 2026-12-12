@@ -103,6 +103,16 @@ def choose_handoff(
     Reassembling rows computed on distinct ranks with the original AllReduce
     also requires agreement with each receiving rank's full reference.
     """
+    return assess_handoff(layout, costs_ns, row_invariant=row_invariant,
+                          equivalent_reduction=equivalent_reduction, repeatable_plans=repeatable_plans,
+                          replica_agreement=replica_agreement)["choice"]
+
+
+def assess_handoff(
+    layout, costs_ns, *, row_invariant, equivalent_reduction, repeatable_plans=None,
+    replica_agreement=False,
+):
+    """Report the same selection as choose_handoff with per-plan exclusion reasons."""
     if layout not in PLANS:
         raise ValueError("unknown output layout")
     candidates = PLANS[layout]
@@ -121,16 +131,26 @@ def choose_handoff(
     allowed = set(candidates) if repeatable_plans is None else set(repeatable_plans)
     if not allowed <= set(candidates):
         raise ValueError("repeatability evidence belongs to a different layout")
-    legal = [
-        p
-        for p in candidates
-        if p in costs_ns
-        and p in allowed
-        and (p not in LOCAL_CONSUMER or row_invariant)
-        and (p not in USES_SCATTER or equivalent_reduction)
-        and (p != "allreduce_slice_local_gather" or replica_agreement)
-    ]
-    return min(legal, key=costs_ns.__getitem__, default=None)
+    rejected = {}
+    legal = []
+    for plan in candidates:
+        missing = []
+        if plan not in costs_ns:
+            missing.append("measurement")
+        if plan not in allowed:
+            missing.append("repeatability")
+        if plan in LOCAL_CONSUMER and not row_invariant:
+            missing.append("row_invariance")
+        if plan in USES_SCATTER and not equivalent_reduction:
+            missing.append("equivalent_reduction")
+        if plan == "allreduce_slice_local_gather" and not replica_agreement:
+            missing.append("replica_agreement")
+        if missing:
+            rejected[plan] = missing
+        else:
+            legal.append(plan)
+    return dict(choice=min(legal, key=costs_ns.__getitem__, default=None), legal=legal,
+                rejected=rejected, reference=candidates[0])
 
 
 def prepare_handoff(plan, rows, kernel, *, group=None):

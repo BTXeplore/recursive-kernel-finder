@@ -295,7 +295,7 @@ class CerebellumTests(unittest.TestCase):
         self.assertGreaterEqual(len(res_bad["hard_failures"]), 3)
 
     def test_cli_manifest_architecture_and_witnesses(self):
-        self.assertEqual(len(MCP_TOOL_MANIFEST["tools"]), 9)
+        self.assertIn("rkf_guide", {t["name"] for t in MCP_TOOL_MANIFEST["tools"]})
         for argv, expected_rc in [
             (["manifest"], 0),
             (["architecture"], 0),

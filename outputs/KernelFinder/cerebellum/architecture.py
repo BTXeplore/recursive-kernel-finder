@@ -1,8 +1,8 @@
 """Strict Core vs Lab architectural boundary and ablation promotion gate for RKF.
 
 Design law:
-- `CORE_MODULES` form the minimal, hardware-verified Cerebellum backbone. Every Core
-  module must preserve soundness/completeness contracts and remain covered by CI.
+- `CORE_MODULES` indicate the intended architecture. Verification and hardware results
+  require separate evidence for each applicable input and protocol.
 - `LAB_MODULES` hold exploratory mathematical & algorithmic research (higher-order
   decompositions, Benders, spatial routers, experimental frameworks).
 - Promotion from Lab -> Core requires passing `check_lab_promotion_gate()` on real
@@ -27,27 +27,27 @@ CORE_MODULES: Dict[str, Dict[str, str]] = {
         "math_basis": "Paired non-parametric order statistics (median gain >=5%, >=80% wins)",
     },
     "instruction_lab/tensor_factors.py": {
-        "role": "Divisibility, alignment padding, and wave-occupancy factorizer",
-        "math_basis": "Elementary number theory (gcd/lcm, modular alignment, tiling divisors)",
+        "role": "Replay bilinear factorizations and count operations in a specified domain",
+        "math_basis": "Coefficient identities over Z or F2, weighted sums of products and additions",
     },
     "instruction_lab/egraph_rewriter.py": {
         "role": "Semantics-preserving operator decomposition & algebraic rewrite enumeration",
-        "math_basis": "Equality saturation (E-graphs & congruence closure)",
+        "math_basis": "Bounded algebraic rewrite traces with explicit replay",
     },
     "instruction_lab/maxplus_scheduler.py": {
         "role": "Multi-stream / double-buffer overlap critical-path estimator",
         "math_basis": "Max-Plus tropical algebra",
     },
     "instruction_lab/witness_feedback.py": {
-        "role": "Static disassembly -> Lean witness checking & permanent pruning cache",
-        "math_basis": "Certified hardware capacity inequalities & Pareto dominance",
+        "role": "Static disassembly witnesses, resource checks and scoped dominance cache",
+        "math_basis": "Capacity inequalities and Pareto comparisons under the stated cost model",
     },
     "instruction_lab/targets.py": {
         "role": "Hardware target capability & topology specification registry",
         "math_basis": "Explicit hardware envelope parameters (must pass calibrate_hw)",
     },
     "cerebellum/primitives.py": {
-        "role": "4 standard AI-agent Cerebellum primitives (check_contract, calibrate_hw, search_regime, audit_e2e)",
+        "role": "Contract, calibration, selection and end-to-end audits",
         "math_basis": "Fail-closed contract verification, self-noise envelope & speculative de-confounding",
     },
     "cerebellum/witness_db.py": {
@@ -169,8 +169,10 @@ def check_lab_promotion_gate(ablation: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def architecture_summary() -> Dict[str, Any]:
+    from .guide import guide
     check = verify_registry_files()
     return {
+        "capabilities": guide()["matches"],
         "core_modules": CORE_MODULES,
         "lab_modules": LAB_MODULES,
         "registry_integrity": check,

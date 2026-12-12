@@ -3,7 +3,7 @@ import json
 import sys
 
 from .agent import invoke, SCHEMAS
-from .primitives import MCP_TOOL_MANIFEST
+from .catalog import MCP_TOOL_MANIFEST
 
 VERSIONS = ("2025-11-25","2025-06-18","2025-03-26","2024-11-05")
 LIMIT = 2*1024*1024
@@ -54,7 +54,7 @@ class Session:
             self.version = requested if requested in VERSIONS else VERSIONS[0]
             result = dict(protocolVersion=self.version,capabilities={"tools":{"listChanged":False}},
                           serverInfo=dict(name=MCP_TOOL_MANIFEST["server_name"],version=MCP_TOOL_MANIFEST["version"]),
-                          instructions="Plan, inspect, measure, replay. Static observations never select a runtime.")
+                          instructions="Begin with rkf_guide to find entry points, examples and evidence limits. Static observations never select a runtime.")
         elif method=="ping":
             result = {}
         elif not self.ready:

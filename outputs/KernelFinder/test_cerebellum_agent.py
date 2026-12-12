@@ -46,7 +46,7 @@ class ToolTests(unittest.TestCase):
         self.assertEqual(data[2]["result"]["protocolVersion"],"2025-11-25")
         self.assertEqual(data[3]["result"]["tools"],MCP_TOOL_MANIFEST["tools"])
         self.assertEqual({t["name"] for t in data[3]["result"]["tools"]},set(HANDLERS))
-        self.assertEqual(len(data[3]["result"]["tools"]),9)
+        self.assertEqual(len(data[3]["result"]["tools"]),len(HANDLERS))
         self.assertFalse(data[4]["result"]["isError"])
         self.assertFalse(data[4]["result"]["structuredContent"]["passed"])
         self.assertTrue(data[5]["result"]["isError"])

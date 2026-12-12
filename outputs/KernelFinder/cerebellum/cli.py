@@ -23,13 +23,10 @@ from .agent import SCHEMAS, invoke
 from .architecture import architecture_summary
 from .feedback import archive, inspect_object, TOOLS
 from .server import decode, serve
-from .primitives import (
-    MCP_TOOL_MANIFEST,
-    audit_e2e,
-    calibrate_hw,
-    check_contract,
-    search_regime,
-)
+from .catalog import MCP_TOOL_MANIFEST
+from .guide import guide, render
+from .topics import TOPICS
+from .primitives import audit_e2e, calibrate_hw, check_contract, search_regime
 from .witness_db import query_witnesses
 
 
@@ -60,10 +57,18 @@ def codex_config():
         f"{k} = {json.dumps(v,ensure_ascii=False)}\n" for k,v in registration().items())
 
 
-def main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(prog="rkf-cerebellum", description="RKF Cerebellum CLI / MCP interface")
+def main(argv: Optional[List[str]] = None, *, prog="rkf-cerebellum") -> int:
+    parser = argparse.ArgumentParser(prog=prog, description="RKF compiler and MCP tools",
+                                     epilog="From the repository root use python -m rkf finder --help for experiment commands.")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
+    nav = sub.add_parser("guide", help="Browse tasks or search by keyword, module or tool")
+    nav.add_argument("query", nargs="?", default="")
+    nav.add_argument("--json", action="store_true", help="Print structured results")
+    demo = sub.add_parser("demo", help="Run a fixed offline example")
+    demo.add_argument("topic", choices=[t.key for t in TOPICS])
+    check = sub.add_parser("check", help="Audit navigation, symbols, tests and tool coverage")
+    check.add_argument("--sync", action="store_true", help="Refresh the generated task table in README.md")
     sub.add_parser("manifest", help="Print MCP tool manifest JSON schema for AI agents")
     sub.add_parser("architecture", help="Print Core vs Lab module boundary and promotion law")
 
@@ -103,13 +108,29 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
     if args.cmd == "serve":
         return serve()
-    if args.cmd == "call":
+    if args.cmd == "guide":
         try:
-            result = invoke(args.name,_load_json_arg(args.json_path))
+            result = guide(args.query)
+        except ValueError as exc:
+            parser.error(str(exc))
+        if args.json:
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+        else:
+            print(render(result))
+        return 0 if result["matches"] else 1
+    if args.cmd == "check":
+        from .maintenance import check_index
+        result = check_index(sync=args.sync)
+        exit_code = 0 if result["ok"] else 1
+    elif args.cmd in ("call", "demo"):
+        name = args.name if args.cmd == "call" else "rkf_demo"
+        try:
+            payload = _load_json_arg(args.json_path) if args.cmd == "call" else {"topic": args.topic}
+            result = invoke(name, payload)
             exit_code = 0
         except (ValueError, TypeError, KeyError, IndexError, ArithmeticError, RecursionError,
                 AttributeError, ImportError, OSError) as exc:
-            result = {"error": str(exc)[:280], "tool": args.name}
+            result = {"error": str(exc)[:280], "tool": name}
             exit_code = 2
     elif args.cmd == "inspect":
         result,dump = inspect_object(args.binary,args.target,args.entry,tools=args.tools,

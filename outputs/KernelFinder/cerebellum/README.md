@@ -2,7 +2,28 @@
 
 AI 提出候选算式、指定所有读者、选择运算域。RKF 负责检查可行性、合成程序、核对反汇编并反馈测量结果。一次调用只返回相应层次的证据。比如一份整数分解在环上可以变短，编译后的设备程序仍可能更慢。
 
-## 从这里开始
+## 先找一项能力
+
+仓库根目录执行 `python -m rkf`，或让 AI 调用 `rkf_guide({})`。按任务编号、中文关键词、模块名或工具名查找。唯一命中时，`detail` 给出源码、符号、证据边界、示例及测试。多项命中时再按编号选择。主题只表示导航关系，Core/Lab 归属单独列出。
+
+~~~sh
+python -m rkf guide 反汇编 --json
+python -m rkf demo communication
+python -m rkf finder derive --size row=724
+~~~
+
+Python 用户在 `outputs/KernelFinder` 可以直接调用相同的处理函数。下面的演示把归约等价条件从未知改成已确认，两次使用同一组假设计时，观察可行集合如何变化。实际使用要提供自己的计时和数值依据。
+
+~~~python
+from cerebellum import guide, invoke
+
+case = guide("communication")["detail"]["example"]
+print(invoke(**case)["rejected"])
+case["arguments"]["equivalent_reduction"] = True
+print(invoke(**case)["choice"])
+~~~
+
+## 接入 Codex 和其他 MCP 客户端
 
 在 `outputs/KernelFinder` 中运行。Python 3.10+，公式搜索需要 NumPy。MCP 服务只读本地归档和请求内容，使用标准输入输出，不启动网络监听，也不需要模型密钥。编译、运行二进制、读取任意文件和调用远端机器都不开放给 MCP 工具。
 
@@ -27,6 +48,12 @@ python -m cerebellum call rkf_replay_evidence --json cerebellum/examples/hot32.j
 
 | 工具 | 首要问题 | 输出边界 |
 |---|---|---|
+| `rkf_guide` | RKF 哪一部分能解决当前任务 | 按任务返回最小阅读范围和相关工具 |
+| `rkf_demo` | 先看一个实际例子 | 固定离线示例，通信计时为合成数据，整机例子回放归档 |
+| `rkf_derive` | 每个切点要保留哪些值 | 逻辑读写量，限制 8 个轴、32 个输入、48 个等式和 8192 个序列化字符 |
+| `rkf_compare_factors` | 哪种 2×2 矩阵分解在当前域下有效 | Z 或 F2 下的档案系数和加乘权重 |
+| `rkf_plan_precision` | 哪种输入精度和分块满足预算 | 至多 4 个独立收缩、16 个预算，Hessian 代理值需要另行做数值验证 |
+| `rkf_choose_handoff` | 通信后能否把消费者移到本地 | 调用方同口径纳秒计时和等价声明，返回每个方案缺少的条件 |
 | `rkf_check_contract` | 跨过切口后还保留了所有读者吗 | 列出违规和未提供的证据。通过局部检查不会自动启用候选 |
 | `rkf_calibrate_hw` | 探测和已有几何规格是否吻合 | 报告比较过的字段，无可比字段时阻止确认 |
 | `rkf_witnesses` | 此芯片有哪些已知限制 | 只读设备记录 |
