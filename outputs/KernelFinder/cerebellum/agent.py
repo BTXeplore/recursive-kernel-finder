@@ -32,7 +32,8 @@ def plan_readout(recipe,domain,emit="none",target=None):
     row = key["target"]
     terms = tuple(Factor(**f) for f in result["factors"])
     response = {k:result[k] for k in ("contract_sha256","domain","outputs","abi","chosen",
-                "factors","rewritten","domain_identity_checked","integer_identity_checked","latency_promoted")}
+                "factors","rewritten","domain_identity_checked","integer_identity_checked","latency_promoted",
+                "guarded_alternative")}
     response.update(partitions_checked=len(result["partitions"]),
                     objective="bilinear product count per reduction index",
                     oracle="integer pencil and finite-ring coefficient checks",lean_executed=False,
@@ -63,6 +64,9 @@ def plan_readout(recipe,domain,emit="none",target=None):
                             confirmation=study["heldout"][source_tag],decision=study["decision"])
             response["next_action"] = study["next_action"]
         response["hardware_feedback"] = feedback
+    if emit=="cuda" and result["guarded_alternative"] is not None:
+        from instruction_lab.consumer import guarded
+        response["guarded_alternative"]["source"] = guarded.emit(row)
     if emit=="lean":
         from instruction_lab.consumer.certificate import source
         response["source"] = source(row,tuple(Factor(**f) for f in result["integer_factors"]))
@@ -80,6 +84,9 @@ def plan_readout(recipe,domain,emit="none",target=None):
 
 
 def replay_evidence(study):
+    if study == "spectral_sm89":
+        from instruction_lab.spectral.policy import CASES, replay
+        return {name: replay(name) for name in CASES}
     if study=="deepseek_910b1":
         return model_evidence()
     return word_evidence({"word_sm89":"nvidia_sm89","word_910b1":"ascend_910b1"}[study])
@@ -95,6 +102,7 @@ HANDLERS = {
     "rkf_derive": analysis.derive,
     "rkf_compare_factors": analysis.compare_factors,
     "rkf_plan_precision": analysis.plan_precision,
+    "rkf_spectral_plan": analysis.spectral_plan,
     "rkf_choose_handoff": analysis.choose_handoff,
     "rkf_check_contract":lambda **payload:check_contract(payload),
     "rkf_calibrate_hw":calibrate_hw, "rkf_search_regime":search_regime,

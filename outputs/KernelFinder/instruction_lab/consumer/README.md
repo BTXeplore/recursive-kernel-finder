@@ -42,6 +42,10 @@ total = q
 - `Z` 表示精确整数，`uint32` 使用模 2³² 的环。[按位提升](word.py)又发现 512 组可在字运算下从三项降到两项。plan.json 中 `factors` 对应所选域，`integer_factors` 对应归一化目标的精确整数解。`chosen.minimum` 是所选域的最小项数。FP32、BF16 不能沿用这些变换。真实模型另有[按向量读者合并指令的实验](../../ascend/p03/abba/PROTOCOL.md)。
 - [线性约束检查](pencil.py)要求输入精确整数、分数或十进制字符串。参考残差下界为 r，允许误差 ε，逐项修改上限 δᵢ。若 r 大于 ε + Σ |wᵢ|δᵢ，则该约束不可能满足。其余情况只返回 not_refuted。测量误差要先从参考残差中保守扣除。
 
+## 允许临时多用一位
+
+如果允许分子保留 33 位、最后精确右移一位，另有 592 个固定分组目标可从三乘积降到两乘积。`uint32` 计划在适用时把这份独立解写入 `guarded_alternative` 并输出 `guarded.cu`。`chosen.minimum`、`program.cu`、PTX 和 Ascend C 仍使用原运算域。仓库根目录运行 `python -m rkf demo spectrum` 可查看更长的 XOR 卷积如何选择保护位。[解码证明、反例与枚举](../spectral/README.md)
+
 ## 复测生成的 Ascend C
 
 `uint32` 方案的三种后端按同一顺序存放输入和输出。[PTX 后端](ptx.py)直接从系数生成 PTX 7.8，目标为 sm_89。它与 CUDA C 路径使用相同的 `run` 接口。比较最终指令和独立种子计时见[反汇编与设备反馈](../../cerebellum/README.md)。

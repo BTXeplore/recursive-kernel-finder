@@ -54,6 +54,16 @@ def catalog():
              target={"type": "string", "enum": ["nvidia_sm89", "ascend_910b1"],
                      "description": "Look up past measurements of this source and packed shape."},
              emit={"type": "string", "enum": ["none", "ptx", "cuda", "ascend", "lean"]}),
+        tool("spectral_plan", "Synthesize exact linear readers of batched XOR convolution. "
+             "Supply signed integer reader rows, each of equal power-of-two length. "
+             "Return the signed quotient, rank over Q, guard bits and SM89 schedules. "
+             "Pass one returned schedule key to emit its CUDA code. Optional power affects only "
+             "the tensor_power product bounds, returned as decimal strings. Code and timing stay at power 1.",
+             ["domain", "readers"], domain={"type": "string", "enum": ["uint32"]},
+             readers={"type": "array", "minItems": 1, "maxItems": 32, "items": {
+                 "type": "array", "minItems": 1, "maxItems": 256,
+                 "items": dict(number, minimum=-127, maximum=127)}},
+             power=dict(number, minimum=1, maximum=64, default=1), schedule=text),
         tool("plan_precision", "Minimize modeled traffic for up to four independent contractions "
              "under integer Hessian proxy budgets. Numerical error and latency still need measurement.",
              ["target", "operators", "budgets"], target=text,
@@ -84,9 +94,9 @@ def catalog():
              ["records_by_m"], records_by_m=record,
              execution_mode={"type": "string", "enum": ["graph", "eager", "mixed"]},
              decode_graph_threshold_m={"type": "integer", "default": 64}),
-        tool("replay_evidence", "Replay a measured word kernel study or DeepSeek hot32 ABBA. "
+        tool("replay_evidence", "Replay a word kernel study, observed XOR scheduling or DeepSeek hot32 ABBA. "
              "Check the exact scope before reusing an observation.",
-             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1"]}),
+             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89"]}),
         tool("audit_e2e", "Check supplied full-model comparisons for baseline, JIT, repeated rounds, "
              "speculative decoding, logits parity, self-noise and memory limits.",
              ["baseline_label", "arm_a", "arm_b"], baseline_label=text, arm_a=record, arm_b=record,

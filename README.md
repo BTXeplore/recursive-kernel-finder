@@ -28,6 +28,7 @@ python -m rkf demo communication
 |---|---|---|
 | [从公式推导依赖和切分边界](docs/row-validation.md) | [`formula.derive`](outputs/KernelFinder/formula.py) | `dependencies` |
 | [核验张量分解和乘法计数](outputs/KernelFinder/instruction_lab/ALPHATENSOR-4060.md) | [`tensor_factors.choose`](outputs/KernelFinder/instruction_lab/tensor_factors.py) | `tensor` |
+| [由线性消费者合成 XOR 卷积和线程调度](outputs/KernelFinder/instruction_lab/spectral/README.md) | [`algebra.plan`](outputs/KernelFinder/instruction_lab/spectral/algebra.py) | `spectrum` |
 | [从消费者反推公式和发现变换规则](outputs/KernelFinder/instruction_lab/consumer/README.md) | [`readout.plan`](outputs/KernelFinder/instruction_lab/consumer/readout.py) | `rewrite` |
 | [分配混合精度预算和检查误差](outputs/KernelFinder/instruction_lab/README.md#按误差预算搜索混合精度) | [`precision_search.plan_precision`](outputs/KernelFinder/instruction_lab/precision_search.py) | `precision` |
 | [选择集合通信和跨卡布局](outputs/KernelFinder/instruction_lab/LAYOUT-BOUNDARY.md) | [`collective_handoff.assess_handoff`](outputs/KernelFinder/instruction_lab/collective_handoff.py) | `communication` |
@@ -45,6 +46,8 @@ python -m rkf demo communication
 
 <a id="hardware-results"></a>
 ## 验证与复现
+
+**从读者推回计算。** 运行 `python -m rkf demo spectrum`，看 RKF 如何从八个读者反推出 32 个输入位置的分组、符号和可用的 GPU 调度。三个例子的有理双线性秩都为八，实测首选却随布局改变。[张量幂的乘积上下界](outputs/KernelFinder/instruction_lab/spectral/POWERS.md) · [推导、反例与 21 组设备对照](outputs/KernelFinder/instruction_lab/spectral/README.md)
 
 **同一个融合方案在不同卡上可能有相反的结论。** 双 RMSNorm 加残差在 RTX 4070 Ti 的两组复核中，全融合比首轮选中的两核方案快 8.82% 和 6.06%。同一 CUDA 源码在 RTX 4060 Laptop 复测时，两核方案胜出。[输入、控制组与归档](docs/row-validation.md)
 

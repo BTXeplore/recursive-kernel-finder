@@ -1,0 +1,23 @@
+{
+  "keys": 592,
+  "input_shape": [
+    7,
+    4,
+    131
+  ],
+  "seed": 1013,
+  "input_sha256": "95a63c48fa5ef0641a707bb898751d891165a747dafd25c42e39a202e6352350",
+  "code_sha256": "b53a0abfb611ba7a3b7bab4e5af983638abed3927f3479684cfc097076cd81a1",
+  "expected_sha256": "ef77dc7777363606a92780794f622389f9d5906cab8f944c6bd8df65c755b4a3",
+  "device": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "driver": 12090,
+    "nvrtc": [
+      12,
+      8
+    ],
+    "cupy": "14.2.0",
+    "bitwise_checked": 592,
+    "input_preserved": true
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "axes": {"k": 7, "row": 131},
+  "inputs": {"a":["k","row"], "b":["k","row"], "c":["k","row"], "d":["k","row"]},
+  "equations": [
+    ["trace", "sum(a*c + b*d, 'k')"],
+    ["cross", "sum(a*d + b*c, 'k')"]
+  ],
+  "outputs": ["trace", "cross"]
+}

@@ -57,11 +57,12 @@ python -m cerebellum call rkf_replay_evidence --json cerebellum/examples/hot32.j
 | `rkf_check_contract` | 跨过切口后还保留了所有读者吗 | 列出违规和未提供的证据。通过局部检查不会自动启用候选 |
 | `rkf_calibrate_hw` | 探测和已有几何规格是否吻合 | 报告比较过的字段，无可比字段时阻止确认 |
 | `rkf_witnesses` | 此芯片有哪些已知限制 | 只读设备记录 |
-| `rkf_plan_readout` | 消费者真正需要哪些乘积 | [限定双线性语法](../instruction_lab/consumer/README.md)。可返回 PTX、CUDA、Ascend C 或 Lean 源码，未在服务内执行 Lean |
+| `rkf_plan_readout` | 消费者真正需要哪些乘积 | [限定双线性语法](../instruction_lab/consumer/README.md)。可返回 PTX、CUDA、Ascend C 或 Lean 源码，未在服务内执行 Lean。CUDA 可另附加宽分子候选 |
+| `rkf_spectral_plan` | 线性读者能否提前合并输入 | 返回 [XOR 投影与解码](../instruction_lab/spectral/README.md)、精确有理秩、保护位和 SM89 调度。选定键后可取回 CUDA 源码。`power` 单独分析[张量幂乘积上下界](../instruction_lab/spectral/POWERS.md) |
 | `rkf_check_invariant` | 误差预算能修复线性约束吗 | 给出不相容证据或尚未排除 |
 | `rkf_reduce_disassembly` | 实际指令有哪些 | 分析指定符号的文本，区分直接计数、启发式估计和未知字段 |
 | `rkf_search_regime` | 哪些批量有独立计时支持 | 只匹配实测 M。小批量 eager 证据不能替 graph 作选择 |
-| `rkf_replay_evidence` | 归档能重放出什么结果 | 提供 `word_sm89`、`word_910b1`、`deepseek_910b1` 三个实验 |
+| `rkf_replay_evidence` | 归档能重放出什么结果 | 提供 `word_sm89`、`word_910b1`、`deepseek_910b1` 和 `spectral_sm89` 四个实验 |
 | `rkf_audit_e2e` | 是否具有独立的整模型依据 | 根据调用方的基线、轮次、JIT、显存和数值数据检查。输入来源需另行验证 |
 
 ## 反汇编与设备反馈
