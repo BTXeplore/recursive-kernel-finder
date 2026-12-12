@@ -1,0 +1,882 @@
+{
+  "inputs": {
+    "x": {
+      "shape": [
+        128,
+        16384
+      ],
+      "dtype": "f32",
+      "layout": "ND"
+    },
+    "w": {
+      "shape": [
+        16384,
+        24
+      ],
+      "dtype": "f32",
+      "layout": "ND"
+    }
+  },
+  "nodes": [
+    {
+      "id": "proj",
+      "op": "matmul",
+      "inputs": [
+        "x",
+        "w"
+      ],
+      "attrs": {
+        "hf32_bits": 13
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "sigma",
+      "op": "sigmoid",
+      "inputs": [
+        "proj.0"
+      ],
+      "attrs": {},
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "kernel",
+      "op": "exp",
+      "inputs": [
+        "sigma.0"
+      ],
+      "attrs": {},
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row0",
+      "op": "normalize_rows",
+      "inputs": [
+        "kernel.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col0",
+      "op": "normalize_cols",
+      "inputs": [
+        "row0.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row1",
+      "op": "normalize_rows",
+      "inputs": [
+        "col0.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col1",
+      "op": "normalize_cols",
+      "inputs": [
+        "row1.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row2",
+      "op": "normalize_rows",
+      "inputs": [
+        "col1.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col2",
+      "op": "normalize_cols",
+      "inputs": [
+        "row2.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row3",
+      "op": "normalize_rows",
+      "inputs": [
+        "col2.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col3",
+      "op": "normalize_cols",
+      "inputs": [
+        "row3.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row4",
+      "op": "normalize_rows",
+      "inputs": [
+        "col3.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col4",
+      "op": "normalize_cols",
+      "inputs": [
+        "row4.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row5",
+      "op": "normalize_rows",
+      "inputs": [
+        "col4.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col5",
+      "op": "normalize_cols",
+      "inputs": [
+        "row5.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row6",
+      "op": "normalize_rows",
+      "inputs": [
+        "col5.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col6",
+      "op": "normalize_cols",
+      "inputs": [
+        "row6.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row7",
+      "op": "normalize_rows",
+      "inputs": [
+        "col6.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col7",
+      "op": "normalize_cols",
+      "inputs": [
+        "row7.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row8",
+      "op": "normalize_rows",
+      "inputs": [
+        "col7.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col8",
+      "op": "normalize_cols",
+      "inputs": [
+        "row8.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row9",
+      "op": "normalize_rows",
+      "inputs": [
+        "col8.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col9",
+      "op": "normalize_cols",
+      "inputs": [
+        "row9.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row10",
+      "op": "normalize_rows",
+      "inputs": [
+        "col9.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col10",
+      "op": "normalize_cols",
+      "inputs": [
+        "row10.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row11",
+      "op": "normalize_rows",
+      "inputs": [
+        "col10.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col11",
+      "op": "normalize_cols",
+      "inputs": [
+        "row11.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row12",
+      "op": "normalize_rows",
+      "inputs": [
+        "col11.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col12",
+      "op": "normalize_cols",
+      "inputs": [
+        "row12.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row13",
+      "op": "normalize_rows",
+      "inputs": [
+        "col12.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col13",
+      "op": "normalize_cols",
+      "inputs": [
+        "row13.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row14",
+      "op": "normalize_rows",
+      "inputs": [
+        "col13.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col14",
+      "op": "normalize_cols",
+      "inputs": [
+        "row14.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row15",
+      "op": "normalize_rows",
+      "inputs": [
+        "col14.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col15",
+      "op": "normalize_cols",
+      "inputs": [
+        "row15.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row16",
+      "op": "normalize_rows",
+      "inputs": [
+        "col15.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col16",
+      "op": "normalize_cols",
+      "inputs": [
+        "row16.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row17",
+      "op": "normalize_rows",
+      "inputs": [
+        "col16.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col17",
+      "op": "normalize_cols",
+      "inputs": [
+        "row17.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row18",
+      "op": "normalize_rows",
+      "inputs": [
+        "col17.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col18",
+      "op": "normalize_cols",
+      "inputs": [
+        "row18.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row19",
+      "op": "normalize_rows",
+      "inputs": [
+        "col18.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "y",
+      "op": "normalize_cols",
+      "inputs": [
+        "row19.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "f32",
+          "layout": "ND"
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    "y.0"
+  ]
+}

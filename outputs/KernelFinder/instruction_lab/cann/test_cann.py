@@ -1,8 +1,11 @@
 import json
+from copy import deepcopy
+from dataclasses import asdict
 from pathlib import Path
 import tempfile
 import unittest
 
+from . import device_model
 from .benchmark import model_counterexample, run
 from .adversaries import witnesses
 from .decoder import replay
@@ -12,7 +15,7 @@ from .fixtures import matrix, residual
 from .ir import Graph, Tensor
 from .multi import proposals
 from .records import DATA, digest, read, rows, write_json
-from .search import RegionSearch
+from .search import EdgeRegion, RegionSearch
 from .topology import recover
 
 
@@ -127,3 +130,164 @@ class CannOffline(unittest.TestCase):
             r = replay(case)
             self.assertTrue(r["within_predeclared_tolerance"])
             self.assertTrue(r["boundary_matches_oracle"])
+
+
+class MathPrimitiveInference(unittest.TestCase):
+    """Route A primitives: elementwise math, row/column normalization and HF32 annotation."""
+
+    def one(self, op, shape=(2, 4), dtype="f16", **attrs):
+        g = Graph({"x": Tensor(shape, dtype)})
+        ref, = g.emit("y", op, "x", **attrs)
+        return g.observe(ref)
+
+    def test_elementwise_math_preserves_descriptor(self):
+        for op in ("sigmoid", "exp"):
+            g = self.one(op, dtype="f32")
+            self.assertEqual(g.nodes[0].outputs, (Tensor((2, 4), "f32"),))
+            self.assertEqual(Graph.from_record(g.record()).nodes[0].outputs, g.nodes[0].outputs)
+            # Elementwise math has no tunable attribute and keeps no hidden width.
+            with self.assertRaisesRegex(ValueError, "elementwise"):
+                self.one(op, epsilon=1e-6)
+            two = Graph({"x": Tensor((2, 4), "f16")})
+            with self.assertRaisesRegex(ValueError, "elementwise"):
+                two.emit("y", op, "x", "x")
+            with self.assertRaisesRegex(ValueError, "floating"):
+                self.one(op, dtype="i8")
+        scalar = Graph({"x": Tensor((), "f32")})
+        scalar.emit("s", "sigmoid", "x")
+        scalar.emit("e", "exp", "s.0")
+        self.assertEqual(scalar.values["e.0"], Tensor((), "f32"))
+
+    def test_row_and_column_normalization(self):
+        g = Graph({"x": Tensor((2, 4), "f16")})
+        r, = g.emit("r", "normalize_rows", "x", epsilon=1e-6)
+        c, = g.emit("c", "normalize_cols", r, epsilon=1e-6)
+        g.observe(c)
+        self.assertEqual((g.values[r], g.values[c]), (Tensor((2, 4), "f16"), Tensor((2, 4), "f16")))
+        self.assertEqual(Graph.from_record(g.record()).nodes[1].attrs, {"epsilon": 1e-6})
+        # The normalized axis must exist: rows need a feature axis, columns an outer axis.
+        with self.assertRaisesRegex(ValueError, "feature axis"):
+            Graph({"x": Tensor((), "f32")}).emit("r", "normalize_rows", "x", epsilon=1e-6)
+        with self.assertRaisesRegex(ValueError, "outer axis"):
+            Graph({"x": Tensor((4,), "f16")}).emit("c", "normalize_cols", "x", epsilon=1e-6)
+        for bad in (0.0, -1.0, float("inf"), float("nan")):
+            with self.assertRaisesRegex(ValueError, "normalization"):
+                g.emit("bad", "normalize_rows", "x", epsilon=bad)
+        with self.assertRaisesRegex(ValueError, "normalization"):
+            g.emit("missing", "normalize_rows", "x")
+        with self.assertRaisesRegex(ValueError, "normalization"):
+            g.emit("extra", "normalize_rows", "x", epsilon=1e-6, dtype="f32")
+        with self.assertRaisesRegex(ValueError, "floating"):
+            Graph({"x": Tensor((2, 4), "i8")}).emit("r", "normalize_rows", "x", epsilon=1e-6)
+
+    def test_matmul_hf32_precision_annotation(self):
+        g = Graph({"x": Tensor((2, 4), "f16"), "w": Tensor((4, 3), "f16")})
+        plain, = g.emit("plain", "matmul", "x", "w")
+        annotated, = g.emit("annotated", "matmul", "x", "w", hf32_bits=13)
+        self.assertEqual((g.values[plain], g.values[annotated]),
+                         (Tensor((2, 3), "f16"), Tensor((2, 3), "f16")))
+        g.observe(annotated)
+        roundtrip = Graph.from_record(g.record())
+        self.assertEqual(roundtrip.nodes[1].attrs, {"hf32_bits": 13})
+        for bad in (0, -1, 1.5, True, "13", None):
+            with self.assertRaisesRegex(ValueError, "HF32"):
+                g.emit("bad", "matmul", "x", "w", hf32_bits=bad)
+        with self.assertRaisesRegex(ValueError, "unsupported"):
+            g.emit("bad", "matmul", "x", "w", hf32_bits=13, rounding="nearest")
+        # The annotation is only a precision marker; shape and dtype rules stay unchanged.
+        with self.assertRaisesRegex(ValueError, "matrix product"):
+            g.emit("bad", "matmul", "x", "x", hf32_bits=13)
+        with self.assertRaisesRegex(ValueError, "floating"):
+            Graph({"x": Tensor((2, 4), "i8"), "w": Tensor((4, 3), "i8")}).emit(
+                "y", "matmul", "x", "w", hf32_bits=13)
+
+    def test_softmax_rows_preserves_descriptor(self):
+        g = self.one("softmax_rows", dtype="f16")
+        self.assertEqual(g.nodes[0].outputs, (Tensor((2, 4), "f16"),))
+        self.assertEqual(Graph.from_record(g.record()).nodes[0].op, "softmax_rows")
+        with self.assertRaisesRegex(ValueError, "elementwise"):
+            self.one("softmax_rows", epsilon=1e-6)
+        with self.assertRaisesRegex(ValueError, "feature axis"):
+            self.one("softmax_rows", shape=())
+        with self.assertRaisesRegex(ValueError, "floating"):
+            self.one("softmax_rows", dtype="i8")
+
+
+class EdgeNotesAndCostModel(unittest.TestCase):
+    """Boundary edge annotations and the calibrated device-time model."""
+
+    @staticmethod
+    def annotated_record(device_ns=None, fusible=True):
+        g = Graph({"x": Tensor((2, 4), "f16")})
+        a, = g.emit("a", "add", "x", "x")
+        b, = g.emit("b", "add", a, "x")
+        record = g.observe(b).record()
+        record["edge_notes"] = {
+            "x": {"producer": "attention", "fusion_saves_bytes_per_row": 1024,
+                  "device_ns": device_ns, "fusible": fusible},
+            "b.0": {"consumer": "router", "fusion_saves_bytes_per_row": 2048,
+                    "device_ns": device_ns, "fusible": fusible},
+        }
+        return record
+
+    def test_edge_notes_roundtrip_and_region_metadata(self):
+        record = self.annotated_record()
+        g = Graph.from_record(record)
+        self.assertEqual(g.edge_notes["x"]["producer"], "attention")
+        self.assertEqual(g.record(), record)
+        regions, _ = RegionSearch(g).enumerate()
+        full = regions[(0, 1)]
+        self.assertIsInstance(full, EdgeRegion)
+        self.assertEqual([edge[0] for edge in full.boundary_edges], ["b.0", "x"])
+        self.assertEqual([edge[1] for edge in full.boundary_edges], ["consumer", "producer"])
+        self.assertEqual(full.fusible_edges(), full.boundary_edges)
+        # Graphs without notes keep the historical region payload used by pinned evidence.
+        plain = Graph.from_record({key: value for key, value in record.items() if key != "edge_notes"})
+        plain_region = RegionSearch(plain).enumerate()[0][(0, 1)]
+        self.assertNotIsInstance(plain_region, EdgeRegion)
+        self.assertNotIn("boundary_edges", asdict(plain_region))
+        self.assertEqual(plain.record(), {key: value for key, value in record.items() if key != "edge_notes"})
+
+    def test_edge_notes_validation_rejects_unsupported_schemas(self):
+        record = self.annotated_record()
+
+        def rejected(mutate):
+            broken = deepcopy(record)
+            mutate(broken)
+            with self.assertRaises(ValueError):
+                Graph.from_record(broken)
+
+        rejected(lambda r: r["edge_notes"]["x"].update(latency_us=1))
+        rejected(lambda r: r["edge_notes"]["x"].update(fusion_saves_bytes_per_row=-1))
+        rejected(lambda r: r["edge_notes"]["x"].update(fusion_saves_bytes_per_row=1.5))
+        rejected(lambda r: r["edge_notes"]["x"].update(fusion_saves_bytes_per_row=True))
+        rejected(lambda r: r["edge_notes"]["x"].update(device_ns="5"))
+        rejected(lambda r: r["edge_notes"]["x"].update(device_ns=True))
+        rejected(lambda r: r["edge_notes"]["x"].update(fusible=1))
+        rejected(lambda r: r["edge_notes"]["x"].update(consumer="router"))
+        rejected(lambda r: r["edge_notes"]["x"].pop("fusion_saves_bytes_per_row"))
+        rejected(lambda r: r["edge_notes"].update({"z": r["edge_notes"]["x"]}))
+        rejected(lambda r: r["edge_notes"].update({"a.0": {**r["edge_notes"]["b.0"],
+                                                           "consumer": "router"}}))
+        rejected(lambda r: r["edge_notes"].update(bogus=[]))
+
+    def test_device_model_prediction_and_overrides(self):
+        self.assertEqual(device_model.predict_us(0, 0), 0.0)
+        self.assertAlmostEqual(device_model.predict_us(0, 3), 60.0)
+        self.assertAlmostEqual(device_model.predict_us(909_500_000, 1), 1020.0)
+        self.assertAlmostEqual(device_model.predict_us(1e9, 0, 1000.0, 0.0, 1.0), 1000.0)
+        selected = device_model.parameters()
+        self.assertEqual((selected["kind"], selected["bandwidth_gbps"], selected["launch_us"],
+                          selected["efficiency"]), ("calibrated", 1070.0, 20.0, 0.85))
+        self.assertIn("not a measurement", selected["note"])
+        overridden = device_model.resolve({"bandwidth_gbps": 2000.0, "launch_us": 0.0, "efficiency": 0.5})
+        self.assertEqual((overridden["bandwidth_gbps"], overridden["launch_us"], overridden["efficiency"]),
+                         (2000.0, 0.0, 0.5))
+        for bad in (lambda: device_model.predict_us(-1, 0),
+                    lambda: device_model.predict_us(0, 1.5),
+                    lambda: device_model.predict_us(1, 0, 0.0),
+                    lambda: device_model.predict_us(1, 0, 1070.0, 20.0, 1.5),
+                    lambda: device_model.parameters(efficiency=1.5),
+                    lambda: device_model.resolve({"latency_us": 5.0})):
+            with self.assertRaises(ValueError):
+                bad()

@@ -4,6 +4,43 @@ from math import isfinite, prod
 
 WIDTH = {"f16": 2, "bf16": 2, "f32": 4, "i8": 1}
 FLOATS = {"f16", "bf16", "f32"}
+EDGE_ROLES = ("producer", "consumer")
+EDGE_TERMS = {"fusion_saves_bytes_per_row", "device_ns", "fusible"}
+
+
+def validate_edge_notes(notes, inputs, outputs):
+    """Validate optional boundary annotations and return a canonical copy.
+
+    A producer note names a graph input (the operator feeding this graph); a consumer note
+    names an observed output port. Notes never enter the Lean wire format.
+    """
+    if type(notes) is not dict:
+        raise ValueError("edge notes must be a mapping")
+    checked = {}
+    for name, note in notes.items():
+        if type(note) is not dict or type(name) is not str:
+            raise ValueError("each edge note must be a named mapping")
+        roles = [role for role in EDGE_ROLES if role in note]
+        if len(roles) != 1 or set(note) != {roles[0], *EDGE_TERMS}:
+            raise ValueError("edge note needs exactly one endpoint role plus its terms")
+        role = roles[0]
+        if type(note[role]) is not str or not note[role]:
+            raise ValueError("edge endpoint label must be a non-empty string")
+        if role == "producer" and name not in inputs:
+            raise ValueError("producer note must name a graph input")
+        if role == "consumer" and name not in outputs:
+            raise ValueError("consumer note must name an observed output port")
+        saves = note["fusion_saves_bytes_per_row"]
+        if type(saves) is not int or saves < 0:
+            raise ValueError("fusion save must be a non-negative integer byte count")
+        device = note["device_ns"]
+        if device is not None and (type(device) not in (int, float) or not isfinite(device) or device < 0):
+            raise ValueError("device_ns must be null or a finite non-negative number")
+        if type(note["fusible"]) is not bool:
+            raise ValueError("fusible must be a boolean")
+        checked[name] = {role: note[role], "fusion_saves_bytes_per_row": saves,
+                         "device_ns": device, "fusible": note["fusible"]}
+    return checked
 
 
 @dataclass(frozen=True)
@@ -53,11 +90,28 @@ def infer(op, args, attrs):
         return (t,)
     if op == "cast" and len(args) == 1 and set(attrs) == {"dtype"} and attrs["dtype"] in FLOATS:
         return (Tensor(a.shape, attrs["dtype"]),)
-    if op == "matmul" and not attrs and len(args) == 2:
+    if op == "matmul" and set(attrs) <= {"hf32_bits"} and len(args) == 2:
+        if "hf32_bits" in attrs and (type(attrs["hf32_bits"]) is not int or attrs["hf32_bits"] <= 0):
+            raise ValueError("HF32 precision annotation must be a positive integer")
         b = args[1]
         if len(a.shape) != 2 or len(b.shape) != 2 or a.shape[1] != b.shape[0] or a.dtype != b.dtype:
             raise ValueError("matrix product signature")
         return (Tensor((a.shape[0], b.shape[1]), a.dtype),)
+    if op in ("sigmoid", "exp", "softmax_rows"):
+        if len(args) != 1 or attrs:
+            raise ValueError("unary elementwise signature")
+        if op == "softmax_rows" and not a.shape:
+            raise ValueError("row primitive requires a feature axis")
+        return (a,)
+    if op in ("normalize_rows", "normalize_cols"):
+        if (len(args) != 1 or set(attrs) != {"epsilon"} or not isfinite(attrs["epsilon"])
+                or attrs["epsilon"] <= 0):
+            raise ValueError("invalid normalization attributes")
+        if op == "normalize_rows" and not a.shape:
+            raise ValueError("row normalization requires a feature axis")
+        if op == "normalize_cols" and len(a.shape) < 2:
+            raise ValueError("column normalization requires an outer axis")
+        return (a,)
     if op in ("rms_add", "layer_norm"):
         if set(attrs) != {"epsilon"} or not isfinite(attrs["epsilon"]) or attrs["epsilon"] <= 0 or not a.shape:
             raise ValueError("invalid normalization attributes")
@@ -96,6 +150,9 @@ class Graph:
         self.values = dict(inputs)
         self.nodes = []
         self.outputs = ()
+        # Optional boundary annotations: producer notes on graph inputs, consumer notes on
+        # observed ports. They are metadata for the cost model and never reach admission.
+        self.edge_notes = {}
 
     def emit(self, name, op, *inputs, **attrs):
         if not name or "." in name or name in self.inputs or any(n.name == name for n in self.nodes):
@@ -117,13 +174,16 @@ class Graph:
     def record(self):
         def desc(t):
             return {"shape": t.shape, "dtype": t.dtype, "layout": t.layout}
-        return {"inputs": {k: desc(t) for k, t in self.inputs.items()}, "outputs": self.outputs,
-                "nodes": [{"id": n.name, "op": n.op, "inputs": n.inputs, "attrs": n.attrs,
-                           "outputs": [desc(t) for t in n.outputs]} for n in self.nodes]}
+        record = {"inputs": {k: desc(t) for k, t in self.inputs.items()}, "outputs": self.outputs,
+                  "nodes": [{"id": n.name, "op": n.op, "inputs": n.inputs, "attrs": n.attrs,
+                             "outputs": [desc(t) for t in n.outputs]} for n in self.nodes]}
+        if self.edge_notes:
+            record["edge_notes"] = {name: dict(note) for name, note in self.edge_notes.items()}
+        return record
 
     @classmethod
     def from_record(cls, record):
-        if set(record) != {"inputs", "nodes", "outputs"}:
+        if set(record) - {"edge_notes"} != {"inputs", "nodes", "outputs"}:
             raise ValueError("unsupported graph fields; pure data edges only")
         def tensor(d):
             if set(d) != {"shape", "dtype", "layout"}:
@@ -136,4 +196,6 @@ class Graph:
             ports = g.emit(n["id"], n["op"], *n["inputs"], **n["attrs"])
             if tuple(g.values[p] for p in ports) != tuple(tensor(t) for t in n["outputs"]):
                 raise ValueError("declared result descriptor disagrees with primitive")
-        return g.observe(*record["outputs"])
+        g = g.observe(*record["outputs"])
+        g.edge_notes = validate_edge_notes(record.get("edge_notes", {}), g.inputs, g.outputs)
+        return g

@@ -3,6 +3,7 @@ import argparse
 import json
 from dataclasses import asdict
 from pathlib import Path
+from .device_model import add_arguments as add_model_arguments, from_arguments as model_overrides
 from .ir import Graph
 from .multi import proposals
 from .records import DATA, read
@@ -25,11 +26,15 @@ def add_arguments(p):
                           help="search the same admitted graph across peak on-chip byte limits")
     find.add_argument("--error-budgets", nargs="+", type=int,
                       help="numerical error limits to cross with capacity budgets (current stages are exact)")
-    find.add_argument("--memory-model", choices=("materialized", "persistent"), default="materialized")
+    find.add_argument("--memory-model", choices=("materialized", "persistent", "streaming"),
+                      default="materialized")
+    find.add_argument("--tile-rows", type=int, default=64,
+                      help="rows per tile for the streaming working-set capacity model")
     find.add_argument("--frontier-work-limit", type=int, default=250000)
     find.add_argument("--soc", default="unknown")
     find.add_argument("--partition", action="store_true", help="rank whole-node contiguous partitions by logical bytes")
     find.add_argument("--emit-check", type=Path, help="save the independent Lean replay input")
+    add_model_arguments(find)
 
 
 def execute(a):
@@ -53,7 +58,8 @@ def execute(a):
                                                    capacity=a.capacity_bytes, preferred=preferred)
         stats["knowledge_hints"] = hints
         v = profiles["MultiAddRmsNormDynamicQuant"]["variants"]
-        implementations = certified_search(g, regions, profiles, emit=a.emit_check, capacity=a.capacity_bytes)
+        implementations = certified_search(g, regions, profiles, emit=a.emit_check, capacity=a.capacity_bytes,
+                                           model=model_overrides(a))
         result = {"stats": stats, "regions": [asdict(r) for r in regions.values()],
                   "vendor_proposals": proposals(g, v, a.soc), "rkf_lowerings": implementations}
         if a.partition:
@@ -64,7 +70,8 @@ def execute(a):
             complete = stats["complete"] and implementations["status"] not in ("checker_unavailable", "checker_error")
             result["budget_search"] = budget_sweep(
                 g, regions, implementations["admitted"], a.capacity_budgets, errors=a.error_budgets or (0,),
-                mode=a.memory_model, complete=complete, work_limit=a.frontier_work_limit)
+                mode=a.memory_model, complete=complete, work_limit=a.frontier_work_limit,
+                tile_rows=a.tile_rows)
             result["budget_search"]["max_region_nodes"] = a.max_nodes
     print(json.dumps(result, indent=2))
 

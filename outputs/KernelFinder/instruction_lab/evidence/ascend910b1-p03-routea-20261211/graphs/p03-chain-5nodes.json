@@ -1,0 +1,122 @@
+{
+  "inputs": {
+    "x": {
+      "shape": [
+        128,
+        16384
+      ],
+      "dtype": "bf16",
+      "layout": "ND"
+    },
+    "w": {
+      "shape": [
+        16384,
+        24
+      ],
+      "dtype": "bf16",
+      "layout": "ND"
+    }
+  },
+  "nodes": [
+    {
+      "id": "proj",
+      "op": "matmul",
+      "inputs": [
+        "x",
+        "w"
+      ],
+      "attrs": {
+        "hf32_bits": 13
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "bf16",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "sigma",
+      "op": "sigmoid",
+      "inputs": [
+        "proj.0"
+      ],
+      "attrs": {},
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "bf16",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "kernel",
+      "op": "exp",
+      "inputs": [
+        "sigma.0"
+      ],
+      "attrs": {},
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "bf16",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "row",
+      "op": "normalize_rows",
+      "inputs": [
+        "kernel.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "bf16",
+          "layout": "ND"
+        }
+      ]
+    },
+    {
+      "id": "col",
+      "op": "normalize_cols",
+      "inputs": [
+        "row.0"
+      ],
+      "attrs": {
+        "epsilon": 1e-06
+      },
+      "outputs": [
+        {
+          "shape": [
+            128,
+            24
+          ],
+          "dtype": "bf16",
+          "layout": "ND"
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    "col.0"
+  ]
+}
