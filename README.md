@@ -79,6 +79,8 @@ For a speed claim, repeat with alternating run order and an independently tuned 
 
 ## 昇腾实验
 
+[DeepSeek-V4-Flash-0731 八卡与单核对照](outputs/KernelFinder/ascend/p03/README.md)从发布版 mHC 桥源码生成调度候选，使用 8×910B1、TP8、EP8 和 DSpark7 复核。96 行 msprof 核耗时中位数降低 20.36%。八卡 hot32 的两轮平均吞吐从 611.40 到 614.05 tok/s（+0.43%），未稳定超过任务书的 631.11 tok/s。单卡冷缓存与整机验收仍有失败项，默认保留原版。
+
 在 Ascend 910C 上，单个 Ascend C 内核与两条 ACLNN 厂商路径按轮配对测试。单次回放使用两个新种子。与当轮协议下更快的厂商路径相比，128 行耗时降低 33.16% / 33.51%，724 行降低 29.21% / 29.20%。1 行保留厂商路径。这是双 RMSNorm 加残差区域的设备计时。[原始记录、回退条件与 CANN 构建命令](outputs/KernelFinder/ascend/gemma_row/README.md)
 
 GLM-5.3-Flash 的 RMSNorm 公式已在 910B2 上完成与 TorchNPU 厂商算子的 A/B。当前候选保留厂商路径。实验包含三个输入行数、完整测量样本、离线预算回放和 vLLM-Ascend 调度入口。[昇腾实验与复现](outputs/KernelFinder/ascend/README.md)

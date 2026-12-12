@@ -4,6 +4,10 @@
 
 [Gemma 双 RMSNorm 的 910C 实测与复现](gemma_row/README.md)使用 CANN 8.5.0，在同一卡上对照单个 Ascend C 内核和两条厂商算子路径。单次回放仅在 128 与 724 行选择全融合，1 行保留厂商路径。
 
+## DeepSeek-V4-Flash-0731
+
+[八卡 hot32、mHC 桥调度搜索和反例](p03/README.md)对照 v0.3.1-p0_3。计时分别记录独立核、单次回放、组图和整机结果。
+
 ## GLM-5.3-Flash
 
 DeepSeek-V4.1-Flash 的 G42 投影段使用同一套切分检查和复核流程。 [G42 MHC 生成器与复现](g42_mhc/README.md)
