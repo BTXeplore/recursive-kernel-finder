@@ -57,7 +57,7 @@ python finder.py generate --rows 724 --width 3840 --block 256 --input-domain sig
 
 ## 支持范围
 
-- `finder.py derive`、`finder.py generate` 与 `instruction_lab.pipeline` 支持 `--order dependency`。按输出顺序访问依赖，公共生产者只执行一次。默认 `source` 保持源码顺序。两个顺序分别验证读写接口，仅在各自拓扑顺序上搜索连续切分。不枚举全部拓扑序，不改变浮点表达式。
+- `finder.py derive`、`finder.py generate` 与 `instruction_lab.pipeline` 支持 `--order dependency`。按输出顺序访问依赖，公共生产者只执行一次。默认 `source` 保持源码顺序。两个顺序分别验证读写接口，仅在各自拓扑顺序上搜索连续切分。新增的 [Ascend C 后端](../outputs/KernelFinder/ascend/FORMULAS.md) 另有全拓扑枚举和精确动态规划入口，保留每个表达式内部的运算顺序。
 - 缓存绑定有序公式、输出、实际维度和设备，查表还区分位宽、调度与线程块。无绑定的历史缓存只供查看。仅在明确列出的所有调度都违反资源约束时，才可排除整个阶段。换编译器或调度实现应重建证据。
 - Lean 和动态规划验证各自的有限候选域、接口或代价模型。时延、正确舍入、整机收益均需独立检查。多预算查询的 CPU 求解成本另见[后缀实验](number-theory-suffix-search.md)。
 - [昇腾实验](../outputs/KernelFinder/ascend/README.md)与行公式 PTX 属于不同执行路径。单卡和 HCCL 探针必须校验设备实际返回的行号、分数和两个解码值。CPU 演练不进入 NPU 排名。分支携带的 [910C](../outputs/KernelFinder/instruction_lab/evidence/ascend910c-wio1017-20261209/REPORT.md) 与 [T4](../outputs/KernelFinder/instruction_lab/evidence/t4-samechip-20261209/REPORT.md) 为贡献者历史记录，本轮未复跑这两组历史工作负载。新测的 [910C Gemma 双 RMSNorm](../outputs/KernelFinder/ascend/gemma_row/README.md) 使用独立的公式和 CANN 8.5.0。

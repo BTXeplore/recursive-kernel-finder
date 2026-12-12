@@ -13,8 +13,20 @@ from .budget_replay import Ledger, logical, numeric, stored, stripes
 from .budget_search import Model, ScheduleDAG, budget_sweep
 from .budget_study import erased, inputs_for, prepare
 from .fixtures import residual
-from .records import DATA, read, write_json
+from .ir import Graph, Tensor
+from .records import DATA, digest, encoded, read, write_json
 from .search import RegionSearch
+
+
+def projection_chain():
+    """5-node p0_3 chain: the 8 MB graph input makes port-peak capacity infeasible."""
+    g = Graph({"x": Tensor((8, 16384), "f32"), "w": Tensor((16384, 24), "f32")})
+    m, = g.emit("m", "matmul", "x", "w", hf32_bits=13)
+    s, = g.emit("s", "sigmoid", m)
+    e, = g.emit("e", "exp", s)
+    r, = g.emit("r", "normalize_rows", e, epsilon=1e-6)
+    y, = g.emit("y", "normalize_cols", r, epsilon=1e-6)
+    return g.observe(y)
 
 
 class CANNBudgetTest(unittest.TestCase):
@@ -182,6 +194,106 @@ class CANNBudgetTest(unittest.TestCase):
             stage_ids = {s["implementation"] for s in out["budget_search"]["results"][-1]["stages"]}
             self.assertTrue(stage_ids <= named | {"source/ordered", "source/ordered-rows"})
             self.assertEqual(out["budget_search"]["results"][-1]["traffic_bytes"], 1332)
+
+    # Digests frozen from the pre-streaming implementation. The default model must not move.
+    LEGACY_DIGESTS = {
+        "persistent-single": "b7a7a9d482a53f6239977ba7d68ca188badba769a7ca8d0cda7fc88e8656c957",
+        "persistent-sweep": "151c09b6725180b69cf4544b5e376c23f95e8c2baf8fc6eb46c13469876c24d7",
+        "persistent-unfactored": "fa96aedcebe627d1c3b50a546b424e70403df0ed86f4d301dc81d677b3a05de0",
+        "materialized-sweep": "e48422bb149b1a0e3e6fd1a4cd6f53e4aa21a71545567f307385d866037e3ba7",
+        "incomplete": "281378f276da214674f2878c377be6c1c78c8e0c210168ddff2fed972b5778fc",
+    }
+
+    def test_default_memory_models_stay_byte_identical(self):
+        g, regions = self.g, self.r
+        cases = {
+            "persistent-single": budget_sweep(g, regions, [], [351], complete=True, mode="persistent"),
+            "persistent-sweep": budget_sweep(g, regions, [], [351, 734], complete=True, mode="persistent"),
+            "persistent-unfactored": budget_sweep(g, regions, [], [351, 734], complete=True,
+                                                  mode="persistent", factor_evictions=False),
+            "materialized-sweep": budget_sweep(g, regions, [], [0, 352, 734], complete=True,
+                                               mode="materialized"),
+            "incomplete": budget_sweep(g, regions, [], [0, 734, 734], complete=False, mode="persistent"),
+        }
+        self.assertEqual({name: digest(encoded(value)) for name, value in cases.items()}, self.LEGACY_DIGESTS)
+
+    def test_streaming_working_set_is_feasible_where_port_peak_is_not(self):
+        g = projection_chain()
+        regions = RegionSearch(g).enumerate()[0]
+        port_peak = budget_sweep(g, regions, [], [196608], complete=True, mode="materialized")
+        infeasible = port_peak["results"][0]
+        self.assertEqual((infeasible["status"], infeasible.get("traffic_bytes")), ("infeasible", None))
+        self.assertEqual(port_peak["capacity_metric"], "peak_bytes_of_modeled_port_buffers")
+        streaming = budget_sweep(g, regions, [], [196608], complete=True, mode="streaming", tile_rows=64)
+        self.assertEqual((streaming["memory_model"], streaming["tile_rows"],
+                          streaming["capacity_metric"]),
+                         ("streaming", 64, "stage_tile_working_set_bytes"))
+        self.assertIn("working set", streaming["capacity_note"])
+        optimal = streaming["results"][0]
+        self.assertEqual(optimal["status"], "optimal")
+        self.assertTrue(optimal["stages"])
+        self.assertTrue(all(stage["working_set_bytes"] == stage["peak_bytes"] <= 196608
+                            for stage in optimal["stages"]))
+        self.assertEqual(optimal["traffic_bytes"],
+                         sum(t.nbytes for t in g.inputs.values()) + g.values["y.0"].nbytes)
+
+    def test_streaming_traffic_matches_materialized_and_ignores_tile_rows(self):
+        g = projection_chain()
+        regions = RegionSearch(g).enumerate()[0]
+        large = 10_000_000
+        materialized = budget_sweep(g, regions, [], [large], complete=True, mode="materialized")
+        streaming = budget_sweep(g, regions, [], [large], complete=True, mode="streaming")
+        fine = budget_sweep(g, regions, [], [large], complete=True, mode="streaming", tile_rows=1)
+        self.assertEqual(materialized["results"][0]["status"], "optimal")
+        self.assertEqual(streaming["results"][0]["status"], "optimal")
+        self.assertEqual(fine["results"][0]["status"], "optimal")
+        self.assertEqual(streaming["results"][0]["traffic_bytes"],
+                         materialized["results"][0]["traffic_bytes"])
+        self.assertEqual(fine["results"][0]["traffic_bytes"],
+                         streaming["results"][0]["traffic_bytes"])
+
+    def test_streaming_tile_rows_validation_and_default_metadata(self):
+        g = projection_chain()
+        regions = RegionSearch(g).enumerate()[0]
+        for bad in (0, -1, 1.5, True):
+            with self.assertRaises(ValueError):
+                budget_sweep(g, regions, [], [196608], complete=True, mode="streaming", tile_rows=bad)
+        with self.assertRaises(ValueError):
+            Model(g, regions, [], "streaming", tile_rows=0)
+        legacy = budget_sweep(self.g, self.r, [], [351], complete=True, mode="persistent")
+        self.assertNotIn("tile_rows", legacy)
+        self.assertNotIn("capacity_note", legacy)
+
+    def test_streaming_finder_command(self):
+        with TemporaryDirectory() as tmp:
+            p = Path(tmp) / "graph.json"
+            write_json(p, projection_chain().record())
+            parser = argparse.ArgumentParser()
+            cli.add_arguments(parser)
+            args = parser.parse_args(
+                ["search", str(p), "--capacity-budgets", "196608", "--memory-model", "streaming",
+                 "--tile-rows", "64", "--soc", "Ascend910B"])
+            capture = StringIO()
+            with redirect_stdout(capture):
+                cli.execute(args)
+            search = json.loads(capture.getvalue())["budget_search"]
+            self.assertEqual((search["memory_model"], search["tile_rows"], search["capacity_metric"]),
+                             ("streaming", 64, "stage_tile_working_set_bytes"))
+            self.assertIn("working set", search["capacity_note"])
+            row = search["results"][0]
+            self.assertEqual(row["status"], "optimal")
+            named = {entry["id"] for entry in json.loads(capture.getvalue())["rkf_lowerings"]["admitted"]}
+            implementations = {stage["implementation"] for stage in row["stages"]}
+            self.assertTrue(implementations <= named | {"source/ordered", "source/ordered-rows"})
+            self.assertTrue(all("working_set_bytes" in stage for stage in row["stages"]))
+            args = parser.parse_args(["search", str(p), "--capacity-budgets", "196608", "--soc", "Ascend910B"])
+            capture = StringIO()
+            with redirect_stdout(capture):
+                cli.execute(args)
+            legacy = json.loads(capture.getvalue())["budget_search"]
+            self.assertEqual(legacy["memory_model"], "materialized")
+            self.assertNotIn("tile_rows", legacy)
+
 
 
 if __name__ == "__main__":

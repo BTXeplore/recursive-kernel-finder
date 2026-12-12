@@ -23,7 +23,7 @@ jobs:
           echo "$RUNNER_TEMP/prefix-env/bin" >> "$GITHUB_PATH"
       - name: Check row planning, strong controls, hardware evidence gates and carrier dry runs
         run: |
-          python -B -m unittest test_planner_contracts instruction_lab.gemma_engine.test_audit test_plan_selection test_instruction_lab test_cerebellum \
+          python -B -m unittest test_planner_contracts ascend.test_formula_codegen instruction_lab.gemma_engine.test_audit test_plan_selection test_instruction_lab test_cerebellum \
             instruction_lab.test_carrier_catapult instruction_lab.test_deepinfer_megakernel \
             instruction_lab.test_hardware_feedback_v2
           python -B -m instruction_lab.plan_audit

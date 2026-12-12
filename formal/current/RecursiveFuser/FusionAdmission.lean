@@ -53,9 +53,15 @@ private def broadcast (x y : List Nat) :=
 private def expected (n : Node) (ts : List Tensor) : Except String (List Tensor) := do
   let a ← need ts.head? "missing_operand"
   require (n.op == "view" || floatType a.dtype) "float_operand_required"
-  if n.op == "rms_add" || n.op == "layer_norm" then
+  -- The single optional natural is reinterpreted per operator: normalizations carry the
+  -- IEEE-754 bits of epsilon, matmul carries the HF32 truncation width.
+  if n.op == "rms_add" || n.op == "layer_norm" || n.op == "normalize_rows" || n.op == "normalize_cols" then
     let eps ← need n.epsilonBits "missing_epsilon"
     require (eps > 0 && eps < 0x7ff0000000000000) "invalid_epsilon"
+  else if n.op == "matmul" then
+    match n.epsilonBits with
+    | none => pure ()
+    | some bits => require (bits > 0 && bits < 0x7ff0000000000000) "invalid_hf32_bits"
   else
     require n.epsilonBits.isNone "unexpected_attribute"
   let w := a.shape.getLast?.getD 0
@@ -85,6 +91,16 @@ private def expected (n : Node) (ts : List Tensor) : Except String (List Tensor)
     let [o] := n.outputs | throw "cast_output"
     require (floatType o.dtype && o.shape == a.shape) "cast_signature"
     return [o]
+  | "sigmoid", [_] | "exp", [_] => return [a]
+  | "softmax_rows", [_] =>
+    require (w > 0) "softmax_rank"
+    return [a]
+  | "normalize_rows", [_] =>
+    require (w > 0) "normalize_rank"
+    return [a]
+  | "normalize_cols", [_] =>
+    require (2 ≤ a.shape.length) "normalize_rank"
+    return [a]
   | "rms_add", [_,b,g] | "layer_norm", [_,b,g] =>
     let rms := n.op == "rms_add"
     require (w > 0 && g == feature && b == (if rms then a else feature)) "normalization_signature"
@@ -96,7 +112,10 @@ private def expected (n : Node) (ts : List Tensor) : Except String (List Tensor)
   | _, _ => throw "unsupported_operation_or_arity"
 
 /-- Only dense views are transparent. All other operators retain evaluated operand order.
-    Bias addresses and complete quantization rows depend on trailing width, not outer rank. -/
+    Bias addresses and complete quantization rows depend on trailing width, not outer rank.
+    Unary math primitives (sigmoid, exp, softmax_rows, normalize_rows, normalize_cols)
+    keep their op name and result descriptor in the plain signature, so no rewrite can
+    silently substitute one for another. -/
 private def signature (n : Node) (ts : List Tensor) (slot : Nat) : Signature := Id.run do
   let plain : Signature := ⟨n.op, ts, n.outputs, n.epsilonBits, slot⟩
   if n.op == "quant_rows" then
