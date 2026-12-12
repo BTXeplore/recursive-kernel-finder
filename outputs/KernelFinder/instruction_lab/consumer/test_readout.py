@@ -40,7 +40,7 @@ class ConsumerTests(unittest.TestCase):
             folder = Path(tmp)/"new"
             emit_plan(json.loads(json.dumps(p)),folder)
             meta = json.loads((folder/"plan.json").read_text(encoding="utf-8"))
-            for filename in ("program.cu","program.asc"):
+            for filename in ("program.cu","program.asc","program.ptx"):
                 self.assertEqual(sha256((folder/filename).read_bytes()).hexdigest(),
                                  meta["source_sha256"][filename])
             self.assertEqual((folder/"Readout.lean").read_bytes(),(ROOT/"evidence/Readout.lean").read_text(encoding="utf8").encode())
@@ -116,6 +116,7 @@ class ConsumerTests(unittest.TestCase):
             emit_plan(exact,Path(temp)/"int")
             self.assertFalse((Path(temp)/"int/program.cu").exists())
             self.assertFalse((Path(temp)/"int/program.asc").exists())
+            self.assertFalse((Path(temp)/"int/program.ptx").exists())
             modular["domain"] = "Z"
             with self.assertRaises(ValueError):
                 emit_plan(modular,Path(temp)/"confusion")

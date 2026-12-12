@@ -226,6 +226,10 @@ class CerebellumTests(unittest.TestCase):
         # Eager-only decode measurement triggers explicit Graph-replay warning
         eager_res = search_regime({24: _make_plan_record(24, 150.0, 120.0, 130.0, mode="eager")}, execution_mode="eager")
         self.assertEqual(len(eager_res["warnings"]), 1)
+        self.assertEqual(eager_res["dispatch_table"][0]["selected"],"aiv")
+        graph = search_regime({24:_make_plan_record(24,150.,120.,130.,mode="eager")},execution_mode="graph")
+        self.assertEqual(graph["dispatch_table"][0]["selected"],"base")
+        self.assertFalse(graph["dispatch_table"][0]["all_confirmed"])
 
     def test_audit_e2e_reproduces_16die_3round_verdicts_and_fail_closed_guards(self):
         self_noise = {"tok0_top5_median": 0.58189, "prefix_chosen_mean": 0.03051}
@@ -291,7 +295,7 @@ class CerebellumTests(unittest.TestCase):
         self.assertGreaterEqual(len(res_bad["hard_failures"]), 3)
 
     def test_cli_manifest_architecture_and_witnesses(self):
-        self.assertEqual(len(MCP_TOOL_MANIFEST["tools"]), 4)
+        self.assertEqual(len(MCP_TOOL_MANIFEST["tools"]), 9)
         for argv, expected_rc in [
             (["manifest"], 0),
             (["architecture"], 0),

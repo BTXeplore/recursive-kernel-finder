@@ -5,7 +5,7 @@ from .word import word_error
 
 def emit(terms, row, n, depth):
     if (any(type(v) is not int or v<1 for v in (n,depth))
-            or 4*n*depth > 2**32 or len(terms)>3 or word_error(row, terms) is not None):
+            or 4*n*depth > 2**32 or len(terms)>4 or word_error(row, terms) is not None):
         raise ValueError("invalid Ascend C word contract")
     names = [f"p{i}" for i in range(len(terms))]
     init = " ".join(f"uint32_t {p}=0u;" for p in names)

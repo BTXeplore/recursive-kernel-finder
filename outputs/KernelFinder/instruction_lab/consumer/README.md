@@ -17,7 +17,7 @@ python finder.py check-invariant instruction_lab/consumer/examples/marginal.json
 python -B -m unittest instruction_lab.consumer.test_lab instruction_lab.consumer.test_readout
 ~~~
 
-`--output` 指向尚不存在的目录。返回的 `plan.json` 列出原始配方、可行分组、最终系数、下界、改写配方与缓冲区顺序。只有显式选择 `uint32` 才生成 `program.cu` 和 `program.asc`，独立于搜索在 CPU 还是 GPU 上运行。在 CUDA 上用至少 n 个线程的一维网格启动 `run(in, out, n, depth)`。输入必须按计划中 `abi.input_order` 打包成连续的 [depth, 4, n] 张量，输出为定义顺序的 [2, n] 张量。两个指针不重叠。支持 32 位无符号模运算，数组下标限定为无符号 32 位。
+`--output` 指向尚不存在的目录。返回的 `plan.json` 列出原始配方、可行分组、最终系数、下界、改写配方与缓冲区顺序。只有显式选择 `uint32` 才生成 `program.cu`、`program.ptx` 和 `program.asc`，独立于搜索在 CPU 还是 GPU 上运行。在 CUDA 上用至少 n 个线程的一维网格启动 `run(in, out, n, depth)`。输入必须按计划中 `abi.input_order` 打包成连续的 [depth, 4, n] 张量，输出为定义顺序的 [2, n] 张量。两个指针不重叠。支持 32 位无符号模运算，数组下标限定为无符号 32 位。
 
 [示例](examples/dual.json)声明输入顺序 a、c、b、d。两个消费者分别取 ac−bc−bd、ac+ad+bc+bd 的逐 k 和。回溯发现分组 (a,b) 与 (c,d)，从系数库合成两个共享的量
 
@@ -44,7 +44,9 @@ total = q
 
 ## 复测生成的 Ascend C
 
-`uint32` 方案同时生成 program.asc 和 program.cu。两者按同一顺序存放输入和输出。[Ascend C 后端](ascend.py)把 n 和 depth 固化在源码中，用 uint32_t 做乘加，逐线程块处理连续八个输出位置，最后不足八个位置仅写入有效字节。它提供正确性参考。运行时向 `rkf_run(void **slots, aclrtStream stream)` 传入两个不重叠的设备缓冲区地址和当前流。这里没有给该内核设定任何速度结论。
+`uint32` 方案的三种后端按同一顺序存放输入和输出。[PTX 后端](ptx.py)直接从系数生成 PTX 7.8，目标为 sm_89。它与 CUDA C 路径使用相同的 `run` 接口。比较最终指令和独立种子计时见[反汇编与设备反馈](../../cerebellum/README.md)。
+
+[Ascend C 后端](ascend.py)把 n 和 depth 固化在源码中，用 uint32_t 做乘加，逐线程块处理连续八个输出位置，最后不足八个位置仅写入有效字节。它提供正确性参考。运行时向 `rkf_run(void **slots, aclrtStream stream)` 传入两个不重叠的设备缓冲区地址和当前流。这里没有给该内核设定任何速度结论。
 
 [910B1 设备回执](evidence/ascend.json)记录 CANN 9.2.1 下七份独立编译的内核。两个示例各用 4,096 列、K=64。其余五份用 131 列、K=7，包括零项、一项、两项、三项和判别式为 −7 的字运算解。每份分别核验三个种子的全位宽输入。21 次均与 NumPy 直接收缩逐字相同，输入未被改动，输出两端各八个保护字也通过检查。这里的保护字只覆盖输出缓冲区紧邻区域。
 

@@ -11,6 +11,11 @@
       "cube_tflops": 318.7,
       "vec_align_bytes": 32
     },
+    "ascend_910b1": {
+      "chip": "Huawei Ascend 910B1",
+      "device_object": "elf64-hiipu",
+      "reference": "evidence/ascend_910b1/study.json"
+    },
     "ascend_910b3": {
       "chip": "Huawei Ascend 910B3",
       "fast_mem_bytes": 262144,

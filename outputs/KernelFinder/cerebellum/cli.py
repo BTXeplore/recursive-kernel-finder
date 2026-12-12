@@ -1,4 +1,4 @@
-"""Zero-dependency CLI & MCP manifest exporter for RKF Cerebellum.
+"""RKF Cerebellum CLI, compiler tools and local MCP server.
 
 Usage (from outputs/KernelFinder):
   py -m cerebellum manifest
@@ -14,10 +14,15 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from .agent import SCHEMAS, invoke
 from .architecture import architecture_summary
+from .feedback import archive, inspect_object, TOOLS
+from .server import decode, serve
 from .primitives import (
     MCP_TOOL_MANIFEST,
     audit_e2e,
@@ -30,8 +35,29 @@ from .witness_db import query_witnesses
 
 def _load_json_arg(path_str: str) -> Dict[str, Any]:
     if path_str == "-":
-        return json.loads(sys.stdin.read())
-    return json.loads(Path(path_str).read_text(encoding="utf-8"))
+        return decode(sys.stdin.buffer.read().decode("utf-8-sig"))
+    return decode(Path(path_str).read_text(encoding="utf-8-sig"))
+
+
+def registration():
+    return dict(command=sys.executable,args=["-B","-E","-s","-m","cerebellum","serve"],
+                cwd=str(Path(__file__).resolve().parents[1]), startup_timeout_sec=20,tool_timeout_sec=60)
+
+
+def codex_args():
+    exe = shutil.which("codex")
+    if not exe:
+        raise FileNotFoundError("codex CLI not on PATH")
+    args = [exe]
+    for k,v in registration().items():
+        args.extend(["-c",f"mcp_servers.rkf_cerebellum.{k}={json.dumps(v,ensure_ascii=False)}"])
+    return args
+
+
+def codex_config():
+    """Return the minimal local registration, with JSON strings valid in TOML."""
+    return "[mcp_servers.rkf_cerebellum]\n"+"".join(
+        f"{k} = {json.dumps(v,ensure_ascii=False)}\n" for k,v in registration().items())
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -40,6 +66,22 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     sub.add_parser("manifest", help="Print MCP tool manifest JSON schema for AI agents")
     sub.add_parser("architecture", help="Print Core vs Lab module boundary and promotion law")
+
+    launch = sub.add_parser("codex",help="Launch Codex with the local tools for this session only")
+    launch.add_argument("--check",action="store_true",help="Show the effective registration and exit")
+    sub.add_parser("codex-config",help="Print a project-local TOML stanza for this Python environment")
+    sub.add_parser("serve", help="Serve read-only MCP tools on stdio")
+    call = sub.add_parser("call", help="Invoke any MCP tool without an MCP client")
+    call.add_argument("name", choices=sorted(SCHEMAS))
+    call.add_argument("--json", required=True, dest="json_path")
+    inspect = sub.add_parser("inspect", help="Disassemble a local device object and reduce the result")
+    inspect.add_argument("binary", type=Path)
+    inspect.add_argument("--target", required=True, choices=sorted(TOOLS))
+    inspect.add_argument("--entry", required=True)
+    inspect.add_argument("--tools", type=Path)
+    inspect.add_argument("--cta-threads", type=int)
+    inspect.add_argument("--fast-bytes", type=int)
+    inspect.add_argument("--out", type=Path)
 
     p_wit = sub.add_parser("witnesses", help="Query cross-chip Hardware Witness DB")
     p_wit.add_argument("--target", required=True)
@@ -53,7 +95,29 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     args = parser.parse_args(argv)
 
-    if args.cmd == "manifest":
+    if args.cmd == "codex":
+        extra = ["mcp","get","rkf_cerebellum","--json"] if args.check else []
+        return subprocess.run([*codex_args(),*extra],cwd=Path(__file__).resolve().parents[3]).returncode
+    if args.cmd == "codex-config":
+        sys.stdout.buffer.write(codex_config().encode("utf8"))
+        return 0
+    if args.cmd == "serve":
+        return serve()
+    if args.cmd == "call":
+        try:
+            result = invoke(args.name,_load_json_arg(args.json_path))
+            exit_code = 0
+        except (ValueError, TypeError, KeyError, IndexError, ArithmeticError, RecursionError,
+                AttributeError, ImportError, OSError) as exc:
+            result = {"error": str(exc)[:280], "tool": args.name}
+            exit_code = 2
+    elif args.cmd == "inspect":
+        result,dump = inspect_object(args.binary,args.target,args.entry,tools=args.tools,
+                                     cta_threads=args.cta_threads,fast_bytes=args.fast_bytes)
+        if args.out:
+            archive(args.out,result,dump)
+        exit_code = 0
+    elif args.cmd == "manifest":
         result = MCP_TOOL_MANIFEST
         exit_code = 0
     elif args.cmd == "architecture":
@@ -99,5 +163,5 @@ def main(argv: Optional[List[str]] = None) -> int:
     else:
         raise SystemExit(f"unknown command: {args.cmd}")
 
-    print(json.dumps(result, indent=2, ensure_ascii=False))
+    print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
     return exit_code

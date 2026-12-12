@@ -28,9 +28,9 @@ A Lab module may promote to Core **only** after real-hardware A/B ablation prove
 
 ---
 
-## 2. The 4 Standard Cerebellum Primitives (CLI / MCP-Ready)
+## 2. Nine tools over MCP, Python and the CLI
 
-Every primitive is deterministic, JSON-in / JSON-out, and fail-closed:
+The [setup guide](README.md) covers the stdio server, the Codex launcher and the limits of each result. The first four primitives audit decisions.
 
 1. **`rkf_check_contract` (`check_contract`)**:
    Verifies SSA live-value / residual-consumer preservation (`cut_contract.verify_interfaces`), closed seams (Engram / last layer), precision gates (`bit_exact` vs `atol_rtol`), static disassembly legality (`witness_feedback.witness_legal`), and cross-chip Hardware Witness DB hard cliffs (e.g. 910C 256 KiB UB ceiling).
@@ -41,10 +41,19 @@ Every primitive is deterministic, JSON-in / JSON-out, and fail-closed:
 4. **`rkf_audit_e2e` (`audit_e2e`)**:
    Enforces mandatory explicit `baseline_label` (e.g., `CANN 9.2 G133` vs `CANN 9.3`), formal `jit_delta == 0`, multi-round confirmation, speculative decoding (`accept_len`) de-confounding (`norm_step_ms` & `step_rate`), `A1-vs-A2` self-noise logits envelope checks, and peak HBM ceilings.
 
+Five more tools connect proposals with observations.
+
+5. `rkf_witnesses` returns the recorded hardware constraints for a target.
+6. `rkf_plan_readout` synthesizes a bounded bilinear readout and can return source with historical results for a matching program.
+7. `rkf_check_invariant` tests whether a linear constraint is incompatible with the stated error budget.
+8. `rkf_reduce_disassembly` summarizes one SASS or AI Core entry. Use the local `inspect` command to bind the report to an object.
+9. `rkf_replay_evidence` recomputes archived kernel comparisons or the DeepSeek hot32 decision.
+
 ### Quick CLI Usage (inside `outputs/KernelFinder`)
 
 ```bash
 py -m cerebellum manifest
+py -m cerebellum call rkf_replay_evidence --json cerebellum/examples/hot32.json
 py -m cerebellum architecture
 py -m cerebellum witnesses --target ascend_910c --fast-mem-bytes 300000
 py -m cerebellum check-contract --json contract.json

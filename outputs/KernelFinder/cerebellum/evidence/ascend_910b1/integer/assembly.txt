@@ -1,0 +1,305 @@
+integer.o:      file format elf64-hiipu
+
+Disassembly of section .text:
+
+0000000000000000 <word_readout>:
+       0:                               073a7fa0        MOV             X29, #32672
+       4:                               077b0010        MOVK            X29, #16, #1
+       8:                               029e3880        MOV             X15, SYS_VA_BASE
+       c:                               003bd781        ADD.s64         X29, X29, X15
+      10:                               021f0880        MOV             X15, COREID
+      14:                               07207fff        MOV             X16, #32767
+      18:                               07000001        MOV             X0, #1
+      1c:                               00def80a        AND.b64         X15, X15, X16
+      20:                               07228000        MOV             X17, #32768
+      24:                               02000080        NEG.s64         X0, X0
+      28:                               003af884        MADD.s64        X29, X15, X17
+      2c:                               80400000        MOVEMASK        MASK[0], X0 <word_readout>
+      30:                               80400080        MOVEMASK        MASK[1], X0 <word_readout+0x1>
+      34:                               083dd2d0        ADD.s64         X30, X29, #720
+      38:                               02024880        MOV             X1, PARA_BASE
+      3c:                               07040000        MOV             X2, #0
+      40:                               09c81000        LDP.b64         X4, X0, [X1], #0
+      44:                               02023880        MOV             X1, CTRL
+      48:                               02022cc2        INSERT          X1, X2, #6, #2
+      4c:                               02061900        MOV             CTRL, X1
+      50:                               02023880        MOV             X1, CTRL
+      54:                               02438b00        INSERT          X1, #0, #56, #0
+      58:                               02061900        MOV             CTRL, X1
+      5c:                               1002fff0        MOVX8           X1, #65520
+      60:                               0483ed28        ST.b32          X1, [X30], #-728, #0
+      64:                               0885e710        SUB.s64         X2, X30, #1808
+      68:                               07020000        MOV             X1, #0
+      6c:                               0fa3ec00        STI.b32         0, [X30], #-1824, #0 <word_readout>
+      70:                               0fe3ed00        STI.b64         0, [X30], #-1816, #0 <word_readout>
+      74:                               09c22081        STP.b64         X1, X1, [X2], #0
+      78:                               0885e780        SUB.s64         X2, X30, #1920
+      7c:                               088be760        SUB.s64         X5, X30, #1888
+      80:                               0fe1ef00        STI.b64         0, [X30], #-1928, #0 <word_readout>
+      84:                               09c22081        STP.b64         X1, X1, [X2], #0
+      88:                               09c250e1        STP.b64         X1, X1, [X5], #-16
+      8c:                               09c25081        STP.b64         X1, X1, [X5], #0
+      90:                               0885e750        SUB.s64         X2, X30, #1872
+      94:                               088be730        SUB.s64         X5, X30, #1840
+      98:                               09c22081        STP.b64         X1, X1, [X2], #0
+      9c:                               0885e790        SUB.s64         X2, X30, #1936
+      a0:                               09c250e1        STP.b64         X1, X1, [X5], #-16
+      a4:                               09c25081        STP.b64         X1, X1, [X5], #0
+      a8:                               0244028f        SHR.u64         X2, #15
+      ac:                               02c4020f        SHL.b64         X2, #15
+      b0:                               08042000        ADD.s64         X2, X2, #0
+      b4:                               088be788        SUB.s64         X5, X30, #1928
+      b8:                               0fb5e002        STI.b32         f, [X30], #-768, #0 <word_readout+0x2>
+      bc:                               04ca2000        ST.b64          X5, [X2], #0, #0
+      c0:                               07040040        MOV             X2, #64
+      c4:                               0fb5e102        STI.b32         f, [X30], #-760, #0 <word_readout+0x2>
+      c8:                               0fb5e082        STI.b32         f, [X30], #-764, #0 <word_readout+0x2>
+      cc:                               0f35e5a0        STI.b8  0, [X30], #-723, #0 <word_readout>
+      d0:                               0f25e000        STI.b8  0, [X30], #-1792, #0 <word_readout>
+      d4:                               0f65e042        STI.b16         f, [X30], #-1790, #0 <word_readout+0x2>
+      d8:                               0fa5e080        STI.b32         0, [X30], #-1788, #0 <word_readout>
+      dc:                               0fa5e182        STI.b32         f, [X30], #-1780, #0 <word_readout+0x2>
+      e0:                               0485e8e4        ST.b32          X2, [X30], #-1820, #0
+      e4:                               0f35e581        STI.b8  1, [X30], #-724, #0 <word_readout+0x1>
+      e8:                               0485e908        ST.b32          X2, [X30], #-1784, #0
+      ec:                               02041880        MOV             X2, BLOCKID
+      f0:                               028df880        MOV             X6, SUBBLOCKDIM
+      f4:                               028a2980        SIGNEXT.s32     X5, X2
+      f8:                               02c40880        MOV             X2, SUBBLOCKID
+      fc:                               00045304        MADD.s64        X2, X5, X6
+     100:                               070a0fff        MOV             X5, #4095
+     104:                               07060001        MOV             X3, #1
+     108:                               02063080        NEG.s64         X3, X3
+     10c:                               02c40203        SHL.b64         X2, #3
+     110:                               004022be        CMP.GT.u64      X2, X5
+     114:                               8040008c        MOVEMASK        MASK[1], X3 <word_readout+0x1>
+     118:                               8040000c        MOVEMASK        MASK[0], X3 <word_readout>
+     11c:                               40200049        JUMPC           #576 <word_readout+0x240>
+     120:                               07068000        MOV             X3, #32768
+     124:                               070e0000        MOV             X7, #0
+     128:                               07100000        MOV             X8, #0
+     12c:                               07120004        MOV             X9, #4
+     130:                               07140010        MOV             X10, #16
+     134:                               00084181        ADD.s64         X4, X4, X3
+     138:                               070a4000        MOV             X5, #16384
+     13c:                               100c2000        MOVX8           X6, #8192
+     140:                               074f0040        MOVK            X7, #64, #1
+     144:                               07510008        MOVK            X8, #8, #1
+     148:                               02129080        NEG.s64         X9, X9
+     14c:                               07550020        MOVK            X10, #32, #1
+     150:                               07160020        MOV             X11, #32
+     154:                               07181000        MOV             X12, #4096
+     158:                               021a2800        MOV             X13, X2
+     15c:                               02da0202        SHL.b64         X13, #2
+     160:                               001c4681        ADD.s64         X14, X4, X13
+     164:                               071e0000        MOV             X15, #0
+     168:                               40a41403        SET_FLAG.MTE3.S         #7 <word_readout+0x5>
+     16c:                               40c41403        WAIT_FLAG.MTE3.S        #7 <word_readout+0x5>
+     170:                               07240000        MOV             X18, #0
+     174:                               07220000        MOV             X17, #0
+     178:                               07200000        MOV             X16, #0
+     17c:                               07260000        MOV             X19, #0
+     180:                               0028e901        ADD.s64         X20, X14, X18
+     184:                               002b4182        SUB.s64         X21, X20, X3
+     188:                               002d4282        SUB.s64         X22, X20, X5
+     18c:                               03af4000        LD.b32          X23, [X20], #0, #0
+     190:                               00294281        ADD.s64         X20, X20, X5
+     194:                               03ab5000        LD.b32          X21, [X21], #0, #0
+     198:                               03ad6000        LD.b32          X22, [X22], #0, #0
+     19c:                               03a94000        LD.b32          X20, [X20], #0, #0
+     1a0:                               00237a84        MADD.s64        X17, X23, X21
+     1a4:                               00316a81        ADD.s64         X24, X22, X21
+     1a8:                               002f4b81        ADD.s64         X23, X20, X23
+     1ac:                               002b5b02        SUB.s64         X21, X21, X22
+     1b0:                               00217c04        MADD.s64        X16, X23, X24
+     1b4:                               00274a84        MADD.s64        X19, X20, X21
+     1b8:                               00252301        ADD.s64         X18, X18, X6
+     1bc:                               49210047        JUMPCMP.EQ.s64  #452,   X18,    X7 <word_readout+0x1c4>
+     1c0:                               4000fff0        JUMP            #384 <word_readout+0x180>
+     1c4:                               02a43880        MOV             X18, SYS_VA_BASE
+     1c8:                               00252401        ADD.s64         X18, X18, X8
+     1cc:                               00233882        SUB.s64         X17, X19, X17
+     1d0:                               02a6fa00        ZEROEXT.u32     X19, X15
+     1d4:                               00e5248a        AND.b64         X18, X18, X9
+     1d8:                               02210080        NEG.s64         X16, X16
+     1dc:                               01a329a0        ST.b32          X17, [X18], X19, #0
+     1e0:                               0822f008        ADD.s64         X17, X15, #8
+     1e4:                               081ef001        ADD.s64         X15, X15, #1
+     1e8:                               02a31a00        ZEROEXT.u32     X17, X17
+     1ec:                               081ce004        ADD.s64         X14, X14, #4
+     1f0:                               0a00f008        CMP.EQ.s64      X15, #8
+     1f4:                               01a128a0        ST.b32          X16, [X18], X17, #0
+     1f8:                               40200002        JUMPC           #512 <word_readout+0x200>
+     1fc:                               4000ffdd        JUMP            #368 <word_readout+0x170>
+     200:                               40a20284        SET_FLAG.S.MTE3         X1 <word_readout>
+     204:                               40c20284        WAIT_FLAG.S.MTE3        X1 <word_readout>
+     208:                               001a0681        ADD.s64         X13, X0, X13
+     20c:                               40a40283        SET_FLAG.S.MTE3         #7 <word_readout>
+     210:                               40c40283        WAIT_FLAG.S.MTE3        #7 <word_readout>
+     214:                               001cd281        ADD.s64         X14, X13, X5
+     218:                               6bda1506        MOV_UB_TO_OUT_ALIGN.b32 [X13], [X1], X10, X1
+     21c:                               021a9880        MOV             X13, BLOCKDIM
+     220:                               02da0220        SHL.b64         X13, #32
+     224:                               021a029d        SHR.s64         X13, #29
+     228:                               0004d101        ADD.s64         X2, X13, X2
+     22c:                               6bdcb506        MOV_UB_TO_OUT_ALIGN.b32 [X14], [X11], X10, X1
+     230:                               0040262e        CMP.LT.u64      X2, X12
+     234:                               40a21404        SET_FLAG.MTE3.S         X1 <word_readout+0x5>
+     238:                               40c21404        WAIT_FLAG.MTE3.S        X1 <word_readout+0x5>
+     23c:                               4020ffc7        JUMPC           #344 <word_readout+0x158>
+     240:                               0301ed2d        LD.b8           X0, [X30], #-723, #0
+     244:                               480412e0        JUMPCMP.NE.s64  #1184,  X0,     #0 <word_readout+0x4a0>
+     248:                               0307ed2c        LD.b8           X3, [X30], #-724, #0
+     24c:                               0f35e5a1        STI.b8  1, [X30], #-723, #0 <word_readout+0x1>
+     250:                               48209260        JUMPCMP.EQ.s64  #1180,  X3,     #0 <word_readout+0x49c>
+     254:                               07000000        MOV             X0, #0
+     258:                               0883e6fd        SUB.s64         X1, X30, #1789
+     25c:                               4000000b        JUMP            #648 <word_readout+0x288>
+     260:                               02042980        SIGNEXT.s8      X2, X2
+     264:                               40c20408        WAIT_FLAG.V.S   X2 <word_readout+0x1>
+     268:                               0f001002        STI.b8  f, [X1], #0, #0 <word_readout+0x2>
+     26c:                               0307ed2c        LD.b8           X3, [X30], #-724, #0
+     270:                               08000001        ADD.s64         X0, X0, #1
+     274:                               02040a00        ZEROEXT.u8      X2, X0
+     278:                               02083a00        ZEROEXT.u8      X4, X3
+     27c:                               08021010        ADD.s64         X1, X1, #16
+     280:                               4a290044        JUMPCMP.LT.u64  #648,   X2,     X4 <word_readout+0x288>
+     284:                               40000086        JUMP            #1180 <word_readout+0x49c>
+     288:                               03041000        LD.b8           X2, [X1], #0, #0
+     28c:                               0a0020ff        CMP.EQ.s64      X2, #255
+     290:                               4020fff8        JUMPC           #624 <word_readout+0x270>
+     294:                               03081ffd        LD.b8           X4, [X1], #-3, #0
+     298:                               48447ec0        JUMPCMP.NE.s64  #624,   X4,     #0 <word_readout+0x270>
+     29c:                               03061ffe        LD.b8           X3, [X1], #-2, #0
+     2a0:                               0ac03017        CMP.GT.s64      X3, #23
+     2a4:                               40200010        JUMPC           #740 <word_readout+0x2e4>
+     2a8:                               0ac03011        CMP.GT.s64      X3, #17
+     2ac:                               40200002        JUMPC           #692 <word_readout+0x2b4>
+     2b0:                               4000001c        JUMP            #800 <word_readout+0x320>
+     2b4:                               0ac03014        CMP.GT.s64      X3, #20
+     2b8:                               40200031        JUMPC           #892 <word_readout+0x37c>
+     2bc:                               0a003012        CMP.EQ.s64      X3, #18
+     2c0:                               40200050        JUMPC           #1024 <word_readout+0x400>
+     2c4:                               0a003013        CMP.EQ.s64      X3, #19
+     2c8:                               40200051        JUMPC           #1036 <word_readout+0x40c>
+     2cc:                               0a003014        CMP.EQ.s64      X3, #20
+     2d0:                               40200002        JUMPC           #728 <word_readout+0x2d8>
+     2d4:                               4000ffe5        JUMP            #616 <word_readout+0x268>
+     2d8:                               02042980        SIGNEXT.s8      X2, X2
+     2dc:                               40c21288        WAIT_FLAG.MTE2.MTE3     X2 <word_readout+0x4>
+     2e0:                               4000ffe2        JUMP            #616 <word_readout+0x268>
+     2e4:                               0ac0301c        CMP.GT.s64      X3, #28
+     2e8:                               40200002        JUMPC           #752 <word_readout+0x2f0>
+     2ec:                               40000017        JUMP            #840 <word_readout+0x348>
+     2f0:                               0ac0301f        CMP.GT.s64      X3, #31
+     2f4:                               4020002c        JUMPC           #932 <word_readout+0x3a4>
+     2f8:                               0a00301d        CMP.EQ.s64      X3, #29
+     2fc:                               40200047        JUMPC           #1048 <word_readout+0x418>
+     300:                               0a00301e        CMP.EQ.s64      X3, #30
+     304:                               40200048        JUMPC           #1060 <word_readout+0x424>
+     308:                               0a00301f        CMP.EQ.s64      X3, #31
+     30c:                               40200002        JUMPC           #788 <word_readout+0x314>
+     310:                               4000ffd6        JUMP            #616 <word_readout+0x268>
+     314:                               02042980        SIGNEXT.s8      X2, X2
+     318:                               40c22a88        WAIT_FLAG.F.MTE3        X2 <word_readout+0xa>
+     31c:                               4000ffd3        JUMP            #616 <word_readout+0x268>
+     320:                               482c8045        JUMPCMP.GT.s64  #808,   X3,     #5 <word_readout+0x328>
+     324:                               40000029        JUMP            #968 <word_readout+0x3c8>
+     328:                               48208846        JUMPCMP.EQ.s64  #1072,  X3,     #6 <word_readout+0x430>
+     32c:                               48208887        JUMPCMP.EQ.s64  #1084,  X3,     #7 <word_readout+0x43c>
+     330:                               0a003011        CMP.EQ.s64      X3, #17
+     334:                               40200002        JUMPC           #828 <word_readout+0x33c>
+     338:                               4000ffcc        JUMP            #616 <word_readout+0x268>
+     33c:                               02042980        SIGNEXT.s8      X2, X2
+     340:                               40c24908        WAIT_FLAG.M.F   X2 <word_readout+0x2>
+     344:                               4000ffc9        JUMP            #616 <word_readout+0x268>
+     348:                               0ac03019        CMP.GT.s64      X3, #25
+     34c:                               40200002        JUMPC           #852 <word_readout+0x354>
+     350:                               40000024        JUMP            #992 <word_readout+0x3e0>
+     354:                               0a00301a        CMP.EQ.s64      X3, #26
+     358:                               4020003c        JUMPC           #1096 <word_readout+0x448>
+     35c:                               0a00301b        CMP.EQ.s64      X3, #27
+     360:                               4020003d        JUMPC           #1108 <word_readout+0x454>
+     364:                               0a00301c        CMP.EQ.s64      X3, #28
+     368:                               40200002        JUMPC           #880 <word_readout+0x370>
+     36c:                               4000ffbf        JUMP            #616 <word_readout+0x268>
+     370:                               02042980        SIGNEXT.s8      X2, X2
+     374:                               40c22a08        WAIT_FLAG.F.MTE2        X2 <word_readout+0xa>
+     378:                               4000ffbc        JUMP            #616 <word_readout+0x268>
+     37c:                               0a003015        CMP.EQ.s64      X3, #21
+     380:                               40200038        JUMPC           #1120 <word_readout+0x460>
+     384:                               0a003016        CMP.EQ.s64      X3, #22
+     388:                               4020ffb6        JUMPC           #608 <word_readout+0x260>
+     38c:                               0a003017        CMP.EQ.s64      X3, #23
+     390:                               40200002        JUMPC           #920 <word_readout+0x398>
+     394:                               4000ffb5        JUMP            #616 <word_readout+0x268>
+     398:                               02042980        SIGNEXT.s8      X2, X2
+     39c:                               40c20208        WAIT_FLAG.S.MTE2        X2 <word_readout>
+     3a0:                               4000ffb2        JUMP            #616 <word_readout+0x268>
+     3a4:                               0a003020        CMP.EQ.s64      X3, #32
+     3a8:                               40200031        JUMPC           #1132 <word_readout+0x46c>
+     3ac:                               0a003021        CMP.EQ.s64      X3, #33
+     3b0:                               40200032        JUMPC           #1144 <word_readout+0x478>
+     3b4:                               0a003022        CMP.EQ.s64      X3, #34
+     3b8:                               40200002        JUMPC           #960 <word_readout+0x3c0>
+     3bc:                               4000ffab        JUMP            #616 <word_readout+0x268>
+     3c0:                               40e02800        BAR.F <word_readout+0xa>
+     3c4:                               4000ffa9        JUMP            #616 <word_readout+0x268>
+     3c8:                               482085e4        JUMPCMP.EQ.s64  #1156,  X3,     #4 <word_readout+0x484>
+     3cc:                               48208045        JUMPCMP.EQ.s64  #980,   X3,     #5 <word_readout+0x3d4>
+     3d0:                               4000ffa6        JUMP            #616 <word_readout+0x268>
+     3d4:                               02042980        SIGNEXT.s8      X2, X2
+     3d8:                               40c20608        WAIT_FLAG.V.MTE2        X2 <word_readout+0x1>
+     3dc:                               4000ffa3        JUMP            #616 <word_readout+0x268>
+     3e0:                               0a003018        CMP.EQ.s64      X3, #24
+     3e4:                               4020002b        JUMPC           #1168 <word_readout+0x490>
+     3e8:                               0a003019        CMP.EQ.s64      X3, #25
+     3ec:                               40200002        JUMPC           #1012 <word_readout+0x3f4>
+     3f0:                               4000ff9e        JUMP            #616 <word_readout+0x268>
+     3f4:                               02042980        SIGNEXT.s8      X2, X2
+     3f8:                               40c20288        WAIT_FLAG.S.MTE3        X2 <word_readout>
+     3fc:                               4000ff9b        JUMP            #616 <word_readout+0x268>
+     400:                               02042980        SIGNEXT.s8      X2, X2
+     404:                               40c22908        WAIT_FLAG.F.M   X2 <word_readout+0xa>
+     408:                               4000ff98        JUMP            #616 <word_readout+0x268>
+     40c:                               02042980        SIGNEXT.s8      X2, X2
+     410:                               40c21608        WAIT_FLAG.MTE3.MTE2     X2 <word_readout+0x5>
+     414:                               4000ff95        JUMP            #616 <word_readout+0x268>
+     418:                               02042980        SIGNEXT.s8      X2, X2
+     41c:                               40c22808        WAIT_FLAG.F.S   X2 <word_readout+0xa>
+     420:                               4000ff92        JUMP            #616 <word_readout+0x268>
+     424:                               02042980        SIGNEXT.s8      X2, X2
+     428:                               40c20808        WAIT_FLAG.M.S   X2 <word_readout+0x2>
+     42c:                               4000ff8f        JUMP            #616 <word_readout+0x268>
+     430:                               02042980        SIGNEXT.s8      X2, X2
+     434:                               40c21488        WAIT_FLAG.MTE3.V        X2 <word_readout+0x5>
+     438:                               4000ff8c        JUMP            #616 <word_readout+0x268>
+     43c:                               02042980        SIGNEXT.s8      X2, X2
+     440:                               40c20688        WAIT_FLAG.V.MTE3        X2 <word_readout+0x1>
+     444:                               4000ff89        JUMP            #616 <word_readout+0x268>
+     448:                               02042980        SIGNEXT.s8      X2, X2
+     44c:                               40c21408        WAIT_FLAG.MTE3.S        X2 <word_readout+0x5>
+     450:                               4000ff86        JUMP            #616 <word_readout+0x268>
+     454:                               02042980        SIGNEXT.s8      X2, X2
+     458:                               40c25108        WAIT_FLAG.MTE2.F        X2 <word_readout+0x4>
+     45c:                               4000ff83        JUMP            #616 <word_readout+0x268>
+     460:                               02042980        SIGNEXT.s8      X2, X2
+     464:                               40c20088        WAIT_FLAG.S.V   X2 <word_readout>
+     468:                               4000ff80        JUMP            #616 <word_readout+0x268>
+     46c:                               02042980        SIGNEXT.s8      X2, X2
+     470:                               40c24d08        WAIT_FLAG.MTE1.F        X2 <word_readout+0x3>
+     474:                               4000ff7d        JUMP            #616 <word_readout+0x268>
+     478:                               02042980        SIGNEXT.s8      X2, X2
+     47c:                               40c22988        WAIT_FLAG.F.MTE1        X2 <word_readout+0xa>
+     480:                               4000ff7a        JUMP            #616 <word_readout+0x268>
+     484:                               02042980        SIGNEXT.s8      X2, X2
+     488:                               40c21088        WAIT_FLAG.MTE2.V        X2 <word_readout+0x4>
+     48c:                               4000ff77        JUMP            #616 <word_readout+0x268>
+     490:                               02042980        SIGNEXT.s8      X2, X2
+     494:                               40c21008        WAIT_FLAG.MTE2.S        X2 <word_readout+0x4>
+     498:                               4000ff74        JUMP            #616 <word_readout+0x268>
+     49c:                               40e01800        BAR.ALL <word_readout+0x6>
+     4a0:                               071e0000        MOV             X15, #0
+     4a4:                               41400000        NOP
+     4a8:                               402ef000        DCCI            X15, #1
+     4ac:                               41600000        END

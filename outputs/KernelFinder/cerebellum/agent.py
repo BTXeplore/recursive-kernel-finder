@@ -1,0 +1,139 @@
+"""Read-only compiler primitives. Arguments never select files, commands or network targets."""
+from functools import lru_cache
+import json
+import math
+
+from .primitives import MCP_TOOL_MANIFEST, audit_e2e, calibrate_hw, check_contract, search_regime
+from .witness_db import query_witnesses
+from .feedback import digest, reduce_disassembly
+from .replay import model_evidence, word_evidence
+from instruction_lab.consumer.pencil import linear_conflict
+
+SCHEMAS = {t["name"]:t["inputSchema"] for t in MCP_TOOL_MANIFEST["tools"]}
+
+
+@lru_cache(maxsize=1)
+def _table():
+    from instruction_lab.consumer.synthesis import compile_bank
+    return compile_bank()
+
+
+def plan_readout(recipe,domain,emit="none",target=None):
+    from instruction_lab.consumer.readout import plan
+    from instruction_lab.tensor_factors import Factor
+    if (len(recipe["equations"])>128 or len(recipe["inputs"])!=4 or len(recipe["outputs"])!=2
+            or len(json.dumps(recipe))>32768):
+        raise ValueError("agent expects a bounded four-input, two-output readout")
+    result = plan(recipe,domain=domain,catalog=_table())
+    key = result["chosen"]
+    row = key["target"]
+    terms = tuple(Factor(**f) for f in result["factors"])
+    response = {k:result[k] for k in ("contract_sha256","domain","outputs","abi","chosen",
+                "factors","rewritten","domain_identity_checked","integer_identity_checked","latency_promoted")}
+    response.update(partitions_checked=len(result["partitions"]),
+                    objective="bilinear product count per reduction index",
+                    oracle="integer pencil and finite-ring coefficient checks",lean_executed=False,
+                    next_action="compile_and_compare_with_control" if domain=="uint32" else "verify_integer_witness")
+    if target:
+        if domain!="uint32":
+            raise ValueError("hardware observations require an explicit word domain")
+        from instruction_lab.consumer import ascend, bench, ptx
+        depth,_,n = result["abi"]["input_shape"]
+        gpu = target=="nvidia_sm89"
+        if (gpu and emit=="ascend") or (not gpu and emit in ("ptx","cuda")):
+            raise ValueError("requested backend does not match the target")
+        source_tag = "ptx" if emit=="ptx" else "word"
+        source = (ptx.emit(terms,row) if source_tag=="ptx" else
+                  bench.emit(terms,row) if gpu else ascend.emit(terms,row,n,depth))
+        study = word_evidence(target)
+        feedback = dict(target=target,status="unmeasured",can_dispatch=False,can_prune=False,
+                        candidate=source_tag,source_sha256=digest(source))
+        candidate = study["programs"][source_tag]
+        if (study["key"]==key["key"] and study["input_shape"]==result["abi"]["input_shape"]
+                and digest(source)==candidate["source_sha256"]):
+            feedback.update(status="matching_archive",device=study["device"],boundary=study["boundary"],
+                            scope_sha256=study["scope_sha256"],control=study["control"],
+                            nominee=study["nominee"],selected_on_screen=source_tag==study["nominee"],
+                            record_sha256=study["record_sha256"],object_sha256=candidate["object_sha256"],
+                            assembly_sha256=candidate["assembly_sha256"],
+                            static_instructions=candidate["instructions"],
+                            confirmation=study["heldout"][source_tag],decision=study["decision"])
+            response["next_action"] = study["next_action"]
+        response["hardware_feedback"] = feedback
+    if emit=="lean":
+        from instruction_lab.consumer.certificate import source
+        response["source"] = source(row,tuple(Factor(**f) for f in result["integer_factors"]))
+    elif emit!="none":
+        if domain!="uint32":
+            raise ValueError("device emission requires uint32")
+        from instruction_lab.consumer import ascend, bench, ptx
+        depth,_,n = result["abi"]["input_shape"]
+        response["source"] = {"ptx":lambda:ptx.emit(terms,row),
+                              "cuda":lambda:bench.emit(terms,row),
+                              "ascend":lambda:ascend.emit(terms,row,n,depth)}[emit]()
+    if emit!="none":
+        response["format"] = emit
+    return response
+
+
+def replay_evidence(study):
+    if study=="deepseek_910b1":
+        return model_evidence()
+    return word_evidence({"word_sm89":"nvidia_sm89","word_910b1":"ascend_910b1"}[study])
+
+
+HANDLERS = {
+    "rkf_check_contract":lambda **payload:check_contract(payload),
+    "rkf_calibrate_hw":calibrate_hw, "rkf_search_regime":search_regime,
+    "rkf_audit_e2e":audit_e2e, "rkf_witnesses":query_witnesses,
+    "rkf_reduce_disassembly":reduce_disassembly, "rkf_replay_evidence":replay_evidence,
+    "rkf_check_invariant":linear_conflict, "rkf_plan_readout":plan_readout,
+}
+
+
+def validate(arg, schema, path="arguments", depth=0):
+    if depth>48:
+        raise ValueError("request is nested too deeply")
+    kinds = {str:"string",int:"integer",float:"number",bool:"boolean",dict:"object",list:"array",type(None):"null"}
+    kind = kinds.get(type(arg))
+    allowed = schema.get("type",kind)
+    if isinstance(allowed,str):
+        allowed = [allowed]
+    if (kind is None or (kind not in allowed and not (kind=="integer" and "number" in allowed))
+            or ("enum" in schema and arg not in schema["enum"])):
+        raise ValueError(f"{path} has an invalid type or value")
+    if kind=="number" and not math.isfinite(arg):
+        raise ValueError(f"{path} must be finite")
+    if kind=="object":
+        fields = schema.get("properties",{})
+        missing = set(schema.get("required",()))-set(arg)
+        if missing:
+            raise ValueError(f"{path} missing {sorted(missing)}")
+        for key,value in arg.items():
+            if not isinstance(key,str) or (schema.get("additionalProperties") is False and key not in fields):
+                raise ValueError(f"unexpected field in {path}")
+            validate(value,fields.get(key,{}),path+"."+key,depth+1)
+    if kind=="array":
+        for value in arg:
+            validate(value,schema.get("items",{}),path+"[]",depth+1)
+
+
+def invoke(name, arguments):
+    """Run a single catalog tool. Keep normal negative verdicts distinct from invalid requests."""
+    if name not in SCHEMAS:
+        raise ValueError("unknown tool")
+    validate(arguments,SCHEMAS[name])
+    if name=="rkf_check_invariant":
+        # Avoid unbounded powers of ten when converting decimals to rational numbers.
+        from decimal import Decimal,InvalidOperation
+        for value in (arguments["residual_lower"],arguments["tolerance"],
+                      *arguments["weights"],*arguments["radii"]):
+            for part in str(value).split("/"):
+                try:
+                    if len(part)>128 or not Decimal(part).is_finite() or abs(Decimal(part).as_tuple().exponent)>256:
+                        raise ValueError("use finite numbers with bounded exponents")
+                except InvalidOperation as exc:
+                    raise ValueError("invalid rational number") from exc
+    result = HANDLERS[name](**arguments)
+    # Do not leak mutable references to the cached table or Python-only types.
+    return json.loads(json.dumps(result,allow_nan=False))

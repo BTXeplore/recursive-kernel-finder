@@ -25,7 +25,7 @@ jobs:
         env:
           RKF_TEST_ALL_READOUTS: "1"
         run: |
-          python -B -m unittest test_planner_contracts ascend.test_formula_codegen instruction_lab.gemma_engine.test_audit test_plan_selection test_instruction_lab test_cerebellum \
+          python -B -m unittest test_planner_contracts ascend.test_formula_codegen instruction_lab.gemma_engine.test_audit test_plan_selection test_instruction_lab test_cerebellum test_cerebellum_agent \
             instruction_lab.test_carrier_catapult instruction_lab.test_deepinfer_megakernel \
             instruction_lab.test_hardware_feedback_v2 instruction_lab.consumer.test_lab instruction_lab.consumer.test_readout
           python -B -m instruction_lab.plan_audit

@@ -2,6 +2,8 @@
 
 行公式实验从双 RMSNorm 出发。输入一份张量公式，输出可复用的依赖和切分计划、能执行的 GPU 二进制、可读的 SASS，以及数值和硬件测量记录。搜索、校验和选优由确定的规则执行。
 
+[AI 编译器接口](../cerebellum/README.md)提供消费者公式搜索、直接 PTX 生成、SASS 与 AI Core 反汇编分析、实测回放和整模型审计。
+
 [同源码 CUDA 对照与预算回放](../../../docs/row-validation.md)提供 CPU 复算命令。[Gemma 4 12B 整机实验](gemma_engine/README.md)检查预填充、首词延迟和生成序列。
 
 [后续实验](WINDOW-AND-HANDOFF.md)记录了 128 位读写的实测、16 条计划的 Lean 回放和双槽交接模型。

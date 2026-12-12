@@ -1,0 +1,78 @@
+# 给 AI 使用的 RKF 编译器小脑
+
+AI 提出候选算式、指定所有读者、选择运算域。RKF 负责检查可行性、合成程序、核对反汇编并反馈测量结果。一次调用只返回相应层次的证据。比如一份整数分解在环上可以变短，编译后的设备程序仍可能更慢。
+
+## 从这里开始
+
+在 `outputs/KernelFinder` 中运行。Python 3.10+，公式搜索需要 NumPy。MCP 服务只读本地归档和请求内容，使用标准输入输出，不启动网络监听，也不需要模型密钥。编译、运行二进制、读取任意文件和调用远端机器都不开放给 MCP 工具。
+
+~~~sh
+python -m cerebellum codex --check
+python -m cerebellum codex
+~~~
+
+第二条命令从仓库根目录启动一次 Codex CLI 会话，通过启动参数接入 `rkf_cerebellum`，不改全局配置。也可以运行 `python -m cerebellum codex-config`，将打印的 TOML 段放进受信任项目的本地 `.codex/config.toml`。里面的解释器和工作目录属于本机。参见 [Codex MCP 配置](https://developers.openai.com/codex/mcp/)。如果使用其他客户端，指定当前目录作为工作目录，启动 `python -B -m cerebellum serve`。服务支持 [MCP stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) 的初始化、ping、列出工具和同步调用，每次请求不超过 2 MiB。
+
+无需启动模型也能验证同样的接口。Python 调用为 `from cerebellum import invoke`，执行 `invoke(name, arguments)`。CLI 接受 JSON 文件或 `--json -` 输入。
+
+~~~sh
+python -m cerebellum manifest
+python -m cerebellum call rkf_plan_readout --json cerebellum/examples/word.json
+python -m cerebellum call rkf_replay_evidence --json cerebellum/examples/hot32.json
+~~~
+
+试着让 AI 这样工作
+
+> 用 rkf_plan_readout 检查示例。报告两个域的最小乘积数，给我 PTX，再查这份源码是否有匹配的设备记录。把 row 改成 131，再看看能不能沿用计时结论。最后用 rkf_replay_evidence 解释上次 hot32 为什么保留 v21。
+
+| 工具 | 首要问题 | 输出边界 |
+|---|---|---|
+| `rkf_check_contract` | 跨过切口后还保留了所有读者吗 | 列出违规和未提供的证据。通过局部检查不会自动启用候选 |
+| `rkf_calibrate_hw` | 探测和已有几何规格是否吻合 | 报告比较过的字段，无可比字段时阻止确认 |
+| `rkf_witnesses` | 此芯片有哪些已知限制 | 只读设备记录 |
+| `rkf_plan_readout` | 消费者真正需要哪些乘积 | [限定双线性语法](../instruction_lab/consumer/README.md)。可返回 PTX、CUDA、Ascend C 或 Lean 源码，未在服务内执行 Lean |
+| `rkf_check_invariant` | 误差预算能修复线性约束吗 | 给出不相容证据或尚未排除 |
+| `rkf_reduce_disassembly` | 实际指令有哪些 | 分析指定符号的文本，区分直接计数、启发式估计和未知字段 |
+| `rkf_search_regime` | 哪些批量有独立计时支持 | 只匹配实测 M。小批量 eager 证据不能替 graph 作选择 |
+| `rkf_replay_evidence` | 归档能重放出什么结果 | 提供 `word_sm89`、`word_910b1`、`deepseek_910b1` 三个实验 |
+| `rkf_audit_e2e` | 是否具有独立的整模型依据 | 根据调用方的基线、轮次、JIT、显存和数值数据检查。输入来源需另行验证 |
+
+## 反汇编与设备反馈
+
+本地命令可以绕过源码生成，直接检查已有设备文件。`--out` 是尚不存在的目录，会得到 assembly.txt 和 feedback.json。使用 `--tools` 指向工具目录，默认从 PATH 查找。只处理可信的本地编译产物。
+
+~~~sh
+python -m cerebellum inspect run.cubin --target nvidia_sm89 --entry run --cta-threads 128 --fast-bytes 0 --out sm89
+python -m cerebellum inspect word.o --target ascend_910b1 --entry word_readout --out aicore
+~~~
+
+1. **先绑定对象。** [本地检查器](feedback.py)检查 ELF 的设备类型，保留对象 SHA-256 和规范化反汇编摘要。文本统一 LF、制表位与行尾空白。纯文本接口的 `object_sha256` 为空。它无法核实来源。昇腾的 hiipu 标记只能区分设备对象，具体芯片还需要运行时探测。
+2. **区分观察与估计。** SASS 的寄存器、指令和本地访存是静态信息。写后读（RAW）依赖路径估计只按指令顺序建模，不能还原跨迭代动态时序。AI Core 单列 BAR、SET_FLAG 与 WAIT_FLAG。未知的寄存器数保留为空。两种 ISA 的指令总数不可直接比较。所有静态结果的 `can_prune` 和 `can_dispatch` 都为假。
+3. **按实际加载程序测量。** SM89 对两种 PTX 入口都用同一个 CUDA 驱动组装。归档的 SASS 来自实际加载的 cubin。910B1 用 `--cce-aicore-only` 单独生成设备对象，并要求在实际加载的共享库中逐字节找到唯一副本。每个入口在计时前后都与直接收缩的 NumPy 结果和输入逐字比较。
+4. **区分适用范围。** `scope_sha256` 绑定设备、程序、对象、问题大小和测量边界。`record_sha256` 还覆盖种子和原始计时。AI 反推公式时，只有目标、读出编号、打包形状和生成源码摘要匹配才附上对应档案。它仍只是历史记录。切换机器、编译器、图模式或环境都需要重新验证。整模型的解码接受长度、快照及图内回退单独审计。
+
+## 一次实际对照
+
+2026-12-12。目标 15 的两路 uint32 读出，输入 [64,4,4096]。直接式、最短整数式、模环专属式分别有 4、3、2 个乘积。CUDA 另测一条由系数直接生成 PTX 的两项实现。两设备使用同一输入生成规则。各实现热身十次，31 轮随机交错，设备事件计时单次启动。种子 1009 锁定直接式和整数式中较快的一方，并在两项候选中锁定最快者，平局按表中先后。3011 和 5011 每个都要有至少 5% 的配对中位收益和 80% 胜率。表中是各自时延中位数，单位 µs。
+
+| 设备 | 路径 | 静态指令数，去 NOP | 寄存器 | 1009 | 3011 | 5011 |
+|---|---|---:|---:|---:|---:|---:|
+| RTX 4060 Laptop | 直接式 | 164 | 40 | 17.600 | 17.408 | 16.384 |
+| | 整数式 | 169 | 40 | 17.408 | 16.384 | 17.408 |
+| | 两项 CUDA | 195 | 36 | 17.408 | 24.576 | 14.336 |
+| | 两项直出 PTX | 154 | 40 | 17.408 | 17.408 | 17.408 |
+| 910B1 | 直接式 | 302 | 未知 | 694.84 | 678.56 | 686.72 |
+| | 整数式 | 299 | 未知 | 688.98 | 681.34 | 701.42 |
+| | 两项 Ascend C | 307 | 未知 | 693.28 | 681.42 | 691.70 |
+
+两边均保留整数式对照。4060 初筛时两项 CUDA 和直出 PTX 打平，按事先确定的顺序选中 CUDA。PTX 的结果只作额外分析。PTX 的两组配对中位收益为 +5.71%、+0.18%，胜率为 61.3%、51.6%。这组收益是逐轮比值的中位数。仅凭静态指令减少无法判定吞吐。910B1 的三个实现都是标量索引参考路径，各有 25 条静态 WAIT_FLAG。下一个有价值的实验是固定公式，比较分块搬运和向量化。上轮 [DeepSeek 整机结果](../ascend/p03/abba/README.md)使用独立的浮点调度，不计入本次内核实验。
+
+[SM89 记录](evidence/nvidia_sm89/) · [910B1 记录](evidence/ascend_910b1/) · [生成与实测](experiment.py) · [重算决策](replay.py)
+
+~~~sh
+python -B -m unittest test_cerebellum test_cerebellum_agent
+python -m cerebellum.experiment cuda --out build/cuda
+python -m cerebellum.experiment aicore --out build/aicore
+~~~
+
+只在相应设备上执行各自的实测命令。SM89 环境需 CuPy、NVRTC 和 nvdisasm，910B1 环境需 CANN 9.2.1、bisheng、llvm-objdump、torch_npu。归档保留反汇编、对象指纹和测量数据，未提交可执行二进制。CPU 回放可以验证计数、输入输出摘要和统计结果，不能重新证明当时的物理加载过程。启用 `KERNELFINDER_TEST_CUDA=1` 可重放 512 个字运算专属 PTX 程序和四个边界程序。

@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 from statistics import median
 
-from .evidence import sass_metrics
+from .evidence import entry_pattern, sass_metrics
 from .targets import ASCEND_910B3, TargetSpec
 
 
@@ -169,6 +169,7 @@ def extract_sass_dependency_graph(
     sass_text: str,
     cta_threads: int = 256,
     latency_weights: dict[str, int] | None = None,
+    *, entry: str | None = None,
 ) -> dict[str, dict]:
     """Parse `.sass.txt` into per-stage static SASS RAW dependency graphs & occupancy profiles.
 
@@ -183,34 +184,43 @@ def extract_sass_dependency_graph(
         "STG": 4,
         "ALU": 4,
     }
-    base_metrics = sass_metrics(sass_text)
+    base_metrics = sass_metrics(sass_text,entry=entry)
+    pattern = entry_pattern(entry)
 
     stage_insns: dict[str, list[dict]] = {}
     current_stage = None
-    in_unreachable_stub = False
+    last_label = None
 
     for line in sass_text.splitlines():
-        sym_m = re.match(r"^\s*(stage_\d+_\d+):\s*$", line)
+        sym_m = re.match(r"^\s*(" + pattern + r"):\s*$", line)
         if sym_m:
             current_stage = sym_m.group(1)
             stage_insns[current_stage] = []
-            in_unreachable_stub = False
+            last_label = None
             continue
         if re.match(r"^\s*\.section\s+", line):
             current_stage = None
-            in_unreachable_stub = False
+            last_label = None
             continue
         if current_stage is None:
             continue
         m = _INSN_RE.match(line)
         if not m:
+            if line.strip().endswith(":"):
+                last_label = line.strip()[:-1]
             continue
         pc_hex, pred, full_op, ops_str = m.groups()
         base_op = full_op.split(".")[0]
         if base_op == "NOP":
             continue
-        # Stop before unreachable post-EXIT self-branch stub emitted by ptxas.
-        if in_unreachable_stub:
+        # Only the final unconditional branch to its own label is a
+        # padding stub. Predicated EXIT often guards the entire compute body.
+        previous = stage_insns[current_stage]
+        stub = (base_op == "BRA" and not pred and last_label and
+                ops_str.strip().strip("`()") == last_label and previous and
+                previous[-1]["base_op"] == "EXIT" and not previous[-1]["pred"])
+        last_label = None
+        if stub:
             continue
         defs, uses = _parse_operands_def_use(full_op, pred, ops_str)
         stage_insns[current_stage].append({
@@ -222,8 +232,6 @@ def extract_sass_dependency_graph(
             "uses": uses,
             "lat": _op_latency(full_op, weights),
         })
-        if base_op == "EXIT":
-            in_unreachable_stub = True
 
     out: dict[str, dict] = {}
     for stage_name, insns in sorted(stage_insns.items()):
@@ -299,14 +307,14 @@ def extract_sass_dependency_graph(
                 phase_def_w[r] = pw_out
 
         bm = base_metrics.get(stage_name, {})
-        regs = int(bm.get("registers") or 0)
-        aw = sm89_active_warps(regs, cta_threads=cta_threads)
+        regs = bm.get("registers")
+        aw = sm89_active_warps(regs, cta_threads=cta_threads) if regs else None
         out[stage_name] = {
             "stage": stage_name,
             "registers": regs,
             "cta_threads": cta_threads,
             "sm89_active_warps": aw,
-            "sm89_occupancy_pct": round(100.0 * aw / 48.0, 2),
+            "sm89_occupancy_pct": round(100.0 * aw / 48.0, 2) if aw is not None else None,
             "active_instructions": n,
             "total_instructions_raw": int(bm.get("total_instructions", n)),
             "static_ldg_total": int(bm.get("static_ldg_total", 0)),
@@ -317,7 +325,7 @@ def extract_sass_dependency_graph(
             "static_shfl": int(bm.get("static_shfl", 0)),
             "static_mufu": mufu_count,
             "static_spill_ops": int(bm.get("static_local_spill_ops", 0)),
-            "frame_size_bytes": int(bm.get("frame_size_bytes", 0)),
+            "frame_size_bytes": bm.get("frame_size_bytes"),
             "raw_cp_unweighted": raw_cp_u,
             "raw_cp_weighted": raw_cp_w,
             "phased_cp_weighted": phase_max_w,

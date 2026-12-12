@@ -4,6 +4,8 @@
 
 给 RKF 一组张量公式和必须返回的结果，它会枚举或筛选切法，生成内核，校验输出，再比较整段耗时。默认按等式顺序切分，也可指定依赖优先的拓扑顺序。行公式后端目前支持稠密 FP32，适用范围和复现命令见[实验说明](docs/row-validation.md)。
 
+**让 AI 调用 RKF。** 在 `outputs/KernelFinder` 运行 `python -m cerebellum codex`，可在本次 Codex CLI 会话接入九个只读工具。AI 可以从消费者反推公式、取回生成的程序、核对反汇编，再复查候选有没有独立计时支持。一个例子是 4060 上的两项直出 PTX。它比三项整数式少 15 条静态指令，两组复核胜率仅有 61.3% 和 51.6%，RKF 保留整数式。[接入指南与两种设备的原始测量](outputs/KernelFinder/cerebellum/README.md)
+
 **五个等式该合成几个核？** 对双 RMSNorm 加残差，固定 724 × 3840、FP32、两个输出，RTX 4070 Ti 的全融合方案相对首轮最快的两核方案，在两个独立输入上分别节省 **8.82% 和 6.06%**。若改用五核全拆分作对照，数字变成 71.56% 和 70.19%。用相同 CUDA 源码、编译选项和输入生成规则在 RTX 4060 Laptop 复跑，首轮选中的两核方案在两个复核输入上均为 176.13 µs，全融合均为 182.27 µs。驱动和 CuPy 版本仍有差别。[原始 CUDA 记录](outputs/KernelFinder/state/generated-cuts-gemma.json) · [4060 同源码复测](outputs/KernelFinder/instruction_lab/evidence/sm89-pressure-20261212/gemma4060cuda.json) · [4060 同卡配对实测](outputs/KernelFinder/instruction_lab/evidence/sm89-pressure-20261212/report.json)
 
 **接入真实模型后，保留原生路径。** 在 RTX 4060 Laptop 上对 Gemma 4 12B QAT Q4_0 与 llama.cpp b12774 做了交错测试。通用 PTX 曾导致生成序列分叉。适配原生浮点规则后，6 组输入的 16 词元序列全部一致，预填充和首词延迟的配对中位收益均低于 1%。[两轮原始记录、计时边界与复现方法](outputs/KernelFinder/instruction_lab/gemma_engine/README.md)
