@@ -39,7 +39,7 @@ jobs:
           python3 -B -m instruction_lab.suffix_certificates --lean "$(elan which lean)"
           cd instruction_lab/lean
           export LEAN_PATH="$(mktemp -d)"
-          for module in HardwareGraphWitness MegaKernelDeadlock MaxPlusPipeline SeparatorSchedule BilinearCut TensorFactorSpec TensorFactorCheck ConsumerBound ConsumerWord VectorBilinearCut SpatialCommGeometry PipelineBackpressure; do
+          for module in HardwareGraphWitness MegaKernelDeadlock MaxPlusPipeline SeparatorSchedule BilinearCut TensorFactorSpec TensorFactorCheck SpectralLift ConsumerBound ConsumerWord VectorBilinearCut SpatialCommGeometry PipelineBackpressure; do
             lean -DwarningAsError=true -o "$LEAN_PATH/$module.olean" "$module.lean"
           done
           cd ..

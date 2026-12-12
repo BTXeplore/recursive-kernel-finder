@@ -11,6 +11,7 @@ import json
 from ascend.dag import normalize
 from formula import derive
 from .pencil import integer_lower_bound, witness_error
+from . import guarded
 from .modular import certificate
 from .word import signed, word_program
 
@@ -171,6 +172,7 @@ def plan(recipe, *, domain, cuda=False, catalog=None):
                 factors=[asdict(f) for f in fs], integer_factors=[asdict(f) for f in exact],
                 rewritten=result, domain_identity_checked=True,
                 integer_identity_checked=(fs==exact and observations_safe(recipe,maps)),
+                guarded_alternative=guarded.describe(best["target"]) if domain=="uint32" else None,
                 latency_promoted=False)
 
 
@@ -230,9 +232,16 @@ def emit_plan(proposal, folder):
             or rewrite(spec,order,factors) != proposal["rewritten"]):
         raise ValueError("inconsistent factors or rewrite")
     sources = {}
+    alternative = None
     if domain=="uint32":
         sources = {"program.cu":emit(factors,row), "program.ptx":emit_ptx(factors,row),
                    "program.asc":emit_ascend(factors,row,n,depth)}
+        alternative = guarded.describe(row)
+        if alternative is not None and "guarded_alternative" in proposal:
+            sources["guarded.cu"] = guarded.emit(row)
+    if "guarded_alternative" in proposal:
+        if json.dumps(alternative, sort_keys=True) != json.dumps(proposal["guarded_alternative"], sort_keys=True):
+            raise ValueError("invalid guarded numerator")
     proof = lean_source(row,exact)
     folder.mkdir(parents=True, exist_ok=False)
     (folder/"Readout.lean").write_bytes(proof.encode())

@@ -27,7 +27,7 @@ jobs:
         run: |
           python -B -m unittest test_planner_contracts ascend.test_formula_codegen instruction_lab.gemma_engine.test_audit test_plan_selection test_instruction_lab test_cerebellum test_cerebellum_agent test_guide \
             instruction_lab.test_carrier_catapult instruction_lab.test_deepinfer_megakernel instruction_lab.test_collective_handoff \
-            instruction_lab.test_hardware_feedback_v2 instruction_lab.consumer.test_lab instruction_lab.consumer.test_readout
+            instruction_lab.test_hardware_feedback_v2 instruction_lab.consumer.test_lab instruction_lab.consumer.test_readout instruction_lab.spectral.test_spectral
           python -B -m instruction_lab.plan_audit
       - name: Check graph recognition and refusal witnesses
         run: python -B -m unittest instruction_lab.test_prefix_graph

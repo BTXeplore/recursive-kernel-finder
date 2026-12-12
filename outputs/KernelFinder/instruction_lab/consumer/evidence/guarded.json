@@ -1,0 +1,197 @@
+{
+  "histogram": [
+    1,
+    128,
+    4544,
+    1888
+  ],
+  "strict_word_shortened": 592,
+  "first_key": 12,
+  "atoms_mod16": 117964,
+  "excluded": [
+    {
+      "row": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        1
+      ],
+      "count": 192,
+      "survives_mod8": false
+    },
+    {
+      "row": [
+        -1,
+        -1,
+        -1,
+        0,
+        -1,
+        0,
+        0,
+        -1
+      ],
+      "count": 128,
+      "survives_mod8": false
+    },
+    {
+      "row": [
+        -1,
+        -1,
+        -1,
+        0,
+        -1,
+        0,
+        0,
+        0
+      ],
+      "count": 128,
+      "survives_mod8": false
+    },
+    {
+      "row": [
+        -1,
+        -1,
+        -1,
+        0,
+        -1,
+        0,
+        0,
+        1
+      ],
+      "count": 128,
+      "survives_mod8": false
+    },
+    {
+      "row": [
+        -1,
+        -1,
+        -1,
+        0,
+        -1,
+        0,
+        1,
+        -1
+      ],
+      "count": 192,
+      "survives_mod8": false
+    },
+    {
+      "row": [
+        -1,
+        -1,
+        -1,
+        0,
+        -1,
+        0,
+        1,
+        1
+      ],
+      "count": 192,
+      "survives_mod8": false
+    },
+    {
+      "row": [
+        -1,
+        -1,
+        -1,
+        0,
+        -1,
+        1,
+        1,
+        0
+      ],
+      "count": 192,
+      "survives_mod8": true
+    },
+    {
+      "row": [
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        -1,
+        -1,
+        -1
+      ],
+      "count": 64,
+      "survives_mod8": false
+    },
+    {
+      "row": [
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        -1,
+        -1,
+        0
+      ],
+      "count": 384,
+      "survives_mod8": false
+    },
+    {
+      "row": [
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        -1,
+        -1,
+        1
+      ],
+      "count": 192,
+      "survives_mod8": false
+    },
+    {
+      "row": [
+        -1,
+        -1,
+        -1,
+        1,
+        -1,
+        1,
+        1,
+        1
+      ],
+      "count": 16,
+      "survives_mod8": false
+    },
+    {
+      "row": [
+        -1,
+        0,
+        0,
+        -1,
+        0,
+        -1,
+        0,
+        0
+      ],
+      "count": 64,
+      "survives_mod8": false
+    },
+    {
+      "row": [
+        -1,
+        0,
+        0,
+        -1,
+        0,
+        -1,
+        1,
+        0
+      ],
+      "count": 16,
+      "survives_mod8": false
+    }
+  ],
+  "numerator_sha256": "f1af5b42adbda82142e668c2787301d83bb129a05b73f2f4c4c4784f0a12a3e8",
+  "scope": "fixed split, scaled numerator 2T modulo 2^33"
+}

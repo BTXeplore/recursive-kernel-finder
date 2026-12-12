@@ -37,6 +37,12 @@ def two_products(a, b):
     Output status and, on success, one integer certificate. A dependent readout
     pair is trivial (rank 0, 1 or 2) and intentionally outside the pencil test.
     """
+    kind, pair = scaled_pair(a, b)
+    return kind, pair[1] if kind == "integer_pair" else None
+
+
+def scaled_pair(a, b):
+    """Retain the rational certificate as an integer numerator and positive divisor."""
     a, b = tuple(map(index, a)), tuple(map(index, b))
     if len(a) != 4 or len(b) != 4:
         raise ValueError("expected two row-major 2 by 2 matrices")
@@ -57,15 +63,17 @@ def two_products(a, b):
     # R = diag(1/g_i) @ S @ (A, B). Each R_i is primitive on its rank-one line.
     (s, t), (u, v) = rays
     delta = s*v-t*u
-    result = []
+    raw = []
     for (j, k), (h, l) in zip(rays, [(v, -u), (-t, s)]):
         matrix, g = primitive(tuple(j*x+k*y for x, y in zip(a, b)))
-        if (h*g) % delta or (l*g) % delta:
-            return "rational_only", None
-        result.append(Factor(*outer(matrix), (h*g//delta, l*g//delta)))
-    if witness_error(a+b, result) is not None:
-        raise ArithmeticError("invalid integer certificate")
-    return "integer_pair", tuple(result)
+        raw.append((*outer(matrix), (h*g, l*g)))
+    common = gcd(delta, *(x for _, _, row in raw for x in row))
+    scale = common if delta > 0 else -common
+    divisor = delta // scale
+    terms = tuple(Factor(left, right, tuple(x//scale for x in row)) for left, right, row in raw)
+    if witness_error(tuple(divisor*x for x in a+b), terms) is not None:
+        raise ArithmeticError("invalid scaled certificate")
+    return ("integer_pair" if divisor == 1 else "rational_only"), (divisor, terms)
 
 
 def integer_lower_bound(row):

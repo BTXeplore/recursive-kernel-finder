@@ -50,6 +50,17 @@ TOPICS = (
           ("rkf_compare_factors", {"domain": "Z", "mul_weight": 20, "add_weight": 1}),
           lab("gemm_candidates gemm_certificates gemm_cuda gemm_evidence gemm_program gemm_benchmark")),
 
+    Topic("spectrum", "由线性消费者合成 XOR 卷积和线程调度",
+          "Walsh Hadamard Smith quotient bit guard projection spectral shuffle 张量幂 不变因子 保护位 商空间 频谱 卷积 调度反馈",
+          "有理双线性秩、加宽移位和张量幂乘积上下界。历史时延只适用于一次任务的 SM89 图回放。失败可改变试验顺序。",
+          ("instruction_lab.spectral.algebra:plan", "instruction_lab.spectral.bounds:power_bound",
+           "instruction_lab.spectral.cuda:emit",
+           "instruction_lab.spectral.policy:learn", "instruction_lab.consumer.guarded:verify_table"),
+          (L+"spectral/README.md", L+"spectral/POWERS.md", L+"lean/SpectralLift.lean", L+"consumer/evidence/guarded.json"),
+          ("instruction_lab.spectral.test_spectral",),
+          ("rkf_spectral_plan", "rkf_replay_evidence"), ("rkf_spectral_plan", "instruction_lab/spectral/high.json"),
+          lab("spectral")),
+
     Topic("rewrite", "从消费者反推公式和发现变换规则",
           "consumers synthesis egraph saturation lift GPU CUDA uint32 readout 重写 模环 并行搜索 数论",
           "四输入两读出的限定语法有独立系数核验。切换运算域要重证，局部重写的最优性只覆盖实际遍历范围。",
