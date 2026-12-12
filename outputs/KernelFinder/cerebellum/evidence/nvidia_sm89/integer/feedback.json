@@ -1,0 +1,55 @@
+{
+  "assembly_sha256": "6a304c454b19f9970decb5c36f5f71e2aa04e4bd4d83ef3e537a86f98897808f",
+  "can_dispatch": false,
+  "can_prune": false,
+  "device_timing": null,
+  "entry": "run",
+  "next_action": "validate_outputs_then_measure_paired_on_target",
+  "object_sha256": "609f72f14b8f82229cbed8e119596c11724edb475543d5ad24afd6330bf65421",
+  "origin": "local_object",
+  "schema": "rkf.static.v1",
+  "static": {
+    "barriers": 0,
+    "cta_threads": 128,
+    "dependency_estimate": {
+      "active_instructions": 168,
+      "ldg_waves": 3,
+      "max_inflight_ldg": 9,
+      "max_live_r_at_bar": 0,
+      "raw_cp_unweighted": 14,
+      "raw_cp_weighted": 77
+    },
+    "fast_bytes": 0,
+    "frame_bytes": 0,
+    "instructions": 169,
+    "isa": "sass",
+    "local_ops": 0,
+    "missing": [],
+    "opcodes": {
+      "BRA": 7,
+      "EXIT": 2,
+      "IADD3": 33,
+      "IMAD": 56,
+      "ISETP": 6,
+      "LDG": 20,
+      "LEA": 17,
+      "LOP3": 1,
+      "MOV": 10,
+      "S2R": 2,
+      "SHF": 6,
+      "STG": 2,
+      "UIADD3": 1,
+      "UIMAD": 1,
+      "ULDC": 2,
+      "UMOV": 2,
+      "USHF": 1
+    },
+    "registers": 40,
+    "static_io": {
+      "LDG.32": 20,
+      "STG.32": 2
+    }
+  },
+  "target": "nvidia_sm89",
+  "tool": "nvdisasm"
+}

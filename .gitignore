@@ -6,3 +6,5 @@ __pycache__/
 *.sqlite3-wal
 *.cubin
 *.jit.txt
+# Machine-local Codex interpreter and working directory
+/.codex/config.toml

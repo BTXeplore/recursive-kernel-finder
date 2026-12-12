@@ -1,0 +1,50 @@
+{
+  "assembly_sha256": "bfbbdd21e22ff0028623668bf303f326d53a74901266e6a89d363cc69228048c",
+  "can_dispatch": false,
+  "can_prune": false,
+  "device_timing": null,
+  "entry": "run",
+  "next_action": "validate_outputs_then_measure_paired_on_target",
+  "object_sha256": "0554997456178fb01a225978d925f3085f069aabf22ec65e30878c88432acdea",
+  "origin": "local_object",
+  "schema": "rkf.static.v1",
+  "static": {
+    "barriers": 0,
+    "cta_threads": 128,
+    "dependency_estimate": {
+      "active_instructions": 153,
+      "ldg_waves": 4,
+      "max_inflight_ldg": 16,
+      "max_live_r_at_bar": 0,
+      "raw_cp_unweighted": 40,
+      "raw_cp_weighted": 181
+    },
+    "fast_bytes": 0,
+    "frame_bytes": 0,
+    "instructions": 154,
+    "isa": "sass",
+    "local_ops": 0,
+    "missing": [],
+    "opcodes": {
+      "BRA": 8,
+      "EXIT": 2,
+      "IADD3": 21,
+      "IMAD": 63,
+      "ISETP": 8,
+      "LDG": 32,
+      "LEA": 8,
+      "MOV": 3,
+      "PLOP3": 4,
+      "S2R": 2,
+      "STG": 2,
+      "ULDC": 1
+    },
+    "registers": 40,
+    "static_io": {
+      "LDG.32": 32,
+      "STG.32": 2
+    }
+  },
+  "target": "nvidia_sm89",
+  "tool": "nvdisasm"
+}

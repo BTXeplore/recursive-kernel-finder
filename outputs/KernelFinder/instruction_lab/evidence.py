@@ -38,11 +38,23 @@ def disassemble_detailed(cubin, tools_dir):
     return sass_metrics(run.stdout)
 
 
-def opcode_summary(disassembly):
+def entry_pattern(entry):
+    """Stage symbols by default. Explicit symbols always match literally."""
+    if entry is None:
+        return r"stage_\d+_\d+"
+    if not isinstance(entry,str) or not re.fullmatch(r"[a-zA-Z_$][\w$.]{0,255}",entry,re.ASCII):
+        raise ValueError("invalid entry symbol")
+    return re.escape(entry)
+
+
+def opcode_summary(disassembly, *, entry=None):
+    pattern = entry_pattern(entry)
     functions = {}
     current = None
     for line in disassembly.splitlines():
-        symbol = re.match(r"\s*(stage_\d+_\d+):\s*$", line)
+        if re.match(r"\s*\.section\s+",line):
+            current = None
+        symbol = re.match(r"\s*(" + pattern + r"):\s*$", line)
         if symbol:
             current = functions.setdefault(symbol.group(1), Counter())
             continue
@@ -52,12 +64,13 @@ def opcode_summary(disassembly):
     return {name: dict(counts) for name, counts in functions.items()}
 
 
-def sass_metrics(disassembly):
+def sass_metrics(disassembly, *, entry=None):
     """Extract per-stage static SASS opcode counts, vector I/O breakdown, registers, and frame size.
 
     Note: All counts returned here are static SASS instruction / ELF metadata figures,
     distinct from dynamic DRAM/L2 hardware counters.
     """
+    pattern = entry_pattern(entry)
     reg_counts = {}
     frame_sizes = {}
     min_stacks = {}
@@ -81,7 +94,7 @@ def sass_metrics(disassembly):
             pending_sym = None
 
         if pending_attr:
-            sym_m = re.search(r"index@\((stage_\d+_\d+)\)", line)
+            sym_m = re.search(r"index@\((" + pattern + r")\)", line)
             if sym_m:
                 pending_sym = sym_m.group(1)
                 continue
@@ -96,7 +109,9 @@ def sass_metrics(disassembly):
                     reg_counts[pending_sym] = val
                 pending_sym = None
 
-        sec_m = re.match(r"\s*\.section\s+\.text\.(stage_\d+_\d+)\b", line)
+        sec_m = re.match(r"\s*\.section\s+\.text\.(" + pattern + r")(?=[,\s]|$)", line)
+        if re.match(r"\s*\.section\s+",line):
+            current_section = None
         if sec_m:
             current_section = sec_m.group(1)
             continue
@@ -109,7 +124,7 @@ def sass_metrics(disassembly):
     functions = {}
     current = None
     for line in lines:
-        symbol = re.match(r"\s*(stage_\d+_\d+):\s*$", line)
+        symbol = re.match(r"\s*(" + pattern + r"):\s*$", line)
         if symbol:
             name = symbol.group(1)
             current = functions.setdefault(name, {
@@ -143,7 +158,7 @@ def sass_metrics(disassembly):
         io_counts = dict(info["detailed_io"])
         result[name] = {
             "registers": reg_counts.get(name),
-            "frame_size_bytes": frame_sizes.get(name, 0),
+            "frame_size_bytes": frame_sizes.get(name, 0 if entry is None else None),
             "min_stack_size_bytes": min_stacks.get(name, 0),
             "total_instructions": info["total_instructions"],
             "opcodes": opcodes,

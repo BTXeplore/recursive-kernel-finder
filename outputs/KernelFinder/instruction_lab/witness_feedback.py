@@ -168,7 +168,9 @@ def dominates(a: DisasmWitness, b: DisasmWitness) -> bool:
 
 
 def strictly_dominates(a: DisasmWitness, b: DisasmWitness) -> bool:
-    return dominates(a, b) and a != b
+    # Dominance compares total static I/O, not the LDG/STG split or the
+    # vectorization count. Distinct records can tie on every objective.
+    return dominates(a, b) and not dominates(b, a)
 
 
 def compress_sass_to_witnesses(
@@ -183,7 +185,9 @@ def compress_sass_to_witnesses(
     err_map = err_bound_by_stage or {}
     out = {}
     for stage_name, info in sorted(parsed.items()):
-        regs = info["registers"] if info["registers"] is not None else 0
+        regs = info["registers"]
+        if regs is None or regs<=0 or info["total_instructions"]<=0:
+            raise ValueError(f"missing resource evidence for {stage_name}")
         out[stage_name] = DisasmWitness(
             regs_per_thread=int(regs),
             cta_threads=int(cta_threads),
@@ -575,7 +579,12 @@ class WitnessFeedbackStore:
         store = cls(target_name=data["target"], schedules=data.get("schedules", ()))
         store.scope = data.get("scope_sha256")  # Unscoped legacy data is inspection-only.
         store.witnesses = data.get("witnesses", {})
-        store.prune_certificates = data.get("prune_certificates", {})
+        cached = data.get("prune_certificates", {})
+        store.prune_certificates = {k:v for k,v in cached.items() if v["kind"]!="pareto_dominated"}
+        if len(cached)!=len(store.prune_certificates):
+            # Rebuild old cost comparisons. Legacy caches could prune both
+            # representatives of a tie merely because their records differed.
+            store.compute_stage_pareto_pruning()
         store.calibration.update(data.get("calibration", {}))
         for k in store.stats:
             if k in data.get("stats", {}):

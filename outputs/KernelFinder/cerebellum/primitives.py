@@ -15,10 +15,11 @@ import cut_contract
 import plan_selection
 from instruction_lab.witness_feedback import DisasmWitness, get_hw_cap, witness_legal
 
+from .catalog import catalog
 from .witness_db import DEFAULT_WITNESS_DB_PATH, load_witnesses, query_witnesses
 
 
-MCP_TOOL_MANIFEST: Dict[str, Any] = {
+MCP_TOOL_MANIFEST: Dict[str, Any] = catalog({
     "server_name": "rkf-cerebellum",
     "version": "1.0.0",
     "description": (
@@ -119,7 +120,7 @@ MCP_TOOL_MANIFEST: Dict[str, Any] = {
             },
         },
     ],
-}
+})
 
 
 def check_contract(
@@ -131,9 +132,17 @@ def check_contract(
     violations: List[str] = []
     warnings: List[str] = []
 
-    target = str(spec.get("target", "")).strip()
+    raw_target = spec.get("target")
+    target = raw_target.strip().lower() if isinstance(raw_target,str) else ""
     if not target:
         violations.append("missing required field 'target'")
+
+    elif target not in load_witnesses(db_path).get("targets",{}):
+        violations.append("unregistered hardware target")
+    for key,minimum in (("fast_mem_bytes",0),("batch_m",1)):
+        if key in spec and (type(spec[key]) is not int or spec[key]<minimum):
+            violations.append(f"invalid {key}")
+            spec = {k:v for k,v in spec.items() if k!=key}
 
     # 1. SSA live-value & residual-consumer verification (delegates to cut_contract)
     ssa = spec.get("ssa_graph")
@@ -160,25 +169,34 @@ def check_contract(
         mode = prec.get("mode", "atol_rtol")
         upd_err = prec.get("observed_upd_max_abs")
         out_err = prec.get("observed_out_max_abs")
-        atol = float(prec.get("atol", 2e-5))
-        if mode == "bit_exact":
-            if upd_err is not None and float(upd_err) != 0.0:
-                violations.append(f"bit_exact residual violation: observed_upd_max_abs={upd_err} != 0.0")
-            if out_err is not None and float(out_err) != 0.0:
-                violations.append(f"bit_exact output violation: observed_out_max_abs={out_err} != 0.0")
+        atol = prec.get("atol", 2e-5)
+        def valid_error(value):
+            return type(value) in (int,float) and math.isfinite(value) and value>=0
+
+        if mode not in ("bit_exact","atol_rtol") or not valid_error(atol):
+            violations.append("invalid precision mode or tolerance")
         else:
-            if upd_err is not None and float(upd_err) > atol:
-                violations.append(f"residual precision violation: {upd_err} > atol={atol}")
-            if out_err is not None and float(out_err) > atol:
-                violations.append(f"output precision violation: {out_err} > atol={atol}")
+            limit = 0 if mode=="bit_exact" else atol
+            for name,value in (("residual",upd_err),("output",out_err)):
+                if not valid_error(value) or value>limit:
+                    violations.append(f"{name} precision missing or outside tolerance")
 
     # 4. Static disassembly witness legality (delegates to witness_feedback)
     dw_raw = spec.get("disasm_witness")
     if dw_raw is not None:
         cap_name = spec.get("hw_cap_name") or target
         try:
+            if cap_name!=target:
+                raise ValueError("witness target differs from contract")
             hw_cap = get_hw_cap(cap_name)
+            if (not isinstance(dw_raw,dict) or set(dw_raw)-DisasmWitness.__annotations__.keys()
+                    or any(type(n) is not int or n<0 for n in dw_raw.values())):
+                raise ValueError("expected nonnegative integer witness fields")
             dw = DisasmWitness.from_dict(dw_raw)
+            if (not dw.cta_threads or not dw.regs_per_thread or not dw.total_insns
+                    or (target=="nvidia_sm89" and dw.cta_threads>1024)
+                    or ("fast_mem_bytes" in spec and spec["fast_mem_bytes"]!=dw.fast_bytes)):
+                raise ValueError("incomplete or inconsistent launch metadata")
             if not witness_legal(hw_cap, dw):
                 violations.append(
                     f"disasm_witness_illegal on {cap_name}: "
@@ -186,8 +204,8 @@ def check_contract(
                     f"fast_bytes={dw.fast_bytes}/{hw_cap.fast_mem_bytes}, "
                     f"spills={dw.spill_ops}, frame_bytes={dw.frame_bytes}"
                 )
-        except ValueError as exc:
-            warnings.append(f"hw_cap_lookup_skipped: {exc}")
+        except (ValueError, KeyError, TypeError) as exc:
+            violations.append(f"disasm_witness_invalid: {exc}")
 
     # 5. Cross-chip Hardware Witness DB pre-flight check
     w_res = query_witnesses(
@@ -205,6 +223,8 @@ def check_contract(
 
     return {
         "passed": len(violations) == 0,
+        "unchecked": [k for k in ("ssa_graph","precision","disasm_witness") if spec.get(k) is None],
+        "can_dispatch": False,
         "verdict": "CONTRACT_PASS" if not violations else "CONTRACT_REJECTED_FAIL_CLOSED",
         "target": target,
         "violations": violations,
@@ -243,15 +263,18 @@ def calibrate_hw(
         "fast_mem_bytes",
         "aiv_cores_per_die",
     )
-    for key in exact_keys:
-        if key in observed_probe and key in ref_spec:
-            if observed_probe[key] != ref_spec[key]:
-                mismatches.append({
-                    "field": key,
-                    "declared": ref_spec[key],
-                    "observed": observed_probe[key],
-                    "severity": "blocking",
-                })
+    compared = [k for k in exact_keys if k in observed_probe and k in ref_spec]
+    if not compared:
+        mismatches.append({"field":"topology","severity":"blocking","reason":"no comparable observations"})
+    for key in compared:
+        if (observed_probe[key] != ref_spec[key] or type(observed_probe[key]) is not type(ref_spec[key])
+                or observed_probe[key] is None):
+            mismatches.append({
+                "field": key,
+                "declared": ref_spec[key],
+                "observed": observed_probe[key],
+                "severity": "blocking",
+            })
 
     # Continuous bandwidth/compute drift advisory (>20% deviation from declared spec)
     for key in ("hbm_bw_gbs", "cube_tflops"):
@@ -275,6 +298,8 @@ def calibrate_hw(
         "mismatches": mismatches,
         "notes": notes,
         "calibrated_spec": calibrated,
+        "compared": compared,
+        "unobserved": [k for k in exact_keys if k in ref_spec and k not in observed_probe],
     }
 
 
@@ -295,19 +320,29 @@ def search_regime(
     if not records_by_m:
         raise ValueError("records_by_m must be non-empty")
 
-    sorted_ms = sorted(int(k) for k in records_by_m.keys())
+    if any(type(k) not in (str,int) or not str(k).isdecimal() or str(k)!=str(int(k))
+           or int(k)<=0 for k in records_by_m):
+        raise ValueError("expected canonical positive M keys")
+    sorted_ms = sorted(int(k) for k in records_by_m)
+    if len(set(sorted_ms))!=len(sorted_ms):
+        raise ValueError("duplicate M")
     per_m: List[Dict[str, Any]] = []
     warnings: List[str] = []
 
     for m in sorted_ms:
         rec = records_by_m.get(m, records_by_m.get(str(m)))
         rec_mode = str(rec.get("execution_mode", execution_mode)).lower()
+        if rec_mode not in ("graph","eager","mixed") or rec.get("shape",{}).get("row",m)!=m:
+            raise ValueError("inconsistent execution mode or M")
         if m <= decode_graph_threshold_m and rec_mode == "eager":
             warnings.append(
                 f"M={m} measured in eager mode (<= decode_graph_threshold_m={decode_graph_threshold_m}); "
                 "host dispatch overhead can mask NPUGraph/CUDAGraph crossover — re-verify inside graph capture"
             )
         sel = plan_selection.select(rec)
+        if (m<=decode_graph_threshold_m and rec_mode!="graph" and execution_mode=="graph"
+                and sel["status"]=="confirmed_against_baseline"):
+            sel = dict(sel,selected=sel["baseline"],status="awaiting_graph_confirmation")
         conf_gains = [c["median_gain_pct"] for c in sel["confirmation"]]
         min_faster = min((c["faster_fraction"] for c in sel["confirmation"]), default=0.0)
         per_m.append({
@@ -393,14 +428,14 @@ def audit_e2e(
     # 1. Formal JIT hygiene check
     jit_a = arm_a.get("formal_jit_delta")
     jit_b = arm_b.get("formal_jit_delta")
-    if jit_a != 0 or jit_b != 0:
+    if type(jit_a) is not int or type(jit_b) is not int or jit_a != 0 or jit_b != 0:
         hard_failures.append(
             f"JIT_CONTAMINATED: formal_jit_delta must be 0 on both arms (arm_a={jit_a}, arm_b={jit_b})"
         )
 
     # 2. HBM ceiling check
     hbm_b = arm_b.get("peak_hbm_mib")
-    if not isinstance(hbm_b, (int, float)) or not 0 < hbm_b < hbm_cap_mib:
+    if type(hbm_b) not in (int, float) or not 0 < hbm_b < hbm_cap_mib:
         hard_failures.append(f"HBM_OOM_RISK: arm_b peak_hbm_mib={hbm_b} >= cap={hbm_cap_mib}")
 
     # 3. Logits & greedy parity audit (calibrated against A1-vs-A2 self-noise when supplied)
@@ -454,6 +489,13 @@ def audit_e2e(
 
     for tname in sorted(set(tiers_a.keys()) & set(tiers_b.keys())):
         ta, tb = tiers_a[tname], tiers_b[tname]
+        if any(not isinstance(t.get("tps_rounds"),list) or not t["tps_rounds"]
+               or any(type(v) not in (int,float) for v in t["tps_rounds"])
+               or any(type(t[k]) not in (int,float) for k in ("tpot_med_ms","accept_len","step_rate")
+                      if k in t) for t in (ta,tb)):
+            hard_failures.append(f"tier {tname}: expected numeric measurements")
+            all_tiers_multi_round = False
+            continue
         ra_tps = [float(x) for x in (ta.get("tps_rounds") or ())]
         rb_tps = [float(x) for x in (tb.get("tps_rounds") or ())]
         if (len(ra_tps) != len(rb_tps) or any(not math.isfinite(v) or v <= 0 for v in ra_tps + rb_tps)
@@ -502,7 +544,9 @@ def audit_e2e(
         }
 
     # 5. Final fail-closed verdict
-    is_bit_exact_kernel = bool(arm_b.get("kernel_bit_exact", False))
+    is_bit_exact_kernel = arm_b.get("kernel_bit_exact") is True
+    if type(arm_b.get("kernel_bit_exact",False)) is not bool:
+        hard_failures.append("kernel_bit_exact must be boolean")
     all_deconf_positive = len(deconf_gains) == len(tiers_a) and all(g > 0.0 for g in deconf_gains)
     all_raw_positive = bool(raw_tps_gains) and all(g > 0.0 for g in raw_tps_gains)
 

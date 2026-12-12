@@ -1,6 +1,6 @@
 """RKF Cerebellum: hardware-grounded reflex layer for AI kernel fusion.
 
-Exposes four fail-closed JSON-in / JSON-out primitives designed to be invoked
+The original four primitives and compiler feedback tools can be invoked
 directly by AI coding agents (CLI / MCP) or Python scripts:
   1. check_contract  - SSA residual-consumer, precision, and hardware-cliff gate
   2. calibrate_hw    - anti-fake-topology & live silicon probe reconciliation
@@ -28,7 +28,10 @@ from .witness_db import (
     record_witness,
 )
 
+from .agent import invoke
+
 __all__ = [
+    "invoke",
     "CORE_MODULES",
     "LAB_MODULES",
     "MCP_TOOL_MANIFEST",

@@ -187,6 +187,7 @@ def emit_plan(proposal, folder):
     from instruction_lab.tensor_factors import Factor
     from .bench import emit
     from .ascend import emit as emit_ascend
+    from .ptx import emit as emit_ptx
     from .certificate import source as lean_source
     from .discover import key_of
 
@@ -230,7 +231,8 @@ def emit_plan(proposal, folder):
         raise ValueError("inconsistent factors or rewrite")
     sources = {}
     if domain=="uint32":
-        sources = {"program.cu":emit(factors,row),"program.asc":emit_ascend(factors,row,n,depth)}
+        sources = {"program.cu":emit(factors,row), "program.ptx":emit_ptx(factors,row),
+                   "program.asc":emit_ascend(factors,row,n,depth)}
     proof = lean_source(row,exact)
     folder.mkdir(parents=True, exist_ok=False)
     (folder/"Readout.lean").write_bytes(proof.encode())
