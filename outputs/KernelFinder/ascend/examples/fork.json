@@ -1,0 +1,38 @@
+{
+  "axes": {
+    "token": 17,
+    "feature": 67
+  },
+  "inputs": {
+    "X": [
+      "token",
+      "feature"
+    ],
+    "Y": [
+      "feature"
+    ]
+  },
+  "equations": [
+    [
+      "a",
+      "mean(X, 'feature')"
+    ],
+    [
+      "b",
+      "X - a"
+    ],
+    [
+      "d",
+      "mean(b * b, 'feature')"
+    ],
+    [
+      "c",
+      "b * rsqrt(d + 1e-5) * Y"
+    ]
+  ],
+  "outputs": [
+    "c",
+    "a",
+    "d"
+  ]
+}

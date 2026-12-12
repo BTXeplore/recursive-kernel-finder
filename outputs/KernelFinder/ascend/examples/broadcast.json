@@ -1,0 +1,45 @@
+{
+  "axes": {
+    "i": 3,
+    "j": 13,
+    "k": 5
+  },
+  "inputs": {
+    "x": [
+      "k",
+      "i"
+    ],
+    "y": [
+      "j",
+      "k"
+    ],
+    "g": [
+      "j"
+    ],
+    "bias": []
+  },
+  "equations": [
+    [
+      "out",
+      "tanh(z + p) / (1 + exp(-g))"
+    ],
+    [
+      "p",
+      "mean(z, 'j') + bias"
+    ],
+    [
+      "z",
+      "sum(x*y, 'k')"
+    ],
+    [
+      "a",
+      "rsqrt(1 + mean(mean(z*z, 'j'),'i'))"
+    ]
+  ],
+  "outputs": [
+    "out",
+    "a",
+    "x",
+    "p"
+  ]
+}

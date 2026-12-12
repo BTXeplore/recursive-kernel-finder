@@ -726,6 +726,17 @@ def main():
     p = sub.add_parser("atlas", help="refresh the offline atlas from saved measurements")
     p.add_argument("--file", type=Path, default=HERE/"kernel-atlas.html", help="existing atlas HTML")
     p.add_argument("--results", nargs="+", type=Path, help="generated CUDA measurement JSON files")
+    p = sub.add_parser("ascend-c", help="emit a complete FP32 named-axis program and launch manifest")
+    p.add_argument("file", type=Path, nargs="?", default=HERE / "norm_formula.json")
+    p.add_argument("--order", choices=("all", "source", "dependency"), default="all")
+    p.add_argument("--size", action="append", default=[], metavar="AXIS=N")
+    p.add_argument("--max-plans", type=int, default=4096)
+    p.add_argument("--max-kernels", type=int)
+    p.add_argument("--index", type=int)
+    p.add_argument("--max-stage-nodes", type=int)
+    p.add_argument("--solver", choices=("enumerate", "ideals"), default="enumerate")
+    p.add_argument("--work-limit", type=int, default=1_000_000)
+    p.add_argument("--output", type=Path, required=True)
     p = sub.add_parser("derive",help="derive element dependencies and live cut interfaces from a tensor formula")
     p.add_argument("file",type=Path,nargs="?",default=HERE/"norm_formula.json")
     p.add_argument("--order",choices=("source","dependency"),default="source")
@@ -808,7 +819,7 @@ def main():
         refresh(args.file.resolve(), args.state.resolve(), args.results)
         print(args.file.resolve())
         return
-    if args.command=="derive":
+    if args.command in ("derive", "ascend-c"):
         from formula import derive, order_recipe
         sizes = {}
         for item in args.size:
@@ -816,7 +827,14 @@ def main():
             if not sep or axis in sizes:
                 parser.error("--size needs a distinct AXIS=N each time")
             sizes[axis] = int(extent)
-        result = derive(order_recipe(json.loads(args.file.read_text(encoding="utf-8-sig")), args.order), sizes)
+        recipe = json.loads(args.file.read_text(encoding="utf-8-sig"))
+        if args.command == "ascend-c":
+            from ascend.formula_codegen import write
+            result = write(recipe, args.output, sizes=sizes, order=args.order, limit=args.max_plans,
+                           max_kernels=args.max_kernels, index=args.index,
+                           max_stage_nodes=args.max_stage_nodes, solver=args.solver, work_limit=args.work_limit)
+        else:
+            result = derive(order_recipe(recipe, args.order), sizes)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return
     path = args.state.resolve()

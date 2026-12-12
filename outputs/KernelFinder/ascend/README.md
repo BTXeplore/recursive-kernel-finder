@@ -1,5 +1,7 @@
 # 昇腾实验
 
+[从张量公式生成 Ascend C](FORMULAS.md) 提供多轴 FP32 参考后端、全拓扑搜索和真机校验入口。
+
 [Gemma 双 RMSNorm 的 910C 实测与复现](gemma_row/README.md)使用 CANN 8.5.0，在同一卡上对照单个 Ascend C 内核和两条厂商算子路径。单次回放仅在 128 与 724 行选择全融合，1 行保留厂商路径。
 
 ## GLM-5.3-Flash

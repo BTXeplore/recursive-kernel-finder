@@ -73,6 +73,10 @@ For a speed claim, repeat with alternating run order and an independently tuned 
 
 [自动生成记录与独立确认](outputs/KernelFinder/state/generated-cuts-gemma.json) · [生成的 CUDA](outputs/KernelFinder/state/generated-cuts-gemma.cu) · [缓存对照原始样本](outputs/KernelFinder/state/scalar-cut-724.json) · [硬件校准](outputs/KernelFinder/state/hardware-profile.json)
 
+## 自动生成 Ascend C
+
+在 `outputs/KernelFinder` 运行 `python finder.py ascend-c ascend/examples/broadcast.json --solver ideals --max-stage-nodes 2 --output build/ascend`。生成器从稠密 FP32 张量公式推导依赖和读写接口。它支持前向引用、多轴广播、嵌套归约及多输出。可以枚举全部合法拓扑与切分，也可以按已完成节点集合精确优化逻辑读写量。六个程序已在 910B1 上编译、执行并核对 FP64 参考。[公式范围、构建与实测](outputs/KernelFinder/ascend/FORMULAS.md)
+
 ## 昇腾实验
 
 在 Ascend 910C 上，单个 Ascend C 内核与两条 ACLNN 厂商路径按轮配对测试。单次回放使用两个新种子。与当轮协议下更快的厂商路径相比，128 行耗时降低 33.16% / 33.51%，724 行降低 29.21% / 29.20%。1 行保留厂商路径。这是双 RMSNorm 加残差区域的设备计时。[原始记录、回退条件与 CANN 构建命令](outputs/KernelFinder/ascend/gemma_row/README.md)
