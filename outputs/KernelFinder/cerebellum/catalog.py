@@ -1,49 +1,99 @@
-"""One tool catalog for the CLI, Python and the local MCP server."""
-from copy import deepcopy
+"""Public request schemas. The Python dispatcher, MCP and CLI use this same catalog."""
 
 
 def tool(name, description, required, **fields):
-    return dict(name=name,description=description,
-                inputSchema=dict(type="object",required=required,properties=fields))
+    return dict(name="rkf_" + name, description=description,
+                inputSchema=dict(type="object", required=required, properties=fields,
+                                 additionalProperties=False),
+                annotations=dict(readOnlyHint=True, destructiveHint=False,
+                                 idempotentHint=True, openWorldHint=False))
 
 
-def catalog(base):
-    result = deepcopy(base)
-    result.update(version="2.0.0",description="Local RKF compiler checks, synthesis and measurement replay.")
-    text = {"type":"string"}
-    number = {"type":"integer"}
-    strings = {"type":"array","items":text}
-    scalar = {"type":["integer","string"]}
-    result["tools"].extend([
-        tool("rkf_plan_readout",
-             "Infer two observable sums of bilinear products from four [depth,row] inputs. "
+def catalog():
+    text = {"type": "string"}
+    number = {"type": "integer"}
+    flag = {"type": "boolean"}
+    record = {"type": "object"}
+    strings = {"type": "array", "items": text}
+    scalar = {"type": ["integer", "string"]}
+    recipe = dict(type="object", required=["axes", "inputs", "equations", "outputs"],
+                  properties=dict(axes=record, inputs=record, equations={"type": "array"}, outputs=strings),
+                  additionalProperties=False)
+    precision = {"type": "object", "properties": {
+        "mode": {"type": "string", "enum": ["bit_exact", "atol_rtol"]},
+        "atol": {"type": "number"}, "observed_upd_max_abs": {"type": "number"},
+        "observed_out_max_abs": {"type": "number"}}}
+    graph = {"type": "object", "properties": {
+        key: {"type": "array"} for key in ("steps", "inputs", "outputs", "stages")}}
+    contraction = dict(type="object", required=["name", "m", "n", "k"], additionalProperties=False,
+                       properties=dict(name=text, m=number, n=number, k=number, bits_c=number,
+                                       hessian_a=number, hessian_b=number))
+    return [
+        tool("guide", "Start here. List RKF capabilities or look up a topic in English or Chinese. "
+             "An exact topic returns entry points, example arguments, evidence limits and tests.",
+             [], query=text),
+        tool("demo", "Run a fixed offline example by topic id from rkf_guide. No device needed. "
+             "The rewrite example requires NumPy. Example timings do not authorize dispatch.",
+             ["topic"], topic=text),
+        tool("derive", "Find named-axis dependencies, all live outputs and logical traffic across cuts. "
+             "Supply axes, inputs, ordered [name, expression] equations and outputs in recipe.",
+             ["recipe"], recipe=recipe, order={"type": "string", "enum": ["source", "dependency"]}),
+        tool("check_contract", "Check SSA live values, preserved outputs, closed seams, numerical errors "
+             "and hardware limits. Inspect unchecked fields even on a pass.",
+             ["target"], target=text, ssa_graph=graph, closed_seams=strings, fused_seams=strings,
+             precision=precision, fast_mem_bytes=number, batch_m=number, op_tags=strings,
+             disasm_witness=record),
+        tool("compare_factors", "Compare certified 2x2 matrix product decompositions by weighted "
+             "multiply/add counts in the requested domain. The result is an operation model.",
+             ["domain", "mul_weight", "add_weight"], domain={"type": "string", "enum": ["Z", "F2"]},
+             mul_weight=number, add_weight=number),
+        tool("plan_readout", "Infer two observable sums of bilinear products from four [depth,row] inputs. "
              "Minimize product count for Z or uint32. Optionally return PTX, CUDA, Ascend C or Lean. "
              "No compilation, execution, or latency promise.",
-             ["recipe","domain"],recipe={"type":"object","required":["axes","inputs","equations","outputs"],
-                "properties":{"axes":{"type":"object"},"inputs":{"type":"object"},"equations":{"type":"array"},
-                              "outputs":strings},"additionalProperties":False},
-             domain={"type":"string","enum":["Z","uint32"]},
-             target={"type":"string","enum":["nvidia_sm89","ascend_910b1"],
-                     "description":"Look for a previous measurement of this source and packed shape."},
-             emit={"type":"string","enum":["none","ptx","cuda","ascend","lean"]}),
-        tool("rkf_reduce_disassembly",
-             "Parse literal nvdisasm SM89 or llvm-objdump AI Core text for one symbol. "
+             ["recipe", "domain"], recipe=recipe, domain={"type": "string", "enum": ["Z", "uint32"]},
+             target={"type": "string", "enum": ["nvidia_sm89", "ascend_910b1"],
+                     "description": "Look up past measurements of this source and packed shape."},
+             emit={"type": "string", "enum": ["none", "ptx", "cuda", "ascend", "lean"]}),
+        tool("plan_precision", "Minimize modeled traffic for up to four independent contractions "
+             "under integer Hessian proxy budgets. Numerical error and latency still need measurement.",
+             ["target", "operators", "budgets"], target=text,
+             operators={"type": "array", "items": contraction}, budgets={"type": "array", "items": number},
+             dtype_a=strings, dtype_b=strings),
+        tool("choose_handoff", "Compare collective SUM and local-consumer placements from supplied "
+             "nanoseconds. Explain exclusions for layout, row invariance, reduction and replica agreement.",
+             ["layout", "costs_ns", "row_invariant", "equivalent_reduction"],
+             layout={"type": "string", "enum": ["owned", "replicated"]}, costs_ns=record,
+             row_invariant=flag, equivalent_reduction={"type": ["boolean", "object"],
+                 "description": "Attestation or integer bounds from AffineMixBudget."},
+             replica_agreement=flag, repeatable_plans=strings),
+        tool("check_invariant", "Can bounded element corrections repair a linear invariant? "
+             "Use integer or exact decimal strings. A non-refutation does not prove feasibility.",
+             ["residual_lower", "tolerance", "weights", "radii"], residual_lower=scalar, tolerance=scalar,
+             weights={"type": "array", "items": scalar}, radii={"type": "array", "items": scalar}),
+        tool("reduce_disassembly", "Parse literal nvdisasm SM89 or llvm-objdump AI Core text for one symbol. "
              "Return static counts, unavailable fields and heuristic estimates. Never pass a file path.",
-             ["target","entry","assembly"],target={"type":"string","enum":["nvidia_sm89","ascend_910b1"]},
-             entry=text,assembly=text,cta_threads=number,fast_bytes=number),
-        tool("rkf_replay_evidence",
-             "Replay a measured word kernel study or DeepSeek hot32 ABBA. Check the exact scope "
-             "before reusing an observation. Never substitute static counts for device measurements.",
-             ["study"],study={"type":"string","enum":["word_sm89","word_910b1","deepseek_910b1"]}),
-        tool("rkf_check_invariant",
-             "Can bounded element corrections repair a linear invariant? Use exact integer or decimal strings. "
-             "A non-refutation does not prove feasibility.",
-             ["residual_lower","tolerance","weights","radii"],residual_lower=scalar,tolerance=scalar,
-             weights={"type":"array","items":scalar},radii={"type":"array","items":scalar}),
-        tool("rkf_witnesses","Query known hardware constraints and observations for the named target.",
-             ["target"],target=text,fast_mem_bytes=number,batch_m=number,op_tags=strings),
-    ])
-    for entry in result["tools"]:
-        entry["inputSchema"]["additionalProperties"] = False
-        entry["annotations"] = dict(readOnlyHint=True,destructiveHint=False,idempotentHint=True,openWorldHint=False)
-    return result
+             ["target", "entry", "assembly"], target={"type": "string", "enum": ["nvidia_sm89", "ascend_910b1"]},
+             entry=text, assembly=text, cta_threads=number, fast_bytes=number),
+        tool("calibrate_hw", "Compare declared hardware geometry, memory and throughput with supplied "
+             "probe fields. Reject missing or conflicting topology evidence.",
+             ["target", "observed_probe"], target=text, observed_probe=record, declared_spec=record),
+        tool("witnesses", "Query hardware constraints and observations for a named target.",
+             ["target"], target=text, fast_mem_bytes=number, batch_m=number, op_tags=strings),
+        tool("search_regime", "Compare independent screening and confirmation seeds by batch size M. "
+             "Keep graph and eager observations separate for small decode shapes.",
+             ["records_by_m"], records_by_m=record,
+             execution_mode={"type": "string", "enum": ["graph", "eager", "mixed"]},
+             decode_graph_threshold_m={"type": "integer", "default": 64}),
+        tool("replay_evidence", "Replay a measured word kernel study or DeepSeek hot32 ABBA. "
+             "Check the exact scope before reusing an observation.",
+             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1"]}),
+        tool("audit_e2e", "Check supplied full-model comparisons for baseline, JIT, repeated rounds, "
+             "speculative decoding, logits parity, self-noise and memory limits.",
+             ["baseline_label", "arm_a", "arm_b"], baseline_label=text, arm_a=record, arm_b=record,
+             self_noise_baseline=record, hbm_cap_mib={"type": "integer", "default": 65536}),
+    ]
+
+
+MCP_TOOL_MANIFEST = dict(server_name="rkf-cerebellum", version="2.1.0",
+                         description="Local RKF compiler checks, synthesis and measurement replay.",
+                         tools=catalog())

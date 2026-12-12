@@ -25,8 +25,8 @@ jobs:
         env:
           RKF_TEST_ALL_READOUTS: "1"
         run: |
-          python -B -m unittest test_planner_contracts ascend.test_formula_codegen instruction_lab.gemma_engine.test_audit test_plan_selection test_instruction_lab test_cerebellum test_cerebellum_agent \
-            instruction_lab.test_carrier_catapult instruction_lab.test_deepinfer_megakernel \
+          python -B -m unittest test_planner_contracts ascend.test_formula_codegen instruction_lab.gemma_engine.test_audit test_plan_selection test_instruction_lab test_cerebellum test_cerebellum_agent test_guide \
+            instruction_lab.test_carrier_catapult instruction_lab.test_deepinfer_megakernel instruction_lab.test_collective_handoff \
             instruction_lab.test_hardware_feedback_v2 instruction_lab.consumer.test_lab instruction_lab.consumer.test_readout
           python -B -m instruction_lab.plan_audit
       - name: Check graph recognition and refusal witnesses
@@ -72,6 +72,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Verify public tasks, implementation references and tool coverage
+        working-directory: .
+        run: python3 -B -S -m rkf check
       - name: Check contracts, restart and paired scoring
         run: python3 -B -m unittest instruction_lab.test_scout instruction_lab.test_summary_search instruction_lab.test_xtrace_import instruction_lab.test_precision_search ascend.test_replay ascend.gemma_row.test_probe ascend.p03.test_schedule ascend.p03.abba.test_study
       - name: Compare periodic tile selection with the exhaustive solver

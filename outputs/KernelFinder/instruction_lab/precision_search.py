@@ -152,17 +152,23 @@ def run(args):
             operators = [ContractionOp(**row) for row in records]
         except TypeError as exc:
             raise ValueError(f"invalid contraction in --ops: {exc}") from exc
-    if args.maximize_fp4_within_bytes is not None:
-        return fp4_budget_plans(operators, args.target, args.error_budget, args.maximize_fp4_within_bytes,
-                                allowed_dtypes_a=args.dtype_a, allowed_dtypes_b=args.dtype_b)
-    frontier = build_precision_frontier(operators, args.target, allowed_dtypes_a=args.dtype_a,
-                                        allowed_dtypes_b=args.dtype_b)
+    return plan_precision(operators, args.target, args.error_budget, args.dtype_a, args.dtype_b,
+                          args.maximize_fp4_within_bytes)
+
+
+def plan_precision(operators, target, budgets, dtype_a=None, dtype_b=None, maximize_fp4_within_bytes=None):
+    """Share a single frontier across budget queries from the CLI and AI tools."""
+    if maximize_fp4_within_bytes is not None:
+        return fp4_budget_plans(operators, target, budgets, maximize_fp4_within_bytes,
+                                allowed_dtypes_a=dtype_a, allowed_dtypes_b=dtype_b)
+    frontier = build_precision_frontier(operators, target, allowed_dtypes_a=dtype_a,
+                                        allowed_dtypes_b=dtype_b)
     results = []
-    for b in args.error_budget:
+    for b in budgets:
         plan = select_precision_plan(frontier, b)
         row = {"error_budget": b, "status": "infeasible" if plan is None else "optimal"}
         if plan is not None:
             row.update(plan)
         results.append(row)
-    return {"target": args.target, "objective": "modeled traffic bytes", "error_model": "additive Hessian proxy",
+    return {"target": target, "objective": "modeled traffic bytes", "error_model": "additive Hessian proxy",
             "frontier_size": len(frontier), "results": results}

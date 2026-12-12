@@ -29,9 +29,11 @@ from .witness_db import (
 )
 
 from .agent import invoke
+from .guide import guide
+from .examples import demo
 
 __all__ = [
-    "invoke",
+    "guide", "demo", "invoke",
     "CORE_MODULES",
     "LAB_MODULES",
     "MCP_TOOL_MANIFEST",

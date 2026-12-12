@@ -11,116 +11,8 @@ import math
 from statistics import mean, median
 from typing import Any, Dict, List, Optional
 
-import cut_contract
-import plan_selection
-from instruction_lab.witness_feedback import DisasmWitness, get_hw_cap, witness_legal
-
-from .catalog import catalog
+from .catalog import MCP_TOOL_MANIFEST  # compatibility with the original import
 from .witness_db import DEFAULT_WITNESS_DB_PATH, load_witnesses, query_witnesses
-
-
-MCP_TOOL_MANIFEST: Dict[str, Any] = catalog({
-    "server_name": "rkf-cerebellum",
-    "version": "1.0.0",
-    "description": (
-        "Hardware-grounded Cerebellum for AI kernel fusion: contract checking, "
-        "silicon calibration, graph-native multi-seed regime search, and E2E auditing."
-    ),
-    "tools": [
-        {
-            "name": "rkf_check_contract",
-            "description": (
-                "Fail-closed pre-flight verifier for residual consumers (SSA liveness), "
-                "closed seams (e.g. Engram / row-shard), precision gates (bit-exact vs atol), "
-                "static disassembly legality, and cross-chip Hardware Witness cliffs."
-            ),
-            "inputSchema": {
-                "type": "object",
-                "required": ["target"],
-                "properties": {
-                    "target": {"type": "string"},
-                    "ssa_graph": {
-                        "type": "object",
-                        "properties": {
-                            "steps": {"type": "array"},
-                            "inputs": {"type": "array"},
-                            "outputs": {"type": "array"},
-                            "stages": {"type": "array"},
-                        },
-                    },
-                    "closed_seams": {"type": "array", "items": {"type": "string"}},
-                    "fused_seams": {"type": "array", "items": {"type": "string"}},
-                    "precision": {
-                        "type": "object",
-                        "properties": {
-                            "mode": {"type": "string", "enum": ["bit_exact", "atol_rtol"]},
-                            "atol": {"type": "number"},
-                            "observed_upd_max_abs": {"type": "number"},
-                            "observed_out_max_abs": {"type": "number"},
-                        },
-                    },
-                    "fast_mem_bytes": {"type": "integer"},
-                    "batch_m": {"type": "integer"},
-                    "op_tags": {"type": "array", "items": {"type": "string"}},
-                    "disasm_witness": {"type": "object"},
-                },
-            },
-        },
-        {
-            "name": "rkf_calibrate_hw",
-            "description": (
-                "Reconciles static target specs against live silicon/simulator probe facts "
-                "(grid geometry, empty columns, fast memory, HBM BW, compute TFLOPS). "
-                "Blocks execution if paper geometry contradicts real hardware topology."
-            ),
-            "inputSchema": {
-                "type": "object",
-                "required": ["target", "observed_probe"],
-                "properties": {
-                    "target": {"type": "string"},
-                    "observed_probe": {"type": "object"},
-                    "declared_spec": {"type": "object"},
-                },
-            },
-        },
-        {
-            "name": "rkf_search_regime",
-            "description": (
-                "Runs plan_selection.select() across batch sizes M with independent screening "
-                "and confirmation seeds, enforces Graph-replay hygiene for small decode M, and "
-                "coalesces confirmed winners into a deterministic piecewise dispatch table."
-            ),
-            "inputSchema": {
-                "type": "object",
-                "required": ["records_by_m"],
-                "properties": {
-                    "records_by_m": {"type": "object"},
-                    "execution_mode": {"type": "string", "enum": ["graph", "eager", "mixed"]},
-                    "decode_graph_threshold_m": {"type": "integer", "default": 64},
-                },
-            },
-        },
-        {
-            "name": "rkf_audit_e2e",
-            "description": (
-                "Strict multi-round full-model A/B auditor: enforces explicit baseline labeling, "
-                "formal jit_delta==0, A1-vs-A2 self-noise logits envelope, speculative accept_len "
-                "de-confounding (norm_step_ms & step_rate), and HBM ceiling checks."
-            ),
-            "inputSchema": {
-                "type": "object",
-                "required": ["baseline_label", "arm_a", "arm_b"],
-                "properties": {
-                    "baseline_label": {"type": "string"},
-                    "arm_a": {"type": "object"},
-                    "arm_b": {"type": "object"},
-                    "self_noise_baseline": {"type": "object"},
-                    "hbm_cap_mib": {"type": "integer", "default": 65536},
-                },
-            },
-        },
-    ],
-})
 
 
 def check_contract(
@@ -147,6 +39,7 @@ def check_contract(
     # 1. SSA live-value & residual-consumer verification (delegates to cut_contract)
     ssa = spec.get("ssa_graph")
     if ssa is not None:
+        import cut_contract
         try:
             cut_contract.verify_interfaces(
                 ssa["steps"], ssa["inputs"], ssa["outputs"], ssa["stages"]
@@ -184,6 +77,7 @@ def check_contract(
     # 4. Static disassembly witness legality (delegates to witness_feedback)
     dw_raw = spec.get("disasm_witness")
     if dw_raw is not None:
+        from instruction_lab.witness_feedback import DisasmWitness, get_hw_cap, witness_legal
         cap_name = spec.get("hw_cap_name") or target
         try:
             if cap_name!=target:
@@ -317,6 +211,8 @@ def search_regime(
         were only measured in `eager` mode (because host launch overhead masks real
         `NPUGraph`/`CUDAGraph` phase flips, e.g. 910C M=24/64).
     """
+    import plan_selection
+
     if not records_by_m:
         raise ValueError("records_by_m must be non-empty")
 

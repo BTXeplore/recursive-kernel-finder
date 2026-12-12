@@ -6,8 +6,6 @@ from pathlib import Path
 import re
 import subprocess
 
-from instruction_lab.evidence import entry_pattern, find_tool, sass_metrics
-from instruction_lab.hardware_feedback_v2 import extract_sass_dependency_graph
 
 TOOLS = {"nvidia_sm89":"nvdisasm", "ascend_910b1":"llvm-objdump"}
 MACHINE = {"nvidia_sm89":190, "ascend_910b1":0x1029}
@@ -23,6 +21,9 @@ def canonical(text):
 
 
 def sm89(assembly, entry, threads, shared):
+    from instruction_lab.evidence import entry_pattern, sass_metrics
+    from instruction_lab.hardware_feedback_v2 import extract_sass_dependency_graph
+
     if threads is not None and (type(threads) is not int or not 1<=threads<=1024):
         raise ValueError("invalid CTA thread count")
     if shared is not None and (type(shared) is not int or shared<0):
@@ -82,6 +83,8 @@ def aicore(assembly, entry):
 
 def reduce_disassembly(target, entry, assembly, cta_threads=None, fast_bytes=None):
     """Pure text-in path for agents. The target label is a declaration, never a live probe."""
+    from instruction_lab.evidence import entry_pattern
+
     if target not in TOOLS or not entry or not isinstance(assembly,str) or not assembly.strip():
         raise ValueError("target, entry and assembly required")
     entry_pattern(entry)
@@ -100,6 +103,8 @@ def reduce_disassembly(target, entry, assembly, cta_threads=None, fast_bytes=Non
 
 def inspect_object(path, target, entry, *, tools=None, cta_threads=None, fast_bytes=None):
     """Local CLI only. Disassemble but never load or execute the submitted object."""
+    from instruction_lab.evidence import find_tool
+
     path = Path(path).resolve(strict=True)
     data = path.read_bytes()
     if (target not in MACHINE or len(data)<64 or data[:6]!=b"\x7fELF\x02\x01" or

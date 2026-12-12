@@ -3,11 +3,14 @@ from functools import lru_cache
 import json
 import math
 
-from .primitives import MCP_TOOL_MANIFEST, audit_e2e, calibrate_hw, check_contract, search_regime
+from . import analysis
+from .guide import guide
+from .examples import demo
+from .catalog import MCP_TOOL_MANIFEST
+from .primitives import audit_e2e, calibrate_hw, check_contract, search_regime
 from .witness_db import query_witnesses
 from .feedback import digest, reduce_disassembly
 from .replay import model_evidence, word_evidence
-from instruction_lab.consumer.pencil import linear_conflict
 
 SCHEMAS = {t["name"]:t["inputSchema"] for t in MCP_TOOL_MANIFEST["tools"]}
 
@@ -82,12 +85,22 @@ def replay_evidence(study):
     return word_evidence({"word_sm89":"nvidia_sm89","word_910b1":"ascend_910b1"}[study])
 
 
+def check_invariant(**arguments):
+    from instruction_lab.consumer.pencil import linear_conflict
+    return linear_conflict(**arguments)
+
+
 HANDLERS = {
+    "rkf_guide": guide, "rkf_demo": demo,
+    "rkf_derive": analysis.derive,
+    "rkf_compare_factors": analysis.compare_factors,
+    "rkf_plan_precision": analysis.plan_precision,
+    "rkf_choose_handoff": analysis.choose_handoff,
     "rkf_check_contract":lambda **payload:check_contract(payload),
     "rkf_calibrate_hw":calibrate_hw, "rkf_search_regime":search_regime,
     "rkf_audit_e2e":audit_e2e, "rkf_witnesses":query_witnesses,
     "rkf_reduce_disassembly":reduce_disassembly, "rkf_replay_evidence":replay_evidence,
-    "rkf_check_invariant":linear_conflict, "rkf_plan_readout":plan_readout,
+    "rkf_check_invariant":check_invariant, "rkf_plan_readout":plan_readout,
 }
 
 
