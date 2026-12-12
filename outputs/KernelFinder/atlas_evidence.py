@@ -63,7 +63,7 @@ def result_card(path, atlas):
     plan = candidates[decision["selected"]]
     shape = record["shape"]
     seeds = record["validation"]["seeds"]
-    labels = {"confirmed_against_baseline": "独立输入复核通过", "baseline_selected": "筛选选中基线",
+    labels = {"uncontested": "只有一个可用方案，未作比较", "confirmed_against_baseline": "独立输入复核通过", "baseline_selected": "筛选选中基线",
               "awaiting_independent_seed": "待独立输入验证，保留基线", "retained_baseline": "复核未达门槛，保留基线"}
     title = {"generated-cuts-gemma":"Gemma 双归一化", "generated-cuts-centered":"居中门控"}.get(path.stem, path.stem)
     parts = [f'<h3>{escape(title)}</h3><p>{shape["row"]} 行 × {shape["feature"]} 维 · '

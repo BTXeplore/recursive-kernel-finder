@@ -12,6 +12,7 @@ import re
 from statistics import median
 
 from .evidence import sass_metrics
+from .targets import ASCEND_910B3, TargetSpec
 
 
 # ---------------------------------------------------------------------------
@@ -906,6 +907,128 @@ class PairwiseHardwareRanker:
                 if (ti < tj and si < sj) or (tj < ti and sj < si):
                     correct += 1
         return correct / total if total else None
+
+
+def audit_g42_stage2_for_910b3(
+    block_m: int,
+    block_k: int,
+    outputs: int = 24,
+    output_pad: int | None = None,
+    mode: str = "aiv_fp32",
+    bufs: int = 1,
+    pretransposed_w: bool = True,
+    rows: int = 64,
+    has_mask_n: bool = True,
+    nd_format_guard: bool = True,
+    target: TargetSpec = ASCEND_910B3,
+) -> dict:
+    """Static hardware refutation gate catching all 6 Ascend 910B3 G42 Stage-2 hazards pre-NPU.
+
+    Modes:
+    - `aiv_fp32`: Pure AIV Vector IEEE FP32 outer/dot reduction (zero Cube FP32 degradation, zero CV sync).
+    - `cube_dual_bf16`: Ozaki dual-BF16 Cube `tl.dot` (`W = W_hi + W_lo`) preserving `< 2e-5` FP32 accuracy.
+    - `cube_fp32_dot`: Legacy FP32 `tl.dot` (REJECTED on 910B3 because DaVinci A2 Cube lacks native FP32).
+    """
+    eff_pad = outputs if output_pad is None else output_pad
+    is_pow2 = lambda v: v > 0 and (v & (v - 1)) == 0
+    refutations = []
+
+    # Hazard 1: Non-power-of-2 tl.arange / missing column mask.
+    if not is_pow2(eff_pad):
+        refutations.append({
+            "kind": "non_pow2_arange",
+            "fatal": True,
+            "detail": f"OUTPUT_PAD={eff_pad} is not a power of 2; Triton-Ascend/BiShengIR rejects tl.arange(0, {eff_pad}).",
+        })
+    if eff_pad > outputs and not has_mask_n:
+        refutations.append({
+            "kind": "missing_col_mask",
+            "fatal": True,
+            "detail": f"Padded OUTPUT_PAD={eff_pad} > OUTPUTS={outputs} without mask_n causes HBM out-of-bounds read/write.",
+        })
+
+    # Hazard 2: DaVinci A2 Cube has NO native IEEE FP32xFP32 (HF32/BF16 degrades > 2e-5 Sinkhorn contract).
+    if mode == "cube_fp32_dot" and "fp32" not in target.mat_native_dtypes:
+        refutations.append({
+            "kind": "cube_fp32_unsupported",
+            "fatal": True,
+            "detail": (
+                f"{target.name} matrix engine native dtypes={list(target.mat_native_dtypes)} exclude FP32; "
+                f"FP32 tl.dot degrades precision beyond 2e-5 Sinkhorn contract. Use `aiv_fp32` or `cube_dual_bf16`."
+            ),
+        })
+
+    # Hazard 3: Realistic peak live UB footprint (accounting for BF16->FP32 widen, x*x temp, padded W, masks).
+    x_bf16_bytes = block_m * block_k * 2
+    x_fp32_bytes = block_m * block_k * 4
+    x_sq_tmp_bytes = block_m * block_k * 4
+    if mode == "cube_dual_bf16":
+        # 3-slice Ozaki BF16 weights streamed one slice at a time in [BLOCK_K, OUTPUT_PAD] -> 1 slice live in UB.
+        w_bytes = block_k * eff_pad * 2
+        trans_bytes = 0 if pretransposed_w else block_k * eff_pad * 2
+    else:
+        w_bytes = block_k * eff_pad * 4
+        trans_bytes = 0 if pretransposed_w else block_k * eff_pad * 4
+    acc_bytes = block_m * eff_pad * 4 + block_m * 4
+    mask_bytes = (block_m + block_k + eff_pad) * 4 + 4096  # scalar/predicate/compiler scratch overhead
+
+    stream_bytes = x_bf16_bytes + w_bytes
+    compute_live_bytes = x_fp32_bytes + x_sq_tmp_bytes + trans_bytes + acc_bytes + mask_bytes
+    peak_ub_bytes = bufs * stream_bytes + compute_live_bytes
+    usable_ub = target.effective_fast_bytes
+    if peak_ub_bytes > usable_ub:
+        refutations.append({
+            "kind": "ub_capacity_overflow",
+            "fatal": True,
+            "detail": (
+                f"Estimated peak UB={peak_ub_bytes} B ({peak_ub_bytes/1024:.1f} KiB) exceeds "
+                f"{target.name} usable UB={usable_ub} B ({usable_ub/1024:.1f} KiB; physical={target.onchip_fast_bytes/1024:.0f} KiB)."
+            ),
+        })
+
+    # Hazard 4: Core under-occupancy on 910B3 (40 AIV / 20 AIC).
+    aiv_cores = dict(target.core_counts).get("aiv", 40)
+    programs = ceil_div(rows, block_m)
+    if rows >= 16 and programs < min(aiv_cores // 2, rows):
+        refutations.append({
+            "kind": "core_under_occupancy",
+            "fatal": False,
+            "detail": f"rows={rows} with BLOCK_M={block_m} launches only {programs} program(s) across {aiv_cores} AIV cores.",
+        })
+
+    # Hazard 5: Repeated inner-loop transpose of static weight matrix W.
+    if not pretransposed_w:
+        refutations.append({
+            "kind": "redundant_inner_transpose",
+            "fatal": False,
+            "detail": "Weight W is static at inference; pre-transpose & pad to [FEATURES, OUTPUT_PAD] once offline.",
+        })
+
+    # Hazard 6: Missing ND_FORMAT=2 guard against upstream FRACTAL_NZ tensors.
+    if not nd_format_guard:
+        refutations.append({
+            "kind": "missing_nd_format_guard",
+            "fatal": False,
+            "detail": "Guard torch_npu.get_npu_format(x) == 2 (ND) before Triton-Ascend launch.",
+        })
+
+    fatal = [r for r in refutations if r["fatal"]]
+    return {
+        "target": target.name,
+        "mode": mode,
+        "block_m": block_m,
+        "block_k": block_k,
+        "output_pad": eff_pad,
+        "bufs": bufs,
+        "peak_ub_bytes": peak_ub_bytes,
+        "peak_ub_kib": round(peak_ub_bytes / 1024.0, 2),
+        "usable_ub_kib": round(usable_ub / 1024.0, 2),
+        "programs_launched": programs,
+        "legal": len(fatal) == 0,
+        "fatal_count": len(fatal),
+        "warning_count": len(refutations) - len(fatal),
+        "refutations": refutations,
+    }
 
 
 def main():

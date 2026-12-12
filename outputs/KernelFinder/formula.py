@@ -184,3 +184,27 @@ def derive(recipe, sizes=None):
             "reductions": [event for event in reductions if event["in"] in needed],
             "reduction_depth": {name: values[name].depth for name in outputs},
             "cuts": cuts, "minimum_cuts_after": minima}
+
+
+def order_recipe(recipe, order="source"):
+    """Choose a linear extension without reassociation or duplicating shared producers."""
+    if order == "source":
+        return recipe
+    if order != "dependency":
+        raise ValueError("order must be source or dependency")
+    # Validate the entire input (including dead definitions) before reordering.
+    uses = {s["name"]: s["uses"] for s in derive(recipe)["steps"]}
+    definitions = dict(recipe["equations"])
+    seen, ordered = set(), []
+    pending = [(out, False) for out in reversed(recipe["outputs"])]
+    while pending:
+        name, ready = pending.pop()
+        if name not in uses or name in seen:
+            continue
+        if ready:
+            ordered.append([name, definitions[name]])
+            seen.add(name)
+        else:
+            pending.append((name, True))
+            pending.extend((dep, False) for dep in reversed(uses[name]))
+    return {**recipe, "equations": ordered}

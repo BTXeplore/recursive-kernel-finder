@@ -236,6 +236,8 @@ def joint_pareto_dp(
     steps = report["steps"]
     n = len(steps)
     dims = report["axis_sizes"]
+    if witness_store is not None and not witness_store.matches(recipe, dims, target_name):
+        witness_store = None
     shapes = buffer_shapes(recipe, report)
     stages, metrics = stage_catalog(recipe, report)
     limit = n if max_kernels is None else min(n, max_kernels)
@@ -272,7 +274,7 @@ def joint_pareto_dp(
                 if dname == "fp32":
                     fp32_blocked = True
                 continue
-            if witness_store is not None and witness_store.is_stage_all_pruned(stage.name, dtype_bits=dspec.bits):
+            if witness_store is not None and witness_store.rejects_stage(stage.name, dtype_bits=dspec.bits):
                 witness_pruned.append({"stage": stage.name, "dtype": dname, "bits": dspec.bits})
                 continue
 

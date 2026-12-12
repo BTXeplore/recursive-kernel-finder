@@ -13,7 +13,7 @@ from statistics import median
 from tempfile import NamedTemporaryFile
 
 from cut_contract import verify_allocations, verify_interfaces
-from formula import derive, partitions
+from formula import derive, order_recipe, partitions
 from plan_selection import select
 
 
@@ -302,6 +302,7 @@ def add_arguments(parser):
     parser.add_argument("--rows", type=int)
     parser.add_argument("--width", type=int)
     parser.add_argument("--block", type=int, default=256)
+    parser.add_argument("--order", choices=("source", "dependency"), default="source")
     parser.add_argument("--max-kernels", type=int)
     parser.add_argument("--max-plans", type=int, default=256)
     parser.add_argument("--rounds", type=int, default=21)
@@ -327,8 +328,10 @@ def run_from_args(args):
         raise ValueError("formula, CUDA source and report must have distinct file paths")
     recipe = json.loads(args.file.read_text(encoding="utf-8-sig"))
     sizes = {k: v for k, v in (("row", args.rows), ("feature", args.width)) if v is not None}
+    recipe = order_recipe(recipe, args.order)
     record = benchmark(recipe, sizes, args.block, args.max_kernels, args.max_plans, args.rounds, args.seeds,
                        args.input_domain, args.emit_cu)
+    record["order"] = args.order
     record["decision"] = select(record)
     data = json.dumps(record, ensure_ascii=False, allow_nan=False, indent=2)
     if args.output:

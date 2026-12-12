@@ -272,7 +272,10 @@ def canonical_key(target: str, stage: str, schedule_tag: str, cta_threads: int, 
 class WitnessFeedbackStore:
     """Persistent compressed hardware-witness store, reusable pruning cache, and loop calibrator."""
 
-    def __init__(self, target_name: str = "nvidia_sm89"):
+    def __init__(self, target_name: str = "nvidia_sm89", *, recipe=None, sizes=None, schedules=()):
+        self.scope = self._scope(recipe, sizes) if recipe is not None else None
+        # Stage rejection requires a declared finite schedule domain.
+        self.schedules = tuple((tag, int(cta)) for tag, cta in schedules)
         self.target_name = target_name
         self.hw = get_hw_cap(target_name)
         self.witnesses: dict[str, dict] = {}
@@ -295,6 +298,33 @@ class WitnessFeedbackStore:
             "pruned_hard": 0,
             "pruned_pareto": 0,
         }
+
+    @staticmethod
+    def _scope(recipe, sizes):
+        from formula import derive
+
+        dims = derive(recipe, sizes)["axis_sizes"]
+        # Axis and equation order affect layout and stage IDs.
+        payload = {**recipe, "axes": list(dims.items()), "inputs": list(recipe["inputs"].items())}
+        return hashlib.sha256(json.dumps(payload, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+    def matches(self, recipe, sizes, target_name):
+        return (self.target_name == target_name and self.scope is not None
+                and self.scope == self._scope(recipe, sizes))
+
+    def rejects_stage(self, stage_name, dtype_bits=32):
+        if not self.schedules:
+            return False
+        keys = (canonical_key(self.target_name, stage_name, tag, cta, dtype_bits)
+                for tag, cta in self.schedules)
+        return all(key in self.witnesses and not self.witnesses[key]["legal"] for key in keys)
+
+    def _invalidate(self, key):
+        for other, cert in list(self.prune_certificates.items()):
+            if other == key or cert.get("dominator") == key:
+                del self.prune_certificates[other]
+                stat = "pruned_pareto" if cert["kind"] == "pareto_dominated" else "pruned_hard"
+                self.stats[stat] = max(0, self.stats[stat] - 1)
 
     def ingest_sass_file(
         self,
@@ -330,6 +360,7 @@ class WitnessFeedbackStore:
                 "legal": legal,
                 "witness": w.to_dict(),
             }
+            self._invalidate(key)
             self.witnesses[key] = record
             added[key] = record
 
@@ -365,6 +396,7 @@ class WitnessFeedbackStore:
             "legal": legal,
             "witness": witness.to_dict(),
         }
+        self._invalidate(key)
         self.witnesses[key] = record
         cert = diagnose_prune_certificate(self.hw, witness)
         if cert is not None:
@@ -522,6 +554,8 @@ class WitnessFeedbackStore:
         self._refresh_compressed_size()
         return {
             "target": self.target_name,
+            "scope_sha256": self.scope,
+            "schedules": self.schedules,
             "hw_cap": asdict(self.hw),
             "calibration": dict(self.calibration),
             "stats": {**self.stats, "compression_ratio": self.compression_ratio()},
@@ -538,7 +572,8 @@ class WitnessFeedbackStore:
     @classmethod
     def load(cls, path: Path) -> "WitnessFeedbackStore":
         data = json.loads(Path(path).read_text(encoding="utf-8"))
-        store = cls(target_name=data["target"])
+        store = cls(target_name=data["target"], schedules=data.get("schedules", ()))
+        store.scope = data.get("scope_sha256")  # Unscoped legacy data is inspection-only.
         store.witnesses = data.get("witnesses", {})
         store.prune_certificates = data.get("prune_certificates", {})
         store.calibration.update(data.get("calibration", {}))

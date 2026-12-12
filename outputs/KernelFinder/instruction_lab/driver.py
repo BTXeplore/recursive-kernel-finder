@@ -171,8 +171,10 @@ class GPU:
     def replay(self, graph):
         self.call("cuGraphLaunch", graph, self.stream)
 
-    def time_microseconds(self, graph):
+    def time_microseconds(self, graph, *, before_start=None):
         self.replay(graph)
+        if before_start is not None:
+            before_start()  # queued on this stream, outside the two timing events
         self.call("cuEventRecord", self.start, self.stream)
         self.replay(graph)
         self.call("cuEventRecord", self.stop, self.stream)

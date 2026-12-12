@@ -12,6 +12,7 @@ from statistics import median
 import subprocess
 import sys
 
+from formula import order_recipe
 from plan_selection import select
 
 from .driver import DevicePtr, GPU
@@ -315,6 +316,35 @@ def render_summary_markdown(result):
     return "\n".join(lines)
 
 
+def pressure_scan(gpu, out, mib):
+    """One disjoint read/modify/write per word. No guarantee of complete L2 eviction."""
+    words = mib * 1024 * 256
+    scratch = gpu.allocate(words * 4)
+    gpu.poison(scratch, words)
+    path = out / "pressure.ptx"
+    path.write_text(f""".version 7.8
+.target {gpu.arch}
+.address_size 64
+.visible .entry scan(.param .u64 ptr) {{
+    .reg .b32 a,b,c,d;
+    .reg .b64 p,q;
+    ld.param.u64 p,[ptr];
+    mov.u32 a,%ctaid.x;
+    mov.u32 b,%ntid.x;
+    mov.u32 c,%tid.x;
+    mad.lo.u32 a,a,b,c;
+    mul.wide.u32 q,a,4;
+    add.u64 q,q,p;
+    ld.global.cg.u32 d,[q];
+    add.u32 d,d,1;
+    st.global.wb.u32 [q],d;
+    ret;
+}}
+""", encoding="ascii")
+    kernel = gpu.load(gpu.assemble(path), ["scan"])["scan"]
+    return lambda: gpu.launch(kernel, words // 256, (scratch,), block=256)
+
+
 def main():
     here = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description=__doc__)
@@ -326,6 +356,9 @@ def main():
     parser.add_argument("--block", type=int, help="CTA threads/block (32, 64, 128, 256, 512)")
     parser.add_argument("--vector-io", action="store_true", help="enable 128-bit v4.f32 loads/stores")
     parser.add_argument("--fma", action="store_true", help="enable fma.rn.f32 (FFMA) lowering")
+    parser.add_argument("--order", choices=("source", "dependency"), default="source")
+    parser.add_argument("--cache-pressure-mib", type=int, default=0,
+                        help="interleave a second arm with an untimed disjoint scan after priming (replays=1)")
     parser.add_argument("--max-plans", type=int, default=32, help="plan budget (switches to Bellman DP above budget)")
     parser.add_argument("--max-kernels", type=int)
     parser.add_argument("--max-stage-live", type=int, help="optional max live feature tensors per stage")
@@ -345,7 +378,9 @@ def main():
     if len(set(args.seeds)) != len(args.seeds) or min(args.seeds) < 0:
         parser.error("seeds must be distinct nonnegative integers")
 
-    recipe = json.loads(args.formula.read_text(encoding="utf-8-sig"))
+    if args.cache_pressure_mib < 0 or (args.cache_pressure_mib and args.replays != 1):
+        parser.error("cache pressure requires nonnegative MiB and --replays 1")
+    recipe = order_recipe(json.loads(args.formula.read_text(encoding="utf-8-sig")), args.order)
     sizes = {"row": args.rows, "feature": args.width}
     report, stages, plans, plan_costs, planner_mode = plan_auto(
         recipe, sizes, max_plans=args.max_plans, max_kernels=args.max_kernels,
@@ -358,8 +393,11 @@ def main():
     steps_by_name = {s["name"]: s for s in report["steps"]}
     nvidia_profiles = [stage_resource_profile(st, steps_by_name, shapes, report["axis_sizes"], NVIDIA_SM89)
                        for st in stages]
-    fused_key = next((k for k, ch in plans.items() if len(ch) == 1), next(iter(plans)))
-    ascend_plan = emit_ascend_handoff_plan(recipe, report, plans[fused_key], shapes, ASCEND_910C)
+    fused_key = next((k for k, ch in plans.items() if len(ch) == 1), None)
+    if args.explore_schedules and fused_key is None:
+        parser.error("--explore-schedules requires a legal single-kernel plan")
+    handoff_key = fused_key or min(plans, key=lambda k: (plan_costs[k]["score"], k))
+    ascend_plan = emit_ascend_handoff_plan(recipe, report, plans[handoff_key], shapes, ASCEND_910C)
 
     args.out.mkdir(parents=True, exist_ok=True)
     with ExitStack() as stack:
@@ -369,7 +407,13 @@ def main():
             raise ValueError(f"run target {arch} must match device target {gpu.arch}")
         ptx_text = emit_module(recipe, report, shapes, stages, arch,
                                vector_io=args.vector_io, block=block, use_fma=args.fma)
+        identity = {
+            "order": args.order, "equations": recipe["equations"],
+            "ptx_sha256": sha256(ptx_text.encode()).hexdigest(),
+            "ascend_handoff_key": handoff_key,
+        }
         plan_payload = {
+            **identity,
             "planner_mode": planner_mode,
             "shape": report["axis_sizes"],
             "block": block,
@@ -423,8 +467,12 @@ def main():
                     fn()
             graphs[k] = gpu.capture(repeat)
 
-        candidates = {k: {"segments": [list(st.equations) for st in ch], "trials": []}
-                      for k, ch in plans.items()}
+        arms = {"primed": None}
+        if args.cache_pressure_mib:
+            arms["pressure"] = pressure_scan(gpu, args.out, args.cache_pressure_mib)
+        measured = {arm: {k: {"segments": [list(st.equations) for st in ch], "trials": []}
+                          for k, ch in plans.items()} for arm in arms}
+        input_hashes = {}
         hosts_by_seed = {}
         expected_by_seed = {}
 
@@ -433,28 +481,33 @@ def main():
             expected = evaluate(recipe, report["axis_sizes"], shapes, host)
             hosts_by_seed[seed] = host
             expected_by_seed[seed] = expected
+            input_hashes[seed] = {name: sha256(buf).hexdigest() for name, buf in host.items()}
             trials = {}
             for k in plans:
                 errors = verify_plan(gpu, buffers, host, expected, launch_once_by_plan[k], k, seed)
-                trials[k] = {"seed": seed, "max_abs_error": errors, "samples_us": []}
+                for arm in arms:
+                    trials[arm, k] = {"seed": seed, "max_abs_error": errors, "samples_us": []}
             for name, values in host.items():
                 gpu.upload(buffers[name].data, values)
-            order = list(graphs)
+            order = list(trials)
             rng = Random(seed)
             for round_index in range(args.rounds + 4):
                 rng.shuffle(order)
-                for k in order:
-                    elapsed = gpu.time_microseconds(graphs[k]) / args.replays
+                for arm, k in order:
+                    elapsed = gpu.time_microseconds(graphs[k], before_start=arms[arm]) / args.replays
                     if round_index >= 4:
-                        trials[k]["samples_us"].append(elapsed)
-            for k, trial in trials.items():
+                        trials[arm, k]["samples_us"].append(elapsed)
+            for (arm, k), trial in trials.items():
                 samples = trial["samples_us"]
                 trial["median_us"] = median(samples)
                 trial["p95_us"] = sorted(samples)[ceil(0.95 * len(samples)) - 1]
-                candidates[k]["trials"].append(trial)
+                measured[arm][k]["trials"].append(trial)
             print(f"seed {seed}: {len(plans)} plans verified (FP64 + guards) and timed", flush=True)
 
+        candidates = measured["primed"]
         result = {
+            **identity,
+            "input_sha256": input_hashes,
             "planner_mode": planner_mode,
             "device": gpu.name,
             "architecture": gpu.arch,
@@ -485,6 +538,14 @@ def main():
             "ascend_handoff_plan": ascend_plan,
         }
         result["selection"] = select(result)
+        if "pressure" in measured:
+            pressure = measured["pressure"]
+            result["cache_pressure"] = {
+                "mib": args.cache_pressure_mib,
+                "timing": "Randomized arms within each round. Same graph prime, disjoint PTX scan before start event.",
+                "candidates": pressure,
+                "selection": select({**result, "candidates": pressure}),
+            }
 
         if args.explore_schedules:
             fused_stage = plans[fused_key][0]

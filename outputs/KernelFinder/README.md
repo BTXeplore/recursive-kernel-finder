@@ -1,12 +1,13 @@
 # 巨核寻找器
 
-这个本地工具枚举一段计算的切分位置，检查数值，再测哪种组合更快。规则调度器可以独立工作。主导搜索的模型可以换，被测的模型也可以换。本机验证过两个执行后端。
+这个本地工具枚举一段计算的切分位置，检查数值，再测哪种组合更快。规则调度器可以独立工作。主导搜索的模型可以换，被测的模型也可以换。[行公式选择规则与证据](../../docs/row-validation.md)说明了两核对照、候选预算、归档回放和同卡实验。
 
 | 后端 | 已经跑通的范围 | 执行条件 |
 |---|---|---|
 | NVIDIA CUDA | RTX 4070 Ti，Gemma 和 Qwen 的区域探针、CUDA 配方、独立 llama.cpp 整机 A/B | 对应的 CuPy、驱动和可编译的 CUDA 内核。Windows 整机探针还校验本地 DLL |
 | CPU C99 | Intel Core i5-13600KF 单线程，Gemma 的双 RMSNorm 和中间的残差加法 | Python、NumPy、C99 编译器。本机用工作区自带的 Zig/Clang |
-| AMD GPU、Apple GPU、Intel GPU、NPU | 当前版本尚无实机验证的执行后端 | 需要各自的内核实现、调度与计时适配，再在目标设备上重测 |
+| 昇腾 | [910B2 的厂商算子对照](ascend/README.md)、[910B3 的 Top-k 复核](instruction_lab/evidence/ascend-910b3-topk-133285/README.md) | 设备执行需要匹配的 CANN 和 TorchNPU。CPU 仅回放记录 |
+| AMD GPU、Apple GPU、Intel GPU | 当前版本尚无实机验证的执行后端 | 需要各自的内核实现、调度与计时适配，再在目标设备上重测 |
 
 双击 [Run-Finder.cmd](Run-Finder.cmd) 会续跑当前队列、扩展已登记的行数档位，并更新[实测结果](state/findings.md)。如果已有任务全部完成，但一个已复核的转折区间仍超过 10% 且有未测档位，再次双击会给该区域增加四个细分名额。本次范围跑完后，进程会退出。
 
