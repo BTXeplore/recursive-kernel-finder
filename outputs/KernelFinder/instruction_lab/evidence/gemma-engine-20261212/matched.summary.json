@@ -1,0 +1,174 @@
+{
+  "rounds_per_prompt": 12,
+  "trials": 216,
+  "shapes": {
+    "128": {
+      "native": {
+        "eligible_per_call": [
+          47
+        ],
+        "max_abs_logit": 0,
+        "matching_runs": 36,
+        "runs": 36,
+        "output_pass": true,
+        "prefill_ms": {
+          "median": 88.8402,
+          "p95": 90.0146
+        },
+        "ttft_ms": {
+          "median": 89.8447,
+          "p95": 91.1672
+        }
+      },
+      "stage_0_5": {
+        "eligible_per_call": [
+          47
+        ],
+        "max_abs_logit": 0,
+        "matching_runs": 36,
+        "runs": 36,
+        "output_pass": true,
+        "prefill_ms": {
+          "median": 88.2055,
+          "p95": 89.4196,
+          "paired_gain_pct": 0.506,
+          "faster_fraction": 0.6944,
+          "per_prompt_gain_pct": [
+            0.735,
+            0.144,
+            0.615
+          ]
+        },
+        "ttft_ms": {
+          "median": 89.2941,
+          "p95": 90.9473,
+          "paired_gain_pct": 0.596,
+          "faster_fraction": 0.6944,
+          "per_prompt_gain_pct": [
+            0.783,
+            0.213,
+            0.689
+          ]
+        },
+        "passes_vs_native": false
+      },
+      "stage_0_4/stage_4_5": {
+        "eligible_per_call": [
+          47
+        ],
+        "max_abs_logit": 0,
+        "matching_runs": 36,
+        "runs": 36,
+        "output_pass": true,
+        "prefill_ms": {
+          "median": 88.2107,
+          "p95": 89.6407,
+          "paired_gain_pct": 0.33,
+          "faster_fraction": 0.6944,
+          "per_prompt_gain_pct": [
+            0.74,
+            0.243,
+            0.204
+          ]
+        },
+        "ttft_ms": {
+          "median": 89.259,
+          "p95": 90.7052,
+          "paired_gain_pct": 0.555,
+          "faster_fraction": 0.7222,
+          "per_prompt_gain_pct": [
+            0.856,
+            0.288,
+            0.107
+          ]
+        },
+        "passes_vs_native": false
+      }
+    },
+    "724": {
+      "native": {
+        "eligible_per_call": [
+          47
+        ],
+        "max_abs_logit": 0,
+        "matching_runs": 36,
+        "runs": 36,
+        "output_pass": true,
+        "prefill_ms": {
+          "median": 477.6672,
+          "p95": 499.5138
+        },
+        "ttft_ms": {
+          "median": 478.7418,
+          "p95": 500.4838
+        }
+      },
+      "stage_0_5": {
+        "eligible_per_call": [
+          47
+        ],
+        "max_abs_logit": 0,
+        "matching_runs": 36,
+        "runs": 36,
+        "output_pass": true,
+        "prefill_ms": {
+          "median": 477.897,
+          "p95": 488.3704,
+          "paired_gain_pct": 0.739,
+          "faster_fraction": 0.7222,
+          "per_prompt_gain_pct": [
+            0.6,
+            0.095,
+            1.62
+          ]
+        },
+        "ttft_ms": {
+          "median": 479.2674,
+          "p95": 489.5954,
+          "paired_gain_pct": 0.73,
+          "faster_fraction": 0.75,
+          "per_prompt_gain_pct": [
+            0.503,
+            0.121,
+            1.489
+          ]
+        },
+        "passes_vs_native": false
+      },
+      "stage_0_4/stage_4_5": {
+        "eligible_per_call": [
+          47
+        ],
+        "max_abs_logit": 0,
+        "matching_runs": 36,
+        "runs": 36,
+        "output_pass": true,
+        "prefill_ms": {
+          "median": 476.148,
+          "p95": 489.28,
+          "paired_gain_pct": 0.332,
+          "faster_fraction": 0.5833,
+          "per_prompt_gain_pct": [
+            0.439,
+            -0.272,
+            1.189
+          ]
+        },
+        "ttft_ms": {
+          "median": 477.1938,
+          "p95": 490.9171,
+          "paired_gain_pct": 0.329,
+          "faster_fraction": 0.6111,
+          "per_prompt_gain_pct": [
+            0.497,
+            -0.237,
+            1.169
+          ]
+        },
+        "passes_vs_native": false
+      }
+    }
+  },
+  "requested_gpu_layers": 99,
+  "qualified_on_all_shapes": []
+}

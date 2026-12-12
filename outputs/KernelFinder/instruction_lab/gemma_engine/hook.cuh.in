@@ -1,0 +1,82 @@
+// Only for the single-thread, single-device, graph-disabled benchmark harness.
+#include <cuda.h>
+#include <cstdlib>
+#include <cstring>
+
+static const char rkf_ptx[] = R"rkf(@PTX@)rkf";
+static int rkf_mode = 0;
+static int rkf_hits = 0;
+extern "C" __attribute__((visibility("default"))) int rkf_set_mode(int next) {
+    const int previous = rkf_hits;
+    rkf_hits = 0;
+    rkf_mode = next;
+    return previous;
+}
+
+static bool rkf_try(ggml_backend_cuda_context *ctx, ggml_cgraph *graph, int i) {
+    if (!std::getenv("GGML_CUDA_DISABLE_GRAPHS") || i + 5 > graph->n_nodes ||
+        !ggml_can_fuse_subgraph(graph, i,
+            { GGML_OP_RMS_NORM, GGML_OP_MUL, GGML_OP_ADD, GGML_OP_RMS_NORM, GGML_OP_MUL },
+            { i + 2, i + 4 })) {
+        return false;
+    }
+    auto **g = graph->nodes + i;
+    auto *x = g[0]->src[0], *r = g[2], *y = g[4];
+    auto other = [](ggml_tensor *node, ggml_tensor *parent) -> ggml_tensor * {
+        if (node->src[0] == parent) return node->src[1];
+        if (node->src[1] == parent) return node->src[0];
+        return nullptr;
+    };
+    auto *w1 = other(g[1], g[0]), *skip = other(r, g[1]), *w2 = other(y, g[3]);
+    float eps1, eps2;
+    std::memcpy(&eps1, g[0]->op_params, sizeof(float));
+    std::memcpy(&eps2, g[3]->op_params, sizeof(float));
+    if (!x || !w1 || !w2 || !skip || g[3]->src[0] != r || eps1 != 1e-6f || eps2 != 1e-6f ||
+        x->ne[0] != 3840 || x->ne[1] < 2 || x->ne[1] > 1024 ||
+        x->ne[2] != 1 || x->ne[3] != 1 || std::strncmp(r->name, "attn_out-", 9) != 0 ||
+        std::strncmp(y->name, "ffn_norm-", 9) != 0) return false;
+    for (auto *v : {x, skip, w1, w2, g[0], g[1], r, g[3], y}) {
+        if (v->type != GGML_TYPE_F32 || !v->data || !ggml_is_contiguous(v) ||
+            (uintptr_t(v->data) & 15u) != 0) return false;
+        if (v == w1 || v == w2) {
+            if (v->ne[0] != 3840 || ggml_nrows(v) != 1) return false;
+        } else if (!ggml_are_same_shape(v, x)) return false;
+    }
+    auto overlap = [](ggml_tensor *a, ggml_tensor *b) {
+        const auto pa = uintptr_t(a->data), pb = uintptr_t(b->data);
+        return pa < pb + ggml_nbytes(b) && pb < pa + ggml_nbytes(a);
+    };
+    if (overlap(r, y)) return false;
+    for (auto *out : {r, y}) {
+        if (overlap(out, w1) || overlap(out, w2)) return false;
+        // Each lane owns its aligned four-float group throughout both reductions.
+        for (auto *in : {x, skip}) {
+            if (overlap(out, in) && out->data != in->data) return false;
+        }
+    }
+    ++rkf_hits;
+    if (!rkf_mode) return false; // leave native fusions enabled
+    static CUmodule module = nullptr;
+    static CUfunction full, first, last;
+    if (!module) {
+        GGML_ASSERT(cuModuleLoadData(&module, rkf_ptx) == CUDA_SUCCESS);
+        GGML_ASSERT(cuModuleGetFunction(&full, module, "stage_0_5") == CUDA_SUCCESS);
+        GGML_ASSERT(cuModuleGetFunction(&first, module, "stage_0_4") == CUDA_SUCCESS);
+        GGML_ASSERT(cuModuleGetFunction(&last, module, "stage_4_5") == CUDA_SUCCESS);
+    }
+    const unsigned n = unsigned(x->ne[1]);
+    auto launch = [&](CUfunction f, void **args) {
+        GGML_ASSERT(cuLaunchKernel(f, n, 1, 1, @BLOCK@, 1, 1, 0, ctx->stream(), args, nullptr) == CUDA_SUCCESS);
+    };
+    if (rkf_mode == 1) {
+        void *args[] = {&x->data, &w1->data, &skip->data, &w2->data, &r->data, &y->data};
+        launch(full, args);
+    } else {
+        ggml_cuda_pool_alloc<float> t(ctx->pool(), n);
+        void *a[] = {&x->data, &w1->data, &skip->data, &r->data, &t.ptr};
+        void *b[] = {&r->data, &t.ptr, &w2->data, &y->data};
+        launch(first, a);
+        launch(last, b);
+    }
+    return true;
+}

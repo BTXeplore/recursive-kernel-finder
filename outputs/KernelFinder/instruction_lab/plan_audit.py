@@ -1,4 +1,5 @@
 """Replay frozen row measurements under the current selection policy on CPU."""
+from hashlib import sha256
 from math import comb
 import json
 from pathlib import Path
@@ -51,13 +52,33 @@ def replay(record, recipe, budgets=(1, 2, 4, 8, 16)):
             "heldout_oracle": min(times, key=times.get), "budgets": comparisons}
 
 
+def check_cuda_protocol(previous, current):
+    """Do not compare unmatched numerical domains, source or timing boundaries."""
+    keys = ("recipe", "shape", "block", "outputs", "rounds", "timing", "validation",
+            "compile_options", "launch", "cuda_source_sha256")
+    for key in keys:
+        if previous[key] != current[key]:
+            raise ValueError(f"different CUDA protocol: {key}")
+    source = (HERE.parent / "state/generated-cuts-gemma.cu").read_text(encoding="utf-8")
+    if sha256(source.encode()).hexdigest() != current["cuda_source_sha256"]:
+        raise ValueError("archived CUDA source differs")
+    if previous["candidates"].keys() != current["candidates"].keys():
+        raise ValueError("different CUDA plan catalogs")
+
+
 def audit():
     recipe = json.loads((HERE.parent / "norm_formula.json").read_text(encoding="utf-8"))
     reports = {}
-    for label, path in (("4070ti_cuda", HERE.parent / "state/generated-cuts-gemma.json"),
+    cuda = json.loads((HERE.parent / "state/generated-cuts-gemma.json").read_text(encoding="utf-8"))
+    reports["4070ti_cuda"] = replay(cuda, recipe)
+    for label, path in (("4060_cuda", PRESSURE.with_name("gemma4060cuda.json")),
                         ("4060_ptx_x16", HERE / "evidence-3840-gemma/report.json"),
                         ("4060_ptx_x1", PRESSURE)):
         data = json.loads(path.read_text(encoding="utf-8"))
+        if label == "4060_cuda":
+            check_cuda_protocol(cuda, data)
+            if data["decision"] != select(data):
+                raise ValueError("CUDA decision differs from replay")
         reports[label] = replay(data, recipe)
         if label == "4060_ptx_x1":
             arm = data["cache_pressure"]
