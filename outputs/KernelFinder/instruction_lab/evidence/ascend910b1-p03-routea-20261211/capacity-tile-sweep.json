@@ -1,0 +1,1948 @@
+{
+ "rows": [
+  {
+   "graph": "r2_m96_fp320",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 5376
+  },
+  {
+   "graph": "r2_m96_fp320",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 7680
+  },
+  {
+   "graph": "r2_m96_fp320",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 5376
+  },
+  {
+   "graph": "r2_m96_fp320",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 7680
+  },
+  {
+   "graph": "r2_m96_fp320",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 5376
+  },
+  {
+   "graph": "r2_m96_fp320",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 7680
+  },
+  {
+   "graph": "r2_m96_fp321",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 14592
+  },
+  {
+   "graph": "r2_m96_fp321",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 16896
+  },
+  {
+   "graph": "r2_m96_fp321",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 14592
+  },
+  {
+   "graph": "r2_m96_fp321",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 16896
+  },
+  {
+   "graph": "r2_m96_fp321",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 14592
+  },
+  {
+   "graph": "r2_m96_fp321",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 16896
+  },
+  {
+   "graph": "r2_m1024_fp320",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 49920
+  },
+  {
+   "graph": "r2_m1024_fp320",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 52224
+  },
+  {
+   "graph": "r2_m1024_fp320",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 49920
+  },
+  {
+   "graph": "r2_m1024_fp320",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 52224
+  },
+  {
+   "graph": "r2_m1024_fp320",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 49920
+  },
+  {
+   "graph": "r2_m1024_fp320",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 52224
+  },
+  {
+   "graph": "r2_m1024_fp321",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r2_m1024_fp321",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r2_m1024_fp321",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 148224
+  },
+  {
+   "graph": "r2_m1024_fp321",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 150528
+  },
+  {
+   "graph": "r2_m1024_fp321",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 148224
+  },
+  {
+   "graph": "r2_m1024_fp321",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 150528
+  },
+  {
+   "graph": "r2_m8192_fp320",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r2_m8192_fp320",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r2_m8192_fp320",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r2_m8192_fp320",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r2_m8192_fp320",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 269615104,
+   "working_set": 393984
+  },
+  {
+   "graph": "r2_m8192_fp320",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 269615104,
+   "working_set": 396288
+  },
+  {
+   "graph": "r2_m8192_fp321",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r2_m8192_fp321",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r2_m8192_fp321",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r2_m8192_fp321",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r2_m8192_fp321",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r2_m8192_fp321",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r4_m96_fp320",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 5888
+  },
+  {
+   "graph": "r4_m96_fp320",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 9728
+  },
+  {
+   "graph": "r4_m96_fp320",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 5888
+  },
+  {
+   "graph": "r4_m96_fp320",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 9728
+  },
+  {
+   "graph": "r4_m96_fp320",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 5888
+  },
+  {
+   "graph": "r4_m96_fp320",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 9728
+  },
+  {
+   "graph": "r4_m96_fp321",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 15104
+  },
+  {
+   "graph": "r4_m96_fp321",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 18944
+  },
+  {
+   "graph": "r4_m96_fp321",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 15104
+  },
+  {
+   "graph": "r4_m96_fp321",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 18944
+  },
+  {
+   "graph": "r4_m96_fp321",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 15104
+  },
+  {
+   "graph": "r4_m96_fp321",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 18944
+  },
+  {
+   "graph": "r4_m1024_fp320",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 50432
+  },
+  {
+   "graph": "r4_m1024_fp320",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 54272
+  },
+  {
+   "graph": "r4_m1024_fp320",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 50432
+  },
+  {
+   "graph": "r4_m1024_fp320",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 54272
+  },
+  {
+   "graph": "r4_m1024_fp320",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 50432
+  },
+  {
+   "graph": "r4_m1024_fp320",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 54272
+  },
+  {
+   "graph": "r4_m1024_fp321",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r4_m1024_fp321",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r4_m1024_fp321",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 148736
+  },
+  {
+   "graph": "r4_m1024_fp321",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 152576
+  },
+  {
+   "graph": "r4_m1024_fp321",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 148736
+  },
+  {
+   "graph": "r4_m1024_fp321",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 152576
+  },
+  {
+   "graph": "r4_m8192_fp320",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r4_m8192_fp320",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r4_m8192_fp320",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r4_m8192_fp320",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r4_m8192_fp320",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 269615104,
+   "working_set": 394496
+  },
+  {
+   "graph": "r4_m8192_fp320",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 269615104,
+   "working_set": 398336
+  },
+  {
+   "graph": "r4_m8192_fp321",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r4_m8192_fp321",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r4_m8192_fp321",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r4_m8192_fp321",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r4_m8192_fp321",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r4_m8192_fp321",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r8_m96_fp320",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 6912
+  },
+  {
+   "graph": "r8_m96_fp320",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 13824
+  },
+  {
+   "graph": "r8_m96_fp320",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 6912
+  },
+  {
+   "graph": "r8_m96_fp320",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 13824
+  },
+  {
+   "graph": "r8_m96_fp320",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 6912
+  },
+  {
+   "graph": "r8_m96_fp320",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 13824
+  },
+  {
+   "graph": "r8_m96_fp321",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 16128
+  },
+  {
+   "graph": "r8_m96_fp321",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 23040
+  },
+  {
+   "graph": "r8_m96_fp321",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 16128
+  },
+  {
+   "graph": "r8_m96_fp321",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 23040
+  },
+  {
+   "graph": "r8_m96_fp321",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 16128
+  },
+  {
+   "graph": "r8_m96_fp321",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 23040
+  },
+  {
+   "graph": "r8_m1024_fp320",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 51456
+  },
+  {
+   "graph": "r8_m1024_fp320",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 58368
+  },
+  {
+   "graph": "r8_m1024_fp320",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 51456
+  },
+  {
+   "graph": "r8_m1024_fp320",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 58368
+  },
+  {
+   "graph": "r8_m1024_fp320",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 51456
+  },
+  {
+   "graph": "r8_m1024_fp320",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 58368
+  },
+  {
+   "graph": "r8_m1024_fp321",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r8_m1024_fp321",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r8_m1024_fp321",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 149760
+  },
+  {
+   "graph": "r8_m1024_fp321",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 156672
+  },
+  {
+   "graph": "r8_m1024_fp321",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 149760
+  },
+  {
+   "graph": "r8_m1024_fp321",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 156672
+  },
+  {
+   "graph": "r8_m8192_fp320",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r8_m8192_fp320",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r8_m8192_fp320",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r8_m8192_fp320",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r8_m8192_fp320",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 269615104,
+   "working_set": 395520
+  },
+  {
+   "graph": "r8_m8192_fp320",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 269615104,
+   "working_set": 402432
+  },
+  {
+   "graph": "r8_m8192_fp321",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r8_m8192_fp321",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r8_m8192_fp321",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r8_m8192_fp321",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r8_m8192_fp321",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r8_m8192_fp321",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r12_m96_fp320",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 7936
+  },
+  {
+   "graph": "r12_m96_fp320",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 17920
+  },
+  {
+   "graph": "r12_m96_fp320",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 7936
+  },
+  {
+   "graph": "r12_m96_fp320",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 17920
+  },
+  {
+   "graph": "r12_m96_fp320",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 7936
+  },
+  {
+   "graph": "r12_m96_fp320",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 17920
+  },
+  {
+   "graph": "r12_m96_fp321",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 17152
+  },
+  {
+   "graph": "r12_m96_fp321",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 27136
+  },
+  {
+   "graph": "r12_m96_fp321",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 17152
+  },
+  {
+   "graph": "r12_m96_fp321",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 27136
+  },
+  {
+   "graph": "r12_m96_fp321",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 17152
+  },
+  {
+   "graph": "r12_m96_fp321",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 27136
+  },
+  {
+   "graph": "r12_m1024_fp320",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 52480
+  },
+  {
+   "graph": "r12_m1024_fp320",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 62464
+  },
+  {
+   "graph": "r12_m1024_fp320",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 52480
+  },
+  {
+   "graph": "r12_m1024_fp320",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 62464
+  },
+  {
+   "graph": "r12_m1024_fp320",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 52480
+  },
+  {
+   "graph": "r12_m1024_fp320",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 62464
+  },
+  {
+   "graph": "r12_m1024_fp321",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r12_m1024_fp321",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r12_m1024_fp321",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 150784
+  },
+  {
+   "graph": "r12_m1024_fp321",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 160768
+  },
+  {
+   "graph": "r12_m1024_fp321",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 150784
+  },
+  {
+   "graph": "r12_m1024_fp321",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 160768
+  },
+  {
+   "graph": "r12_m8192_fp320",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r12_m8192_fp320",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r12_m8192_fp320",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r12_m8192_fp320",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r12_m8192_fp320",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 269615104,
+   "working_set": 396544
+  },
+  {
+   "graph": "r12_m8192_fp320",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 269615104,
+   "working_set": 406528
+  },
+  {
+   "graph": "r12_m8192_fp321",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r12_m8192_fp321",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r12_m8192_fp321",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r12_m8192_fp321",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r12_m8192_fp321",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r12_m8192_fp321",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r16_m96_fp320",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 8960
+  },
+  {
+   "graph": "r16_m96_fp320",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 22016
+  },
+  {
+   "graph": "r16_m96_fp320",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 8960
+  },
+  {
+   "graph": "r16_m96_fp320",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 22016
+  },
+  {
+   "graph": "r16_m96_fp320",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 8960
+  },
+  {
+   "graph": "r16_m96_fp320",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 22016
+  },
+  {
+   "graph": "r16_m96_fp321",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 18176
+  },
+  {
+   "graph": "r16_m96_fp321",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 31232
+  },
+  {
+   "graph": "r16_m96_fp321",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 18176
+  },
+  {
+   "graph": "r16_m96_fp321",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 31232
+  },
+  {
+   "graph": "r16_m96_fp321",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 18176
+  },
+  {
+   "graph": "r16_m96_fp321",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3945984,
+   "working_set": 31232
+  },
+  {
+   "graph": "r16_m1024_fp320",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 53504
+  },
+  {
+   "graph": "r16_m1024_fp320",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 2,
+   "traffic": 34488320,
+   "working_set": 57856
+  },
+  {
+   "graph": "r16_m1024_fp320",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 53504
+  },
+  {
+   "graph": "r16_m1024_fp320",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 66560
+  },
+  {
+   "graph": "r16_m1024_fp320",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 53504
+  },
+  {
+   "graph": "r16_m1024_fp320",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 66560
+  },
+  {
+   "graph": "r16_m1024_fp321",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r16_m1024_fp321",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r16_m1024_fp321",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 151808
+  },
+  {
+   "graph": "r16_m1024_fp321",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 164864
+  },
+  {
+   "graph": "r16_m1024_fp321",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 151808
+  },
+  {
+   "graph": "r16_m1024_fp321",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34488320,
+   "working_set": 164864
+  },
+  {
+   "graph": "r16_m8192_fp320",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r16_m8192_fp320",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r16_m8192_fp320",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r16_m8192_fp320",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r16_m8192_fp320",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 269615104,
+   "working_set": 397568
+  },
+  {
+   "graph": "r16_m8192_fp320",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 269615104,
+   "working_set": 410624
+  },
+  {
+   "graph": "r16_m8192_fp321",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r16_m8192_fp321",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r16_m8192_fp321",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r16_m8192_fp321",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r16_m8192_fp321",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r16_m8192_fp321",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r20_m96_fp320",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 9984
+  },
+  {
+   "graph": "r20_m96_fp320",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 26112
+  },
+  {
+   "graph": "r20_m96_fp320",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 9984
+  },
+  {
+   "graph": "r20_m96_fp320",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 26112
+  },
+  {
+   "graph": "r20_m96_fp320",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 9984
+  },
+  {
+   "graph": "r20_m96_fp320",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 3936768,
+   "working_set": 26112
+  },
+  {
+   "graph": "r20_m96_fp321",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 2,
+   "traffic": 3950592,
+   "working_set": 9984
+  },
+  {
+   "graph": "r20_m96_fp321",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 2,
+   "traffic": 3950592,
+   "working_set": 26112
+  },
+  {
+   "graph": "r20_m96_fp321",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 2,
+   "traffic": 3950592,
+   "working_set": 9984
+  },
+  {
+   "graph": "r20_m96_fp321",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 2,
+   "traffic": 3950592,
+   "working_set": 26112
+  },
+  {
+   "graph": "r20_m96_fp321",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 2,
+   "traffic": 3950592,
+   "working_set": 9984
+  },
+  {
+   "graph": "r20_m96_fp321",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 2,
+   "traffic": 3950592,
+   "working_set": 26112
+  },
+  {
+   "graph": "r20_m1024_fp320",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 54528
+  },
+  {
+   "graph": "r20_m1024_fp320",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 2,
+   "traffic": 34488320,
+   "working_set": 59904
+  },
+  {
+   "graph": "r20_m1024_fp320",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 54528
+  },
+  {
+   "graph": "r20_m1024_fp320",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 70656
+  },
+  {
+   "graph": "r20_m1024_fp320",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 54528
+  },
+  {
+   "graph": "r20_m1024_fp320",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 34390016,
+   "working_set": 70656
+  },
+  {
+   "graph": "r20_m1024_fp321",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r20_m1024_fp321",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r20_m1024_fp321",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 2,
+   "traffic": 34537472,
+   "working_set": 98304
+  },
+  {
+   "graph": "r20_m1024_fp321",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 2,
+   "traffic": 34537472,
+   "working_set": 98304
+  },
+  {
+   "graph": "r20_m1024_fp321",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 2,
+   "traffic": 34537472,
+   "working_set": 98304
+  },
+  {
+   "graph": "r20_m1024_fp321",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 2,
+   "traffic": 34537472,
+   "working_set": 98304
+  },
+  {
+   "graph": "r20_m8192_fp320",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r20_m8192_fp320",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r20_m8192_fp320",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r20_m8192_fp320",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r20_m8192_fp320",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 269615104,
+   "working_set": 398592
+  },
+  {
+   "graph": "r20_m8192_fp320",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "optimal",
+   "segments": 1,
+   "traffic": 269615104,
+   "working_set": 414720
+  },
+  {
+   "graph": "r20_m8192_fp321",
+   "capacity": 65536,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r20_m8192_fp321",
+   "capacity": 65536,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r20_m8192_fp321",
+   "capacity": 196608,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r20_m8192_fp321",
+   "capacity": 196608,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r20_m8192_fp321",
+   "capacity": 524288,
+   "tile": 2,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  },
+  {
+   "graph": "r20_m8192_fp321",
+   "capacity": 524288,
+   "tile": 8,
+   "status": "infeasible",
+   "segments": 0,
+   "traffic": null,
+   "working_set": null
+  }
+ ]
+}

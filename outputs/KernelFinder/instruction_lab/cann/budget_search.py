@@ -7,6 +7,8 @@ from math import prod
 from ..joint_planner import _prune_2d_entries
 from ..suffix_frontier import SuffixFrontier
 
+DEFAULT_TILE_ROWS = 64
+
 
 class WorkLimit(Exception):
     """The requested model has not been fully searched."""
@@ -77,10 +79,16 @@ class Move:
 class Model:
     """One graph/shape/admission set and one owner. GM always stores canonical dense ND."""
 
-    def __init__(self, g, regions, admitted, mode):
-        if mode not in ("materialized", "persistent"):
+    def __init__(self, g, regions, admitted, mode, tile_rows=None):
+        if mode not in ("materialized", "persistent", "streaming"):
             raise ValueError("unknown memory model")
-        self.g, self.mode = g, mode
+        if mode == "streaming":
+            tile_rows = DEFAULT_TILE_ROWS if tile_rows is None else tile_rows
+            if type(tile_rows) is not int or tile_rows < 1:
+                raise ValueError("tile_rows must be a positive integer")
+        else:
+            tile_rows = None
+        self.g, self.mode, self.tile_rows = g, mode, tile_rows
         self.n = len(g.nodes)
         self.stages = [[] for _ in g.nodes]
         self.outputs = frozenset(g.outputs)
@@ -116,6 +124,24 @@ class Model:
         rows, pitch = self.geom[p]
         return self.sizes[p] if layout == "dense" else rows * pitch
 
+    def stage_work(self, stage, keep):
+        """Bytes that must be resident while the stage runs."""
+        if self.mode != "streaming":
+            work = stage.local_bytes + sum(self.full_size(p, layout) for p, layout in keep)
+            for p, _ in keep:
+                if p in stage.reads:
+                    work -= self.sizes[p] if stage.layout == "dense" else self.geom[p][1]
+            return work
+        # Streaming model: graph inputs are read once and never occupy resident capacity. The
+        # stage holds one tile of each stage-internal tensor plus the values it must keep at exit.
+        produced = [p for i in range(stage.start, stage.stop) for p in self.g.nodes[i].ports()]
+        writes = set(stage.writes)
+        tiled = sum(min(self.tile_rows, self.geom[p][0]) * self.geom[p][1]
+                    for p in produced if p not in writes)
+        resident = sum(self.sizes[p] for p in stage.writes)
+        carried = sum(self.full_size(p, layout) for p, layout in keep)
+        return tiled + resident + carried
+
     def direct_moves(self, stage, keep, spilled=0):
         """All output choices after the entry evictions; keep is compatible with this stage."""
         live = self.future[stage.stop]
@@ -123,10 +149,7 @@ class Model:
         held = dict(keep)
         loaded = sum(self.sizes[p] for p in stage.reads if p not in held)
         carry = tuple(item for item in keep if item[0] in live)
-        work = stage.local_bytes + sum(self.full_size(p, layout) for p, layout in keep)
-        for p, _ in keep:
-            if p in stage.reads:
-                work -= self.sizes[p] if stage.layout == "dense" else self.geom[p][1]
+        work = self.stage_work(stage, keep)
         for newly in subsets(keepable):
             written = sum(self.sizes[p] for p in stage.writes if p in self.outputs or p not in newly)
             peak = work
@@ -164,17 +187,18 @@ class _PlanWitness:
         for i in path:
             m = self.moves[i]
             s = m.stage
-            selected.append(
-                {
-                    "nodes": [s.start, s.stop],
-                    "implementation": s.impl,
-                    "layout": s.layout,
-                    "keep_at_entry": m.keep,
-                    "resident_at_exit": m.target[1],
-                    "traffic_bytes": self.stage_traffic(state, m),
-                    "peak_bytes": m.peak,
-                }
-            )
+            step = {
+                "nodes": [s.start, s.stop],
+                "implementation": s.impl,
+                "layout": s.layout,
+                "keep_at_entry": m.keep,
+                "resident_at_exit": m.target[1],
+                "traffic_bytes": self.stage_traffic(state, m),
+                "peak_bytes": m.peak,
+            }
+            if self.model.mode == "streaming":
+                step["working_set_bytes"] = m.peak
+            selected.append(step)
             state = m.target
         return {
             "status": "optimal",
@@ -391,22 +415,39 @@ class FactoredScheduleDAG(_PlanWitness):
 
 def budget_sweep(
     g, regions, admitted, capacities, *, complete, errors=(0,), mode="materialized", work_limit=250000,
-    factor_evictions=True,
+    factor_evictions=True, tile_rows=None,
 ):
     capacities, errors = tuple(capacities), tuple(errors)
     if not capacities or not errors or any(type(x) is not int or x < 0 for x in (*capacities, *errors)):
         raise ValueError("capacity and error budgets must be nonempty sequences of nonnegative integers")
-    result = {
-        "memory_model": mode,
-        "candidate_set_complete": complete,
-        "error_model": "exact_port_semantics",
-        "capacity_metric": "peak_bytes_of_modeled_port_buffers",
-        "objective": "logical_global_transfer_bytes",
-    }
+    if mode not in ("materialized", "persistent", "streaming"):
+        raise ValueError("unknown memory model")
+    if tile_rows is not None and (type(tile_rows) is not int or tile_rows < 1):
+        raise ValueError("tile_rows must be a positive integer")
+    if mode == "streaming":
+        tile_rows = DEFAULT_TILE_ROWS if tile_rows is None else tile_rows
+        result = {
+            "memory_model": mode,
+            "candidate_set_complete": complete,
+            "error_model": "exact_port_semantics",
+            "capacity_metric": "stage_tile_working_set_bytes",
+            "objective": "logical_global_transfer_bytes",
+            "tile_rows": tile_rows,
+            "capacity_note": ("capacity is a per-stage working set: one tile of stage-internal "
+                              "tensors plus resident_at_exit; graph inputs stream once and are not resident"),
+        }
+    else:
+        result = {
+            "memory_model": mode,
+            "candidate_set_complete": complete,
+            "error_model": "exact_port_semantics",
+            "capacity_metric": "peak_bytes_of_modeled_port_buffers",
+            "objective": "logical_global_transfer_bytes",
+        }
     try:
         single = len(set(capacities)) == 1
         factored = factor_evictions and mode == "persistent" and not single
-        model = Model(g, regions, admitted, mode)
+        model = Model(g, regions, admitted, mode, tile_rows)
         dag = FactoredScheduleDAG(model, work_limit) if factored else ScheduleDAG(model, work_limit)
         if single:
             plan, work = dag.single(capacities[0])

@@ -16,10 +16,16 @@ TARGET = "rkf_fusion_check"
 
 def wire_node(node, names):
     attrs = node.attrs
-    if node.op in ("layer_norm", "rms_add"):
+    if node.op in ("layer_norm", "rms_add", "normalize_rows", "normalize_cols"):
         if set(attrs) != {"epsilon"}:
             raise ValueError("normalization attribute outside the checker interface")
         epsilon = int.from_bytes(struct.pack(">d", attrs["epsilon"]), "big")
+    elif node.op == "matmul" and "hf32_bits" in attrs:
+        # The wire format carries one optional natural attribute per node. Normalizations
+        # send the IEEE-754 bits of epsilon; matmul sends the HF32 truncation width itself.
+        if set(attrs) != {"hf32_bits"}:
+            raise ValueError("attribute outside the checker interface")
+        epsilon = attrs["hf32_bits"]
     else:
         expected = {"cast": {"dtype"}, "view": {"shape"}}.get(node.op, set())
         if set(attrs) != expected:

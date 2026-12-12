@@ -14,11 +14,25 @@ class Region:
     bytes_no_reuse: int
 
 
+@dataclass(frozen=True)
+class EdgeRegion(Region):
+    """Region plus the annotated producer/consumer boundary edges it starts or ends on.
+
+    A separate dataclass keeps ``dataclasses.asdict`` byte-identical for graphs without edge
+    notes, because the pinned benchmark evidence stores region metadata verbatim.
+    """
+    boundary_edges: tuple = ()
+
+    def fusible_edges(self):
+        return tuple(edge for edge in self.boundary_edges if edge[2])
+
+
 class RegionSearch:
     def __init__(self, graph):
         if not graph.outputs:
             raise ValueError("declare observable ports before search")
         self.g = graph
+        self.edges = dict(getattr(graph, "edge_notes", {}))
         self.parent = {p: i for i, n in enumerate(graph.nodes) for p in n.ports()}
         self.users = {p: set() for p in self.parent}
         self.adj = [set() for n in graph.nodes]
@@ -63,6 +77,24 @@ class RegionSearch:
                        if p in self.g.outputs or self.users[p] - group)
         return reads, writes
 
+    def annotated_edges(self, reads, writes):
+        """Producer/consumer boundary edges this cut would fuse, with their fusibility.
+
+        The tuple is ``(edge name, role, fusible, bytes saved per row)``; ``device_ns`` stays
+        on the graph note because it only gates admissibility in the search layer.
+        """
+        found = []
+        for name in sorted(self.edges):
+            note = self.edges[name]
+            if note.get("producer") is not None and name in reads:
+                role = "producer"
+            elif note.get("consumer") is not None and name in writes:
+                role = "consumer"
+            else:
+                continue
+            found.append((name, role, note["fusible"], note["fusion_saves_bytes_per_row"]))
+        return tuple(found)
+
     def certify(self, group, capacity=None):
         if not group or not self.connected(group):
             return None
@@ -85,6 +117,9 @@ class RegionSearch:
             imported, exported = self.boundary(set(part))
             stages.append((equations, imported, exported))
         verify_interfaces(steps, self.g.inputs, self.g.outputs, stages)
+        boundary_edges = self.annotated_edges(reads, writes)
+        if boundary_edges:
+            return EdgeRegion(tuple(sorted(group)), reads, writes, size, boundary_edges)
         return Region(tuple(sorted(group)), reads, writes, size)
 
     def enumerate(self, mode="indexed", max_nodes=8, budget=100000, capacity=None, preferred=()):
