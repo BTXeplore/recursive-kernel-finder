@@ -1,0 +1,30 @@
+{
+  "braid": {
+    "CMakeLists.txt": "8ec56cf9aaee8e3278b5d22619bc48b17f1224835bfefd3f6a16e4243524e9f8",
+    "build/_rkf_braid_ext.cpython-312-aarch64-linux-gnu.so": "5aa056e3a5eeb11e1b80af57a55c9d97dc656448d4f465a1bf7856e86605a0cf",
+    "build/lib/librkf_braid_kernels.so": "d4ea26823b31b0d240f6da6fbe25de839f83c06c5c64fccd059e707db19ec0bc",
+    "rkf_braid_binding.cpp": "e472078955a074ae4d65ca67436900f2c0d5ae33457a9c78340dc7ea88e597fa",
+    "rkf_braid_kernel.cpp": "b3713fd02c0f8c8d0667393a0c4f014229cdba840c187a4538a891c5b4e46b9a"
+  },
+  "combo": {
+    "CMakeLists.txt": "492c54bebb3dc35d5a5ed8633fcc89ce2a4e72cdd62becff8becc3cb65422824",
+    "build/_rkf_combo_ext.cpython-312-aarch64-linux-gnu.so": "2f195cde58e36a8a5670979829365cd115c3dd7f9c84a1126c2dff5fc30d3abd",
+    "build/lib/librkf_combo_kernels.so": "9616b5cc518115bc378d6fee5ed3bd1e07f535db5b9dce6223bbe10a4084c035",
+    "rkf_combo_binding.cpp": "39ca85696dd137e57b95b68e668af5addc30246a3538dc650506d10179b444d5",
+    "rkf_combo_kernel.cpp": "b628919d5ad17b292036fa6785af7e8689277fb97ec2ab23c502be757b152855"
+  },
+  "gold": {
+    "CMakeLists.txt": "7d8e61f481bae0ffe1d6ed698355774b2954ff5e271c89c2d5192c12d746ddce",
+    "build/_mk_p0_3_ext.cpython-312-aarch64-linux-gnu.so": "7369392ef2aa4869f0254bb2a50cada763922bcd953cfc03c5572f8d7cfaa9d0",
+    "build/lib/libmk_p0_3_kernels.so": "8cc2a851ce2a946c09ab5f75c56b4d586c777d4cd3487555e13dab254794c150",
+    "mk_p0_3_binding.cpp": "ee230a2816a9adaea207842f6e01a554786acc793ab756d564ef7bdc00e912d8",
+    "mk_p0_3_kernel.cpp": "a19d90b76b53f292a417662b2fc265a98f604afca81d68cda50df31af365870b"
+  },
+  "weave": {
+    "CMakeLists.txt": "6f3dc403b6f5943a331072cd8b45c4a4f03ffba06f7506a82d196e22fec67e3f",
+    "build/_rkf_weave_ext.cpython-312-aarch64-linux-gnu.so": "6737195b8361b2bd2bdb1f43db6128489043e0d3e8dc023ad2efa02a66d5d52e",
+    "build/lib/librkf_weave_kernels.so": "cbf77db3047a35ca31255182e7d157b12b895951fc234f389d8596e2f159ab6e",
+    "rkf_weave_binding.cpp": "63bea0a200debe27d417a0e93ac124d9567535391425531a8e2077b143265cd9",
+    "rkf_weave_kernel.cpp": "116ccd8b112a83ec2b358887775c724fdeb94d78b9e8e616e4956d282d1515e6"
+  }
+}

@@ -18,7 +18,7 @@ def cube_tiles(slot_bytes=32 * 1024):
             if 256 % k == 0 and 32 * k * 4 <= slot_bytes and (k // 8) * 2 <= 255]
 
 
-VARIANTS = ("pack", "pair", "flat", "fold", "lanes", "wide", "cube", "combo", "decode")
+VARIANTS = ("pack", "pair", "flat", "fold", "lanes", "wide", "cube", "combo", "decode", "braid", "weave")
 
 
 def edit(text, start, end, new):
@@ -32,6 +32,12 @@ def edit(text, start, end, new):
 def transform(src, variant):
     if variant not in VARIANTS:
         raise ValueError("unknown variant")
+    if variant in ("braid", "weave"):
+        if __package__:
+            from .lanes import rewrite
+        else:
+            from lanes import rewrite
+        return rewrite(transform(src, "pair" if variant == "braid" else "combo"))
     if variant in ("cube", "combo", "decode"):
         depth = max(cube_tiles())
         sites = 1 if variant == "decode" else 2

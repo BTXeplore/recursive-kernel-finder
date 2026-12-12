@@ -14,6 +14,10 @@
 
 直接运行有限求解能观察到等价饱和、张量系数检查、定长消息和 Max-Plus 调用。旧解码器的布局回放进入 `layout_search`。这两套入口的证据范围可以从源码分别核查。[有限七轴入口](seven_axis.py) · [整数重写](ground_egraph.py) · [布局求解](layout_search.py) · [硬件矩阵乘法分派](gemm_evidence.py)
 
+## 消费者约束产生的新候选
+
+[整数读出求解器](consumer/README.md)可从四个命名输入和两个最终输出恢复双线性系数。最大公因数与整除判据能证明哪些读出至少需要三项，并从缺失见证中提取扩大系数的规则。模 4 筛查配合提升又发现 512 组字运算下的专属两项解。所有目标在两个运算域的等价性和最短性均由 Lean 核对。张量幂实例给出整数 XOR 卷积的两种构造，在第六次幂交叉。两项实验计量左右输入之间的乘积数。GPU 上用独立输入实测后仍保留了原方案。[公式与硬件证据的边界](consumer/MATH.md)
+
 ## 真实依赖图的受控消融
 
 输入是固定 1017 解码器的源码。导入器校验源码指纹，解析两个跨层返回值与残差别名，沿没有 Engram 注入、关闭 sequence parallel 的连续层展开一至四层。注意力和 MoE 保留原生完整布局，行放置只改变两个 pre 与两个 post。所有分支都保留外部输出、完整张量读者以及原有归约。目标机上的逐行数值一致性、瞬时存储和具体调度仍须独立验收。[固定源文件](https://github.com/wio1997/Inference-Foundry/blob/c7400abba5e52920f48aaca090ba84a49b9768a0/code/fixed_vllm032_reference/vllm_ascend/models/deepseek_v41/model.py#L877-L918) · [消融、独立穷举与调度假设](layout_ablation.py)

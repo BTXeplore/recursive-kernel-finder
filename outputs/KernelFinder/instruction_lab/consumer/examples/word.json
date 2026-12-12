@@ -1,0 +1,9 @@
+{
+  "axes": {"k": 64, "row": 4096},
+  "inputs": {"a":["k","row"], "b":["k","row"], "c":["k","row"], "d":["k","row"]},
+  "equations": [
+    ["first", "sum(-a*c + a*d - b*d, 'k')"],
+    ["second", "sum(-(a+b)*(c+d), 'k')"]
+  ],
+  "outputs": ["first", "second"]
+}

@@ -30,7 +30,7 @@ def model(path, cache, tag):
         detail, = (path / folder).rglob("gsm8k_details.jsonl")
         r["detail_sha256"] = sha256(detail.read_bytes()).hexdigest()
         reports.append(r)
-    pattern = "torch.ops." + ("mk_p0_3" if tag == "gold" else "rkf_combo") + ".mhc_bridge("
+    pattern = "torch.ops." + ("mk_p0_3" if tag == "gold" else "rkf_" + tag) + ".mhc_bridge("
     calls = Counter(p.read_text(encoding="utf-8").count(pattern) for p in cache.rglob("computation_graph.py"))
     if calls != {3: 8, 85: 8}:
         raise ValueError("bridge call sites changed: " + str(calls))
@@ -46,7 +46,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("source", type=Path)
     p.add_argument("--cache", type=Path)
-    p.add_argument("--tag", choices=("gold", "combo"))
+    p.add_argument("--tag", choices=("gold", "combo", "braid", "weave"))
     a = p.parse_args()
     if bool(a.cache) != bool(a.tag):
         p.error("set --cache and --tag together")

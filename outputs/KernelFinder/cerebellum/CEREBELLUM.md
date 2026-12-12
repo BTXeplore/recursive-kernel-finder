@@ -22,7 +22,7 @@ The proposed division of work is
 **Lab → Core Promotion Iron Law (`check_lab_promotion_gate`)**:
 A Lab module may promote to Core **only** after real-hardware A/B ablation proves:
 1. `soundness_preserved == True` (fail-closed);
-2. `completeness_mode in {"exact", "order_only", "pac_certified"}` (no uncertified lossy pruning in Core);
+2. `completeness_mode in {"exact", "order_only"}`. A `pac_certified` label alone provides no verifiable bound on losing the optimum over an adaptive search. Keep it in Lab until a separate verifier exists. This check validates reported fields. Independent measurement records are still required.
 3. `independent_seeds >= 2` (never promote on a single seed);
 4. Either `compile_pruned_pct >= 10.0%` OR `confirmed_speedup_gain_pct >= 2.0%` vs Core-only baseline on real silicon.
 

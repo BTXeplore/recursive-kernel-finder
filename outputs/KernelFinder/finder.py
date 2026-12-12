@@ -711,6 +711,8 @@ def main():
     carrier_catapult.add_arguments(sub)
     mflashkv.add_arguments(sub)
     precision_search.add_arguments(sub)
+    from instruction_lab.consumer import cli as consumer_cli
+    consumer_cli.add_arguments(sub)
     p = sub.add_parser("prefix-graph", help="find shared ordered row prefixes in a torch.export graph")
     p.add_argument("file", type=Path, help="a local .pt2 ExportedProgram")
     cann.add_arguments(sub.add_parser("cann", help="inspect pinned fusion knowledge and search pure typed SSA on CPU"))
@@ -774,6 +776,13 @@ def main():
     p = sub.add_parser("show-audit",help="complete cache audit with raw samples"); p.add_argument("id",type=int)
     p = sub.add_parser("retry",help="requeue a failed experiment"); p.add_argument("id",type=int)
     args = parser.parse_args()
+    if args.command in ("consumers", "discover-rules", "check-invariant", "tensor-powers"):
+        try:
+            result = consumer_cli.run(args)
+        except (ValueError, TypeError, OSError, ImportError, RuntimeError, ArithmeticError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        return
     if args.command == "precision":
         try:
             result = precision_search.run(args)

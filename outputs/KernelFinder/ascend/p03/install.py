@@ -29,3 +29,20 @@ def _rkf_bridge(*, branch_out, residual_prev, post_prev, comb_prev,
 register_p0_candidate("p0_3_mhc_bridge", _rkf_bridge)
 print("RKF_registered {module}", flush=True)
 ''')
+
+
+if os.environ.get("RKF_OBSERVE_SOCKET") == "1":
+    # Sample the socket's existing counters only on an explicit post-run request.
+    # Graph replay bypasses Python, so also inspect each rank's compiled graph.
+    target.write_text(target.read_text() + '''
+def _rkf_observe():
+    import json
+    import time
+    from pathlib import Path
+    while not Path("/tmp/rkf-read-counters").exists():
+        time.sleep(5)
+    print("RKF_socket " + json.dumps(get_p0_telemetry("p0_3_mhc_bridge"), sort_keys=True), flush=True)
+
+import threading as _rkf_threading
+_rkf_threading.Thread(target=_rkf_observe, daemon=True).start()
+''')

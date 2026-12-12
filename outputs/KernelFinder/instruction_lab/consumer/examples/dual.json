@@ -1,0 +1,13 @@
+{
+  "axes": {"k": 64, "row": 4096},
+  "inputs": {"a":["k","row"], "c":["k","row"], "b":["k","row"], "d":["k","row"]},
+  "equations": [
+    ["contrast", "ac - bc - bd"],
+    ["total", "ac + ad + bc + bd"],
+    ["ac", "sum(a*c,'k')"],
+    ["ad", "sum(a*d,'k')"],
+    ["bc", "sum(b*c,'k')"],
+    ["bd", "sum(b*d,'k')"]
+  ],
+  "outputs": ["contrast", "total"]
+}
