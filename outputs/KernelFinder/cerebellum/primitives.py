@@ -323,23 +323,23 @@ def search_regime(
             "confirmation": sel["confirmation"],
         })
 
-    # Coalesce adjacent M entries sharing the exact same selected kernel
+    # Only dispatch on the explicit list of measured M values, never on gaps.
     dispatch_table: List[Dict[str, Any]] = []
     for row in per_m:
-        if dispatch_table and dispatch_table[-1]["selected"] == row["selected"]:
+        if (dispatch_table and dispatch_table[-1]["selected"] == row["selected"]
+                and dispatch_table[-1]["execution_mode"] == row["execution_mode"]):
             seg = dispatch_table[-1]
             seg["m_max"] = row["M"]
             seg["ms"].append(row["M"])
-            seg["all_confirmed"] = seg["all_confirmed"] and (
-                row["confirmed"] or row["selected"] == row["baseline"]
-            )
+            seg["all_confirmed"] = seg["all_confirmed"] and row["confirmed"]
         else:
             dispatch_table.append({
                 "m_min": row["M"],
                 "m_max": row["M"],
                 "ms": [row["M"]],
                 "selected": row["selected"],
-                "all_confirmed": row["confirmed"] or row["selected"] == row["baseline"],
+                "execution_mode": row["execution_mode"],
+                "all_confirmed": row["confirmed"],
             })
 
     confirmed_wins = sum(1 for r in per_m if r["confirmed"])
@@ -347,6 +347,7 @@ def search_regime(
         "total_shapes": len(per_m),
         "confirmed_wins": confirmed_wins,
         "warnings": warnings,
+        "match_on": "explicit_ms_only",
         "dispatch_table": dispatch_table,
         "per_m": per_m,
     }
@@ -384,14 +385,14 @@ def audit_e2e(
     hard_failures: List[str] = []
     advisories: List[str] = []
 
-    if not str(baseline_label).strip():
+    if not isinstance(baseline_label, str) or not baseline_label.strip():
         hard_failures.append(
             "baseline_label is required (must explicitly identify stack/version, e.g. CANN 9.2 G133)"
         )
 
     # 1. Formal JIT hygiene check
-    jit_a = int(arm_a.get("formal_jit_delta", 0))
-    jit_b = int(arm_b.get("formal_jit_delta", 0))
+    jit_a = arm_a.get("formal_jit_delta")
+    jit_b = arm_b.get("formal_jit_delta")
     if jit_a != 0 or jit_b != 0:
         hard_failures.append(
             f"JIT_CONTAMINATED: formal_jit_delta must be 0 on both arms (arm_a={jit_a}, arm_b={jit_b})"
@@ -399,14 +400,22 @@ def audit_e2e(
 
     # 2. HBM ceiling check
     hbm_b = arm_b.get("peak_hbm_mib")
-    if hbm_b is not None and int(hbm_b) >= hbm_cap_mib:
+    if not isinstance(hbm_b, (int, float)) or not 0 < hbm_b < hbm_cap_mib:
         hard_failures.append(f"HBM_OOM_RISK: arm_b peak_hbm_mib={hbm_b} >= cap={hbm_cap_mib}")
 
     # 3. Logits & greedy parity audit (calibrated against A1-vs-A2 self-noise when supplied)
     parity = arm_b.get("logits_parity") or {}
-    if parity:
-        tok0_rate = float(parity.get("tok0_argmax_match_rate", 1.0))
-        if tok0_rate < 1.0:
+    metrics = ("tok0_argmax_match_rate", "prefix_chosen_mean", "tok0_top5_median")
+    def valid(values, names):
+        return all(type(values.get(key)) in (int, float) and math.isfinite(values[key])
+                   and values[key] >= 0 for key in names)
+
+    if not valid(parity, metrics) or (self_noise_baseline is not None and
+                                      not valid(self_noise_baseline, metrics[1:])):
+        hard_failures.append("missing or invalid logits parity / self-noise data")
+    else:
+        tok0_rate = float(parity["tok0_argmax_match_rate"])
+        if tok0_rate != 1.0:
             hard_failures.append(f"tok0_argmax_match_rate={tok0_rate:.4f} < 1.0")
 
         prefix_diff = parity.get("prefix_chosen_mean")
@@ -426,8 +435,8 @@ def audit_e2e(
                     f"self_noise={sn_tok0:.5f}"
                 )
         else:
-            if prefix_diff is not None and float(prefix_diff) > 0.05:
-                advisories.append(
+            if prefix_diff > 0.05 or tok0_med > 0.05:
+                hard_failures.append(
                     f"prefix_chosen_mean={prefix_diff:.5f} without A1-vs-A2 self_noise_baseline; "
                     "run unmodified baseline twice to establish intrinsic self-noise"
                 )
@@ -436,7 +445,9 @@ def audit_e2e(
     tiers_a = arm_a.get("tiers") or {}
     tiers_b = arm_b.get("tiers") or {}
     tier_reports: Dict[str, Any] = {}
-    all_tiers_multi_round = True
+    all_tiers_multi_round = bool(tiers_a) and tiers_a.keys() == tiers_b.keys()
+    if not all_tiers_multi_round:
+        hard_failures.append("both arms require the same nonempty tier set")
     deconf_gains: List[float] = []
     raw_tps_gains: List[float] = []
     non_overlapping_wins = 0
@@ -445,6 +456,12 @@ def audit_e2e(
         ta, tb = tiers_a[tname], tiers_b[tname]
         ra_tps = [float(x) for x in (ta.get("tps_rounds") or ())]
         rb_tps = [float(x) for x in (tb.get("tps_rounds") or ())]
+        if (len(ra_tps) != len(rb_tps) or any(not math.isfinite(v) or v <= 0 for v in ra_tps + rb_tps)
+                or any(not math.isfinite(float(v)) or float(v) <= 0 for t in (ta, tb)
+                       for k, v in t.items() if k in ("tpot_med_ms", "accept_len", "step_rate"))):
+            hard_failures.append(f"tier {tname}: invalid or unmatched measurements")
+            all_tiers_multi_round = False
+            continue
         if len(ra_tps) < 2 or len(rb_tps) < 2:
             all_tiers_multi_round = False
             advisories.append(f"tier {tname}: fewer than 2 independent rounds (single-run noise risk)")
@@ -486,7 +503,7 @@ def audit_e2e(
 
     # 5. Final fail-closed verdict
     is_bit_exact_kernel = bool(arm_b.get("kernel_bit_exact", False))
-    all_deconf_positive = bool(deconf_gains) and all(g > 0.0 for g in deconf_gains)
+    all_deconf_positive = len(deconf_gains) == len(tiers_a) and all(g > 0.0 for g in deconf_gains)
     all_raw_positive = bool(raw_tps_gains) and all(g > 0.0 for g in raw_tps_gains)
 
     if hard_failures:

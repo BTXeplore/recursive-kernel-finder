@@ -220,8 +220,10 @@ class InstructionLabTests(unittest.TestCase):
     def test_witness_feedback_prunes_spill_stage_in_bellman_dp(self):
         from instruction_lab.witness_feedback import DisasmWitness, WitnessFeedbackStore, loop_repeat, witness_legal
 
-        store = WitnessFeedbackStore("nvidia_sm89")
-        # Inject a spilling stage_0_5 witness -> must permanently prune stage_0_5 in Bellman-DP.
+        sizes = {"row": 64, "feature": 256}
+        store = WitnessFeedbackStore("nvidia_sm89", recipe=GEMMA, sizes=sizes,
+                                     schedules=[("spilling_test", 256)])
+        # The only permitted schedule for this problem spills.
         bad = DisasmWitness(
             regs_per_thread=160, cta_threads=256, fast_bytes=0, frame_bytes=64,
             spill_ops=12, static_ldg=48, static_stg=24, static_vec128=0,
@@ -244,7 +246,6 @@ class InstructionLabTests(unittest.TestCase):
         self.assertEqual(cal["rounds"], 1)
         self.assertGreater(cal["reg_pressure_weight"], 0.0)
 
-        sizes = {"row": 64, "feature": 256}
         _, _, plans, _, mode = plan_auto(GEMMA, sizes, max_plans=16, witness_store=store)
         self.assertEqual(mode, "bellman_dp")
         self.assertNotIn("stage_0_5", plans)

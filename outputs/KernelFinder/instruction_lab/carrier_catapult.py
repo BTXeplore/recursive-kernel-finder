@@ -28,6 +28,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import sqlite3
 import subprocess
 import sys
@@ -273,7 +274,7 @@ def probe_npu_runway(
         raw = mock_npu_smi_text
         source = "mock"
     else:
-        cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", ssh_target, "npu-smi info"] if ssh_target else ["npu-smi", "info"]
+        cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "--", ssh_target, "npu-smi info"] if ssh_target else ["npu-smi", "info"]
         source = f"ssh:{ssh_target}" if ssh_target else "local"
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s, check=False)
@@ -600,8 +601,10 @@ def train_ranker_for_epoch(db: sqlite3.Connection, current_epoch: int) -> tuple[
     rows = db.execute(
         """
         SELECT features_json, measured_us, baseline_us, speedup
-        FROM catapult_feedback
-        WHERE applied_to_epoch <= ? AND parity_ok = 1 AND measured_us > 0
+        FROM catapult_feedback JOIN catapult_sorties USING (sortie_id)
+        WHERE applied_to_epoch <= ? AND parity_ok = 1 AND measured_us > 0 AND baseline_us > 0
+          AND json_extract(receipt_json, '$.device_output_checked') = 1
+          AND json_extract(receipt_json, '$.evidence_kind') GLOB 'ascend_*'
         ORDER BY id ASC
         """,
         (int(current_epoch),),
@@ -671,15 +674,19 @@ def select_next_mission(
 
 def _check_multi_seed_confirmation(receipt: dict) -> tuple[bool, bool]:
     """Verify strict multi-seed confirmation & numerical/hash parity before promoting any candidate."""
-    parity_ok = bool(receipt.get("parity_ok", False))
+    parity_ok = receipt.get("parity_ok") is True
     if not parity_ok:
         return False, False
     confirm = receipt.get("confirmation", [])
-    if len(confirm) < 2:
+    if (not receipt.get("evidence_kind", "").startswith("ascend_")
+            or receipt.get("device_output_checked") is not True
+            or receipt.get("screening", {}).get("seed") != 1009
+            or [c.get("seed") for c in confirm] != [3011, 5011]):
         return False, True
     ok = all(
-        float(c.get("median_gain_pct", 0.0)) >= 5.0
-        and float(c.get("faster_fraction", 0.0)) >= 0.80
+        5.0 <= float(c.get("median_gain_pct", 0.0)) < 100.0
+        and 0.80 <= float(c.get("faster_fraction", 0.0)) <= 1.0
+        and c.get("rounds", 0) >= 2
         for c in confirm
     )
     return ok, True
@@ -704,6 +711,7 @@ def launch_sortie(
     sortie_dir = Path(state_dir) / "catapult_sorties"
     sortie_dir.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%dT%H%M%S", time.gmtime())
+    stamp += f"_{time.time_ns()}"
     spec_path = sortie_dir / f"{stamp}_{mission['mission_id']}_spec.json"
     out_path = sortie_dir / f"{stamp}_{mission['mission_id']}_receipt.json"
 
@@ -727,13 +735,11 @@ def launch_sortie(
     if ssh_target:
         # Polite remote sortie pinned to exact idle `ASCEND_RT_VISIBLE_DEVICES`.
         rdir = remote_workdir or "."
-        spec_b64 = json.dumps(spec_obj, separators=(",", ":"))
-        remote_cmd = (
-            f"cd {rdir} && ASCEND_RT_VISIBLE_DEVICES={visible} "
-            f"python3 -m instruction_lab.npu_scout_runner --backend {backend} "
-            f"--spec-json '{spec_b64}'"
-        )
-        cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", ssh_target, remote_cmd]
+        args = ["python3", "-m", "instruction_lab.npu_scout_runner", "--backend", backend,
+                "--spec-json", json.dumps(spec_obj, separators=(",", ":"))]
+        remote_cmd = (f"cd {shlex.quote(rdir)} && ASCEND_RT_VISIBLE_DEVICES={shlex.quote(visible)} "
+                      + shlex.join(args))
+        cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "--", ssh_target, remote_cmd]
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s, check=False)
             exit_code = proc.returncode
@@ -788,10 +794,13 @@ def launch_sortie(
     if timed_out:
         status = "timeout"
         mission_status = "timeout"
-    elif exit_code != 0 or receipt.get("missing_receipt") or receipt.get("parse_error"):
+    elif (exit_code != 0 or not isinstance(receipt, dict) or receipt.get("mission_id") != mission["mission_id"]
+          or receipt.get("kind") != mission["kind"] or receipt.get("cards") != cards):
         status = "failed"
         mission_status = "failed"
     else:
+        if backend == "cpu":
+            receipt["device_output_checked"] = False
         confirmed, parity_ok = _check_multi_seed_confirmation(receipt)
         status = "confirmed" if confirmed else ("parity_failed" if not parity_ok else "completed_keep_baseline")
         mission_status = "done"

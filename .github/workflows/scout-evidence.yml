@@ -21,6 +21,12 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/prefix-env"
           "$RUNNER_TEMP/prefix-env/bin/pip" install --index-url https://download.pytorch.org/whl/cpu torch==2.9.1 numpy
           echo "$RUNNER_TEMP/prefix-env/bin" >> "$GITHUB_PATH"
+      - name: Check row planning, strong controls, hardware evidence gates and carrier dry runs
+        run: |
+          python -B -m unittest test_planner_contracts test_plan_selection test_instruction_lab test_cerebellum \
+            instruction_lab.test_carrier_catapult instruction_lab.test_deepinfer_megakernel \
+            instruction_lab.test_hardware_feedback_v2
+          python -B -m instruction_lab.plan_audit
       - name: Check graph recognition and refusal witnesses
         run: python -B -m unittest instruction_lab.test_prefix_graph
       - name: Reconstruct both outputs and the paired 910B3 Top-k decision on CPU

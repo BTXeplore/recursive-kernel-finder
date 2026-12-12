@@ -728,6 +728,7 @@ def main():
     p.add_argument("--results", nargs="+", type=Path, help="generated CUDA measurement JSON files")
     p = sub.add_parser("derive",help="derive element dependencies and live cut interfaces from a tensor formula")
     p.add_argument("file",type=Path,nargs="?",default=HERE/"norm_formula.json")
+    p.add_argument("--order",choices=("source","dependency"),default="source")
     p.add_argument("--size",action="append",default=[],metavar="AXIS=N",help="override a named dimension")
     p = sub.add_parser("register",help="register a target Hugging Face config")
     p.add_argument("target"); p.add_argument("config",type=Path)
@@ -808,14 +809,14 @@ def main():
         print(args.file.resolve())
         return
     if args.command=="derive":
-        from formula import derive
+        from formula import derive, order_recipe
         sizes = {}
         for item in args.size:
             axis, sep, extent = item.partition("=")
             if not sep or axis in sizes:
                 parser.error("--size needs a distinct AXIS=N each time")
             sizes[axis] = int(extent)
-        result = derive(json.loads(args.file.read_text(encoding="utf-8-sig")), sizes)
+        result = derive(order_recipe(json.loads(args.file.read_text(encoding="utf-8-sig")), args.order), sizes)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return
     path = args.state.resolve()

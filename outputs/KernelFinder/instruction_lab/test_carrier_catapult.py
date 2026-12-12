@@ -211,11 +211,19 @@ class TestCarrierCatapult(unittest.TestCase):
                 self.assertLess(res3["sortie"]["receipt"]["max_abs_err_vs_fp64"], 2e-5)
 
                 # 5. STRICT BLIND-EPOCH ISOLATION:
-                # Feedback from epoch 0 MUST NOT leak into epoch 0, and MUST feed epoch 1!
+                # CPU dry runs never train the NPU ranker, including later epochs.
                 _, used_e0 = train_ranker_for_epoch(db, current_epoch=0)
                 _, used_e1 = train_ranker_for_epoch(db, current_epoch=1)
                 self.assertEqual(used_e0, 0)
-                self.assertEqual(used_e1, 3)
+                self.assertEqual(used_e1, 0)
+                self.assertNotEqual(res1["sortie"]["status"], "confirmed")
+                # A simulated, device-checked receipt only becomes visible in the next epoch.
+                with db:
+                    db.execute("""UPDATE catapult_sorties SET receipt_json = json_set(
+                        receipt_json, '$.device_output_checked', 1, '$.evidence_kind', 'ascend_test')
+                        WHERE sortie_id = ?""", (res1["sortie"]["sortie_id"],))
+                self.assertEqual(train_ranker_for_epoch(db, 0)[1], 0)
+                self.assertEqual(train_ranker_for_epoch(db, 1)[1], 1)
 
                 st = catapult_status(db)
                 self.assertEqual(len(st["recent_sorties"]), 3)

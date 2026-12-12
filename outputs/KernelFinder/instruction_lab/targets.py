@@ -96,7 +96,8 @@ ASCEND_910C = TargetSpec(
     l2_bytes=192 * 1024 * 1024,
     sync_protocol="mode2_cross_core_event_flags",
     notes="DaVinci AIC:AIV 1:2, 256 KiB AIV UB, 512 KiB AIC L1, GM/L2 tile handoff via mode 2 flags.",
-    tile_align=16,
+    # Preserve the published scalar traffic model. Cube schedules use tile_align_3d.
+    tile_align=1,
     usable_fast_bytes=224 * 1024,
     tile_align_3d=(16, 16, 16),
     mat_native_dtypes=("bf16", "fp16", "fp8_e4m3", "int8"),

@@ -20,7 +20,7 @@
 
 1. **反汇编证人规约与 Loop 级复用闭环（[`lean/HardwareWitness.lean`](lean/HardwareWitness.lean)、[`witness_feedback.py`](witness_feedback.py)）**
    - 将静态反汇编指标压缩为结构化 `DisasmWitness`（严格区分静态 SASS 指令计数与动态 DRAM/L2 硬件计数器），在 Lean 4 中证明循环复用定理 `loopRepeat_legal`、寄存器溢出/爆片上内存永久剪枝定理（`spill_prunes_all_seq_extensions`、`fastMem_overflow_prunes_seq`）及多目标 Pareto 支配同余定理 `dominates_composeSeq_right`。
-   - 在本地归档的 6 套 RTX 4060 `evidence-3840-gemma` 真实 SASS 语料上：**251,025 B → 4,542 B（55.27× 压缩）**，自动 Pareto 永久剪死 4/6 套被支配调度，并自动生成并通过 Lean 4.36.0 机器验真的 [`lean/MeasuredWitnessCerts.lean`](lean/MeasuredWitnessCerts.lean) 与可复用缓存 [`witness-cache-sm89.json`](witness-cache-sm89.json)。
+   - 在本地归档的 6 套 RTX 4060 `evidence-3840-gemma` 真实 SASS 语料上：**251,025 B → 4,542 B（55.27× 压缩）**，按静态 Pareto 指标标记 4/6 套被支配调度，并自动生成并通过 Lean 4.36.0 机器验真的 [`lean/MeasuredWitnessCerts.lean`](lean/MeasuredWitnessCerts.lean) 与历史缓存 [`witness-cache-sm89.json`](witness-cache-sm89.json)。
    - 动态计时仅用于校准经验代价模型权重（`calibrate_loop_round`），绝不污染 Lean 形式化公理；`planner.py` 的 `pareto_plan_dp` 已接入 `witness_store` 实现 O(1) 永久剪枝与反馈加权。
 2. **精度格相变与二维 Pareto 联合搜索（[`lean/PrecisionLattice.lean`](lean/PrecisionLattice.lean)、[`joint_planner.py`](joint_planner.py)）**
    - 形式化 6 档精度格（`fp32 / bf16 / fp8_e4m3 / bfp8 / fp4_e2m1 / bfp4`）与芯片解码指令代价，证明片上容量单调性、三端芯片容量相变定理、2D `(hwCost, err)` Pareto 前缀剪枝同余 `paretoDom_add_right` 与拉格朗日扫描可靠性 `lagrangian_respects_paretoDom`。
@@ -146,6 +146,8 @@ python -m instruction_lab.build_dashboard --search-report search-replay/search.j
 - **细粒度 SASS 审计与昇腾 910C 规划契约（[`evidence.py`](evidence.py)、[`targets.py`](targets.py)）**：从 `nvdisasm` 输出自动提取每阶段寄存器数（`SHI_REGISTERS`）、局部栈帧（`EIATTR_FRAME_SIZE`）、`LDG.128`/`STG.128`/`FFMA`/`SHFL`/`BAR` 与溢出指令数（严格区分静态 SASS 与动态 DRAM/L2 硬件计数器）；同时为 `ascend_910c` 导出分块行数、L2/UB 槽位和 mode 2 核间同步规划（显式标明 `planning_only_no_ascend_npu`，绝不伪造 NPU 计时）。
 
 ### 真实 3840 宽度实测（RTX 4060 Laptop，SM89）
+
+下表沿用归档的全拆分对照。当前默认选择器在首轮锁定最快可用两段方案和全拆分中较快的一个，独立输入只作确认。请先阅读[同卡压力实验和候选预算回放](../../../docs/row-validation.md)。
 
 | 实验与规划模式 | 形状 | 独立复核胜出方案 | 相对全拆分基线中位收益（两 holdout 种子，胜率均为 100%） | 相对单核全融合对比 | 静态 SASS 关键指标（单核全融合 `vec4+fma@b256`） | Lean 4.36.0 核验 |
 | --- | --- | --- | --- | --- | --- | --- |

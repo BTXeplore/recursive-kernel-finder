@@ -1,22 +1,26 @@
-# 🤯 巨核寻找器 RKF · 五个算子，一发带走！
+# RKF · 自动算子递归融合器
 
-**Recursive Kernel Finder** is an experimental operator-fusion compiler. Give it tensor equations and the outputs you need. It enumerates legal cuts, emits FP32 CUDA kernels and times whole plans on the same GPU. Try the CPU replay below, or [bring a hardware result](#hardware-results).
+**Recursive Kernel Finder** takes tensor equations and required outputs, checks legal kernel boundaries, and measures complete execution plans. [Run the CPU replay](#try-rkf) or [contribute a hardware result](#hardware-results).
 
-在 RTX 4070 Ti 上，RKF 把双 RMSNorm 的五个等式编成一个 CUDA kernel。在 724 × 3840、FP32、预热 CUDA Graph 下，跟五个独立 kernel 相比，两个复核输入的整段耗时分别下降 **71.56%** 和 **70.19%**。换成 RTX 4060 Laptop 上另一份同形状的 Gemma 归档，最快的切法却留下了两个 kernel。你手上的卡会选谁？[4070 Ti 实测](outputs/KernelFinder/state/generated-cuts-gemma.json) · [4060 Laptop 实测](outputs/KernelFinder/instruction_lab/evidence-3840-gemma/report.json)
+给 RKF 一组张量公式和必须返回的结果，它会枚举或筛选切法，生成内核，校验输出，再比较整段耗时。默认按等式顺序切分，也可指定依赖优先的拓扑顺序。行公式后端目前支持稠密 FP32，适用范围和复现命令见[实验说明](docs/row-validation.md)。
 
-**确定性能让搜索快多少？** 同一批精度和分块候选要查 128 档误差预算时，RKF 只建一次后缀表。六个 CPU 实例总耗时从 839.34 ms 降到 74.01 ms，**计入建表仍快 11.34 倍**。独立动态规划核对了全部 768 个最优值。这个搜索过程可以离线运行，无需调用语言模型。[逐轮计时与适用条件](docs/number-theory-suffix-search.md)
+**五个等式该合成几个核？** 对双 RMSNorm 加残差，固定 724 × 3840、FP32、两个输出，RTX 4070 Ti 的全融合方案相对首轮最快的两核方案，在两个独立输入上分别节省 **8.82% 和 6.06%**。若改用五核全拆分作对照，数字变成 71.56% 和 70.19%。RTX 4060 Laptop 的新单次回放则选中两核方案。两张卡的编译路径和输入分布不同。[原始 CUDA 记录](outputs/KernelFinder/state/generated-cuts-gemma.json) · [4060 同卡配对实测](outputs/KernelFinder/instruction_lab/evidence/sm89-pressure-20261212/report.json)
 
+**搜索成本取决于查询次数。** 在六张固定候选表上，每张各查 128 档误差预算，一次建表并复用后缀把 CPU 求解时间从 839.34 ms 降到 74.01 ms（11.34 倍）。每张只查一次时，建表方案合计 67.00 ms，原 A* 只需 6.10 ms。两组计时均不含 GPU 推理。[预算消融与证明范围](docs/number-theory-suffix-search.md)
+
+<a id="try-rkf"></a>
 ## 拿来跑 · Try RKF on CPU
 
-从仓库根目录运行这两条 Python 命令。第一条列出公式切开后必须保留的张量，第二条用归档的 SASS 估算 16 个计划的排序，再与同卡记录的最快计划核对。Python 3.12、标准库即可。
+从仓库根目录运行以下 Python 命令。第一条列出公式切开后必须保留的张量，第二条用归档的 SASS 估算 16 个计划的排序，再与同卡记录的最快计划核对。Python 3.12、标准库即可。
 
 ```sh
 cd outputs/KernelFinder
 python finder.py derive --size row=724
 python -m instruction_lab.hardware_feedback_v2 gemma
+python -m instruction_lab.plan_audit
 ```
 
-第二条应给出 `predicted_fastest = measured_fastest = stage_0_4/stage_4_5`。把 `gemma` 换成 `small` 可看到全融合胜出。这是对既有实测的回放。对新硬件的预测能力，要用另一张卡来检验。
+第三条重新计算不同候选预算下的收益和漏选代价。第二条应给出 `predicted_fastest = measured_fastest = stage_0_4/stage_4_5`。把 `gemma` 换成 `small` 可看到全融合胜出。这是对既有实测的回放。对新硬件的预测能力，要用另一张卡来检验。
 
 <a id="hardware-results"></a>
 

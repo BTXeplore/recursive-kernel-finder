@@ -32,10 +32,9 @@ def build_atlas() -> dict:
 
     # 1. Load or build compressed SM89 SASS witness cache.
     cache_path = HERE / "witness-cache-sm89.json"
-    if cache_path.is_file():
-        wstore = WitnessFeedbackStore.load(cache_path)
-    else:
-        wstore = WitnessFeedbackStore("nvidia_sm89")
+    wstore = WitnessFeedbackStore.load(cache_path) if cache_path.is_file() else None
+    if wstore is None or not wstore.matches(gemma, sizes, "nvidia_sm89"):
+        wstore = WitnessFeedbackStore("nvidia_sm89", recipe=gemma, sizes=sizes)
         sched_dir = HERE / "evidence-3840-gemma" / "schedules"
         for tag, cta in (
             ("scalar_b128", 128), ("scalar_b256", 256),

@@ -1,6 +1,11 @@
 # RKF Cerebellum Architecture (`Core` vs `Lab`)
 
-RKF is organized around a strict **Brain vs Cerebellum** split:
+This experimental package groups contract checks, calibration and replay tools.
+A registry entry describes the intended use of a module. Only a linked measurement
+establishes a result for that device and protocol. Dispatch uses the explicit
+measured batch sizes in each segment. Unmeasured sizes require a fallback.
+
+The proposed division of work is
 
 - **AI Brain (LLM / Human Engineer)**: Reads framework code, spots structural fusion opportunities (e.g., offline `[20480, 32]` weight packing, `HcNextBoundary`/`HcNormed` seams, `2×2560` UB-resident tiling), and proposes candidate kernel templates.
 - **RKF Cerebellum (`outputs/KernelFinder/cerebellum/`)**: Provides fast, fail-closed physical reflexes, contract enforcement, hardware-truth calibration, graph-native multi-seed regime selection, and end-to-end de-confounded auditing.

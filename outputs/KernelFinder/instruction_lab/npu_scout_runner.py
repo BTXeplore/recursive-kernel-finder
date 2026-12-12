@@ -46,6 +46,31 @@ def _decode_byte_pair(byte: int) -> tuple[int, int]:
     return (((byte & 15) ^ 8) - 8, ((byte >> 4) ^ 8) - 8)
 
 
+def _rank_prefix(scores, ids, k, size):
+    """Generated scores are integers in [-63,63]. Break every tie by ascending row ID."""
+    import torch
+
+    # Float32 is exact on this bounded integer key domain, including on the NPU.
+    if not 0 < size <= (1 << 24) // 127:
+        raise ValueError("generated score/id key would lose precision")
+    keys = (scores + 63) * size + (size - 1 - ids).float()
+    pos = torch.topk(keys, k=min(k, scores.numel()), largest=True, sorted=True).indices
+    return scores.index_select(0, pos), ids.index_select(0, pos)
+
+
+def _ports_match(ports, expected, owned):
+    """Read actual device outputs outside timing. Check all four arrays and every reader."""
+    if set(ports) != set(owned):
+        return False
+    for ri, tensors in ports.items():
+        ids, scores, low, high = [t.detach().cpu().tolist() for t in tensors]
+        if not len(ids) == len(scores) == len(low) == len(high):
+            return False
+        if _hash_reader_port(zip(ids, scores, zip(low, high))) != expected[ri]:
+            return False
+    return True
+
+
 def _generate_selection_inputs(domain, seed: int) -> tuple[dict, dict, list[str]]:
     rng = random.Random(seed)
     size = sum(domain.rows)
@@ -162,12 +187,12 @@ def run_selection_single(spec: dict, backend: str) -> dict:
                             sc = q_full[lo:hi]
                             ix = t_ids_full[lo:hi]
                         if t.compact:
-                            kk = min(k_lim, int(sc.numel()))
-                            top_sc, pos = torch.topk(sc, k=kk, largest=True, sorted=True)
-                            return top_sc, ix.index_select(0, pos)
+                            return _rank_prefix(sc, ix, k_lim, starts[-1])
                         return sc, ix
 
                     top_sc, top_ix = eval_tree(grp.tree)
+                    if not grp.tree.compact:
+                        top_sc, top_ix = _rank_prefix(top_sc, top_ix, grp.k, starts[-1])
                     for ri in grp.audience:
                         rd = domain.readers[ri]
                         sub_idx = top_ix[: rd.k]
@@ -177,12 +202,15 @@ def run_selection_single(spec: dict, backend: str) -> dict:
                         out_ports[ri] = (sub_idx, top_sc[: rd.k], lo, hi)
                 return out_ports
 
+            for pl in (ref_plan, cand_plan):
+                if not _ports_match(run_plan_npu(pl), ref_hashes, range(len(domain.readers))):
+                    all_parity_ok = False
             for _ in range(4):
                 run_plan_npu(ref_plan)
                 run_plan_npu(cand_plan)
             torch.npu.synchronize()
 
-            order = [0, 1] * (rounds // 2)
+            order = [i % 2 for i in range(rounds)]
             random.Random(seed).shuffle(order)
             base_us, cand_us = [], []
             for rev in order:
@@ -226,7 +254,7 @@ def run_selection_single(spec: dict, backend: str) -> dict:
     ref_msgs, cand_msgs, ref_bytes, cand_bytes = 0, 0, 0, 0
     for seed in SEEDS:
         scores, values, ref_hashes = _generate_selection_inputs(domain, seed)
-        order = [0, 1] * (rounds // 2)
+        order = [i % 2 for i in range(rounds)]
         random.Random(seed).shuffle(order)
         base_us, cand_us = [], []
         for rev in order:
@@ -293,8 +321,10 @@ def _hccl_group_worker(rank: int, world_size: int, case_id: int, rounds: int, ma
         starts = _rank_starts(domain)
 
         seed_reports = []
+        parity_ok = True
+        owned = {i for i, reader in enumerate(domain.readers) if reader.rank == rank}
         for seed in SEEDS:
-            scores, values, _ = _generate_selection_inputs(domain, seed)
+            scores, values, ref_hashes = _generate_selection_inputs(domain, seed)
             local_scores = {}
             local_ids = None
             if rank < len(domain.rows):
@@ -305,6 +335,7 @@ def _hccl_group_worker(rank: int, world_size: int, case_id: int, rounds: int, ma
             t_vals = {vk: torch.tensor(vec, dtype=torch.int32, device=device) for vk, vec in values.items()}
 
             def run_collective(plan):
+                ports = {}
                 # Deterministic postorder execution of the exact `summary_search` merge tree over HCCL.
                 for grp in plan.groups:
                     score_key = domain.readers[grp.audience[0]].score_key
@@ -347,12 +378,12 @@ def _hccl_group_worker(rank: int, world_size: int, case_id: int, rounds: int, ma
                             ix = local_ids
 
                         if rank == t.rank and sc is not None and t.compact:
-                            kk = min(k_lim, int(sc.numel()))
-                            top_sc, pos = torch.topk(sc, k=kk, largest=True, sorted=True)
-                            return top_sc, ix.index_select(0, pos)
+                            return _rank_prefix(sc, ix, k_lim, starts[-1])
                         return sc, ix
 
                     root_sc, root_ix = exec_tree(grp.tree)
+                    if rank == grp.tree.rank and not grp.tree.compact:
+                        root_sc, root_ix = _rank_prefix(root_sc, root_ix, grp.k, starts[-1])
 
                     # Deliver top-k from tree root to each recipient rank and decode local packed values.
                     for dst_rank in sorted({domain.readers[ri].rank for ri in grp.audience}):
@@ -376,15 +407,21 @@ def _hccl_group_worker(rank: int, world_size: int, case_id: int, rounds: int, ma
                                 if rd.rank == dst_rank:
                                     sub_idx = recv_ix[: rd.k]
                                     v_bytes = t_vals[rd.value_key].index_select(0, sub_idx)
-                                    _ = (((v_bytes & 15) ^ 8) - 8, ((v_bytes >> 4) ^ 8) - 8)
+                                    ports[ri] = (sub_idx, recv_sc[:rd.k],
+                                                 ((v_bytes & 15) ^ 8) - 8, ((v_bytes >> 4) ^ 8) - 8)
+                return ports
 
+            # Every rank must run both collectives even after a mismatch.
+            for pl in (ref_plan, cand_plan):
+                if not _ports_match(run_collective(pl), ref_hashes, owned):
+                    parity_ok = False
             for _ in range(3):
                 run_collective(ref_plan)
                 run_collective(cand_plan)
             torch.npu.synchronize()
             dist.barrier()
 
-            order = [0, 1] * (rounds // 2)
+            order = [i % 2 for i in range(rounds)]
             random.Random(seed).shuffle(order)
             base_us, cand_us = [], []
             for rev in order:
@@ -405,8 +442,11 @@ def _hccl_group_worker(rank: int, world_size: int, case_id: int, rounds: int, ma
                 st = _paired_summary(base_us, cand_us)
                 st["seed"] = seed
                 seed_reports.append(st)
+        failures = torch.tensor([int(not parity_ok)], dtype=torch.int32, device=device)
+        dist.all_reduce(failures, op=dist.ReduceOp.SUM)
         if rank == 0:
-            out_queue.put({"device": str(torch.npu.get_device_name(0)), "seed_reports": seed_reports})
+            out_queue.put({"device": str(torch.npu.get_device_name(0)), "seed_reports": seed_reports,
+                           "parity_ok": failures.item() == 0})
     finally:
         dist.destroy_process_group()
 
@@ -447,7 +487,7 @@ def run_selection_hccl_group(spec: dict, backend: str) -> dict:
             "world_size": world_size,
             "case_id": case_id,
             "control": control_name,
-            "parity_ok": all_parity_ok,
+            "parity_ok": all_parity_ok and res["parity_ok"],
             "ref_groups": len(ref_plan.groups),
             "cand_groups": len(cand_plan.groups),
             "baseline_median_us": seed_reports[0]["baseline_median_us"],
@@ -531,13 +571,19 @@ def run_g42_stage2_single(spec: dict, backend: str) -> dict:
             if torch_npu.get_npu_format(x_dev) != 2:
                 raise RuntimeError(f"Expected ND format (2), got {torch_npu.get_npu_format(x_dev)}")
 
-        y_cand = stage2_candidate(x_dev, w_dev).cpu()
-        err = float((y_cand.double() - y_ref64).abs().max())
-        max_err_seen = max(max_err_seen, err)
-        if err >= 2e-5 or not bool(torch.isfinite(y_cand).all()):
-            all_parity_ok = False
+        seed_errors = []
+        for fn in (unfused_baseline, stage2_candidate):
+            result = fn(x_dev, w_dev).cpu()
+            if result.shape != y_ref64.shape or not bool(torch.isfinite(result).all()):
+                all_parity_ok = False
+                continue
+            err = float((result.double() - y_ref64).abs().max())
+            seed_errors.append(err)
+            max_err_seen = max(max_err_seen, err)
+            if err >= 2e-5:
+                all_parity_ok = False
 
-        order = [0, 1] * max(1, rounds // 2)
+        order = [i % 2 for i in range(rounds)]
         random.Random(seed).shuffle(order)
         base_us, cand_us = [], []
         for rev in order:
@@ -560,7 +606,7 @@ def run_g42_stage2_single(spec: dict, backend: str) -> dict:
             cand_us.append(pair["cand"])
         st = _paired_summary(base_us, cand_us)
         st["seed"] = seed
-        st["max_abs_err_vs_fp64"] = err
+        st["max_abs_err_vs_fp64"] = max(seed_errors) if len(seed_errors) == 2 else None
         seed_reports.append(st)
 
     return {
@@ -596,7 +642,7 @@ def run_hcpre_ffn_probe(spec: dict, backend: str) -> dict:
             "evidence_kind": "cpu_dry_run_requires_npu_hc_pre_v3",
             "device": "CPU",
             "cards": spec["cards"],
-            "parity_ok": True,
+            "parity_ok": False,
             "baseline_median_us": 0.0,
             "candidate_median_us": 0.0,
             "confirmation": [],
@@ -610,7 +656,7 @@ def run_hcpre_ffn_probe(spec: dict, backend: str) -> dict:
         "evidence_kind": "ascend_hcpre_ffn_probe",
         "cards": spec["cards"],
         "exit_code": proc.returncode,
-        "parity_ok": proc.returncode == 0,
+        "parity_ok": False,  # A subprocess exit code does not prove numerical parity.
         "stdout_tail": proc.stdout[-1000:],
         "stderr_tail": proc.stderr[-1000:],
         "baseline_median_us": 0.0,
@@ -648,6 +694,8 @@ def main():
         parser.error("Provide either --spec or --spec-json")
 
     receipt = dispatch_mission(spec, backend=args.backend)
+    receipt["device_output_checked"] = (args.backend == "ascend" and receipt.get("parity_ok") is True
+                                        and receipt["evidence_kind"].startswith("ascend_"))
     rendered = json.dumps(receipt, indent=2, sort_keys=True) + "\n"
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)

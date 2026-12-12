@@ -70,10 +70,10 @@ def stage_catalog(recipe, report):
     return stages, metrics
 
 
-def plan(recipe, sizes, max_plans=256):
+def plan(recipe, sizes, max_plans=256, max_kernels=None):
     report = derive(recipe, sizes)
     steps = report["steps"]
-    intervals_by_plan = partitions(len(steps), None, max_plans)
+    intervals_by_plan = partitions(len(steps), max_kernels, max_plans)
     stages, _ = stage_catalog(recipe, report)
 
     plans = {}
@@ -82,7 +82,8 @@ def plan(recipe, sizes, max_plans=256):
         verify_interfaces(steps, recipe["inputs"], recipe["outputs"],
                           ((stage.equations, stage.reads, stage.writes) for stage in chain))
         plans["/".join(stage.name for stage in chain)] = chain
-    return report, list(stages.values()), plans
+    used = {s.name for chain in plans.values() for s in chain}
+    return report, [s for s in stages.values() if s.name in used], plans
 
 
 def pareto_plan_dp(recipe, sizes, max_plans=64, max_kernels=None,
@@ -92,9 +93,8 @@ def pareto_plan_dp(recipe, sizes, max_plans=64, max_kernels=None,
 
     Because reads(stage[i, j)) and writes(stage[i, j)) depend only on the boundary (i, j)
     and external outputs, total logical memory traffic (plus per-stage disassembly feedback
-    penalties) is strictly additive across cuts. If `witness_store` carries a permanent
-    Lean-backed hard prune certificate for a stage (e.g., register spill or fast-memory
-    overflow), that stage is skipped in O(1).
+    penalties) is additive across cuts. Only a matching store whose entire declared
+    schedule domain fails the resource policy can exclude a stage.
     """
     report = derive(recipe, sizes)
     stages, metrics = stage_catalog(recipe, report)
@@ -106,6 +106,8 @@ def pareto_from_catalog(recipe, report, stages, metrics, max_plans=64, max_kerne
                         max_stage_live_features=None, top_k_per_depth=4, witness_store=None, dtype_bits=32,
                         io_metric="logical_io_elements"):
     """Bellman replay on a supplied catalog. Sparse catalogs restrict cuts to complete physical stages."""
+    if witness_store is not None and not witness_store.matches(recipe, report["axis_sizes"], "nvidia_sm89"):
+        witness_store = None
     if max_plans < 1 or top_k_per_depth < 1 or launch_penalty_elements < 0:
         raise ValueError("DP limits must be positive and launch penalty nonnegative")
     steps = report["steps"]
@@ -128,7 +130,7 @@ def pareto_from_catalog(recipe, report, stages, metrics, max_plans=64, max_kerne
             if (max_stage_live_features is not None
                     and stage_info["peak_live_features"] > max_stage_live_features):
                 continue
-            if witness_store is not None and witness_store.is_stage_all_pruned(stage.name, dtype_bits=dtype_bits):
+            if witness_store is not None and witness_store.rejects_stage(stage.name, dtype_bits=dtype_bits):
                 continue
             stage_io = stage_info[io_metric]
             feedback_pen = (
@@ -159,8 +161,8 @@ def pareto_from_catalog(recipe, report, stages, metrics, max_plans=64, max_kerne
     if not all_final:
         raise ValueError("no legal partition satisfies the stage resource constraint")
 
-    # Always include the single best plan for every reachable kernel count k (exact per-k optimum),
-    # plus the fully fused and fully split anchors if feasible, then fill by lowest score.
+    # Preserve short control diversity before expanding into longer chains.
+    # At budget 1 use only the minimum score. Thereafter keep a stable prefix.
     chosen = []
     seen = set()
 
@@ -170,18 +172,10 @@ def pareto_from_catalog(recipe, report, stages, metrics, max_plans=64, max_kerne
             seen.add(intervals)
             chosen.append(entry)
 
-    # First guarantee the exact optimal plan at every kernel depth k.
-    best_by_k = []
-    for k in sorted(dp[n]):
-        score, io_elems, intervals = dp[n][k][0]
-        best_by_k.append((score, k, io_elems, intervals))
-    for entry in sorted(best_by_k, key=lambda e: (e[0], e[1], e[3])):
-        add_entry(entry)
-
-    # Always include the fully split baseline (k == n) if feasible so plan_selection has its control.
-    if n in dp[n]:
-        score, io_elems, intervals = dp[n][n][0]
-        add_entry((score, n, io_elems, intervals))
+    if max_plans > 1:
+        for k in dict.fromkeys((1, 2, n, *sorted(dp[n]))):
+            for score, io_elems, intervals in dp[n].get(k, ())[:3 if k == 2 else 1]:
+                add_entry((score, k, io_elems, intervals))
 
     for entry in sorted(all_final, key=lambda e: (e[0], e[1], e[3])):
         add_entry(entry)
@@ -213,11 +207,15 @@ def plan_auto(recipe, sizes, max_plans=256, max_kernels=None,
               top_k_per_depth=4, witness_store=None, dtype_bits=32):
     """Use exhaustive enumeration when small, and exact Bellman DP when above budget or constrained."""
     report = derive(recipe, sizes)
+    if witness_store is not None and not witness_store.matches(recipe, report["axis_sizes"], "nvidia_sm89"):
+        witness_store = None
     n = len(report["steps"])
     limit = n if max_kernels is None else min(n, max_kernels)
+    if limit < 1 or max_plans < 1 or top_k_per_depth < 1 or launch_penalty_elements < 0:
+        raise ValueError("expected live equations, positive limits and nonnegative launch penalty")
     exhaustive_count = sum(comb(n - 1, k - 1) for k in range(1, limit + 1))
     if witness_store is None and max_stage_live_features is None and exhaustive_count <= max_plans:
-        report, stages, plans = plan(recipe, sizes, max_plans=max_plans)
+        report, stages, plans = plan(recipe, sizes, max_plans=max_plans, max_kernels=max_kernels)
         stages_map, metrics = stage_catalog(recipe, report)
         stage_by_name = {s.name: iv for iv, s in stages_map.items()}
         plan_costs = {}
