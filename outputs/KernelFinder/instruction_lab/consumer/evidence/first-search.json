@@ -1,0 +1,249 @@
+{
+  "environment": {
+    "numpy": "2.5.3",
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "cupy": "14.2.0",
+    "cuda_runtime": 12090
+  },
+  "grammar_atoms": 128,
+  "unordered_triples_including_padding": 366145,
+  "table_sha256": "3fb5eaf34686fade0c57caffdce861478ab68d9e5809cd2352df2fa2a5f54faa",
+  "first_call_ms": {
+    "cuda": 604.5357,
+    "numpy": 17.4362
+  },
+  "steady_ms": {
+    "numpy": [
+      18.255399999999998,
+      17.792199999999998,
+      17.5111,
+      17.203599999999998,
+      17.181,
+      17.297,
+      17.9058,
+      17.458199999999998,
+      17.5095,
+      17.5149,
+      17.0454,
+      17.222099999999998,
+      17.129099999999998,
+      17.1308,
+      17.0494,
+      17.232599999999998,
+      25.444499999999998,
+      18.3797,
+      17.9057,
+      17.749399999999998,
+      17.1406
+    ],
+    "cuda": [
+      0.48869999999999997,
+      0.2617,
+      0.42329999999999995,
+      0.2273,
+      0.507,
+      0.26189999999999997,
+      0.5448999999999999,
+      0.3609,
+      0.4582,
+      0.24339999999999998,
+      0.4564,
+      0.23879999999999998,
+      0.439,
+      0.2369,
+      0.4276,
+      0.2075,
+      0.5893999999999999,
+      0.35409999999999997,
+      0.4846,
+      0.2218,
+      0.439
+    ]
+  },
+  "median_ms": {
+    "numpy": 17.458199999999998,
+    "cuda": 0.42329999999999995
+  },
+  "cpu_analysis_ms": 236.3049,
+  "groups": {
+    "dependent/0": 1,
+    "dependent/1": 128,
+    "dependent/2": 192,
+    "integer_pair/2": 2352,
+    "integer_pair/3": 896,
+    "no_rational_pair/3": 1872,
+    "no_rational_pair/4": 144,
+    "rational_only/3": 976
+  },
+  "examples": {
+    "trace_cross": {
+      "row": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "classification": "rational_only",
+      "products": 3,
+      "additions": 5,
+      "factors": [
+        {
+          "left": [
+            1,
+            0
+          ],
+          "right": [
+            1,
+            0
+          ],
+          "output": [
+            1,
+            -1
+          ]
+        },
+        {
+          "left": [
+            0,
+            1
+          ],
+          "right": [
+            0,
+            1
+          ],
+          "output": [
+            1,
+            -1
+          ]
+        },
+        {
+          "left": [
+            1,
+            1
+          ],
+          "right": [
+            1,
+            1
+          ],
+          "output": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "sum_checkerboard": {
+      "row": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        1
+      ],
+      "classification": "integer_pair",
+      "products": 2,
+      "additions": 4,
+      "factors": [
+        {
+          "left": [
+            1,
+            1
+          ],
+          "right": [
+            1,
+            1
+          ],
+          "output": [
+            1,
+            0
+          ]
+        },
+        {
+          "left": [
+            1,
+            -1
+          ],
+          "right": [
+            1,
+            -1
+          ],
+          "output": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "complex_product": {
+      "row": [
+        1,
+        0,
+        0,
+        -1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "classification": "no_rational_pair",
+      "products": 3,
+      "additions": 5,
+      "factors": [
+        {
+          "left": [
+            1,
+            0
+          ],
+          "right": [
+            1,
+            0
+          ],
+          "output": [
+            1,
+            -1
+          ]
+        },
+        {
+          "left": [
+            0,
+            1
+          ],
+          "right": [
+            0,
+            1
+          ],
+          "output": [
+            -1,
+            -1
+          ]
+        },
+        {
+          "left": [
+            1,
+            1
+          ],
+          "right": [
+            1,
+            1
+          ],
+          "output": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  },
+  "checked": 6561,
+  "p03_example": {
+    "status": "incompatible",
+    "margin": "56231/1250000",
+    "capacity": "13/2500000"
+  }
+}

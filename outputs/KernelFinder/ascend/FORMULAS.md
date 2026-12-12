@@ -7,6 +7,10 @@ python3 finder.py ascend-c ascend/examples/broadcast.json --solver ideals --max-
 python3 finder.py ascend-c --size row=3 --output /tmp/norm
 ```
 
+## 先选运算域
+
+本页入口用于 FP32 公式。四个输入、两个读出的双线性整数求和另有 [uint32 搜索与 Ascend C 生成器](../instruction_lab/consumer/README.md)。整数等价式不会用于此处的浮点配方。
+
 ## 公式和布局
 
 沿用 [formula.py](../formula.py) 的纯表达式语法。支持任意命名轴、任意输入轴顺序、正整数维度、标量、常数、一元正负、四则运算、`exp`、`rsqrt`、`tanh`、指定单轴的 `sum` 和 `mean`。嵌套归约可以消去多个轴。支持前向引用、分叉、汇合、公共生产者、多输出、直接返回输入以及没有活跃等式的恒等程序。解析时拒绝环、重定义、未知操作和非法轴。生成的代码使用编号，不执行用户提供的 Python 对象。

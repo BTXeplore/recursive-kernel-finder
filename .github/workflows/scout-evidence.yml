@@ -22,10 +22,12 @@ jobs:
           "$RUNNER_TEMP/prefix-env/bin/pip" install --index-url https://download.pytorch.org/whl/cpu torch==2.9.1 numpy
           echo "$RUNNER_TEMP/prefix-env/bin" >> "$GITHUB_PATH"
       - name: Check row planning, strong controls, hardware evidence gates and carrier dry runs
+        env:
+          RKF_TEST_ALL_READOUTS: "1"
         run: |
           python -B -m unittest test_planner_contracts ascend.test_formula_codegen instruction_lab.gemma_engine.test_audit test_plan_selection test_instruction_lab test_cerebellum \
             instruction_lab.test_carrier_catapult instruction_lab.test_deepinfer_megakernel \
-            instruction_lab.test_hardware_feedback_v2
+            instruction_lab.test_hardware_feedback_v2 instruction_lab.consumer.test_lab instruction_lab.consumer.test_readout
           python -B -m instruction_lab.plan_audit
       - name: Check graph recognition and refusal witnesses
         run: python -B -m unittest instruction_lab.test_prefix_graph
@@ -71,7 +73,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Check contracts, restart and paired scoring
-        run: python3 -B -m unittest instruction_lab.test_scout instruction_lab.test_summary_search instruction_lab.test_xtrace_import instruction_lab.test_precision_search ascend.test_replay ascend.gemma_row.test_probe ascend.p03.test_schedule
+        run: python3 -B -m unittest instruction_lab.test_scout instruction_lab.test_summary_search instruction_lab.test_xtrace_import instruction_lab.test_precision_search ascend.test_replay ascend.gemma_row.test_probe ascend.p03.test_schedule ascend.p03.abba.test_study
       - name: Compare periodic tile selection with the exhaustive solver
         run: python3 -B -m unittest instruction_lab.test_periodic_dispatch
       - name: Replay the three archived SM89 plan rankings on CPU

@@ -1,5 +1,7 @@
 # 910B1 上的 DeepSeek-V4-Flash-0731 mHC 桥
 
+[后续实验](abba/README.md)在本次 `combo` 基础上加入按消费者地址生成的新调度。复测得到 619.73 对 622.18 tok/s，四轮配对中两胜两负，继续保留 v21。下文只记录第一轮。
+
 [任务书](https://github.com/wio1997/Inference-Brainstorm/blob/main/todos/deepseek-v4-flash-0731-910b1-megakernel/releases/v0.3.1-p0_3/TASKBOOK_p0_3_mhc_bridge.md) · [复现步骤](REPRODUCE.md) · [CPU 回放](report.py) · [原始记录](evidence/)
 
 **保留原版。** 在每个方案各跑两轮的八卡 hot32 对照里，输出吞吐从 611.40 变为 614.05 tok/s，上升 0.43%。96 行的核耗时降低了 20.36%。候选未满足全部准入条件，仅在实验中显式加载。

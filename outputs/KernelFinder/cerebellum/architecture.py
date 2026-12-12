@@ -11,6 +11,7 @@ Design law:
 """
 from __future__ import annotations
 
+from math import isfinite
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -108,18 +109,36 @@ def check_lab_promotion_gate(ablation: Dict[str, Any]) -> Dict[str, Any]:
       - hardware: str (real target silicon name, non-empty, not 'mock'/'synthetic')
       - soundness_preserved: bool (must be True)
       - completeness_mode: str in {'exact', 'order_only', 'pac_certified', 'heuristic_lossy'}
+        Probabilistic and heuristic modes are reported but remain in Lab.
       - independent_seeds: int (>= 2)
       - compile_pruned_pct: float (fraction of doomed/slower builds avoided, 0..100)
       - confirmed_speedup_gain_pct: float (extra confirmed speedup vs Core-only baseline)
     """
     reasons: List[str] = []
-    module = str(ablation.get("module", "")).strip()
-    hardware = str(ablation.get("hardware", "")).strip()
-    soundness = bool(ablation.get("soundness_preserved", False))
-    comp_mode = str(ablation.get("completeness_mode", "heuristic_lossy"))
-    seeds = int(ablation.get("independent_seeds", 0))
-    pruned_pct = float(ablation.get("compile_pruned_pct", 0.0))
-    gain_pct = float(ablation.get("confirmed_speedup_gain_pct", 0.0))
+    def label(key: str) -> str:
+        value = ablation.get(key)
+        return value.strip() if isinstance(value, str) else ""
+
+    def percent(key: str) -> float:
+        value = ablation.get(key, 0.0)
+        if type(value) in (int, float):
+            try:
+                if isfinite(value):
+                    return float(value)
+            except OverflowError:
+                pass
+        reasons.append(f"{key} must be a finite number")
+        return 0.0
+
+    module = label("module")
+    hardware = label("hardware")
+    soundness = ablation.get("soundness_preserved") is True
+    comp_mode = label("completeness_mode")
+    seeds = ablation.get("independent_seeds", 0)
+    pruned_pct = percent("compile_pruned_pct")
+    gain_pct = percent("confirmed_speedup_gain_pct")
+    if not 0 <= pruned_pct <= 100:
+        reasons.append("compile_pruned_pct must be in [0, 100]")
 
     if not module:
         reasons.append("module name is required")
@@ -127,13 +146,13 @@ def check_lab_promotion_gate(ablation: Dict[str, Any]) -> Dict[str, Any]:
         reasons.append("real target hardware measurement is required (not mock/synthetic)")
     if not soundness:
         reasons.append("soundness_preserved must be True (fail-closed)")
-    if comp_mode not in {"exact", "order_only", "pac_certified"}:
+    if comp_mode not in {"exact", "order_only"}:
         reasons.append(
             f"completeness_mode={comp_mode!r} violates Core completeness law; "
-            "must be 'exact', 'order_only', or 'pac_certified'"
+            "only exact and order_only are eligible until a search-level certificate is verified"
         )
-    if seeds < 2:
-        reasons.append(f"independent_seeds={seeds} < 2 (single-seed nominations are never promoted)")
+    if type(seeds) is not int or seeds < 2:
+        reasons.append("independent_seeds must be an integer >= 2")
     if pruned_pct < 10.0 and gain_pct < 2.0:
         reasons.append(
             f"insufficient real-silicon ablation benefit: compile_pruned_pct={pruned_pct:.1f}% (<10%) "
@@ -157,7 +176,7 @@ def architecture_summary() -> Dict[str, Any]:
         "registry_integrity": check,
         "promotion_law": (
             "Lab -> Core requires real-hardware A/B ablation across >=2 independent seeds, "
-            "soundness_preserved=True, completeness_mode in {exact, order_only, pac_certified}, "
+            "soundness_preserved=True, completeness_mode in {exact, order_only}, "
             "and either >=10% wasted-compile pruning OR >=2% confirmed speedup gain."
         ),
     }

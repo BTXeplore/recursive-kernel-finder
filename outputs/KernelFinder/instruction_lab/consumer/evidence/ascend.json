@@ -1,0 +1,231 @@
+{
+  "device": "Ascend910B1",
+  "torch": "2.10.0+cpu",
+  "torch_npu": "2.10.0.post7",
+  "results": [
+    {
+      "name": "dual",
+      "source_sha256": "f86674f46719fc6f44ad7aba1692d6e3b4b21db19042300e1d9e1672a8ccf469",
+      "binary_sha256": "1d5f7af9390cc831b22a879c76afaff12560f896abc3b5d7c6cd63ffb7710bc7",
+      "key": 6485,
+      "shape": [
+        64,
+        4,
+        4096
+      ],
+      "terms": 2,
+      "checks": [
+        {
+          "seed": 1009,
+          "sha256": "623eb30f31a365d3763bb4e3c92bc6f2ad62902c1f846e77ef07bd12ce69615d",
+          "guard_ok": true,
+          "input_unchanged": true
+        },
+        {
+          "seed": 3011,
+          "sha256": "28faab5c4d974e7754725e066822e068893b05d933a406c2616dc3e2e9e68268",
+          "guard_ok": true,
+          "input_unchanged": true
+        },
+        {
+          "seed": 5011,
+          "sha256": "b13641da22e5adcf266435481b36fedab781c92bcbad4927efa2e3e0f51a383a",
+          "guard_ok": true,
+          "input_unchanged": true
+        }
+      ]
+    },
+    {
+      "name": "word",
+      "source_sha256": "e68c2bbadd6e5a8fb289f87ee3826f09b6702e0cb4203db59abf240dbd9042db",
+      "binary_sha256": "cff84507600694328044bc97c33417b7c4a94f8bbb357730605487e1ced8d257",
+      "key": 15,
+      "shape": [
+        64,
+        4,
+        4096
+      ],
+      "terms": 2,
+      "checks": [
+        {
+          "seed": 1009,
+          "sha256": "951b4209fc4f97cae28bd4cc1b231631e568b059c865b216badd2da454fc7a5c",
+          "guard_ok": true,
+          "input_unchanged": true
+        },
+        {
+          "seed": 3011,
+          "sha256": "45c55a194369044ec2a376bb43b45e4db41c376588636d561a56be3fc02d9846",
+          "guard_ok": true,
+          "input_unchanged": true
+        },
+        {
+          "seed": 5011,
+          "sha256": "1bbc58c095e92481b3d66069e8e738232784135cf27ecf8a2574a1698abc7b67",
+          "guard_ok": true,
+          "input_unchanged": true
+        }
+      ]
+    },
+    {
+      "name": "zero",
+      "source_sha256": "cca19014df2214551adbb589874ac5aa7f2a3e1259818ee90b67f4fb8308f815",
+      "binary_sha256": "5781d7f9345e3fa870037a2bb660217eae652adb2a2de9debfbe6c9f358ee6d3",
+      "key": 3280,
+      "shape": [
+        7,
+        4,
+        131
+      ],
+      "terms": 0,
+      "checks": [
+        {
+          "seed": 1009,
+          "sha256": "de2ca1d3d1c0862b06e5e5e33aefe44a2d0290e4ef6228128a1e797e35d3457c",
+          "guard_ok": true,
+          "input_unchanged": true
+        },
+        {
+          "seed": 3011,
+          "sha256": "de2ca1d3d1c0862b06e5e5e33aefe44a2d0290e4ef6228128a1e797e35d3457c",
+          "guard_ok": true,
+          "input_unchanged": true
+        },
+        {
+          "seed": 5011,
+          "sha256": "de2ca1d3d1c0862b06e5e5e33aefe44a2d0290e4ef6228128a1e797e35d3457c",
+          "guard_ok": true,
+          "input_unchanged": true
+        }
+      ]
+    },
+    {
+      "name": "one",
+      "source_sha256": "4f7e532c6a431d7b27abd0927f9e3062aaee2910561b317f46d1a6a15509ff54",
+      "binary_sha256": "a18d7becc762c4dfd5738cc9447cfe8a181b7b15e4deae5ea6da3970eb5cf308",
+      "key": 3200,
+      "shape": [
+        7,
+        4,
+        131
+      ],
+      "terms": 1,
+      "checks": [
+        {
+          "seed": 1009,
+          "sha256": "d652707b703021569ebab6a1abe6f19c56b7be3808f75f4f79f9b103ae6c7b87",
+          "guard_ok": true,
+          "input_unchanged": true
+        },
+        {
+          "seed": 3011,
+          "sha256": "6617578d0f6229239fa5489fea9cfee47b536ab2d1ba06c5a5ddf2dc77f4446a",
+          "guard_ok": true,
+          "input_unchanged": true
+        },
+        {
+          "seed": 5011,
+          "sha256": "158333128574037b2fc0a74b97061eb9489df1ad9946833d2a273fb922d075d7",
+          "guard_ok": true,
+          "input_unchanged": true
+        }
+      ]
+    },
+    {
+      "name": "two",
+      "source_sha256": "262492494d1e25968cefb6f2dbae32a640136a5111a162480f58342c7f4c8fd3",
+      "binary_sha256": "e76df0c77f9ae4257dc8e3e64e20bd9fe87a269552cb47ba502e76cb17a9b5e6",
+      "key": 1202,
+      "shape": [
+        7,
+        4,
+        131
+      ],
+      "terms": 2,
+      "checks": [
+        {
+          "seed": 1009,
+          "sha256": "6041235889e4958c3d5c21d78078b474fe7536c007e74005f5a50860236814d4",
+          "guard_ok": true,
+          "input_unchanged": true
+        },
+        {
+          "seed": 3011,
+          "sha256": "fbe60e445ba6af53d7afc110a5cda6669db39374058db496b0f8bf38e8420df5",
+          "guard_ok": true,
+          "input_unchanged": true
+        },
+        {
+          "seed": 5011,
+          "sha256": "1720c3ae4b3aab105a7d931034993bf0d295548eb3caace995de817035febdc3",
+          "guard_ok": true,
+          "input_unchanged": true
+        }
+      ]
+    },
+    {
+      "name": "three",
+      "source_sha256": "ec02472cd8bbb557fd13dd36b1b8eb221e1a3f81f7739e477f88d75d66057c03",
+      "binary_sha256": "5b7882839fcff820bc3e1b711a45ac5c2ff76a18374577c2688605848e39d766",
+      "key": 4280,
+      "shape": [
+        7,
+        4,
+        131
+      ],
+      "terms": 3,
+      "checks": [
+        {
+          "seed": 1009,
+          "sha256": "0b27b13a947f9afc15792ac48a69b833a69a47cb5632e505eccc84c49b7e125d",
+          "guard_ok": true,
+          "input_unchanged": true
+        },
+        {
+          "seed": 3011,
+          "sha256": "013a120343e9eff6f7bbf5e31f1bbaad295c9320209f2296c0fab81f0181e971",
+          "guard_ok": true,
+          "input_unchanged": true
+        },
+        {
+          "seed": 5011,
+          "sha256": "060033afd0b8a9bb348465e44da2abdecdcaa9a639b7a1761644a893ef258d50",
+          "guard_ok": true,
+          "input_unchanged": true
+        }
+      ]
+    },
+    {
+      "name": "negative",
+      "source_sha256": "0174508a89de2176ffc357830855600f64b0d1efe246db0a0d9bd95e8da2f3bd",
+      "binary_sha256": "74e0473666734f0e919fe262bdbc9a8f8ddf6bd99e13c375e5020d019ebbfe8c",
+      "key": 107,
+      "shape": [
+        7,
+        4,
+        131
+      ],
+      "terms": 2,
+      "checks": [
+        {
+          "seed": 1009,
+          "sha256": "dd7a042b0a4ead8bdbafc5db807764cf19483488c93de1474627a1ec165267a7",
+          "guard_ok": true,
+          "input_unchanged": true
+        },
+        {
+          "seed": 3011,
+          "sha256": "688a5ba49f06dd1700b4174a3d494dc5e9dd1a0544baad2092cb8965ed66272a",
+          "guard_ok": true,
+          "input_unchanged": true
+        },
+        {
+          "seed": 5011,
+          "sha256": "734bfd40907d7676d3b50e5ba87b61554918543b413187580fc44e8f88602255",
+          "guard_ok": true,
+          "input_unchanged": true
+        }
+      ]
+    }
+  ]
+}

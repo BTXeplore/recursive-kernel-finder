@@ -1,0 +1,89 @@
+{
+  "engine": "cuda",
+  "scope": "integer identities, primitive left/right vectors, signed output weights",
+  "objective": "minimum integer bilinear terms for one fixed input partition",
+  "matched_lower_bounds": 6561,
+  "field_sizes": {
+    "2": [
+      28,
+      190
+    ],
+    "3": [
+      129,
+      4161
+    ]
+  },
+  "independent_bounds": {
+    "0/mod2": 1,
+    "1/mod2": 128,
+    "2/mod2": 3168,
+    "2/mod3": 272,
+    "3/mod2": 2272,
+    "3/mod3": 720
+  },
+  "coefficient_limits": [
+    2,
+    2,
+    2
+  ],
+  "discovered_gaps": [
+    {
+      "limits": [
+        1,
+        1,
+        2
+      ],
+      "cases": 384
+    },
+    {
+      "limits": [
+        1,
+        2,
+        1
+      ],
+      "cases": 256
+    },
+    {
+      "limits": [
+        2,
+        1,
+        1
+      ],
+      "cases": 256
+    }
+  ],
+  "targets": 6561,
+  "atoms": 1536,
+  "unit_histogram": {
+    "0": 1,
+    "1": 128,
+    "2": 2544,
+    "3": 3744,
+    "4": 144
+  },
+  "widened_histogram": {
+    "0": 1,
+    "1": 128,
+    "2": 3440,
+    "3": 2992
+  },
+  "four_term_rechecks": 144,
+  "three_term_recoveries": 144,
+  "witness_sha256": "3f9e0b903119e13f0ba689e96dc5094086ea75865ab1b34184e867245506431f",
+  "word": {
+    "objective": "minimum uint32 bilinear terms for one fixed input partition",
+    "mod4_sizes": [
+      460,
+      41284
+    ],
+    "word_only_pairs": 512,
+    "histogram": {
+      "0": 1,
+      "1": 128,
+      "2": 3952,
+      "3": 2480
+    },
+    "witness_sha256": "d8aa254a98da79d0a4a68581943d21be1c371e467bff42f83384cacfd75e81ca"
+  },
+  "cpu_rechecked": true
+}

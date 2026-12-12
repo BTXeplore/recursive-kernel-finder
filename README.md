@@ -10,6 +10,10 @@
 
 **搜索成本取决于查询次数。** 在六张固定候选表上，每张各查 128 档误差预算，一次建表并复用后缀把 CPU 求解时间从 839.34 ms 降到 74.01 ms（11.34 倍）。每张只查一次时，建表方案合计 67.00 ms，原 A* 只需 6.10 ms。两组计时均不含 GPU 推理。[预算消融与证明范围](docs/number-theory-suffix-search.md)
 
+**从消费者反推公式。** 让两个输出决定上游要保留哪些乘积。对四个输入、两个读出、每个交叉项系数取 0 或 ±1 的整数问题，RKF 并行搜索并自动扩大系数范围。6,561 组里有 1,040 组减少了一个乘积项，全部见证都达到对应整数下界。换到 uint32 环又找到 512 组更短公式。Lean 核验了两个运算域的等价性与最短性。新生成的 512 个 CUDA 程序在 RTX 4060 上对拍通过，三组代表公式的两档微基准都保留了原方案。[命令与算术边界](outputs/KernelFinder/instruction_lab/consumer/README.md) · [推导与实验](outputs/KernelFinder/instruction_lab/consumer/MATH.md)
+
+**910B1 整模型复测。** RKF 按 mHC 消费者的访问地址生成 Ascend C 广播调度。weave 的 16 次连续回放中位耗时降低 10.25%，八卡 DeepSeek-V4-Flash-0731 四轮吞吐为 619.73 tok/s，原版 622.18 tok/s。保留 v21。[全部轮次与验证边界](outputs/KernelFinder/ascend/p03/abba/README.md)
+
 <a id="try-rkf"></a>
 ## 拿来跑 · Try RKF on CPU
 

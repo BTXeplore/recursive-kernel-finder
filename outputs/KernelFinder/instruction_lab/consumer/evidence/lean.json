@@ -1,0 +1,19 @@
+{
+  "lean": "Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "targets": 6561,
+  "batches": 103,
+  "checked_declarations": 26244,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "source_sha256": "5be28dbf7aea3dccc34c43fa4a7d74667f4b1fd632475bbfd944ed832216c7e5",
+  "imports": {
+    "BilinearCut": "8037605006f3ebeec7b69fd31f4d35a5fd76d613ae87fbfd18ab74b3e407e5d2",
+    "TensorFactorSpec": "8a37a68dbe310e4fb3bdfccf9fb3aa6fcfdfef53daf4783c6ecb95fa9db929b3",
+    "TensorFactorCheck": "ef7c503ac49d5732d0c56d70bb1983d7de065fe66d817a5acaa795bba55b1118",
+    "ConsumerBound": "e76eddccb649ca6e4ad6c2ccc5a31065fb9a3a8b74630f0454e0d5cd21855c92",
+    "ConsumerWord": "b0a9eb20ff4f2525c319f1d49d06da7ed660a9fb366c5687d0688c52d426036c"
+  }
+}

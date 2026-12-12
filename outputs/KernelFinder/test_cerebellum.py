@@ -101,6 +101,18 @@ class CerebellumTests(unittest.TestCase):
         self.assertFalse(weak["promoted"])
         self.assertGreaterEqual(len(weak["reasons"]), 3)
 
+    def test_gate_rejects_malformed_or_uncertified_ablation(self):
+        good = dict(module="ranker", hardware="RTX 4060", soundness_preserved=True,
+                    independent_seeds=2, completeness_mode="order_only", compile_pruned_pct=10)
+        self.assertTrue(check_lab_promotion_gate(good)["promoted"])
+        for key, value in (("soundness_preserved", "false"), ("soundness_preserved", 1),
+                           ("hardware", None), ("module", None), ("independent_seeds", 2.9),
+                           ("compile_pruned_pct", float("nan")), ("compile_pruned_pct", 101),
+                           ("compile_pruned_pct", 10**350), ("confirmed_speedup_gain_pct", float("inf")),
+                           ("independent_seeds", "two"), ("completeness_mode", "pac_certified")):
+            with self.subTest(field=key, value=value):
+                self.assertFalse(check_lab_promotion_gate({**good, key: value})["promoted"])
+
     def test_witness_db_catches_910c_ub_cliff_and_records_new_entry(self):
         res = query_witnesses("ascend_910c", fast_mem_bytes=300000, op_tags=["ub", "boundary"])
         self.assertTrue(res["known_target"])

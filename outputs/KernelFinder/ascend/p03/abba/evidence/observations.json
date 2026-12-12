@@ -1,0 +1,126 @@
+{
+  "a1": {
+    "final_characters": [
+      {
+        "det_code": 165,
+        "det_fact": 0,
+        "det_long32k": 0,
+        "det_math": 183
+      },
+      {
+        "det_code": 115,
+        "det_fact": 0,
+        "det_long32k": 0,
+        "det_math": 183
+      },
+      {
+        "det_code": 221,
+        "det_fact": 136,
+        "det_long32k": 0,
+        "det_math": 160
+      }
+    ],
+    "python_logs": 8,
+    "python_sum": {
+      "calls": 0,
+      "candidate_hits": 0,
+      "delegate_hits": 0,
+      "extra_copies": 0,
+      "fallbacks": 0,
+      "host_syncs": 0
+    }
+  },
+  "b1": {
+    "final_characters": [
+      {
+        "det_code": 0,
+        "det_fact": 43,
+        "det_long32k": 0,
+        "det_math": 129
+      },
+      {
+        "det_code": 0,
+        "det_fact": 173,
+        "det_long32k": 0,
+        "det_math": 129
+      },
+      {
+        "det_code": 166,
+        "det_fact": 0,
+        "det_long32k": 0,
+        "det_math": 127
+      }
+    ],
+    "python_logs": 8,
+    "python_sum": {
+      "calls": 0,
+      "candidate_hits": 0,
+      "delegate_hits": 0,
+      "extra_copies": 0,
+      "fallbacks": 0,
+      "host_syncs": 0
+    }
+  },
+  "b2": {
+    "final_characters": [
+      {
+        "det_code": 243,
+        "det_fact": 0,
+        "det_long32k": 0,
+        "det_math": 127
+      },
+      {
+        "det_code": 166,
+        "det_fact": 0,
+        "det_long32k": 0,
+        "det_math": 129
+      },
+      {
+        "det_code": 216,
+        "det_fact": 0,
+        "det_long32k": 0,
+        "det_math": 128
+      }
+    ],
+    "python_logs": 8,
+    "python_sum": {
+      "calls": 0,
+      "candidate_hits": 0,
+      "delegate_hits": 0,
+      "extra_copies": 0,
+      "fallbacks": 0,
+      "host_syncs": 0
+    }
+  },
+  "a2": {
+    "final_characters": [
+      {
+        "det_code": 216,
+        "det_fact": 60,
+        "det_long32k": 0,
+        "det_math": 183
+      },
+      {
+        "det_code": 174,
+        "det_fact": 43,
+        "det_long32k": 0,
+        "det_math": 129
+      },
+      {
+        "det_code": 166,
+        "det_fact": 0,
+        "det_long32k": 0,
+        "det_math": 127
+      }
+    ],
+    "python_logs": 8,
+    "python_sum": {
+      "calls": 0,
+      "candidate_hits": 0,
+      "delegate_hits": 0,
+      "extra_copies": 0,
+      "fallbacks": 0,
+      "host_syncs": 0
+    }
+  }
+}
