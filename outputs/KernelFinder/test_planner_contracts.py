@@ -78,7 +78,8 @@ class Limits(unittest.TestCase):
     def test_archived_pair_and_budget_replay(self):
         results = audit()
         self.assertEqual(results["4070ti_cuda"]["control"], "stage_0_1/stage_1_5")
-        self.assertEqual(len(results), 4)
+        self.assertEqual(len(results), 5)
+        self.assertEqual(results["4060_cuda"]["selected"], "stage_0_4/stage_4_5")
         for result in results.values():
             self.assertEqual(result["budgets"][2]["best_in_subset_gap_pct"], 0)
             self.assertEqual(result["budgets"][0]["status"], "uncontested")

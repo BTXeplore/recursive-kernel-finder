@@ -30,13 +30,15 @@ jobs:
           python3 -B -m instruction_lab.suffix_study --replay
       - name: Check generated schedules, symbolic intervals and kernel dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y elan
+          # elan comes from Ubuntu. An unrelated third-party mirror can reject runner IPs.
+          ubuntu=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3)
+          sudo apt-get "${ubuntu[@]}" update -qq
+          sudo apt-get "${ubuntu[@]}" install -y elan
           export ELAN_TOOLCHAIN="$(cat "$GITHUB_WORKSPACE/formal/current/lean-toolchain")"
           elan toolchain install "$ELAN_TOOLCHAIN"
           python3 -B -m instruction_lab.suffix_certificates --lean "$(elan which lean)"
           cd instruction_lab/lean
           export LEAN_PATH="$(mktemp -d)"
-          for module in HardwareGraphWitness MaxPlusPipeline SeparatorSchedule BilinearCut VectorBilinearCut SpatialCommGeometry PipelineBackpressure; do
+          for module in HardwareGraphWitness MegaKernelDeadlock MaxPlusPipeline SeparatorSchedule BilinearCut VectorBilinearCut SpatialCommGeometry PipelineBackpressure; do
             lean -DwarningAsError=true -o "$LEAN_PATH/$module.olean" "$module.lean"
           done

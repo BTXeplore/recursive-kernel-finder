@@ -1,0 +1,42 @@
+{
+  "model": {
+    "publisher": "Google",
+    "id": "google/gemma-4-12B-it-qat-q4_0-gguf",
+    "revision": "29d097773436b69ff9feafd636ab4cf873786537",
+    "size_bytes": 6975879296,
+    "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
+    "url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf"
+  },
+  "llama_cpp_commit": "171527522610996f5f0acf12334e185156ca8f44",
+  "release": "b12774",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "cuda_driver_api": 12090,
+  "nvcc": "12.8.93",
+  "host_compiler": "GNU 14.3",
+  "platform": "WSL2 Ubuntu",
+  "cuda_architectures": [
+    89
+  ],
+  "context": 1024,
+  "batch": 768,
+  "ubatch": 768,
+  "offload": "49/49",
+  "flash_attention": true,
+  "cuda_graphs": false,
+  "benchmark_sha256": "4d9250ef4754a833132999bf64f366d50243ce61653b7090692d4b0b0e30cdf3",
+  "hook_sha256": {
+    "generic": "228dad81bde166df9fcee0b11b37007a8fdf96f3f0cc8498f14137435abf45e4",
+    "native": "08708f65f724149be4d77c31e4542174d04459cacd66a641976408b288b93072"
+  },
+  "cases": {
+    "generic": {
+      "schedule": "generic",
+      "block": 256
+    },
+    "matched": {
+      "schedule": "native",
+      "block": 1024
+    }
+  },
+  "cycles": 2
+}
