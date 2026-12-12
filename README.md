@@ -75,6 +75,8 @@ For a speed claim, repeat with alternating run order and an independently tuned 
 
 ## 昇腾实验
 
+在 Ascend 910C 上，单个 Ascend C 内核与两条 ACLNN 厂商路径按轮配对测试。单次回放使用两个新种子。与当轮协议下更快的厂商路径相比，128 行耗时降低 33.16% / 33.51%，724 行降低 29.21% / 29.20%。1 行保留厂商路径。这是双 RMSNorm 加残差区域的设备计时。[原始记录、回退条件与 CANN 构建命令](outputs/KernelFinder/ascend/gemma_row/README.md)
+
 GLM-5.3-Flash 的 RMSNorm 公式已在 910B2 上完成与 TorchNPU 厂商算子的 A/B。当前候选保留厂商路径。实验包含三个输入行数、完整测量样本、离线预算回放和 vLLM-Ascend 调度入口。[昇腾实验与复现](outputs/KernelFinder/ascend/README.md)
 
 ## 复现

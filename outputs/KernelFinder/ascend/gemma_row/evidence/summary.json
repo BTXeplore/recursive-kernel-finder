@@ -1,0 +1,361 @@
+{
+  "device": "Ascend910_9382",
+  "width": 3840,
+  "dtype": "fp32",
+  "probe_sha256": "2accbcb914097e495883786fcb9ab276091651c03aed27bbcd0a0dda881538fc",
+  "kernel_lf_sha256": "2bfa1720c54f1125a764bd79ac4689582b38d55156d8752d4c1dc31958082709",
+  "max_abs_error": 1.293864521e-06,
+  "shapes": {
+    "1": {
+      "nominated": "stage_0_5",
+      "fallback": "stage_0_2/stage_2_5",
+      "selected": "stage_0_2/stage_2_5",
+      "measurements": {
+        "1009": {
+          "inner": 8,
+          "median_us": {
+            "stage_0_5": 2.935,
+            "stage_0_2/stage_2_5": 5.175,
+            "stage_0_2/stage_2_3/stage_3_5": 7.5475
+          },
+          "vs_vendor": {
+            "stage_0_2/stage_2_5": {
+              "median_gain_pct": 43.119,
+              "wins": 31,
+              "p95_ratio": 0.5687,
+              "pass": true
+            },
+            "stage_0_2/stage_2_3/stage_3_5": {
+              "median_gain_pct": 61.041,
+              "wins": 31,
+              "p95_ratio": 0.3908,
+              "pass": true
+            }
+          }
+        },
+        "3011": {
+          "inner": 8,
+          "median_us": {
+            "stage_0_5": 2.9725,
+            "stage_0_2/stage_2_5": 5.1375,
+            "stage_0_2/stage_2_3/stage_3_5": 7.4725
+          },
+          "vs_vendor": {
+            "stage_0_2/stage_2_5": {
+              "median_gain_pct": 42.19,
+              "wins": 31,
+              "p95_ratio": 0.5849,
+              "pass": true
+            },
+            "stage_0_2/stage_2_3/stage_3_5": {
+              "median_gain_pct": 60.316,
+              "wins": 31,
+              "p95_ratio": 0.4007,
+              "pass": true
+            }
+          }
+        },
+        "5011": {
+          "inner": 8,
+          "median_us": {
+            "stage_0_5": 2.925,
+            "stage_0_2/stage_2_5": 5.17,
+            "stage_0_2/stage_2_3/stage_3_5": 7.5375
+          },
+          "vs_vendor": {
+            "stage_0_2/stage_2_5": {
+              "median_gain_pct": 43.173,
+              "wins": 31,
+              "p95_ratio": 0.5683,
+              "pass": true
+            },
+            "stage_0_2/stage_2_3/stage_3_5": {
+              "median_gain_pct": 61.106,
+              "wins": 31,
+              "p95_ratio": 0.3901,
+              "pass": true
+            }
+          }
+        },
+        "7013": {
+          "inner": 1,
+          "median_us": {
+            "stage_0_5": 8.9,
+            "stage_0_2/stage_2_5": 8.84,
+            "stage_0_2/stage_2_3/stage_3_5": 12.04
+          },
+          "vs_vendor": {
+            "stage_0_2/stage_2_5": {
+              "median_gain_pct": -0.228,
+              "wins": 11,
+              "p95_ratio": 0.8643,
+              "pass": false
+            },
+            "stage_0_2/stage_2_3/stage_3_5": {
+              "median_gain_pct": 26.116,
+              "wins": 30,
+              "p95_ratio": 0.7267,
+              "pass": true
+            }
+          }
+        },
+        "9011": {
+          "inner": 1,
+          "median_us": {
+            "stage_0_5": 8.76,
+            "stage_0_2/stage_2_5": 8.8,
+            "stage_0_2/stage_2_3/stage_3_5": 11.9
+          },
+          "vs_vendor": {
+            "stage_0_2/stage_2_5": {
+              "median_gain_pct": -0.456,
+              "wins": 10,
+              "p95_ratio": 1.645,
+              "pass": false
+            },
+            "stage_0_2/stage_2_3/stage_3_5": {
+              "median_gain_pct": 25.888,
+              "wins": 29,
+              "p95_ratio": 1.2338,
+              "pass": false
+            }
+          }
+        }
+      }
+    },
+    "128": {
+      "nominated": "stage_0_5",
+      "fallback": "stage_0_2/stage_2_5",
+      "selected": "stage_0_5",
+      "measurements": {
+        "1009": {
+          "inner": 8,
+          "median_us": {
+            "stage_0_5": 9.735,
+            "stage_0_2/stage_2_5": 19.56,
+            "stage_0_2/stage_2_3/stage_3_5": 21.7
+          },
+          "vs_vendor": {
+            "stage_0_2/stage_2_5": {
+              "median_gain_pct": 50.243,
+              "wins": 31,
+              "p95_ratio": 0.5037,
+              "pass": true
+            },
+            "stage_0_2/stage_2_3/stage_3_5": {
+              "median_gain_pct": 55.14,
+              "wins": 31,
+              "p95_ratio": 0.4536,
+              "pass": true
+            }
+          }
+        },
+        "3011": {
+          "inner": 8,
+          "median_us": {
+            "stage_0_5": 9.7225,
+            "stage_0_2/stage_2_5": 19.555,
+            "stage_0_2/stage_2_3/stage_3_5": 21.6725
+          },
+          "vs_vendor": {
+            "stage_0_2/stage_2_5": {
+              "median_gain_pct": 50.237,
+              "wins": 31,
+              "p95_ratio": 0.5018,
+              "pass": true
+            },
+            "stage_0_2/stage_2_3/stage_3_5": {
+              "median_gain_pct": 55.072,
+              "wins": 31,
+              "p95_ratio": 0.4526,
+              "pass": true
+            }
+          }
+        },
+        "5011": {
+          "inner": 8,
+          "median_us": {
+            "stage_0_5": 9.7275,
+            "stage_0_2/stage_2_5": 19.565,
+            "stage_0_2/stage_2_3/stage_3_5": 21.69
+          },
+          "vs_vendor": {
+            "stage_0_2/stage_2_5": {
+              "median_gain_pct": 50.205,
+              "wins": 31,
+              "p95_ratio": 0.5016,
+              "pass": true
+            },
+            "stage_0_2/stage_2_3/stage_3_5": {
+              "median_gain_pct": 55.12,
+              "wins": 31,
+              "p95_ratio": 0.4533,
+              "pass": true
+            }
+          }
+        },
+        "7013": {
+          "inner": 1,
+          "median_us": {
+            "stage_0_5": 27.86,
+            "stage_0_2/stage_2_5": 49.22,
+            "stage_0_2/stage_2_3/stage_3_5": 41.64
+          },
+          "vs_vendor": {
+            "stage_0_2/stage_2_5": {
+              "median_gain_pct": 43.48,
+              "wins": 31,
+              "p95_ratio": 0.5733,
+              "pass": true
+            },
+            "stage_0_2/stage_2_3/stage_3_5": {
+              "median_gain_pct": 33.157,
+              "wins": 31,
+              "p95_ratio": 0.6798,
+              "pass": true
+            }
+          }
+        },
+        "9011": {
+          "inner": 1,
+          "median_us": {
+            "stage_0_5": 27.84,
+            "stage_0_2/stage_2_5": 49.3,
+            "stage_0_2/stage_2_3/stage_3_5": 41.7
+          },
+          "vs_vendor": {
+            "stage_0_2/stage_2_5": {
+              "median_gain_pct": 43.455,
+              "wins": 31,
+              "p95_ratio": 0.5763,
+              "pass": true
+            },
+            "stage_0_2/stage_2_3/stage_3_5": {
+              "median_gain_pct": 33.507,
+              "wins": 31,
+              "p95_ratio": 0.6801,
+              "pass": true
+            }
+          }
+        }
+      }
+    },
+    "724": {
+      "nominated": "stage_0_5",
+      "fallback": "stage_0_2/stage_2_5",
+      "selected": "stage_0_5",
+      "measurements": {
+        "1009": {
+          "inner": 8,
+          "median_us": {
+            "stage_0_5": 30.125,
+            "stage_0_2/stage_2_5": 37.3975,
+            "stage_0_2/stage_2_3/stage_3_5": 40.6175
+          },
+          "vs_vendor": {
+            "stage_0_2/stage_2_5": {
+              "median_gain_pct": 19.43,
+              "wins": 31,
+              "p95_ratio": 0.807,
+              "pass": true
+            },
+            "stage_0_2/stage_2_3/stage_3_5": {
+              "median_gain_pct": 25.82,
+              "wins": 31,
+              "p95_ratio": 0.743,
+              "pass": true
+            }
+          }
+        },
+        "3011": {
+          "inner": 8,
+          "median_us": {
+            "stage_0_5": 30.1425,
+            "stage_0_2/stage_2_5": 37.415,
+            "stage_0_2/stage_2_3/stage_3_5": 40.585
+          },
+          "vs_vendor": {
+            "stage_0_2/stage_2_5": {
+              "median_gain_pct": 19.464,
+              "wins": 31,
+              "p95_ratio": 0.8067,
+              "pass": true
+            },
+            "stage_0_2/stage_2_3/stage_3_5": {
+              "median_gain_pct": 25.776,
+              "wins": 31,
+              "p95_ratio": 0.7437,
+              "pass": true
+            }
+          }
+        },
+        "5011": {
+          "inner": 8,
+          "median_us": {
+            "stage_0_5": 30.125,
+            "stage_0_2/stage_2_5": 37.425,
+            "stage_0_2/stage_2_3/stage_3_5": 40.5925
+          },
+          "vs_vendor": {
+            "stage_0_2/stage_2_5": {
+              "median_gain_pct": 19.498,
+              "wins": 31,
+              "p95_ratio": 0.8068,
+              "pass": true
+            },
+            "stage_0_2/stage_2_3/stage_3_5": {
+              "median_gain_pct": 25.723,
+              "wins": 31,
+              "p95_ratio": 0.7441,
+              "pass": true
+            }
+          }
+        },
+        "7013": {
+          "inner": 1,
+          "median_us": {
+            "stage_0_5": 43.9,
+            "stage_0_2/stage_2_5": 72.48,
+            "stage_0_2/stage_2_3/stage_3_5": 61.96
+          },
+          "vs_vendor": {
+            "stage_0_2/stage_2_5": {
+              "median_gain_pct": 39.361,
+              "wins": 31,
+              "p95_ratio": 0.6587,
+              "pass": true
+            },
+            "stage_0_2/stage_2_3/stage_3_5": {
+              "median_gain_pct": 29.206,
+              "wins": 31,
+              "p95_ratio": 0.7721,
+              "pass": true
+            }
+          }
+        },
+        "9011": {
+          "inner": 1,
+          "median_us": {
+            "stage_0_5": 43.86,
+            "stage_0_2/stage_2_5": 72.52,
+            "stage_0_2/stage_2_3/stage_3_5": 61.86
+          },
+          "vs_vendor": {
+            "stage_0_2/stage_2_5": {
+              "median_gain_pct": 39.558,
+              "wins": 31,
+              "p95_ratio": 0.6613,
+              "pass": true
+            },
+            "stage_0_2/stage_2_3/stage_3_5": {
+              "median_gain_pct": 29.196,
+              "wins": 31,
+              "p95_ratio": 0.7728,
+              "pass": true
+            }
+          }
+        }
+      }
+    }
+  }
+}
