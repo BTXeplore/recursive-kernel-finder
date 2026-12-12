@@ -702,12 +702,13 @@ def run(db,path,args):
 
 def main():
     import formula_cuda
-    from instruction_lab import mflashkv, precision_search, scout
+    from instruction_lab import carrier_catapult, mflashkv, precision_search, scout
     from instruction_lab.cann import __main__ as cann
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state",type=Path,default=HERE/"state",help="campaign directory")
     sub = parser.add_subparsers(dest="command",required=True)
     scout.add_arguments(sub)
+    carrier_catapult.add_arguments(sub)
     mflashkv.add_arguments(sub)
     precision_search.add_arguments(sub)
     p = sub.add_parser("prefix-graph", help="find shared ordered row prefixes in a torch.export graph")
@@ -822,6 +823,9 @@ def main():
     try:
         if args.command=="scout":
             print(encode(scout.dispatch(db,path,args,worker_lock)))
+            return
+        if args.command=="catapult":
+            print(encode(carrier_catapult.dispatch(db,path,args,worker_lock)))
             return
         if args.command=="cache-audit":
             audit_cache(db,path,args)

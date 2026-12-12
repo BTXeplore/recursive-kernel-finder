@@ -19,9 +19,22 @@ class TargetSpec:
     sync_protocol: str
     notes: str
     tile_align: int = 1
+    # Unified Decoupled Scratchpad Machine (DSM) extensions (backward-compatible defaults).
+    usable_fast_bytes: int | None = None
+    tile_align_3d: tuple = (1, 1, 1)
+    mat_native_dtypes: tuple = ()
+    interconnect: str = "single_chip"
+    memory_spaces: tuple = ()
+    core_counts: tuple = ()
+
+    @property
+    def effective_fast_bytes(self) -> int:
+        return self.usable_fast_bytes if self.usable_fast_bytes is not None else self.onchip_fast_bytes
 
     def to_dict(self):
-        return asdict(self)
+        data = asdict(self)
+        data["effective_fast_bytes"] = self.effective_fast_bytes
+        return data
 
 
 NVIDIA_SM89 = TargetSpec(
@@ -35,9 +48,38 @@ NVIDIA_SM89 = TargetSpec(
     vec_fp32_width=4,
     candidate_blocks=(32, 64, 128, 256),
     onchip_fast_bytes=48 * 1024,
-    l2_bytes=32 * 1024 * 1024,
+    l2_bytes=24 * 1024 * 1024,  # RTX 4060 Laptop (AD107) physical L2 = 24 MiB
     sync_protocol="warp_shfl_and_cta_bar_sync",
-    notes="Ada Lovelace SM89: 32-lane warp, 128-bit LDG.E.128/STG.E.128, shfl.sync + bar.sync.",
+    notes="Ada Lovelace SM89 (AD107 RTX 4060 Laptop): 24 SMs, 24 MiB L2, 32-lane warp, 128-bit LDG.E.128/STG.E.128, shfl.sync + bar.sync.",
+    usable_fast_bytes=48 * 1024,
+    tile_align_3d=(1, 1, 4),
+    mat_native_dtypes=("tf32", "bf16", "fp16", "fp8_e4m3", "int8"),
+    interconnect="pcie_single",
+    memory_spaces=(("smem", 48 * 1024), ("l2", 24 * 1024 * 1024)),
+    core_counts=(("sm", 24),),
+)
+
+ASCEND_910B3 = TargetSpec(
+    name="ascend_910b3",
+    vendor="Huawei",
+    arch="ascend910b3",
+    backend="triton_ascend_bisheng",
+    disassembler="llvm-objdump",
+    engines=("mat", "vec", "dma"),
+    warp_or_vector_lanes=64,
+    vec_fp32_width=8,
+    candidate_blocks=(64, 128, 256),
+    onchip_fast_bytes=192 * 1024,
+    l2_bytes=192 * 1024 * 1024,
+    sync_protocol="mode2_cross_core_event_flags",
+    notes="DaVinci A2 (910B3): 20 AIC : 40 AIV (1:2), 192 KiB physical AIV UB (~168 KiB usable), 512 KiB AIC L1, 16x16 Cube fractal (no native IEEE FP32xFP32 Cube).",
+    tile_align=16,
+    usable_fast_bytes=168 * 1024,
+    tile_align_3d=(16, 16, 16),
+    mat_native_dtypes=("bf16", "fp16", "int8"),
+    interconnect="hccs_mesh",
+    memory_spaces=(("ub", 192 * 1024), ("ub_usable", 168 * 1024), ("aic_l1", 512 * 1024), ("l2", 192 * 1024 * 1024)),
+    core_counts=(("aic", 20), ("aiv", 40)),
 )
 
 ASCEND_910C = TargetSpec(
@@ -54,6 +96,13 @@ ASCEND_910C = TargetSpec(
     l2_bytes=192 * 1024 * 1024,
     sync_protocol="mode2_cross_core_event_flags",
     notes="DaVinci AIC:AIV 1:2, 256 KiB AIV UB, 512 KiB AIC L1, GM/L2 tile handoff via mode 2 flags.",
+    tile_align=16,
+    usable_fast_bytes=224 * 1024,
+    tile_align_3d=(16, 16, 16),
+    mat_native_dtypes=("bf16", "fp16", "fp8_e4m3", "int8"),
+    interconnect="hccs_superpod",
+    memory_spaces=(("ub", 256 * 1024), ("ub_usable", 224 * 1024), ("aic_l1", 512 * 1024), ("l2", 192 * 1024 * 1024)),
+    core_counts=(("aic", 24), ("aiv", 48)),
 )
 
 TENSTORRENT_BLACKHOLE = TargetSpec(
@@ -69,15 +118,132 @@ TENSTORRENT_BLACKHOLE = TargetSpec(
     onchip_fast_bytes=1536 * 1024,
     l2_bytes=1536 * 1024 * 120,
     sync_protocol="l1_circular_buffer_and_2d_noc",
-    notes="Blackhole Tensix: 1.5 MiB software-managed L1 SRAM per core, 5 RISC-V baby cores, 32x32 tile FPU+SFPU (BFP8=1088B, BFP4=576B), dual 2D Mesh NoC.",
+    notes="Blackhole Tensix: 1.5 MiB physical L1 SRAM per core (~1.375 MiB usable after fw/runtime reserve), 5 RISC-V baby cores, 32x32 tile FPU+SFPU (BFP8=1088B, BFP4=576B), dual 2D Torus NoC0/NoC1.",
     tile_align=32,
+    usable_fast_bytes=1408 * 1024,
+    tile_align_3d=(32, 32, 32),
+    mat_native_dtypes=("bfp4", "bfp8", "bf16", "fp16"),
+    interconnect="2d_torus_400gbe",
+    memory_spaces=(("l1", 1536 * 1024), ("l1_usable", 1408 * 1024)),
+    core_counts=(("tensix", 120),),
+)
+
+GOOGLE_TPU_V6E = TargetSpec(
+    name="google_tpu_v6e",
+    vendor="Google",
+    arch="tpu_v6e_trillium",
+    backend="pallas_mosaic_xla",
+    disassembler="xla_hlo_llo_dump",
+    engines=("mat", "vec", "dma"),
+    warp_or_vector_lanes=128,
+    vec_fp32_width=8,
+    candidate_blocks=(128, 256),
+    onchip_fast_bytes=32 * 1024 * 1024,
+    l2_bytes=32 * 1024 * 1024,
+    sync_protocol="dma_semaphore_and_vliw_barriers",
+    notes="Google TPU v6e (Trillium) Decoupled Scratchpad Machine: 256x256 MXU (BF16/FP8->FP32), 8x128 VPU, software-managed 32 MiB VMEM + SMEM, async HBM<->VMEM DMA semaphores, 2D Torus ICI.",
+    tile_align=8,
+    usable_fast_bytes=28 * 1024 * 1024,
+    tile_align_3d=(8, 128, 128),
+    mat_native_dtypes=("bf16", "fp8_e4m3", "int8"),
+    interconnect="2d_torus_ici",
+    memory_spaces=(("vmem", 32 * 1024 * 1024), ("vmem_usable", 28 * 1024 * 1024), ("smem", 1024 * 1024)),
+    core_counts=(("tensorcore", 1), ("mxu", 2)),
+)
+
+NVIDIA_SM100 = TargetSpec(
+    name="nvidia_sm100",
+    vendor="NVIDIA",
+    arch="sm_100",
+    backend="ptx_sass_tcgen05",
+    disassembler="nvdisasm",
+    engines=("vec", "mat", "dma", "comm"),
+    warp_or_vector_lanes=32,
+    vec_fp32_width=4,
+    candidate_blocks=(64, 128, 192, 240, 256),
+    onchip_fast_bytes=228 * 1024,
+    l2_bytes=126 * 1024 * 1024,
+    sync_protocol="tma_mbarrier_cluster_2cta_and_pdl",
+    notes=(
+        "Blackwell SM100 (DeepInfer production target): 2-CTA clusters, tcgen05 UMMA + 256 KiB TMEM (512 cols), "
+        "228 KiB usable SMEM, 64,512-reg warpgroup reconfiguration budget, TMA + PDL + NVLink SymBuffer, native MXFP8/MXFP4."
+    ),
+    tile_align=16,
+    usable_fast_bytes=228 * 1024,
+    tile_align_3d=(16, 128, 32),
+    mat_native_dtypes=("tf32", "bf16", "fp16", "fp8_e4m3", "fp4_e2m1"),
+    interconnect="nvlink_symm_mem",
+    memory_spaces=(
+        ("smem", 228 * 1024),
+        ("tmem", 256 * 1024),
+        ("reg_reconfig_budget", 64512 * 4),
+        ("l2", 126 * 1024 * 1024),
+    ),
+    core_counts=(("sm", 128), ("cta_cluster_2sm", 64)),
+)
+
+ASCEND_950DT = TargetSpec(
+    name="ascend_950dt",
+    vendor="Huawei",
+    arch="ascend950dt",
+    backend="ascend_c_bisheng_cann93",
+    disassembler="llvm-objdump",
+    engines=("mat", "vec", "dma", "comm"),
+    warp_or_vector_lanes=64,
+    vec_fp32_width=8,
+    candidate_blocks=(64, 128, 256),
+    onchip_fast_bytes=256 * 1024,
+    l2_bytes=192 * 1024 * 1024,
+    sync_protocol="mix_1aic_2aiv_intrablock_ffts_and_hccs_symm",
+    notes=(
+        "Ascend 950DT (DeepInfer CANN 9.3 target): __mix__(1, 2) 1 AIC : 2 AIV heterogeneous megakernels, "
+        "512 KiB AIC L1 (dual-bank), 64 KiB L0A/L0B, 256 KiB L0C, 256 KiB AIV UB, 16 intra-block flags, "
+        "32 buffer IDs, native HF32/BF16/FP8/MXFP4 + HCCS SymBuffer."
+    ),
+    tile_align=16,
+    usable_fast_bytes=256 * 1024,
+    tile_align_3d=(16, 16, 32),
+    mat_native_dtypes=("hf32", "bf16", "fp16", "fp8_e4m3", "fp4_e2m1", "int8"),
+    interconnect="hccs_symm_supernode",
+    memory_spaces=(
+        ("ub", 256 * 1024),
+        ("aic_l1", 512 * 1024),
+        ("l0a", 64 * 1024),
+        ("l0b", 64 * 1024),
+        ("l0c", 256 * 1024),
+        ("l2", 192 * 1024 * 1024),
+    ),
+    core_counts=(("aic", 32), ("aiv", 64)),
 )
 
 TARGETS = {
     NVIDIA_SM89.name: NVIDIA_SM89,
+    NVIDIA_SM100.name: NVIDIA_SM100,
+    ASCEND_910B3.name: ASCEND_910B3,
     ASCEND_910C.name: ASCEND_910C,
+    ASCEND_950DT.name: ASCEND_950DT,
     TENSTORRENT_BLACKHOLE.name: TENSTORRENT_BLACKHOLE,
+    GOOGLE_TPU_V6E.name: GOOGLE_TPU_V6E,
 }
+
+
+def dsm_profile(target: TargetSpec) -> dict:
+    """Return a unified Decoupled Scratchpad Machine (DSM) capability summary for any target."""
+    return {
+        "name": target.name,
+        "vendor": target.vendor,
+        "arch": target.arch,
+        "engines": list(target.engines),
+        "physical_fast_bytes": target.onchip_fast_bytes,
+        "usable_fast_bytes": target.effective_fast_bytes,
+        "l2_bytes": target.l2_bytes,
+        "tile_align_3d": list(target.tile_align_3d),
+        "mat_native_dtypes": list(target.mat_native_dtypes),
+        "interconnect": target.interconnect,
+        "memory_spaces": dict(target.memory_spaces),
+        "core_counts": dict(target.core_counts),
+        "is_software_scratchpad": target.vendor in ("Google", "Huawei", "Tenstorrent"),
+    }
 
 
 def get_target(name):

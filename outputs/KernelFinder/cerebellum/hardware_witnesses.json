@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "description": "Cross-chip real-silicon hardware cliffs, SDK quirks, verified topology truths, and confirmed regime witnesses.",
+  "targets": {
+    "ascend_910c": {
+      "chip": "Huawei Ascend 910C (Ascend910_9382)",
+      "aiv_cores_per_die": 48,
+      "fast_mem_bytes": 262144,
+      "hbm_gib_per_die": 64,
+      "hbm_bw_gbs": 1269.3,
+      "cube_tflops": 318.7,
+      "vec_align_bytes": 32
+    },
+    "ascend_910b3": {
+      "chip": "Huawei Ascend 910B3",
+      "fast_mem_bytes": 262144,
+      "vec_align_bytes": 32
+    },
+    "nvidia_t4_sm75": {
+      "chip": "NVIDIA Tesla T4 (sm_75)",
+      "fast_mem_bytes": 65536,
+      "l2_bytes": 6291456,
+      "vec_align_bytes": 16
+    },
+    "nvidia_sm89": {
+      "chip": "NVIDIA Ada Lovelace (sm_89)",
+      "fast_mem_bytes": 49152,
+      "vec_align_bytes": 16
+    },
+    "tenstorrent_blackhole": {
+      "chip": "Tenstorrent Blackhole (p150 / p100 / Galaxy)",
+      "grid_cols": 14,
+      "grid_rows": 10,
+      "empty_cols": [8, 9],
+      "functional_cores": 140,
+      "has_l2": false,
+      "fast_mem_bytes": 1572864,
+      "vec_align_bytes": 32
+    }
+  },
+  "witnesses": [
+    {
+      "id": "ascend_910c_ub_256kib_cliff",
+      "target": "ascend_910c",
+      "kind": "fast_memory_cliff",
+      "severity": "hard_cliff",
+      "fast_mem_limit_bytes": 262144,
+      "tags": ["ub", "triton", "boundary", "rmsnorm", "mhc"],
+      "summary": "Ascend 910C Unified Buffer hard ceiling is 256 KiB; 1-pass H=5120 multi-stream kernels fail with MLIRCompilationError (ConvertLinalgRToBinary).",
+      "action": "Tile H into BH<=2560 (e.g. 2x2560 = 10 KiB BF16 UB-resident) instead of full-row 1-pass H=5120.",
+      "evidence_ref": "instruction_lab/evidence/ascend910c-wio1017-20261209/REPORT.md#section-1"
+    },
+    {
+      "id": "ascend_910c_48aiv_wave_cliff",
+      "target": "ascend_910c",
+      "kind": "occupancy_cliff",
+      "severity": "warning",
+      "batch_m_min": 1,
+      "batch_m_max": 64,
+      "tags": ["aiv", "npugraph", "decode", "mhc", "boundary"],
+      "summary": "Each 910C die has 48 AIV cores. For M<=8 a 1-program-per-row kernel under-occupies AIVs (split-H hybrid wins 1.81x-2.07x); for 9<=M<=24 a 1-kernel UB-keep fits in 1 wave (up to 2.16x at M=20); M=64 crosses into 2 waves.",
+      "action": "Dispatch M<=4 -> hyb_1024, 5<=M<=8 -> hyb_2560, 9<=M<=512 -> ub_keep_2x2560, M>=513 -> hyb_2560.",
+      "evidence_ref": "instruction_lab/evidence/ascend910c-wio1017-20261209/REPORT.md#section-7a"
+    },
+    {
+      "id": "ascend_910c_eager_masks_graph_crossover",
+      "target": "ascend_910c",
+      "kind": "benchmark_pitfall",
+      "severity": "warning",
+      "batch_m_min": 1,
+      "batch_m_max": 64,
+      "tags": ["npugraph", "decode", "mix_stats", "mhc"],
+      "summary": "Eager-mode dispatch (~105 us host overhead) masks the M=24/64 NPUGraph phase flip where Coalesced Cube-Dot beats Pure-AIV by 1.35x-1.58x.",
+      "action": "Always screen and confirm decode shapes (M<=64) directly inside torch.npu.NPUGraph replay.",
+      "evidence_ref": "instruction_lab/evidence/ascend910c-wio1017-20261209/REPORT.md#section-2"
+    },
+    {
+      "id": "ascend_910c_cann91_sinkhorn_and_post_quirks",
+      "target": "ascend_910c",
+      "kind": "sdk_quirk",
+      "severity": "warning",
+      "tags": ["cann91", "sinkhorn", "mhc"],
+      "summary": "In CANN 9.1.0, torch_npu.npu_mhc_sinkhorn fails on (4,4,4) FP32 and sgl_kernel_npu.mhc_post_dpskv4 rejects H=5120 (fixed in CANN 9.2.0).",
+      "action": "Use UB-fused Triton Sinkhorn on CANN 9.1 and native aclnnMhcPost / CANN 9.2 mhc_post_dpskv4 as reference.",
+      "evidence_ref": "instruction_lab/evidence/ascend910c-wio1017-20261209/REPORT.md#section-4"
+    },
+    {
+      "id": "ascend_910c_coalesced_32_pack_and_bit_exact_boundary",
+      "target": "ascend_910c",
+      "kind": "verified_winner",
+      "severity": "info",
+      "tags": ["mhc", "ozaki", "boundary", "bit_exact"],
+      "summary": "Offline [20480, 32] BF16x3 coalesced packing eliminates 24x 40 KiB strided reads; Plan 2 2x2560 UB-keep post+combine+RMSNorm achieves upd=0.0 & norm=0.0 bit-exact across 77/77 open boundaries on 16/16 ranks.",
+      "action": "Prefer Plan 2 bit-exact fusion for zero-risk PRs (+0 MiB idle HBM); combine with tightened decode-only Plan 1 for -3.37 ms/step (-8.04%) C=1 decode.",
+      "evidence_ref": "instruction_lab/evidence/ascend910c-wio1017-20261209/REPORT.md#section-7"
+    },
+    {
+      "id": "nvidia_t4_l2_6mib_fusion_cliff",
+      "target": "nvidia_t4_sm75",
+      "kind": "cache_cliff",
+      "severity": "warning",
+      "fast_mem_limit_bytes": 6291456,
+      "tags": ["l2", "ptx", "fusion", "sm75"],
+      "summary": "On NVIDIA Tesla T4 (6 MiB L2), aggressive fusion wins at M=256 but reverses when working set exceeds L2 at M=4096; static LDG.E.128 count must be checked separately from dynamic DRAM counters.",
+      "action": "Re-sweep fusion boundaries across M when moving between L2-resident and L2-spilling regimes.",
+      "evidence_ref": "instruction_lab/evidence/t4-samechip-20261209/"
+    },
+    {
+      "id": "tenstorrent_blackhole_14x10_non_rectangular_grid",
+      "target": "tenstorrent_blackhole",
+      "kind": "topology_truth",
+      "severity": "hard_cliff",
+      "tags": ["topology", "noc", "blackhole", "ttsim"],
+      "summary": "Real Blackhole Tensix array is 14 cols x 10 rows with empty columns x in {8, 9} (140 functional cores on p150, 120 on p100/2026-02 fw) — NOT a 10x12 rectangle. Blackhole has per-core 1.5 MiB L1 + GDDR6 and NO L2.",
+      "action": "Reject any planner or Lean certificate assuming chip_w=10, chip_h=12 or l2_bytes on Blackhole; validate via calibrate_hw.",
+      "evidence_ref": "tenstorrent-zero-cost/ttsim-probe/RESULTS.md"
+    }
+  ]
+}
