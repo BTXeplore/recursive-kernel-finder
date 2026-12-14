@@ -83,7 +83,15 @@ def plan_readout(recipe,domain,emit="none",target=None):
     return response
 
 
+def model_service(**arguments):
+    from service_model.model import evaluate
+    return evaluate(**arguments)
+
+
 def replay_evidence(study):
+    if study == "service_0731":
+        from service_model.archive import replay
+        return replay()
     if study == "queue_0731":
         from ascend.p03.delivery.queue_review import review
         return review()
@@ -132,6 +140,7 @@ def check_invariant(**arguments):
 
 
 HANDLERS = {
+    "rkf_model_service": model_service,
     "rkf_forecast_e2e": forecast_e2e, "rkf_predict_tail": predict_tail, "rkf_plan_queue": plan_queue,
     "rkf_guide": guide, "rkf_demo": demo,
     "rkf_derive": analysis.derive,

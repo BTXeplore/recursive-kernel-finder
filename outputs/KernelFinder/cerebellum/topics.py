@@ -156,6 +156,18 @@ TOPICS = (
           ("rkf_replay_evidence", {"study": "word_sm89"}),
           ("cache_audit", "ascend.replay", "ascend.verified_search") + lab("search_loop study")),
 
+    Topic("service", "联立算子代价、请求交付、动态调度、通信重叠与数值变化",
+          "service Little Simpson max-plus 统一模型 通信重叠 动态调度 数值变化 算子代价 请求交付 辛普森",
+          "核验固定资源顺序和离散决策界。缺界时仅给时长情景。归档时钟不能反推设备耗时。",
+          ("service_model.model:evaluate", "service_model.graph:verify_trace",
+           "service_model.numerics:guard", "service_model.sensitivity:envelope",
+           "service_model.occupancy:occupancy", "service_model.archive:replay"),
+          (K+"service_model/README.md", K+"service_model/REPORT.md", L+"lean/ServiceModel.lean",
+           L+"lean/Hot32Delivery.lean"),
+          ("service_model.test_model", "service_model.test_archive"),
+          ("rkf_model_service", "rkf_replay_evidence"),
+          ("rkf_model_service", "service_model/example.json"), members=("service_model",)),
+
     Topic("delivery", "定位输出迭代差异和请求收尾成本",
           "delivery occupancy queue cohort tail DSpark 交付 空位 尾段 剩余迭代 收尾 122步 排程 分组 负载均衡",
           "仅用已交付前缀预测封闭请求集。区分首词、草稿验证和设备执行。离线重排不能证明实测节省。",

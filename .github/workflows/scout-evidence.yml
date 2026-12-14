@@ -76,7 +76,7 @@ jobs:
         working-directory: .
         run: python3 -B -S -m rkf check
       - name: Check contracts, restart and paired scoring
-        run: python3 -B -m unittest instruction_lab.test_scout instruction_lab.test_summary_search instruction_lab.test_xtrace_import instruction_lab.test_precision_search ascend.test_replay ascend.gemma_row.test_probe ascend.p03.test_schedule ascend.p03.abba.test_study ascend.p03.forecast.test_forecast ascend.p03.delivery.test_delivery ascend.p03.delivery.test_queue
+        run: python3 -B -m unittest instruction_lab.test_scout instruction_lab.test_summary_search instruction_lab.test_xtrace_import instruction_lab.test_precision_search ascend.test_replay ascend.gemma_row.test_probe ascend.p03.test_schedule ascend.p03.abba.test_study ascend.p03.forecast.test_forecast ascend.p03.delivery.test_delivery ascend.p03.delivery.test_queue service_model.test_model service_model.test_archive
       - name: Compare periodic tile selection with the exhaustive solver
         run: python3 -B -m unittest instruction_lab.test_periodic_dispatch
       - name: Replay the three archived SM89 plan rankings on CPU

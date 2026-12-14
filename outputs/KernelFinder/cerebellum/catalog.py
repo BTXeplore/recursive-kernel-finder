@@ -28,6 +28,22 @@ def catalog():
     contraction = dict(type="object", required=["name", "m", "n", "k"], additionalProperties=False,
                        properties=dict(name=text, m=number, n=number, k=number, bits_c=number,
                                        hessian_a=number, hessian_b=number))
+    def array(item):
+        return dict(type="array", items=item)
+
+    def fields(required, **properties):
+        return dict(type="object", required=required, properties=properties, additionalProperties=False)
+
+    op = fields(["id", "kind", "uses", "ns", "inputs"], id=text, uses=strings, ns=number,
+                kind=dict(type="string", enum=["compute", "communication", "host"]),
+                per_active_ns=number, error_units=number, after=strings,
+                inputs=dict(type="object", additionalProperties=number,
+                            description="Source id or @state to nonnegative integer error gain"))
+    arm = fields(["operators", "policy", "chunks"], operators=array(op), chunks=array(array(number)),
+                 output_sha256=strings, policy=dict(type="string", enum=["fifo", "longest", "packed"]))
+    contract = fields(["ideal_sha256", "budget_units", "margin_units"],
+                      ideal_sha256=text, budget_units=number,
+                      margin_units=dict(type=["integer", "array"], items=array(number)))
     return [
         tool("guide", "Start here. List RKF capabilities or look up a topic in English or Chinese. "
              "An exact topic returns entry points, example arguments, evidence limits and tests.",
@@ -96,7 +112,14 @@ def catalog():
              decode_graph_threshold_m={"type": "integer", "default": 64}),
         tool("replay_evidence", "Replay kernel studies, DeepSeek hot32 runs, a reversal, rematch or output traces. "
              "Check the exact scope before reusing an observation.",
-             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89", "hot32_reversal", "hot32_rematch", "hot32_slots", "hot32_delivery", "queue_0731"]}),
+             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89", "hot32_reversal", "hot32_rematch", "hot32_slots", "hot32_delivery", "queue_0731", "service_0731"]}),
+        tool("model_service", "Simulate synchronous service in ns with resource and data edges. "
+             "Give positive token increments per request for each arm. Timing sensitivity holds "
+             "only certified prefixes fixed. Conditional on the supplied costs, ideal and error bounds. "
+             "No hardware prediction or permission to dispatch. See the service demo.",
+             ["requests", "width", "reference", "candidate"], width=number, reference=arm, candidate=arm,
+             requests=array(fields(["tokens"], tokens=number, arrival_ns=number)),
+             contract=contract, emission_cap=number),
         tool("forecast_e2e", "Bound throughput under explicit joint DSpark7 scenarios. "
              "Use [low, high] pairs in each scenario. Positive saving_us reduces wall per step. "
              "Residual means delivered tokens per step divided by accept length. Optional "
@@ -129,6 +152,6 @@ def catalog():
     ]
 
 
-MCP_TOOL_MANIFEST = dict(server_name="rkf-cerebellum", version="2.4.0",
+MCP_TOOL_MANIFEST = dict(server_name="rkf-cerebellum", version="2.5.0",
                          description="Local RKF compiler checks, synthesis and measurement replay.",
                          tools=catalog())
