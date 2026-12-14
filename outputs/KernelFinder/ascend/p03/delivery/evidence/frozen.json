@@ -1,0 +1,39 @@
+{
+  "method": "historical_step_ratio_v1",
+  "steps": [
+    1149,
+    1068
+  ],
+  "previous_step_ratios": [
+    "571/574",
+    "373/358",
+    "409/387",
+    "1167/1150"
+  ],
+  "old_proxy_saving_us": "4416399/5000",
+  "tok_s": {
+    "reference": "24576000/39611",
+    "proxy": "491520000000000/782428843417",
+    "adjusted": "25294848000000000000/41406916822471057"
+  },
+  "stressed_tok_s": [
+    "79815966720/127190921",
+    "1853816832000/3051116497",
+    "8337203200/13745017",
+    "389598412800/623358307"
+  ],
+  "inputs": {
+    "g1/summary.json": "677b8da83655e0ae951e70b6cc5411c14fabca6d34f14c9b993975a97db08654",
+    "g1/counts.json.gz": "8e6d2662ac466d06f9503a285b0eb195d3f6337c5d4ccf5c68d4ce846b1d2105",
+    "previous_frozen": "f724a31a1a14888905004ea3c4f4e30c8c8de5eb7e94d093070525af8cb7bd2d",
+    "previous_summaries": [
+      "8042fc5ca49b9a684a3864d7480198287da44ab880b4e1586a5849337ab2294d",
+      "03440364b62585f6822935ca3338206afa89b36440e4ae61b1a5d071277c6e72",
+      "7d2615e2defb81a22c5a1bd25e208fd8a642dc9ecb3c3f955aa94a6b1be5edcb",
+      "7f9f31fd7167dde8b12b76724b9a4618ba1a94cc84814113449935e2bcd0f89a"
+    ]
+  },
+  "can_dispatch": false,
+  "can_prune": false,
+  "authorizes_speed_claim": false
+}

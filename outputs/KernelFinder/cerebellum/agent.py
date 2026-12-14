@@ -84,6 +84,15 @@ def plan_readout(recipe,domain,emit="none",target=None):
 
 
 def replay_evidence(study):
+    if study == "queue_0731":
+        from ascend.p03.delivery.queue_review import review
+        return review()
+    if study == "hot32_delivery":
+        from ascend.p03.delivery.study import review
+        return review()
+    if study == "hot32_slots":
+        from ascend.p03.delivery.study import history
+        return history()
     if study == "hot32_rematch":
         from ascend.p03.forecast.review import review
         return review()
@@ -98,9 +107,23 @@ def replay_evidence(study):
     return word_evidence({"word_sm89":"nvidia_sm89","word_910b1":"ascend_910b1"}[study])
 
 
-def forecast_e2e(**arguments):
-    from ascend.p03.forecast.model import forecast_e2e as forecast
-    return forecast(**arguments)
+def predict_tail(**arguments):
+    from ascend.p03.delivery.model import predict_tail as predict
+    return predict(**arguments)
+
+
+def plan_queue(**arguments):
+    from ascend.p03.delivery.shadow import plan_queue as plan
+    return plan(**arguments)
+
+
+def forecast_e2e(candidate_step_us=None, **arguments):
+    from ascend.p03.forecast.model import Work, forecast_e2e as forecast
+    result = forecast(**arguments)
+    if candidate_step_us is not None:
+        from ascend.p03.delivery.model import step_budget
+        result["strict_budget"] = step_budget(Work(**arguments["baseline"]), candidate_step_us)
+    return result
 
 
 def check_invariant(**arguments):
@@ -109,7 +132,7 @@ def check_invariant(**arguments):
 
 
 HANDLERS = {
-    "rkf_forecast_e2e": forecast_e2e,
+    "rkf_forecast_e2e": forecast_e2e, "rkf_predict_tail": predict_tail, "rkf_plan_queue": plan_queue,
     "rkf_guide": guide, "rkf_demo": demo,
     "rkf_derive": analysis.derive,
     "rkf_compare_factors": analysis.compare_factors,

@@ -1,0 +1,143 @@
+{
+  "tag": "gold",
+  "registered": 8,
+  "kv_pages": 37428,
+  "compiled_calls": {
+    "3": 8,
+    "85": 8
+  },
+  "snapshots": [
+    {
+      "id": "det_math",
+      "sha256": "210938268e2e4d0cb33038e6ed94d22beb2390f81acccd85376e5911c0046b11",
+      "len": 343,
+      "exact_match": true,
+      "first_diff_char": 343,
+      "latency_ms": 70918.89
+    },
+    {
+      "id": "det_code",
+      "sha256": "49df963ec2c731c729c90798cf94b9a392978442b29c31fb3048068bcab34a41",
+      "len": 497,
+      "exact_match": false,
+      "first_diff_char": 162,
+      "latency_ms": 1948.43
+    },
+    {
+      "id": "det_fact",
+      "sha256": "f5e35cf3d795bb6447240f7ae7a094f9f54bd2d4f22c8fad84d257adec50dc47",
+      "len": 588,
+      "exact_match": false,
+      "first_diff_char": 34,
+      "latency_ms": 2032.04
+    },
+    {
+      "id": "det_long32k",
+      "sha256": "217d752e8e0e8cbf7b44c7c42631a6f3cc2216973926d2e52f690318d529a48a",
+      "len": 261,
+      "exact_match": false,
+      "first_diff_char": 121,
+      "latency_ms": 3091.91
+    }
+  ],
+  "rounds": [
+    {
+      "run": "r1",
+      "complete": true,
+      "per_id_exact": true,
+      "hit_matches": true,
+      "preemptions": 0,
+      "duration_s": 81.987,
+      "output_tok_s": 599.5077,
+      "total_steps": 1149,
+      "avg_step_ms": 71.355,
+      "mean_accept_len": 4.1215,
+      "ttft_ms": {
+        "mean": 1636.76,
+        "p50": 906.23,
+        "p95": 5309.45,
+        "p99": 5323.73,
+        "max": 5327.22
+      },
+      "tpot_ms": {
+        "mean": 16.971,
+        "p50": 16.7,
+        "p95": 22.685,
+        "p99": 23.473
+      },
+      "e2el_ms": {
+        "mean": 18998.1,
+        "p50": 18621.7,
+        "p95": 26459.9
+      },
+      "step_itl_ms": {
+        "count": 11918,
+        "mean": 69.92,
+        "p50": 54.37,
+        "p95": 77.65,
+        "p99": 472.34
+      },
+      "prefill_time_sum_s": 41.097,
+      "decode_time_sum_s": 835.157,
+      "drafts": 11942,
+      "accepted": 37277,
+      "detail_sha256": "ec755afbf6e04af3e0e4f30ce913029a16fee6e7b2e22b48a41dfa011d6dae76"
+    },
+    {
+      "run": "r2",
+      "complete": true,
+      "per_id_exact": true,
+      "hit_matches": true,
+      "preemptions": 0,
+      "duration_s": 76.457,
+      "output_tok_s": 642.8734,
+      "total_steps": 1068,
+      "avg_step_ms": 71.589,
+      "mean_accept_len": 4.2844,
+      "ttft_ms": {
+        "mean": 1618.85,
+        "p50": 1071.18,
+        "p95": 4254.85,
+        "p99": 4924.06,
+        "max": 4927.66
+      },
+      "tpot_ms": {
+        "mean": 16.129,
+        "p50": 16.068,
+        "p95": 21.609,
+        "p99": 22.867
+      },
+      "e2el_ms": {
+        "mean": 18119.3,
+        "p50": 17880.2,
+        "p95": 24225.8
+      },
+      "step_itl_ms": {
+        "count": 11448,
+        "mean": 69.18,
+        "p50": 54.71,
+        "p95": 69.79,
+        "p99": 477.11
+      },
+      "prefill_time_sum_s": 38.017,
+      "decode_time_sum_s": 793.848,
+      "drafts": 11490,
+      "accepted": 37738,
+      "detail_sha256": "4de11e0fa76259d861a9fd8ecae83388b0117629bad6c0e21f81b6488ee1d2a3"
+    }
+  ],
+  "repeat_hashes": [
+    {
+      "det_math": "210938268e2e4d0cb33038e6ed94d22beb2390f81acccd85376e5911c0046b11",
+      "det_code": "19a07acb6192548ba0202ccc42c5129b922d3eaa6cb8602405899ac92278b334",
+      "det_fact": "1172ec0fc60527075f479621f67f79e41e3bbbfb1a38d2738850819a3a2af29f",
+      "det_long32k": "631cb9db599e7aebbe0c6fb92aec435a3150a7732af2e21d18922a01580bb6a9"
+    },
+    {
+      "det_math": "c6f1485a4db006dcb5c794bb5d8df0c7c425802aa92c44efa471011552221eb4",
+      "det_code": "c30acf1fde10b2df09f322895311bd670dea6889e43c2ac306bc083e3aeccef1",
+      "det_fact": "c16526b5329231cd76b521884e7410b297ea395df765baa7a5763c7aaacfefc5",
+      "det_long32k": "631cb9db599e7aebbe0c6fb92aec435a3150a7732af2e21d18922a01580bb6a9"
+    }
+  ]
+}
