@@ -61,6 +61,7 @@ def account(summary, trace):
     jobs = {}
     prefix = None
     previous = [0, 0]
+    first_count = trial_mismatches = bad_first = overhang = finish_mismatches = 0
     for i, row in enumerate(rows, 1):
         seq, api, core, generated, prefill, q, a, f, running, waiting, cells = row
         check(integer(seq) == before[0]+i, "wrong output order")
@@ -76,12 +77,25 @@ def account(summary, trace):
         integer(f, 0, 7*q)
         integer(a, 0, f)
         check(0 < len(cells) <= WIDTH and len({c[0] for c in cells}) == len(cells), "duplicate or empty batch")
+        first = [n for j, n, _ in cells if n and (j not in jobs or not jobs[j].events)]
+        positive = sum(n > 0 for _, n, _ in cells)
+        first_count += len(first)
+        bad_first += sum(n != 1 for n in first)
+        trial_mismatches += int(q != positive-len(first))
+        excess = positive+a-generated
+        overhang += excess
+        finish_mismatches += int(not 0 <= excess <= 7*sum(done for _, _, done in cells))
         for j, n, done in cells:
             integer(j, 0, COUNT-1)
             jobs.setdefault(j, Job()).record(i, n, done)
         check(integer(generated) == sum(n for _, n, _ in cells), "delivery mismatch")
         if prefix is None and len(jobs) == COUNT and all(job.events for job in jobs.values()):
-            prefix = predict_tail(i, [[job.tokens, job.events] for job in jobs.values()])
+            # Prefix-only API intervals between two consecutive decode-only outputs.
+            recent = rows[max(0, i-129):i]
+            intervals = [y[1]-x[1] for x, y in zip(recent, recent[1:])
+                         if x[4] == y[4] == 0 and y[1] > x[1]]
+            prefix = predict_tail(i, [[job.tokens, job.events] for job in jobs.values()],
+                                  decode_intervals_ns=intervals)
             cut = i
     check(prefix is not None and all(j.closed and j.tokens == TARGET for j in jobs.values()),
           "not a completed cohort")
@@ -107,4 +121,8 @@ def account(summary, trace):
                 drafts=summary["drafts"], accepted=summary["accepted"],
                 events_minus_drafts=delivered-summary["drafts"],
                 wall_us=int(rational(summary["duration_s"])*1_000_000),
-                observed_span_ns=rows[-1][1], lifetimes=spans)
+                observed_span_ns=rows[-1][1], lifetimes=spans,
+                draft_checks=dict(first=first_count, nonunit_first=bad_first,
+                                  mismatched_iterations=trial_mismatches,
+                                  emissions_plus_accepted_minus_tokens=overhang,
+                                  inconsistent_with_finish_cap=finish_mismatches))
