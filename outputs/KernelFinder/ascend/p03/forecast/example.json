@@ -1,0 +1,6 @@
+{
+  "baseline": {"tokens": 196608, "steps": 4650, "elapsed_us": 324152000, "drafts": 48048, "accepted": 148910},
+  "scenarios": [
+    {"saving_us": [0, 3100], "length_ratio": ["99/100", "101/100"], "residual_ratio": ["98/100", 1]}
+  ]
+}

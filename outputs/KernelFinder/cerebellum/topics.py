@@ -156,6 +156,17 @@ TOPICS = (
           ("rkf_replay_evidence", {"study": "word_sm89"}),
           ("cache_audit", "ascend.replay", "ascend.verified_search") + lab("search_loop study")),
 
+    Topic("forecast", "预测整机收益与复查局部提速反例",
+          "forecast throughput prediction DSpark7 预测 收益 反例 接受长度 消费者邻域 端到端收益预测",
+          "联合情景给出有条件的精确界。设备代理与连发结果不能替代实测。缺证时不做选择。",
+          ("ascend.p03.forecast.model:forecast_e2e", "ascend.p03.forecast.study:counterexample",
+           "ascend.p03.forecast.graph:extract", "ascend.p03.forecast.predict:seal",
+           "ascend.p03.forecast.review:review"),
+          (A+"p03/forecast/README.md", L+"lean/Hot32Delivery.lean"),
+          ("ascend.p03.forecast.test_forecast",),
+          ("rkf_forecast_e2e", "rkf_replay_evidence"),
+          ("rkf_replay_evidence", {"study": "hot32_reversal"})),
+
     Topic("models", "接入模型和审计端到端收益",
           "end-to-end DeepSeek V4 Flash mHC 910B1 910C Gemma GLM TALA llama.cpp DSpark vLLM hot32 ABBA E2E 大模型 整机 吞吐",
           "按协议分开检查图回放、接受长度、数值、显存和吞吐。历史整机结果不外推到新版本。",

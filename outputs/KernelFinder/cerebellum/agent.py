@@ -84,6 +84,12 @@ def plan_readout(recipe,domain,emit="none",target=None):
 
 
 def replay_evidence(study):
+    if study == "hot32_rematch":
+        from ascend.p03.forecast.review import review
+        return review()
+    if study == "hot32_reversal":
+        from ascend.p03.forecast.study import counterexample
+        return counterexample()
     if study == "spectral_sm89":
         from instruction_lab.spectral.policy import CASES, replay
         return {name: replay(name) for name in CASES}
@@ -92,12 +98,18 @@ def replay_evidence(study):
     return word_evidence({"word_sm89":"nvidia_sm89","word_910b1":"ascend_910b1"}[study])
 
 
+def forecast_e2e(**arguments):
+    from ascend.p03.forecast.model import forecast_e2e as forecast
+    return forecast(**arguments)
+
+
 def check_invariant(**arguments):
     from instruction_lab.consumer.pencil import linear_conflict
     return linear_conflict(**arguments)
 
 
 HANDLERS = {
+    "rkf_forecast_e2e": forecast_e2e,
     "rkf_guide": guide, "rkf_demo": demo,
     "rkf_derive": analysis.derive,
     "rkf_compare_factors": analysis.compare_factors,

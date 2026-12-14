@@ -94,9 +94,19 @@ def catalog():
              ["records_by_m"], records_by_m=record,
              execution_mode={"type": "string", "enum": ["graph", "eager", "mixed"]},
              decode_graph_threshold_m={"type": "integer", "default": 64}),
-        tool("replay_evidence", "Replay a word kernel study, observed XOR scheduling or DeepSeek hot32 ABBA. "
+        tool("replay_evidence", "Replay kernel studies, DeepSeek hot32 runs, a reversal or the blind rematch. "
              "Check the exact scope before reusing an observation.",
-             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89"]}),
+             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89", "hot32_reversal", "hot32_rematch"]}),
+        tool("forecast_e2e", "Bound throughput under explicit joint DSpark7 scenarios. "
+             "Use [low, high] pairs in each scenario. Positive saving_us reduces wall per step. "
+             "Residual means delivered tokens per step divided by accept length. Advisory only.",
+             ["baseline"], baseline=dict(type="object", additionalProperties=False,
+                 required=["tokens", "steps", "elapsed_us", "drafts", "accepted"],
+                 properties=dict(tokens=number, steps=number, elapsed_us=number, drafts=number, accepted=number)),
+             scenarios=dict(type="array", items=dict(type="object", additionalProperties=False,
+                 required=["saving_us", "length_ratio", "residual_ratio"],
+                 properties={k: {"type": "array", "items": {"type": ["number", "string"]}}
+                             for k in ("saving_us", "length_ratio", "residual_ratio")}))),
         tool("audit_e2e", "Check supplied full-model comparisons for baseline, JIT, repeated rounds, "
              "speculative decoding, logits parity, self-noise and memory limits.",
              ["baseline_label", "arm_a", "arm_b"], baseline_label=text, arm_a=record, arm_b=record,
@@ -104,6 +114,6 @@ def catalog():
     ]
 
 
-MCP_TOOL_MANIFEST = dict(server_name="rkf-cerebellum", version="2.1.0",
+MCP_TOOL_MANIFEST = dict(server_name="rkf-cerebellum", version="2.2.0",
                          description="Local RKF compiler checks, synthesis and measurement replay.",
                          tools=catalog())
