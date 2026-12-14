@@ -48,6 +48,13 @@ def sample(key, mode, wall, trace, client=None):
         check(client["duration_ns"] == wall, "client wall mismatch")
         spans = [(a, b) for _, _, a, b, _ in client["times"]]
         clock = occupancy(spans, WIDTH, wall)
+        # All full intervals lie between the width-th start and the width-th
+        # last finish. The converse was assumed by the old window heuristic.
+        first = sorted(a for a, _ in spans)[WIDTH - 1]
+        last = sorted(b for _, b in spans)[-WIDTH]
+        clock["rank_window_ns"] = max(0, last - first)
+        clock["underfull_inside_ns"] = clock["rank_window_ns"] - clock["full_ns"]
+        check(clock["underfull_inside_ns"] >= 0, "invalid rank window")
     r = Sample(
         key,
         mode,
@@ -101,6 +108,8 @@ def paired(samples, a, b, matches=None):
                     work,
                     full_ns=sum(r.client["full_ns"] for r in rows),
                     full_runs=sum(r.client["full_runs"] for r in rows),
+                    rank_window_ns=sum(r.client["rank_window_ns"] for r in rows),
+                    underfull_inside_ns=sum(r.client["underfull_inside_ns"] for r in rows),
                     full_tok_s=None,
                 )
             )

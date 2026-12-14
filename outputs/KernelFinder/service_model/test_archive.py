@@ -96,6 +96,16 @@ class ReplayTests(unittest.TestCase):
                 self.assertIsNone(row[key])
         self.assertFalse(self.report["authorizes_speed_claim"])
 
+    def test_rank_window_overstates_full_concurrency(self):
+        packed, longest, _ = self.report["post_g2"]
+        for clock, missed in (
+            (packed["client"]["reference"], 45413130),
+            (packed["client"]["candidate"], 35585233760),
+            (longest["client"]["candidate"], 49313660),
+        ):
+            self.assertEqual(clock["underfull_inside_ns"], missed)
+            self.assertEqual(clock["rank_window_ns"], missed + clock["full_ns"])
+
     def test_diagnostic_and_fold_isolation(self):
         r = self.report["queue_prediction"]
         self.assertEqual(len(r["folds"]), 6)
