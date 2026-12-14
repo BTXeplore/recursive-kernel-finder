@@ -1,0 +1,143 @@
+{
+  "width": 2,
+  "requests": [
+    {
+      "tokens": 2
+    },
+    {
+      "tokens": 1,
+      "arrival_ns": 10
+    }
+  ],
+  "reference": {
+    "policy": "fifo",
+    "chunks": [
+      [
+        1,
+        1
+      ],
+      [
+        1
+      ]
+    ],
+    "operators": [
+      {
+        "id": "attention",
+        "kind": "compute",
+        "uses": [
+          "cube"
+        ],
+        "ns": 5,
+        "inputs": {
+          "@state": 1
+        },
+        "error_units": 0
+      },
+      {
+        "id": "sum",
+        "kind": "communication",
+        "uses": [
+          "fabric"
+        ],
+        "ns": 5,
+        "inputs": {
+          "attention": 1
+        },
+        "error_units": 1
+      },
+      {
+        "id": "local",
+        "kind": "compute",
+        "uses": [
+          "cube"
+        ],
+        "ns": 4,
+        "inputs": {
+          "attention": 1
+        },
+        "error_units": 0
+      },
+      {
+        "id": "commit",
+        "kind": "host",
+        "uses": [
+          "cpu"
+        ],
+        "ns": 0,
+        "inputs": {
+          "local": 1,
+          "sum": 1
+        },
+        "error_units": 0
+      }
+    ]
+  },
+  "candidate": {
+    "policy": "fifo",
+    "chunks": [
+      [
+        1,
+        1
+      ],
+      [
+        1
+      ]
+    ],
+    "operators": [
+      {
+        "id": "attention",
+        "kind": "compute",
+        "uses": [
+          "cube"
+        ],
+        "ns": 5,
+        "inputs": {
+          "@state": 1
+        },
+        "error_units": 0
+      },
+      {
+        "id": "sum",
+        "kind": "communication",
+        "uses": [
+          "fabric"
+        ],
+        "ns": 4,
+        "inputs": {
+          "attention": 1
+        },
+        "error_units": 1
+      },
+      {
+        "id": "local",
+        "kind": "compute",
+        "uses": [
+          "cube"
+        ],
+        "ns": 4,
+        "inputs": {
+          "attention": 1
+        },
+        "error_units": 0
+      },
+      {
+        "id": "commit",
+        "kind": "host",
+        "uses": [
+          "cpu"
+        ],
+        "ns": 0,
+        "inputs": {
+          "local": 1,
+          "sum": 1
+        },
+        "error_units": 0
+      }
+    ]
+  },
+  "contract": {
+    "ideal_sha256": "902e1cc21eb3a037aeb3826356ed0cb0f05975e0910387c4213c6ca3a277feff",
+    "budget_units": 6,
+    "margin_units": 13
+  }
+}

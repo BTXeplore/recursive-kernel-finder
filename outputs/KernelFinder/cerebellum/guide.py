@@ -36,7 +36,7 @@ def details(topic):
                 modules=list(modules(topic)), core=[m for m in files if m in CORE_MODULES],
                 lab=[m for m in files if m in LAB_MODULES], example=example,
                 demo=dict(name="rkf_demo", arguments=dict(topic=topic.key)),
-                example_evidence="synthetic_timings" if topic.key == "communication" else "offline_example",
+                example_evidence="synthetic_timings" if topic.key in ("communication", "service") else "offline_example",
                 test_cwd=K.rstrip("/"), tests=list(topic.tests))
 
 
