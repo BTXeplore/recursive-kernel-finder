@@ -17,4 +17,4 @@
 
 ## 复现
 
-从 `outputs/KernelFinder` 用 `python -B -S -m ascend.p03.delivery.queue_plans` 生成 plans.json。将该文件及 queue_client.py 放到已授权的临时 G2 容器内。服务只在容器内访问。先运行 `python3 -B queue_client.py smoke`，再运行 `python3 -B queue_client.py plans.json result.jsonl`。输出文件必须尚不存在。主实验的 delivery.jsonl 已先行保存，额外实验结束后将新的完整观察日志另存到与 result.jsonl 相同的独立目录。
+从 `outputs/KernelFinder` 用 `python -B -S -m ascend.p03.delivery.queue_plans` 生成 plans.json。将该文件及 queue_client.py 放到已授权的临时 G2 容器内。服务只在容器内访问。先运行 `python3 -B queue_client.py smoke`，再运行 `python3 -B queue_client.py plans.json result.jsonl`。输出文件必须尚不存在。主实验的 delivery.jsonl 已先行保存，额外实验结束后将新的完整观察日志另存到与 result.jsonl 相同的独立目录。原始文件在该目录中也名为 delivery.jsonl。将 QUEUE_DIR 放在 out 的同级。使用 `python3 -B capture.py QUEUE_DIR --queue` 检查新日志是否以先前封存的 out/g2/delivery.jsonl 完整内容开头，再单独按计数切片，保留 counts.json.gz 和 result.jsonl，分别改名为 queue.json.gz 和 queue.jsonl。队列和正式实验的文件不互相覆盖。

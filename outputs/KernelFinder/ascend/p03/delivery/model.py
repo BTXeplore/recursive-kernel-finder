@@ -4,7 +4,7 @@ from math import ceil
 from statistics import median
 
 from ..forecast.graph import check
-from ..forecast.model import LIMITS
+from ..forecast.model import HISTORY, LIMITS, rational
 
 
 def integer(n, lo=0, hi=10**15):
@@ -73,6 +73,26 @@ def predict_tail(observed_steps, requests, capacity=12, target_tokens=1024, max_
                 aggregate_steps=ceil(Q(remaining*steps, delivered)),
                 common_rate_steps=ceil(Q(largest*events, delivered)),
                 per_request_steps=max((estimate(*job) for job in jobs), default=0))
+
+
+def step_budget(base, candidate_step_us):
+    """Strict per-run throughput thresholds for fixed work and an assumed wall per step."""
+    cost = rational(candidate_step_us)
+    check(cost > 0, "positive microseconds per output step required")
+
+    def limit(budget):
+        ratio = budget / cost
+        last = (ratio.numerator-1)//ratio.denominator
+        check(cost*last < budget <= cost*(last+1), "strict boundary")
+        return last
+
+    same = limit(Q(base.elapsed_us))
+    historic = limit(1_000_000*base.tokens/HISTORY)
+    return dict(candidate_step_us=str(cost), history_tok_s=str(HISTORY),
+                max_steps_same_host=same, max_steps_history=historic,
+                max_steps_both=min(same, historic),
+                step_headroom_vs_baseline=min(same, historic)-base.steps,
+                fixed_output_tokens=base.tokens, conditional_on_cost=True, **LIMITS)
 
 
 def compare_drafts(gold, candidate, width=12):

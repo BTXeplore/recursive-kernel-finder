@@ -38,6 +38,7 @@ python -m rkf demo communication
 | [读反汇编和硬件反馈](outputs/KernelFinder/cerebellum/README.md) | [`feedback.reduce_disassembly`](outputs/KernelFinder/cerebellum/feedback.py) | `feedback` |
 | [共享前缀、Top-k 与 KV 读页](docs/mflashkv.md) | [`mflashkv.compile_plans`](outputs/KernelFinder/instruction_lab/mflashkv.py) | `memory` |
 | [配对计时、独立复核和回退](docs/row-validation.md) | [`plan_selection.select`](outputs/KernelFinder/plan_selection.py) | `selection` |
+| [定位输出迭代差异和请求收尾成本](outputs/KernelFinder/ascend/p03/delivery/README.md) | [`model.predict_tail`](outputs/KernelFinder/ascend/p03/delivery/model.py) | `delivery` |
 | [预测整机收益与复查局部提速反例](outputs/KernelFinder/ascend/p03/forecast/README.md) | [`model.forecast_e2e`](outputs/KernelFinder/ascend/p03/forecast/model.py) | `forecast` |
 | [接入模型和审计端到端收益](outputs/KernelFinder/ascend/p03/abba/README.md) | [`model.report`](outputs/KernelFinder/ascend/p03/abba/model.py) | `models` |
 | [恢复实验和复查搜索记录](docs/research-loop.md) | [`finder.snapshot`](outputs/KernelFinder/finder.py) | `experiments` |

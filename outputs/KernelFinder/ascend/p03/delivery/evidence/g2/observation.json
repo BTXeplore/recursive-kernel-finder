@@ -1,0 +1,31 @@
+{
+  "python_logs": 8,
+  "python_sum": {
+    "calls": 0,
+    "candidate_hits": 0,
+    "delegate_hits": 0,
+    "fallbacks": 0,
+    "extra_copies": 0,
+    "host_syncs": 0
+  },
+  "final_characters": [
+    {
+      "det_math": 130,
+      "det_code": 170,
+      "det_fact": 26,
+      "det_long32k": 0
+    },
+    {
+      "det_math": 133,
+      "det_code": 216,
+      "det_fact": 0,
+      "det_long32k": 0
+    },
+    {
+      "det_math": 134,
+      "det_code": 122,
+      "det_fact": 36,
+      "det_long32k": 0
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "b1": {
+    "bin": {
+      "_rkf_optb_ext.cpython-312-aarch64-linux-gnu.so": "7df8bb2270f537e365a993ffdd94cc533510839336edb25acbd7c7860246e322",
+      "librkf_optb_kernels.so": "07e0b0cc0fc2a83b60e4a5e55380f059a0ee4d151e23c56550369ac46a7c2cdd"
+    },
+    "command_fingerprint": "bcaea9ea888a56794e523a160d8e7c7ccddca5a89cd656cc8a7afbf49a1758ae",
+    "counts_sha256": "32509110679a6b99109d013195f544b905d46044b8547e1a82d9e76f3968cc9b",
+    "dates": [
+      "2026-12-14T19:45:39+08:00",
+      "2026-12-14T19:54:28+08:00",
+      "2026-12-14T19:55:46+08:00",
+      "2026-12-14T19:55:46+08:00",
+      "2026-12-14T19:57:34+08:00",
+      "2026-12-14T19:57:34+08:00",
+      "2026-12-14T19:59:26+08:00",
+      "2026-12-14T19:59:35+08:00",
+      "2026-12-14T19:59:43+08:00",
+      "2026-12-14T19:59:51+08:00"
+    ],
+    "graph_files": 16,
+    "graphs": {
+      "backbone": {
+        "0": "36bbe2918c08f6840bb5736d2ec569e1201c870b50ba0fe97e684f2126735508",
+        "1": "071bb00bf87cb5f74b8c98ec27c55c71301cbbad7a80c7b9e877e42d40571b25",
+        "2": "968122b4c48470b9fbf3dfb3fc49812ea8fadc4841173c980cd688a24d3d1e63",
+        "3": "68d5fa50f6691b2cc69eb1cfd14ff94ffbfe104bb2775c4036e5d1ae0681d457",
+        "4": "f6a415353c613f45cb317fb46d2765a5c6ce622036bc4a523736c5e1bd87f01c",
+        "5": "fa9d81400f7ffebfb6276787952d3d8b0d7196dcfe89276cabed668b4cb081c4",
+        "6": "d52b518b9c831dfe88bc9881e5b42d3abe61374613e880e058c26d12f21f49db",
+        "7": "4573233a54d4dfb65307cd41806c6603b0647d64aef0b988a333ee17fb9856e9"
+      },
+      "dspark_head": {
+        "0": "2e9493d634c4a26b69a5497f3d3705b92089868c82a21935eaaa2ac30ed04304",
+        "1": "35b8a205a8f7c6762211fbc67cda4c36421e613dc1f5a4f3627d4dd2628f3cc0",
+        "2": "27f25776e6a146cff2c88cb2043a986e6d603671ecdd0c6c32bd891770bbb8d2",
+        "3": "cdbdb2739ada3a83c8046ce6fcd788fc009703bc4d5d02921c7d954c40e08fc1",
+        "4": "3d7c3c0c23111f59da1eb56c0eb0575418af5fb325b18128e622e2c088e3ac74",
+        "5": "a8843166f42905da9f9caf8b3585f4f344303cc340bd01b554a5d79881e54b79",
+        "6": "789e7c979cff315db03b315c000a7ae34de515aa893d4666f2e59e7c74a4d649",
+        "7": "e9955495bb543d0dbee266c8ff1f15396b2bc4bad76ed1b8b8bc3585cb4c75cb"
+      }
+    },
+    "instrumented_sha256": "f31056fbf47a6a139d9ad48b08d1ad33e7a3d78dac2563ee66c30b775fbd7347",
+    "npu_idle_before": 8,
+    "observation_sha256": "e2bf3a5c61451885f623c636d2a475d1917af6d79abe3a15f919a4c2394f80da",
+    "registration": 8,
+    "service_log_sha256": "f80721550cdc32926e0519d78ee44562292334e758ba08cde637bdfffed30868",
+    "summary_sha256": "92494137b658ddab4aafec9a36733339880adba35e4e39cb8b92b41af19d4ffd"
+  },
+  "b2": {
+    "bin": {
+      "_rkf_optb_ext.cpython-312-aarch64-linux-gnu.so": "7df8bb2270f537e365a993ffdd94cc533510839336edb25acbd7c7860246e322",
+      "librkf_optb_kernels.so": "07e0b0cc0fc2a83b60e4a5e55380f059a0ee4d151e23c56550369ac46a7c2cdd"
+    },
+    "command_fingerprint": "bcaea9ea888a56794e523a160d8e7c7ccddca5a89cd656cc8a7afbf49a1758ae",
+    "counts_sha256": "e3587caac4159056cbd5752c4a4179b08189ba4d910cb9604812eb02635fd76a",
+    "dates": [
+      "2026-12-14T20:01:33+08:00",
+      "2026-12-14T20:10:26+08:00",
+      "2026-12-14T20:11:45+08:00",
+      "2026-12-14T20:11:45+08:00",
+      "2026-12-14T20:13:36+08:00",
+      "2026-12-14T20:13:36+08:00",
+      "2026-12-14T20:15:20+08:00",
+      "2026-12-14T20:15:28+08:00",
+      "2026-12-14T20:15:37+08:00",
+      "2026-12-14T20:15:44+08:00"
+    ],
+    "graph_files": 16,
+    "graphs": {
+      "backbone": {
+        "0": "36bbe2918c08f6840bb5736d2ec569e1201c870b50ba0fe97e684f2126735508",
+        "1": "071bb00bf87cb5f74b8c98ec27c55c71301cbbad7a80c7b9e877e42d40571b25",
+        "2": "968122b4c48470b9fbf3dfb3fc49812ea8fadc4841173c980cd688a24d3d1e63",
+        "3": "68d5fa50f6691b2cc69eb1cfd14ff94ffbfe104bb2775c4036e5d1ae0681d457",
+        "4": "f6a415353c613f45cb317fb46d2765a5c6ce622036bc4a523736c5e1bd87f01c",
+        "5": "fa9d81400f7ffebfb6276787952d3d8b0d7196dcfe89276cabed668b4cb081c4",
+        "6": "d52b518b9c831dfe88bc9881e5b42d3abe61374613e880e058c26d12f21f49db",
+        "7": "4573233a54d4dfb65307cd41806c6603b0647d64aef0b988a333ee17fb9856e9"
+      },
+      "dspark_head": {
+        "0": "2e9493d634c4a26b69a5497f3d3705b92089868c82a21935eaaa2ac30ed04304",
+        "1": "35b8a205a8f7c6762211fbc67cda4c36421e613dc1f5a4f3627d4dd2628f3cc0",
+        "2": "27f25776e6a146cff2c88cb2043a986e6d603671ecdd0c6c32bd891770bbb8d2",
+        "3": "cdbdb2739ada3a83c8046ce6fcd788fc009703bc4d5d02921c7d954c40e08fc1",
+        "4": "3d7c3c0c23111f59da1eb56c0eb0575418af5fb325b18128e622e2c088e3ac74",
+        "5": "a8843166f42905da9f9caf8b3585f4f344303cc340bd01b554a5d79881e54b79",
+        "6": "789e7c979cff315db03b315c000a7ae34de515aa893d4666f2e59e7c74a4d649",
+        "7": "e9955495bb543d0dbee266c8ff1f15396b2bc4bad76ed1b8b8bc3585cb4c75cb"
+      }
+    },
+    "instrumented_sha256": "f31056fbf47a6a139d9ad48b08d1ad33e7a3d78dac2563ee66c30b775fbd7347",
+    "npu_idle_before": 8,
+    "observation_sha256": "8f2bdddb35d880d0528e399df687627fa4dfd5dd3f6710e3819dbeda46c6aba4",
+    "registration": 8,
+    "service_log_sha256": "ead37e18a417d3f097f6453e484f795f45f38b44f742f4ba84244c7e23d85ce4",
+    "summary_sha256": "ede12d5ffc00b009cb4e78d4d07369611618d7ab8e03b9c6f96ddaae486c8edb"
+  },
+  "g1": {
+    "bin": {
+      "_mk_p0_3_ext.cpython-312-aarch64-linux-gnu.so": "7369392ef2aa4869f0254bb2a50cada763922bcd953cfc03c5572f8d7cfaa9d0",
+      "libmk_p0_3_kernels.so": "8cc2a851ce2a946c09ab5f75c56b4d586c777d4cd3487555e13dab254794c150"
+    },
+    "command_fingerprint": "bcaea9ea888a56794e523a160d8e7c7ccddca5a89cd656cc8a7afbf49a1758ae",
+    "counts_sha256": "8e6d2662ac466d06f9503a285b0eb195d3f6337c5d4ccf5c68d4ce846b1d2105",
+    "dates": [
+      "2026-12-14T17:07:25+08:00",
+      "2026-12-14T17:16:14+08:00",
+      "2026-12-14T17:17:33+08:00",
+      "2026-12-14T17:17:33+08:00",
+      "2026-12-14T17:19:24+08:00",
+      "2026-12-14T17:19:24+08:00",
+      "2026-12-14T17:21:10+08:00",
+      "2026-12-14T17:21:19+08:00",
+      "2026-12-14T17:21:28+08:00",
+      "2026-12-14T17:21:37+08:00"
+    ],
+    "graph_files": 16,
+    "graphs": {
+      "backbone": {
+        "0": "bb91133e5f69ced2217baa524d68e0081530ab93635fcfe1c9e7b7216c1faa86",
+        "1": "23133fd37dce8a82ea3c22cd251da60f6d6cb18b6fccdaf3f8153dcdc3c72e92",
+        "2": "765bb82ecb864a299516236035c813c5ccf364d09750958adf6022c21ff8dbc6",
+        "3": "a803aa0d53069d5dcb8718251764f67b3ded6dc4e8b332f76da49bbbe1ac8ea8",
+        "4": "1819f37209808f34bffb584f66f76cc40c0c92ee890405a2966c2e41c1b1260d",
+        "5": "ec01600e955addbc31690ebb4cf24a88b6be275789bc3de05075a51642ac16d8",
+        "6": "a511c626b0475de15559762bead219f3f2acb71e64c39aebdd576be02e34f8f3",
+        "7": "6008a771469449cd4885311ebe448d73fbaca20656104e4a6f28cde48a0b999f"
+      },
+      "dspark_head": {
+        "0": "cf870fa63af47506f6f3e12bde40add69ca61407a732fffe860b2ba3e796be17",
+        "1": "38be35b991d843c68b8b1715884b16d9e30f0b2721c2cabc4844976ec79b1eba",
+        "2": "2f862e92b050622e5af3352cb6d07d7d5de089fbcfbcc2b7ac55c7ad13b82c25",
+        "3": "b410a8f9a0d9e4a862dab43616c5a48a27426dfda86db731622c4b33bcdafe78",
+        "4": "a2b85cb8874345eb70d978606a769cd0df2ed6291ff13762dcde4117fd76e544",
+        "5": "bf7de8203a36cb43e51c39d29227a8b8b7a7c4172c510cb2ce09b744f586e790",
+        "6": "999e88578c9952a2c994f1f550f01c28a90c62271c7b9ed54de55ad56f78037e",
+        "7": "1dad48192db4bbb45916b6d4535945d852810199baa006ec2dfaf0cddf0b8bf4"
+      }
+    },
+    "instrumented_sha256": "f31056fbf47a6a139d9ad48b08d1ad33e7a3d78dac2563ee66c30b775fbd7347",
+    "npu_idle_before": 8,
+    "observation_sha256": "daeffd451a31d8cb6183f8fb0ee8c58130c233b7956b4485f73a1c61a043add8",
+    "registration": 8,
+    "service_log_sha256": "5bb23dca4fa30e209d6d57b3f3b8cafa41af3c02d898ee6f7f5da6bd520f4d91",
+    "summary_sha256": "677b8da83655e0ae951e70b6cc5411c14fabca6d34f14c9b993975a97db08654"
+  },
+  "g2": {
+    "bin": {
+      "_mk_p0_3_ext.cpython-312-aarch64-linux-gnu.so": "7369392ef2aa4869f0254bb2a50cada763922bcd953cfc03c5572f8d7cfaa9d0",
+      "libmk_p0_3_kernels.so": "8cc2a851ce2a946c09ab5f75c56b4d586c777d4cd3487555e13dab254794c150"
+    },
+    "command_fingerprint": "bcaea9ea888a56794e523a160d8e7c7ccddca5a89cd656cc8a7afbf49a1758ae",
+    "counts_sha256": "b163a61b42d2dcdb949a522e5519f35fc47af22d20d74b88fded3499d8c67888",
+    "dates": [
+      "2026-12-14T20:17:26+08:00",
+      "2026-12-14T20:26:10+08:00",
+      "2026-12-14T20:27:28+08:00",
+      "2026-12-14T20:27:28+08:00",
+      "2026-12-14T20:29:18+08:00",
+      "2026-12-14T20:29:18+08:00",
+      "2026-12-14T20:31:09+08:00",
+      "2026-12-14T20:31:18+08:00",
+      "2026-12-14T20:31:27+08:00",
+      "2026-12-14T20:40:12+08:00"
+    ],
+    "graph_files": 16,
+    "graphs": {
+      "backbone": {
+        "0": "bb91133e5f69ced2217baa524d68e0081530ab93635fcfe1c9e7b7216c1faa86",
+        "1": "23133fd37dce8a82ea3c22cd251da60f6d6cb18b6fccdaf3f8153dcdc3c72e92",
+        "2": "765bb82ecb864a299516236035c813c5ccf364d09750958adf6022c21ff8dbc6",
+        "3": "a803aa0d53069d5dcb8718251764f67b3ded6dc4e8b332f76da49bbbe1ac8ea8",
+        "4": "1819f37209808f34bffb584f66f76cc40c0c92ee890405a2966c2e41c1b1260d",
+        "5": "ec01600e955addbc31690ebb4cf24a88b6be275789bc3de05075a51642ac16d8",
+        "6": "a511c626b0475de15559762bead219f3f2acb71e64c39aebdd576be02e34f8f3",
+        "7": "6008a771469449cd4885311ebe448d73fbaca20656104e4a6f28cde48a0b999f"
+      },
+      "dspark_head": {
+        "0": "cf870fa63af47506f6f3e12bde40add69ca61407a732fffe860b2ba3e796be17",
+        "1": "38be35b991d843c68b8b1715884b16d9e30f0b2721c2cabc4844976ec79b1eba",
+        "2": "2f862e92b050622e5af3352cb6d07d7d5de089fbcfbcc2b7ac55c7ad13b82c25",
+        "3": "b410a8f9a0d9e4a862dab43616c5a48a27426dfda86db731622c4b33bcdafe78",
+        "4": "a2b85cb8874345eb70d978606a769cd0df2ed6291ff13762dcde4117fd76e544",
+        "5": "bf7de8203a36cb43e51c39d29227a8b8b7a7c4172c510cb2ce09b744f586e790",
+        "6": "999e88578c9952a2c994f1f550f01c28a90c62271c7b9ed54de55ad56f78037e",
+        "7": "1dad48192db4bbb45916b6d4535945d852810199baa006ec2dfaf0cddf0b8bf4"
+      }
+    },
+    "instrumented_sha256": "f31056fbf47a6a139d9ad48b08d1ad33e7a3d78dac2563ee66c30b775fbd7347",
+    "npu_idle_before": 8,
+    "observation_sha256": "dff94f1773b7462ebc4f76587f7e1905891d2373f8c9b8fea8221e898181d05e",
+    "registration": 8,
+    "service_log_sha256": "038ef1aed945044a14c667b366e196679e3ef885d262331d07245bf49b2847df",
+    "summary_sha256": "d57629e40d90e12ee30f1c0f66f8fcec99fe7d62b016fa88f77b56779c57ce38"
+  }
+}
