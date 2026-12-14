@@ -11,11 +11,12 @@ def check(ok, why):
         raise ValueError(why)
 
 
-def parse(source):
+def parse(source, namespace="mk_p0_3"):
     # Straight-line subset of the frozen backbone. Follow views, tuple slots,
     # and DSA's out parameter, including the two results returned out of band.
     tree = ast.parse(source)
-    bridge = "torch.ops.mk_p0_3.mhc_bridge"
+    check(re.fullmatch(r"mk_p0_3|rkf_[a-z0-9]+", namespace), "unknown namespace")
+    bridge = f"torch.ops.{namespace}.mhc_bridge"
     blocks = [fn for fn in ast.walk(tree) if isinstance(fn, ast.FunctionDef)
               and any(isinstance(getattr(s, "value", None), ast.Call)
                       and ast.unparse(s.value.func) == bridge for s in fn.body)]
@@ -55,12 +56,15 @@ def parse(source):
         args = [ref(a) for a in v.args]
         values[t] = None
         if op == bridge:
-            if i >= 0:
+            if i < 0:
+                check(args[0] == ("next", -1), "missing initial attention edge")
+            else:
                 check(args[:4] == [("next", i), (i, 0), (i, 1), (i, 2)], "broken state edge")
             check(len(args) == 14 and [ast.literal_eval(a) for a in v.args[8:12]] ==
                   [4, 20, 1e-6, 1e-6], "unknown contract")
             flags = tuple(ast.literal_eval(a) for a in v.args[12:])
             check(all(type(x) is bool for x in flags), "invalid flags")
+            check(flags != (True, True), "unsupported reader pair")
             sides.append({(True, False): "A", (False, False): "B", (False, True): "C"}[flags])
             values[t] = ("bridge", i + 1)
             order.append("bridge")
@@ -101,7 +105,7 @@ def parse(source):
     return dict(sides="".join(sides), order=order, aux_indices=[81, 83])
 
 
-def extract(root):
+def extract(root, namespace="mk_p0_3"):
     ranks = {}
     common = None
     for p in sorted(Path(root).rglob("backbone/computation_graph.py")):
@@ -109,17 +113,17 @@ def extract(root):
         if not m:
             continue
         src = p.read_bytes()
-        if src.count(b"torch.ops.mk_p0_3.mhc_bridge(") < 4:
+        if src.count(f"torch.ops.{namespace}.mhc_bridge(".encode()) < 4:
             continue  # separate three-call draft graph
-        topology = parse(src)
+        topology = parse(src, namespace)
         check(common is None or common == topology, "rank mismatch")
         common = topology
         check(m[1] not in ranks, "duplicate rank")
         ranks[m[1]] = hashlib.sha256(src).hexdigest()
     check(set(ranks) == set("01234567"), "incomplete export")
-    return dict(backbone_sha256=ranks, topology=common)
+    return dict(namespace=namespace, backbone_sha256=ranks, topology=common)
 
 
 if __name__ == "__main__":
     import sys
-    print(json.dumps(extract(sys.argv[1]), indent=2))
+    print(json.dumps(extract(*sys.argv[1:]), indent=2))

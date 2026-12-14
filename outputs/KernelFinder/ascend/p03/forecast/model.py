@@ -4,6 +4,7 @@ Inputs use integral counters, microseconds and dimensionless rational ratios.
 A step means one client-reported scheduler step throughout, not a device event.
 """
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from fractions import Fraction as Q
 from itertools import product
 from math import isfinite
@@ -21,6 +22,15 @@ def rational(v):
     check(type(v) in (int, float, str), "expected a rational, not a flag")
     if type(v) is float:
         check(isfinite(v), "non-finite input")
+    if type(v) is str:
+        # Bound the size of decimal powers before expanding CLI/MCP inputs.
+        check(len(v) <= 256, "ratio too long")
+        try:
+            for part in v.split("/"):
+                n = Decimal(part)
+                check(n.is_finite() and abs(n.as_tuple().exponent) <= 324, "invalid scale")
+        except InvalidOperation as exc:
+            raise ValueError("invalid ratio") from exc
     try:
         return Q(str(v))
     except (ValueError, ZeroDivisionError) as e:

@@ -2,6 +2,10 @@
 
 在仓库根目录执行 `python -B -S -m rkf demo forecast` 可离线重放首场原始证据。通过 `rkf_replay_evidence` 的 `hot32_reversal` 获取同一结果。预测接口叫 `rkf_forecast_e2e`，在根目录执行 `python -m rkf call rkf_forecast_e2e --json outputs/KernelFinder/ascend/p03/forecast/example.json`。
 
+[复赛报告](rematch/REPORT.md) · [预报原件](rematch/frozen.json) · [实测与复现](rematch/REPRODUCE.md)
+
+通过 AI 接口调用 `rkf_replay_evidence`，将 `study` 设为 `hot32_rematch`，可复算两组预测误差、每轮吞吐、读者、接受长度、数值、KV 和缺少的证据。在 `outputs/KernelFinder` 中用 `python -B -S -m ascend.p03.forecast.review` 可获取同一结果。
+
 ## 一条被推翻的推论
 
 [首场协议](first/PROTOCOL.md)中 B 组的 16 连发冷图留出集节省中位数 8.706%。在 96 行上 A、B 两种分支分别节省 13.76%、14.34%。但单次图覆盖 24 种行数时只节省约 0.29%。同机同工总用时从 324.152 秒升到 327.264 秒，步骤从 4650 增到 4766，吞吐从 606.53 降到 600.76 tok/s。即便客户端每步快了约 1.50%，每步交付量仍降了约 2.43%。一条真反例足以推翻“局部提速必然带来整机提速”，不足以给另一种调度定输赢。

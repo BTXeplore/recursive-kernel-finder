@@ -84,6 +84,9 @@ def plan_readout(recipe,domain,emit="none",target=None):
 
 
 def replay_evidence(study):
+    if study == "hot32_rematch":
+        from ascend.p03.forecast.review import review
+        return review()
     if study == "hot32_reversal":
         from ascend.p03.forecast.study import counterexample
         return counterexample()

@@ -48,4 +48,16 @@ theorem first_B :
     327264000 * 4650 < 324152000 * 4766 ∧
     196608 * 324152000 < 196608 * 327264000 := by decide
 
+-- The second B has even higher pooled acceptance AND lower time per step.
+-- Its delivered work per step falls further. Equal total work takes longer.
+theorem rematch_B :
+    (46499 + 150437) * 46248 < (46248 + 150715) * 46499 ∧
+    319267000 * 4533 < 317307000 * 4655 ∧
+    196608 * 317307000 < 196608 * 319267000 := by decide
+
+-- A wins wall throughput despite spending MORE time per reported step.
+theorem rematch_A :
+    317307000 * 4506 < 315679000 * 4533 ∧
+    196608 * 315679000 < 196608 * 317307000 := by decide
+
 end Hot32Delivery

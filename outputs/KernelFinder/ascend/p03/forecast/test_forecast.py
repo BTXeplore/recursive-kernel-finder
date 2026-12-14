@@ -6,10 +6,13 @@ import shutil
 import tempfile
 import unittest
 
+from cerebellum import invoke
 from .graph import parse
+from .invariant_audit import diagnostics
+from .review import REMATCH, frozen_forecast
 from .model import HISTORY, Work, explain, forecast_e2e, gates, predict
 from .predict import calibrate, proxy
-from .study import FIRST, ROOT, counterexample, model_rows, read
+from .study import FIRST, ROOT, counterexample, events, model_rows, read
 
 
 class ForecastTests(unittest.TestCase):
@@ -101,6 +104,91 @@ class ForecastTests(unittest.TestCase):
                 p.write_text(json.dumps(data))
                 with self.assertRaises(ValueError):
                     model_rows(root)
+
+    def test_forecast_tool(self):
+        args = read(ROOT/"example.json")
+        self.assertEqual(invoke("rkf_forecast_e2e", args), forecast_e2e(**args))
+        for malformed in ("1e999999", "NaN", "9"*300, "-Infinity"):
+            args["scenarios"][0]["length_ratio"][1] = malformed
+            with self.assertRaises(ValueError):
+                invoke("rkf_forecast_e2e", args)
+        self.assertFalse(invoke("rkf_replay_evidence", {"study": "hot32_reversal"})["can_prune"])
+
+    def test_rematch_blind(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)/"study"
+            data = read(REMATCH/"frozen.json")
+            for key in [*data["inputs"], "frozen.json"]:
+                (root/key).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(REMATCH/key, root/key)
+            self.assertFalse((root/"evidence/g1").exists())
+            self.assertEqual(frozen_forecast(root), data)
+            path = root/"evidence/chain.json"
+            rec = read(path)
+            rec["samples"][0]["order"].reverse()
+            path.write_text(json.dumps(rec))
+            with self.assertRaises(ValueError):
+                frozen_forecast(root)
+
+    def test_an_invariant_can_fail_with_zero_impl_error(self):
+        seq = events(FIRST/"evidence/invarianta/inv.jsonl")
+        audit = diagnostics(seq)
+        self.assertEqual(len(audit["failed_sinkhorn"]), 6)
+        self.assertGreater(audit["max_reorder_error"], 0)
+        seq[0], seq[1] = seq[1], seq[0]
+        with self.assertRaises(ValueError):
+            diagnostics(seq)
+
+    def test_new_reversals_match_the_lean_witnesses(self):
+        review = invoke("rkf_replay_evidence", {"study": "hot32_rematch"})
+        self.assertTrue(review["reversals"]["b"]["faster_step_longer_accept_slower_run"])
+        self.assertTrue(review["reversals"]["a"]["slower_step_faster_run"])
+        self.assertEqual(review["graph"]["rank_exports"], 48)
+        self.assertFalse(review["can_dispatch"] or review["can_prune"])
+        self.assertEqual(review["decision"], "retain_v21")
+        for k, values in {
+            "g": (4533, 317307000, 46499, 150437),
+            "a": (4506, 315679000, 46276, 150683),
+            "b": (4655, 319267000, 46248, 150715)
+        }.items():
+            d = review["service"]["arms"][k]
+            self.assertEqual(Work(**d["work"]), Work(196608, *values))
+            self.assertEqual(d["history_wins"], 1)
+            self.assertFalse(d["stable_throughput_win"])
+            self.assertEqual(d["wins"], {"a": 3, "b": 2, "g": 0}[k])
+        self.assertAlmostEqual(review["mae_tok_s"]["point"]["per_boot"], 6.94651, places=5)
+
+    def test_reader_paths(self):
+        # A tiny synthetic export with the same operator edges, no weights or traces.
+        src = ["def forward():", "    d = torch.ops.vllm.dsa_forward(input, x)"]
+        for i, side in enumerate("AB"*40+"ACACA"):
+            src.append("    b = torch.ops.mk_p0_3.mhc_bridge(x, h, p, c, f, s, z, w,"
+                       f" 4, 20, 1e-6, 1e-6, {side == 'A'}, {side == 'C'})")
+            src += [f"    {name} = b[{slot}]" for slot, name in enumerate(("h", "p", "c", "y"))]
+            if side == "A":
+                src += [
+                    "    cast = b[4]",
+                    "    view = y.view(-1, 4096)",
+                    "    m = torch.ops.vllm.moe_forward_shared(view, cast, view)",
+                    "    m0 = m[0]",
+                    "    m1 = m[1]",
+                    "    shared = torch.ops.vllm.maybe_all_reduce_shared_expert(m0)",
+                    "    added = torch.ops.vllm.xmd_c75_full_add(shared, m1)",
+                    "    x = torch.ops.vllm.maybe_all_reduce_tensor_model_parallel(added)",
+                ]
+            else:
+                if side == "C":
+                    src.append(f"    aux{i} = b[5]")
+                src.append("    d = torch.ops.vllm.dsa_forward(y, x)")
+        src += ["    final = torch.ops._C_ascend.npu_hc_post(x, h, p, c)",
+                "    return (final, aux81, aux83, mean)"]
+        data = "\n".join(src)
+        self.assertEqual(parse(data), read(ROOT/"graph.json")["topology"])
+        for before, after in [("h, p, c", "h, c, p"), ("m[0]", "m[1]"), ("view, cast", "view, y"),
+                              ("aux81, aux83", "aux83, aux81"),
+                              ("maybe_all_reduce_tensor_model_parallel", "skipped")]:
+            with self.assertRaises(ValueError):
+                parse(data.replace(before, after))
 
     def test_graph(self):
         g = read(ROOT/"graph.json")

@@ -1,5 +1,4 @@
 """Replay frozen v21/A/B experiments. Device timing and whole-model votes stay separate."""
-from collections import Counter
 from datetime import datetime
 from hashlib import sha256
 import json
@@ -10,6 +9,7 @@ from ..abba.model import TOKENS, digest, snapshot_report, validate
 from ..cases import fuzz
 from ..select_plan import DEV, SWEEP, checked, gain
 from .graph import check
+from .invariant_audit import audit
 from .model import LIMITS, explain, pool, rational
 
 ROOT = Path(__file__).resolve().parent
@@ -66,9 +66,11 @@ def model_rows(root):
         repeats[name] = validate(launches[name], tag)
     rows = {k: [r for i in "12" for r in launches[k+i]["rounds"]] for k in tags}
     check(len({r["detail_sha256"] for group in rows.values() for r in group}) == 12, "reused round")
-    observations = {k: snapshot_report({arm+i: read(e/i0/"observation.json")
-                    for arm in "ab"
-                    for i in "12" for i0 in [("g" if arm == "a" else k)+i]}) for k in "ab"}
+    observations = {}
+    for k in "ab":
+        comparison = {label+i: read(e/(source+i)/"observation.json")
+                      for label, source in (("a", "g"), ("b", k)) for i in "12"}
+        observations[k] = snapshot_report(comparison)
     return rows, launches, repeats, observations
 
 
@@ -133,17 +135,16 @@ def device(root):
     for arm in tags:
         frozen = events(e/("fixed"+arm.lower())/"frozen.jsonl")
         check([x["case"] for x in frozen] == list(range(32)), "missing frozen cases")
-        for row in frozen:
-            outputs(row["delta"])
+        for row, side in zip(frozen, "AAAAAAABAAACAAAAACAAAACAACAAABCA", strict=True):
+            outputs(row["delta"], side)
+            timing = row["timing"]
+            check(set(timing) == ({"gold", "native", tags[arm]} if row["case"] else set()),
+                  "frozen controls")
+            for sample in timing.values():
+                check(all(rational(sample[k]) > 0 for k in ("cold_p50_us", "cold_p95_us", "hot_p50_us")),
+                      "invalid frozen timing")
         inv = events(e/("invariant"+arm.lower())/"inv.jsonl")
-        check(Counter(k for k, _, _ in inv) == dict(enumerate((12,6,4,7,1,10,2,8,8,12), 1)),
-              "invariant coverage")
-        check(all(v is True for k, _, v in inv if 3 <= k <= 6), "invariant mismatch")
-        res = [val for k, _, val in inv if k == 1]
-        check(all(rational(v["residual"]) >= 0 and type(v["extreme"]) is bool for v in res), "residual")
-        stats[arm].update(fuzz=109, dirty=30, fixed=32,
-                          extreme_residual=max(v["residual"] for v in res if v["extreme"]),
-                          normal_residual=max(v["residual"] for v in res if not v["extreme"]))
+        stats[arm].update(fuzz=len(list(fuzz(9551))), dirty=len(dirty), fixed=len(frozen), **audit(inv))
     return stats
 
 
