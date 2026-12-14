@@ -62,7 +62,8 @@ python -m cerebellum call rkf_replay_evidence --json cerebellum/examples/hot32.j
 | `rkf_check_invariant` | 误差预算能修复线性约束吗 | 给出不相容证据或尚未排除 |
 | `rkf_reduce_disassembly` | 实际指令有哪些 | 分析指定符号的文本，区分直接计数、启发式估计和未知字段 |
 | `rkf_search_regime` | 哪些批量有独立计时支持 | 只匹配实测 M。小批量 eager 证据不能替 graph 作选择 |
-| `rkf_replay_evidence` | 归档能重放出什么结果 | 提供 `word_sm89`、`word_910b1`、`deepseek_910b1` 和 `spectral_sm89` 四个实验 |
+| `rkf_replay_evidence` | 归档能重放出什么结果 | 提供 `word_sm89`、`word_910b1`、`deepseek_910b1`、`spectral_sm89` 和 `hot32_reversal` |
+| `rkf_forecast_e2e` | 在什么条件下整机才会更快 | [联合情景、反例和预报](../ascend/p03/forecast/README.md)依赖接受长度、剩余交付量和每步墙钟时间。不能据此剪枝 |
 | `rkf_audit_e2e` | 是否具有独立的整模型依据 | 根据调用方的基线、轮次、JIT、显存和数值数据检查。输入来源需另行验证 |
 
 ## 反汇编与设备反馈

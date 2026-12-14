@@ -1,0 +1,65 @@
+{
+  "source": "https://github.com/wio1997/Inference-Brainstorm/tree/main/todos/deepseek-v4-flash-0731-910b1-megakernel/releases/v0.3.1-p0_3",
+  "protocol_sha256": "ff4f3179661651039580b1bfc1fe536b91d184e49c9613944951c78238773b92",
+  "rkf": "bab41008967d678a9ec3865614075ebe695201ff",
+  "source_sha256": {
+    "CMakeLists.txt": "7d8e61f481bae0ffe1d6ed698355774b2954ff5e271c89c2d5192c12d746ddce",
+    "mk_p0_3_binding.cpp": "ee230a2816a9adaea207842f6e01a554786acc793ab756d564ef7bdc00e912d8",
+    "mk_p0_3_candidate.py": "8640ccd77404ba1826319e8b0296a0acea2981b131e44fa7bb77a61edf763a8f",
+    "mk_p0_3_kernel.cpp": "a19d90b76b53f292a417662b2fc265a98f604afca81d68cda50df31af365870b",
+    "TASKBOOK.md": "0ae07de0322af416d6ecb798fcb9c59ab108c9619e6a1cb51007fc3464442fc5"
+  },
+  "baseline": "v21",
+  "arms": {
+    "A": "plaina2",
+    "B": "optb"
+  },
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "fork_policy": "empty history, separate directories by instruction, one development feedback each",
+  "workload": {
+    "model": "DeepSeek-V4-Flash-0731 W4A8",
+    "hardware": "8x Ascend 910B1",
+    "tp": 8,
+    "ep": 8,
+    "spec": "DSpark7",
+    "batch": 12,
+    "run": "hot32",
+    "tokens": 49152,
+    "rounds": 2
+  },
+  "control_sha256": {
+    "image": "48ba343c896ff5512870681c0c934bc07e97fe7f02920eebedd69a1a2b89cdb7",
+    "ais": "cdbf5221c99eb152e02c70c5f27d4a70a4449c8250ff92259629ba212b5453df",
+    "drive": "70b43077fda653207d69e88b685a768bd547f91e8181c931a75ffd2118499992",
+    "snapshot": "a3c7a668d23d103993d112b198d237e1c8ed581bf9e09c2d00cf9ca9e0bcc7d4",
+    "test": "7bac0e54a82ea7971aeb0b8eacfe10101bab09e5c308d9049b0071cf63cf023f",
+    "warm": "b4602f0ea73d061b477b1045f3a634c7b0bfef5faa9269df13938132e366cb0e"
+  },
+  "dev": {
+    "A": "9337413b1b080080f4c3ad4965abcbc31ada2a292b337d8245ef97b28ea32518",
+    "B": "4b4bfb4159dbac0c9e5e3430ab6f0d680ed77b3b58946537a907424529c37590"
+  },
+  "service_order": [
+    "g1",
+    "a1",
+    "b1",
+    "b2",
+    "a2",
+    "g2"
+  ],
+  "lock": {
+    "B": "4b4bfb4159dbac0c9e5e3430ab6f0d680ed77b3b58946537a907424529c37590",
+    "A": "c19d1a4de5e9f4dd256dc25b75fb3cdf048ed7ad03fd49159599be5aba137bde"
+  },
+  "compiled_sources": {
+    "plaina": "3f22edf2fc6af7841bab4c175d229823f991615e21a353c6587e8c62a421d937",
+    "plaina2": "eaeaaf9a979baf9d253a314cacb5770459a9a5b915b6a82dd21390c820c55ca9",
+    "optb": "9c209c85bfe21ea7aad67336cc50009384c5a306ec5b3dd7e8f341635bbf2d76"
+  },
+  "device_binaries": {
+    "gold": "8cc2a851ce2a946c09ab5f75c56b4d586c777d4cd3487555e13dab254794c150",
+    "plaina2": "f912b931817812938ebf66014d39ab161c8d3bfac913909034c68e6dbae4a6c3",
+    "optb": "ebc1c132228e965711471a02abd275368f5d36c5a44df442f0813e06efffbeb1"
+  }
+}

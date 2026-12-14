@@ -1,0 +1,140 @@
+{
+  "a1": {
+    "bin": {
+      "_rkf_plaina2_ext.cpython-312-aarch64-linux-gnu.so": "52fce8db98055d9043f21a580993226aa55d063053bfe97ac5301b4ee9b946d0",
+      "librkf_plaina2_kernels.so": "f912b931817812938ebf66014d39ab161c8d3bfac913909034c68e6dbae4a6c3"
+    },
+    "command_fingerprint": "bcaea9ea888a56794e523a160d8e7c7ccddca5a89cd656cc8a7afbf49a1758ae",
+    "dates": [
+      "2026-12-14T11:15:28+08:00",
+      "2026-12-14T11:24:07+08:00",
+      "2026-12-14T11:25:25+08:00",
+      "2026-12-14T11:25:25+08:00",
+      "2026-12-14T11:27:13+08:00",
+      "2026-12-14T11:27:13+08:00",
+      "2026-12-14T11:29:02+08:00",
+      "2026-12-14T11:29:11+08:00",
+      "2026-12-14T11:29:20+08:00",
+      "2026-12-14T11:29:28+08:00"
+    ],
+    "graph_files": 16,
+    "npu_idle_before": 8,
+    "registration": 8,
+    "service_log_sha256": "f3f55dfb74838776035de504a3004b2b7cbbdf8f1870c6bca100723ad9e3790f"
+  },
+  "a2": {
+    "bin": {
+      "_rkf_plaina2_ext.cpython-312-aarch64-linux-gnu.so": "52fce8db98055d9043f21a580993226aa55d063053bfe97ac5301b4ee9b946d0",
+      "librkf_plaina2_kernels.so": "f912b931817812938ebf66014d39ab161c8d3bfac913909034c68e6dbae4a6c3"
+    },
+    "command_fingerprint": "bcaea9ea888a56794e523a160d8e7c7ccddca5a89cd656cc8a7afbf49a1758ae",
+    "dates": [
+      "2026-12-14T11:58:11+08:00",
+      "2026-12-14T12:07:05+08:00",
+      "2026-12-14T12:08:23+08:00",
+      "2026-12-14T12:08:23+08:00",
+      "2026-12-14T12:10:14+08:00",
+      "2026-12-14T12:10:14+08:00",
+      "2026-12-14T12:12:00+08:00",
+      "2026-12-14T12:12:09+08:00",
+      "2026-12-14T12:12:18+08:00",
+      "2026-12-14T12:12:25+08:00"
+    ],
+    "graph_files": 16,
+    "npu_idle_before": 8,
+    "registration": 8,
+    "service_log_sha256": "bad7b64587adcf32d009434d8cb059053e289df5566f237676d235bcb54e264b"
+  },
+  "b1": {
+    "bin": {
+      "_rkf_optb_ext.cpython-312-aarch64-linux-gnu.so": "7df8bb2270f537e365a993ffdd94cc533510839336edb25acbd7c7860246e322",
+      "librkf_optb_kernels.so": "ebc1c132228e965711471a02abd275368f5d36c5a44df442f0813e06efffbeb1"
+    },
+    "command_fingerprint": "bcaea9ea888a56794e523a160d8e7c7ccddca5a89cd656cc8a7afbf49a1758ae",
+    "dates": [
+      "2026-12-14T11:29:30+08:00",
+      "2026-12-14T11:38:13+08:00",
+      "2026-12-14T11:39:32+08:00",
+      "2026-12-14T11:39:32+08:00",
+      "2026-12-14T11:41:26+08:00",
+      "2026-12-14T11:41:26+08:00",
+      "2026-12-14T11:43:15+08:00",
+      "2026-12-14T11:43:24+08:00",
+      "2026-12-14T11:43:33+08:00",
+      "2026-12-14T11:43:42+08:00"
+    ],
+    "graph_files": 16,
+    "npu_idle_before": 8,
+    "registration": 8,
+    "service_log_sha256": "54cf79b61d9c55d5cffc1b342ece230f3b2c7b347f036ce8313976921b5d3389"
+  },
+  "b2": {
+    "bin": {
+      "_rkf_optb_ext.cpython-312-aarch64-linux-gnu.so": "7df8bb2270f537e365a993ffdd94cc533510839336edb25acbd7c7860246e322",
+      "librkf_optb_kernels.so": "ebc1c132228e965711471a02abd275368f5d36c5a44df442f0813e06efffbeb1"
+    },
+    "command_fingerprint": "bcaea9ea888a56794e523a160d8e7c7ccddca5a89cd656cc8a7afbf49a1758ae",
+    "dates": [
+      "2026-12-14T11:43:43+08:00",
+      "2026-12-14T11:52:43+08:00",
+      "2026-12-14T11:54:01+08:00",
+      "2026-12-14T11:54:02+08:00",
+      "2026-12-14T11:55:52+08:00",
+      "2026-12-14T11:55:52+08:00",
+      "2026-12-14T11:57:43+08:00",
+      "2026-12-14T11:57:52+08:00",
+      "2026-12-14T11:58:01+08:00",
+      "2026-12-14T11:58:10+08:00"
+    ],
+    "graph_files": 16,
+    "npu_idle_before": 8,
+    "registration": 8,
+    "service_log_sha256": "1cb988347d013f51a1c2a042805602b016b986388278952ac14e744dd26561da"
+  },
+  "g1": {
+    "bin": {
+      "_mk_p0_3_ext.cpython-312-aarch64-linux-gnu.so": "7369392ef2aa4869f0254bb2a50cada763922bcd953cfc03c5572f8d7cfaa9d0",
+      "libmk_p0_3_kernels.so": "8cc2a851ce2a946c09ab5f75c56b4d586c777d4cd3487555e13dab254794c150"
+    },
+    "command_fingerprint": "bcaea9ea888a56794e523a160d8e7c7ccddca5a89cd656cc8a7afbf49a1758ae",
+    "dates": [
+      "2026-12-14T10:55:09+08:00",
+      "2026-12-14T11:04:08+08:00",
+      "2026-12-14T11:05:26+08:00",
+      "2026-12-14T11:05:26+08:00",
+      "2026-12-14T11:07:18+08:00",
+      "2026-12-14T11:07:18+08:00",
+      "2026-12-14T11:09:06+08:00",
+      "2026-12-14T11:09:16+08:00",
+      "2026-12-14T11:09:25+08:00",
+      "2026-12-14T11:09:34+08:00"
+    ],
+    "graph_files": 16,
+    "npu_idle_before": 8,
+    "registration": 8,
+    "service_log_sha256": "83e9897d763a264b3cc66d95579861d6b6e76a369101baa6c8d2813f10dd5774"
+  },
+  "g2": {
+    "bin": {
+      "_mk_p0_3_ext.cpython-312-aarch64-linux-gnu.so": "7369392ef2aa4869f0254bb2a50cada763922bcd953cfc03c5572f8d7cfaa9d0",
+      "libmk_p0_3_kernels.so": "8cc2a851ce2a946c09ab5f75c56b4d586c777d4cd3487555e13dab254794c150"
+    },
+    "command_fingerprint": "bcaea9ea888a56794e523a160d8e7c7ccddca5a89cd656cc8a7afbf49a1758ae",
+    "dates": [
+      "2026-12-14T12:12:27+08:00",
+      "2026-12-14T12:21:05+08:00",
+      "2026-12-14T12:22:23+08:00",
+      "2026-12-14T12:22:24+08:00",
+      "2026-12-14T12:24:13+08:00",
+      "2026-12-14T12:24:13+08:00",
+      "2026-12-14T12:26:05+08:00",
+      "2026-12-14T12:26:14+08:00",
+      "2026-12-14T12:26:23+08:00",
+      "2026-12-14T12:26:30+08:00"
+    ],
+    "graph_files": 16,
+    "npu_idle_before": 8,
+    "registration": 8,
+    "service_log_sha256": "6ec33270b2617b251aca745fcb81a4988ce378105812dd2eaf794e18e83f9c44"
+  }
+}
