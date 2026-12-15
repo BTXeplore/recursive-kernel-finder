@@ -18,6 +18,7 @@ ROOT = HERE.parents[1]
 class GuideTests(unittest.TestCase):
     def test_find_task_and_entry(self):
         queries = {
+            "自动发现": "boundaries", "联合融合边界": "boundaries",
             "反汇编": "feedback", "通信": "communication", "精度": "precision",
             "张量渐近谱": "tensor", "依赖": "dependencies", "consumer.readout": "rewrite",
             "verify_interfaces": "dependencies", "DeepSeek": "models", "MFlashKV": "memory",

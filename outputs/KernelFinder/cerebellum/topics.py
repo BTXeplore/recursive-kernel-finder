@@ -169,7 +169,7 @@ TOPICS = (
                                    "workload": "mhc4", "boundary": "consumers", "mode": "graph"})),
 
     Topic("boundaries", "从消费者自动发现联合融合边界",
-          "boundaries discovery 自动发现 消费者 反推 依赖 DAG 收缩 凸集 动态规划 Bellman 专家 图捕获 1214",
+          "boundaries discovery 自动发现 联合融合边界 边界搜索 消费者 反推 收缩 凸集 动态规划 Bellman 专家 图捕获 1214",
           "从可观察值反向找活跃节点，枚举可安全收缩的连通区域。价格可加时求精确划分，真实吞吐另测。",
           ("service_model.discover:discover", "service_model.cover:optimize",
            "ascend.auto1214.layer:select", "ascend.auto1214.audit:replay", "ascend.auto1214.executor:Plan"),
