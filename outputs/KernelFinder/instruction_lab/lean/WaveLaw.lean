@@ -48,4 +48,30 @@ theorem threshold (k : Nat) : (∀ n, k ≤ n → five n) ↔ 346 ≤ k := by
     unfold five
     by_cases h : waves n ≤ 8 <;> omega
 
+-- Revised 1214 rule: require an extra period's drift before selecting reuse.
+def rematch (n : Nat) : Prop := 48 ≤ n ∧ gap n ≤ -5
+
+theorem shifted (n : Nat) (hn : 48 ≤ n) : rematch (n+48) ↔ five n := by
+  unfold rematch
+  rw [drift, decides]
+  omega
+
+theorem first_tie : rematch 48 ∧ gap 48 = -5 ∧ ¬ rematch 49 := by
+  unfold rematch gap waves
+  omega
+
+theorem rematch_threshold (k : Nat) :
+    (∀ n, k ≤ n → rematch n) ↔ 394 ≤ k := by
+  constructor
+  · intro h
+    apply Classical.byContradiction
+    intro bad
+    exact last_rejection.2.2 ((shifted 345 (by decide)).mp (h 393 (by omega)))
+  · intro hk n hn
+    have he : n - 48 + 48 = n := by omega
+    have ok := (threshold 346).mpr (by decide) (n-48) (by omega)
+    have step := (shifted (n-48) (by omega)).mpr ok
+    rw [he] at step
+    exact step
+
 end WaveLaw

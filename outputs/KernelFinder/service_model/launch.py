@@ -57,17 +57,18 @@ def solve(terms, lower=1, budget=65536):
     )
 
 
-def grouping(rows, cores=48, parts=5):
+def grouping(rows, cores=48, parts=5, reserve=0):
     """Identify probes on both sides of switches, including the last one."""
     natural(cores, 1, 1024)
     natural(parts, 1, 1024)
     natural(rows, 1)
     terms = [[10 * parts, 1, 0, cores], [-11, parts, 0, cores]]
-    certificate = solve(terms, lower=cores)
+    natural(reserve)
     gap = score(terms, rows)
+    certificate = solve(terms + [[reserve, 0, 1, 1]], lower=cores)
     stop = certificate["nonpositive_from"]
     probes = {cores - 1, cores, cores + 1, rows}
     if stop is not None:
         probes.update({stop - 1, stop, stop + 1})
-    return dict(gap=gap, suggest_reuse=rows >= cores and gap <= 0,
+    return dict(gap=gap, reserve=reserve, suggest_reuse=rows >= cores and gap <= -reserve,
                 probes=sorted(probes - {0}), certificate=certificate)

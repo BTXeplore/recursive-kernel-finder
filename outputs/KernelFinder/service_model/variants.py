@@ -21,8 +21,7 @@ def _key(payload):
     return sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def _space(n, cores):
-    plan = grouping(n, cores)
+def _space(n, plan):
     preferred = 5 if plan["suggest_reuse"] else 1
     # A prior orders probes. Include both sides even at and after a proved threshold.
     width = 512 if n <= 4 else 1024
@@ -49,7 +48,7 @@ def _row(records, params, key, prior):
                 pairs=len(ratios), wins=sum(v > 1 for v in ratios))
 
 
-def search(rows, device, build, workload, boundary, mode, observations=None, cores=48, limit=8):
+def search(rows, device, build, workload, boundary, mode, observations=None, cores=48, limit=8, reserve=0):
     """Order an exhaustive finite space, group evidence by experiment and ABI.
 
     build includes toolchain, emitter and candidate source revision. workload
@@ -61,7 +60,8 @@ def search(rows, device, build, workload, boundary, mode, observations=None, cor
     check(boundary in SCOPES and mode in ("graph", "eager"), "timing scope")
     target = dict(device=symbol(device), build=symbol(build), workload=symbol(workload),
                   rows=rows, cores=cores, boundary=boundary, mode=mode, abi=ABI)
-    space = {_key([target, p]): p for p in _space(rows, cores)}
+    plan = grouping(rows, cores, reserve=reserve)
+    space = {_key([target, p]): p for p in _space(rows, plan)}
     check(len(space) == 40, "nonunique search space")
     logs = {}
     foreign = 0
@@ -89,7 +89,7 @@ def search(rows, device, build, workload, boundary, mode, observations=None, cor
     measured.sort(key=lambda r: -Fraction(r["paired_ratio"]))
     pending = [x for x in trials if x["status"] == "unmeasured"]
     return dict(
-        target=target, policy=grouping(rows, cores), space_size=len(trials),
+        target=target, policy=plan, space_size=len(trials),
         required=["two independent BF16 outputs", "round y before pre", "round z before mean",
                   "preserve reduction order and zero sign", "replay changed input and restore"],
         next_probes=pending[:limit], remaining=len(pending), measured=measured,

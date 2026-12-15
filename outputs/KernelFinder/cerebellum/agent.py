@@ -109,6 +109,9 @@ def model_service(**arguments):
 
 
 def replay_evidence(study):
+    if study == "rematch_1214":
+        from service_model.rematch import replay
+        return replay()
     if study == "flash_1214":
         from service_model.flash1214 import replay
         return replay()

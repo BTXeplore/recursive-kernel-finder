@@ -84,6 +84,19 @@ class Search(unittest.TestCase):
             self.assertEqual(p["tile"]*p["parts"]*p["programs"], 5120*48)
         self.assertFalse(space["can_prune"] or space["can_dispatch"])
 
+    def test_reserve_uses_the_actual_rule_without_relabeling_measurements(self):
+        params = dict(self.args, rows=128)
+        old = search(**params)
+        new = invoke("rkf_search_hardware", dict(params, reserve=5))
+        self.assertTrue(old["policy"]["suggest_reuse"])
+        self.assertFalse(new["policy"]["suggest_reuse"])
+        self.assertEqual(new["policy"]["certificate"]["nonpositive_from"], 394)
+        self.assertEqual(new["policy"]["certificate"]["isolated_zeros"], [48])
+        self.assertEqual({r["id"] for r in old["next_probes"]},
+                         {r["id"] for r in new["next_probes"]})
+        self.assertEqual([grouping(i, reserve=5)["suggest_reuse"] for i in (393,394)],
+                         [False,True])
+
     def test_scope_and_negative_override(self):
         a, b = search(**self.args)["next_probes"][:2]
         ok = dict(y=True, h=True, inputs=True, replay=True)
@@ -129,6 +142,40 @@ class Delivery(unittest.TestCase):
         self.assertLess(Fraction(expensive["speedup_range"][0]), Fraction(cheap["speedup_range"][0]))
         with self.assertRaises(ValueError):
             forecast(self.service, "attention", [s])
+        with self.assertRaises(ValueError):
+            forecast(self.service, "attention", [dict(s, route={})],
+                     dict(operator="sum", per_peer_ns=1))
+
+    def test_rematch(self):
+        from .rematch import paired
+        q = invoke("rkf_replay_evidence", dict(study="rematch_1214"))
+        graph = q["graph"]
+        self.assertEqual(q["schedule"]["nonpositive_from"], 394)
+        self.assertEqual(q["development_failures"],
+                         {"a/random": 5, "a/edge": 5, "a/weight": 3, "b/edge": 5})
+        self.assertEqual(q["excluded"], {"interrupted": 16, "cross16": [5]})
+        self.assertEqual(graph["separate_control"]["faster"], 128)
+        self.assertEqual(graph["separate_assisted"]["faster"], 128)
+        paired_result = graph["assisted_over_control"]
+        self.assertEqual((paired_result["chips"], paired_result["points"]), (15, 120))
+        self.assertEqual(paired_result["faster"], 120)
+        self.assertEqual(paired_result["median_x"], 1.177867)
+        self.assertEqual(q["eager"]["assisted_over_control"]["faster"], 120)
+        self.assertEqual(graph["retry_other_host"]["faster"], 128)
+        self.assertEqual(graph["replication"]["faster"], 128)
+        self.assertEqual(q["eager"]["replication"]["faster"], 126)
+        self.assertEqual(graph["supplementary"]["faster"], 8)
+        self.assertFalse(q["measured_service"] or q["universal_equivalence"] or q["can_dispatch"])
+        self.assertEqual(q["prior_absolute_residual_ns"], 277980)
+        ab = [r["control_vs_assisted"] for r in q["consumer_runs"]]
+        self.assertEqual([r["residual_ns"] for r in ab], [-315360, -223040])
+        self.assertEqual([r["exceeds_previous_absolute_residual"] for r in ab], [True, False])
+        self.assertEqual([r["direction_reversed"] for r in ab], [True, False])
+        self.assertFalse(q["proven_error_bound"])
+        self.assertEqual(q["forward"]["changed_sets"], [1, 4, 8, 10, 24, 26])
+        for block in ([], [[[1, 2]]], [[[1, 0], [2, 3]]]):
+            with self.assertRaises(ValueError):
+                paired(block, 0, 1, 2)
 
     def test_archive(self):
         q = invoke("rkf_replay_evidence", dict(study="flash_1214"))

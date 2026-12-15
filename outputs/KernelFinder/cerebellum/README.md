@@ -62,7 +62,9 @@ python -m cerebellum call rkf_replay_evidence --json cerebellum/examples/hot32.j
 | `rkf_check_invariant` | 误差预算能修复线性约束吗 | 给出不相容证据或尚未排除 |
 | `rkf_reduce_disassembly` | 实际指令有哪些 | 分析指定符号的文本，区分直接计数、启发式估计和未知字段 |
 | `rkf_search_regime` | 哪些批量有独立计时支持 | 只匹配实测 M。小批量 eager 证据不能替 graph 作选择 |
-| `rkf_replay_evidence` | 归档能重放出什么结果 | 提供 `word_sm89`、`word_910b1`、`deepseek_910b1`、`spectral_sm89`、`hot32_reversal`、`hot32_rematch`、`hot32_slots`、`hot32_delivery`、`queue_0731` 和 `service_0731` |
+| `rkf_replay_evidence` | 归档能重放出什么结果 | 提供 `word_sm89`、`word_910b1`、`deepseek_910b1`、`spectral_sm89`、`hot32_reversal`、`hot32_rematch`、`hot32_slots`、`hot32_delivery`、`queue_0731`、`service_0731`、`flash_1214`、`rematch_1214` |
+| `rkf_search_hardware` / `rkf_solve_waves` | 下一轮该测什么，切换门限是多少 | [有限参数枚举与整数谓词证明](../service_model/VARIANTS.md)，分开记录实测与猜测 |
+| `rkf_audit_route` / `rkf_forecast_variants` | 专家集合是否稳定，局部节省能否传到交付 | 精确检查 FP32 间隔，按情景重排请求与通信，缺少数值保证时撤回等输出预测 |
 | `rkf_model_service` | 谁决定端到端时间，误差会不会改变交付 | [同步批次模型](../service_model/README.md)接受事件图、到达、交付和误差上界，返回关键路径、重叠、重调度反例和有条件的数值检查 |
 | `rkf_plan_queue` | 如何安排已知工量的独立任务 | 用 `demand` 和 `width` 计算[可校验的静态分组及动态补位顺序](../ascend/p03/delivery/shadow.py)，下界与上界相等才证明最优。不会派发 |
 | `rkf_predict_tail` | 收尾还需多少输出迭代 | [封闭批次的交付前缀](../ascend/p03/delivery/README.md)推算剩余步数与时长。无调度保证时不提供无条件截止时间 |

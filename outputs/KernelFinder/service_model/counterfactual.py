@@ -24,7 +24,9 @@ def _run(service, operator, network, sample):
     task = deepcopy(service)
     route = None
     if network is not None:
-        check(type(sample.get("route")) is dict, "missing route")
+        check(type(sample.get("route")) is dict and set(sample["route"]) == {
+            "reference_bits", "candidate_bits", "reference_ids", "candidate_ids", "owners", "source"
+        }, "missing or invalid route")
         route = compare(**sample["route"])
     else:
         check("route" not in sample, "route requires explicit network cost")

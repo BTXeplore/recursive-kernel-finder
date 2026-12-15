@@ -119,11 +119,11 @@ def catalog():
              decode_graph_threshold_m={"type": "integer", "default": 64}),
         tool("replay_evidence", "Replay kernel studies, DeepSeek hot32 runs, a reversal, rematch or output traces. "
              "Check the exact scope before reusing an observation.",
-             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89", "hot32_reversal", "hot32_rematch", "hot32_slots", "hot32_delivery", "queue_0731", "service_0731", "flash_1214"]}),
+             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89", "hot32_reversal", "hot32_rematch", "hot32_slots", "hot32_delivery", "queue_0731", "service_0731", "flash_1214", "rematch_1214"]}),
         tool("search_hardware", "Search 40 mHC4/5120 implementations. Rank paired nanosecond "
              "measurements only in the requested scope. Unmeasured probes have no speed claim.",
              ["rows", "device", "build", "workload", "boundary", "mode"],
-             rows=number, device=text, build=text, workload=text, cores=number, limit=number,
+             rows=number, device=text, build=text, workload=text, cores=number, limit=number, reserve=number,
              boundary=dict(type="string", enum=["bridge", "consumers", "service"]),
              mode=dict(type="string", enum=["graph", "eager"]), observations=array(probe)),
         tool("solve_waves", "Exact zeros and nonpositive tail for [weight,slope,offset,divisor] "

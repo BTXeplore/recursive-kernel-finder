@@ -160,7 +160,7 @@ TOPICS = (
           "Skolem 1214 910C hardware variants 波次 递推 重根 零点 TopK 路由 并列 mHC rsqrt 实现搜索",
           "枚举四流 5120 宽实现。证明整数调度规则，重放真实正反例。样本排序不自动替换内核。",
           ("service_model.variants:search", "service_model.launch:solve", "service_model.routing:compare",
-           "service_model.flash1214:replay", "service_model.counterfactual:forecast"),
+           "service_model.flash1214:replay", "service_model.rematch:replay", "service_model.counterfactual:forecast"),
           (K+"service_model/VARIANTS.md", L+"lean/WaveLaw.lean", L+"lean/RouteLaw.lean"),
           ("service_model.test_variants",),
           ("rkf_search_hardware", "rkf_solve_waves", "rkf_audit_route",
