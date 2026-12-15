@@ -98,6 +98,21 @@ def audit_route(**arguments):
     return compare(**arguments)
 
 
+def project_delivery(**arguments):
+    from service_model.exposure import project
+    return project(**arguments)
+
+
+def explain_consumers(**arguments):
+    from service_model.exposure import explain
+    return explain(**arguments)
+
+
+def grade_decode(**arguments):
+    from service_model.paired import grade
+    return grade(**arguments)
+
+
 def forecast_variants(**arguments):
     from service_model.counterfactual import forecast
     return forecast(**arguments)
@@ -109,6 +124,9 @@ def model_service(**arguments):
 
 
 def replay_evidence(study):
+    if study == "decode_1214":
+        from service_model.decode1214 import replay
+        return replay()
     if study == "rematch_1214":
         from service_model.rematch import replay
         return replay()
@@ -168,6 +186,8 @@ def check_invariant(**arguments):
 HANDLERS = {
     "rkf_search_hardware": hardware, "rkf_solve_waves": solve_waves,
     "rkf_audit_route": audit_route, "rkf_forecast_variants": forecast_variants,
+    "rkf_project_delivery": project_delivery, "rkf_explain_consumers": explain_consumers,
+    "rkf_grade_decode": grade_decode,
     "rkf_model_service": model_service,
     "rkf_forecast_e2e": forecast_e2e, "rkf_predict_tail": predict_tail, "rkf_plan_queue": plan_queue,
     "rkf_guide": guide, "rkf_demo": demo,

@@ -62,7 +62,10 @@ python -m cerebellum call rkf_replay_evidence --json cerebellum/examples/hot32.j
 | `rkf_check_invariant` | 误差预算能修复线性约束吗 | 给出不相容证据或尚未排除 |
 | `rkf_reduce_disassembly` | 实际指令有哪些 | 分析指定符号的文本，区分直接计数、启发式估计和未知字段 |
 | `rkf_search_regime` | 哪些批量有独立计时支持 | 只匹配实测 M。小批量 eager 证据不能替 graph 作选择 |
-| `rkf_replay_evidence` | 归档能重放出什么结果 | 提供 `word_sm89`、`word_910b1`、`deepseek_910b1`、`spectral_sm89`、`hot32_reversal`、`hot32_rematch`、`hot32_slots`、`hot32_delivery`、`queue_0731`、`service_0731`、`flash_1214`、`rematch_1214` |
+| `rkf_replay_evidence` | 归档能重放出什么结果 | 提供 `word_sm89`、`word_910b1`、`deepseek_910b1`、`spectral_sm89`、`hot32_reversal`、`hot32_rematch`、`hot32_slots`、`hot32_delivery`、`queue_0731`、`service_0731`、`flash_1214`、`rematch_1214`、`decode_1214` |
+| `rkf_project_delivery` | 单桥收益多少才能覆盖额外开销 | 输入两份实现的独立计时、基准外层计时和可选的残差区间 |
+| `rkf_explain_consumers` | 加上混合和路由后收益如何变化 | 输入同一组数据的四对时间，核验两个消费者和交互项 |
+| `rkf_grade_decode` | 多词元交付能否稳定领先 | 核验同输出的 12 对 AB/BA 记录，分别报告完整请求、首词与后续部分 |
 | `rkf_search_hardware` / `rkf_solve_waves` | 下一轮该测什么，切换门限是多少 | [有限参数枚举与整数谓词证明](../service_model/VARIANTS.md)，分开记录实测与猜测 |
 | `rkf_audit_route` / `rkf_forecast_variants` | 专家集合是否稳定，局部节省能否传到交付 | 精确检查 FP32 间隔，按情景重排请求与通信，缺少数值保证时撤回等输出预测 |
 | `rkf_model_service` | 谁决定端到端时间，误差会不会改变交付 | [同步批次模型](../service_model/README.md)接受事件图、到达、交付和误差上界，返回关键路径、重叠、重调度反例和有条件的数值检查 |
