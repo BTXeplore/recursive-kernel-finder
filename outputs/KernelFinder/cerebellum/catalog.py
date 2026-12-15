@@ -34,6 +34,10 @@ def catalog():
     def fields(required, **properties):
         return dict(type="object", required=required, properties=properties, additionalProperties=False)
 
+    request_cost = fields(["tokens", "wall_ns", "first_ns"], tokens=array(number),
+                          wall_ns=number, first_ns=number)
+    paired_cost = fields(["order", "plain", "guided"], order={"type": "string", "enum": ["AB", "BA"]},
+                         plain=request_cost, guided=request_cost)
     op = fields(["id", "kind", "uses", "ns", "inputs"], id=text, uses=strings, ns=number,
                 kind=dict(type="string", enum=["compute", "communication", "host"]),
                 per_active_ns=number, error_units=number, after=strings,
@@ -119,7 +123,7 @@ def catalog():
              decode_graph_threshold_m={"type": "integer", "default": 64}),
         tool("replay_evidence", "Replay kernel studies, DeepSeek hot32 runs, a reversal, rematch or output traces. "
              "Check the exact scope before reusing an observation.",
-             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89", "hot32_reversal", "hot32_rematch", "hot32_slots", "hot32_delivery", "queue_0731", "service_0731", "flash_1214", "rematch_1214"]}),
+             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89", "hot32_reversal", "hot32_rematch", "hot32_slots", "hot32_delivery", "queue_0731", "service_0731", "flash_1214", "rematch_1214", "decode_1214"]}),
         tool("search_hardware", "Search 40 mHC4/5120 implementations. Rank paired nanosecond "
              "measurements only in the requested scope. Unmeasured probes have no speed claim.",
              ["rows", "device", "build", "workload", "boundary", "mode"],
@@ -131,6 +135,18 @@ def catalog():
              terms=array(array(number)), lower=number, budget=number),
         tool("audit_route", "Compare post-bias FP32 words, top-k selection and peer fanout. "
              "Strict margin certifies set membership only.", route["required"], **route["properties"]),
+        tool("project_delivery", "Rows [count, isolated A, isolated B, outer A] in ns. "
+             "Supply aggregate signed error endpoints for a conditional speedup range. "
+             "No bound means unknown. Fixed serial outer windows only.",
+             ["rows"], rows=array(array(number)), interaction_ns=array(number)),
+        tool("explain_consumers", "Four matched [A,B] times in ns for bridge, +mixer, +routing, "
+             "+both. Split the interaction equally between readers. Descriptive only.",
+             ["cells"], cells=array(array(number))),
+        tool("grade_decode", "Check 12 order-balanced request pairs for throughput and sensitivity. "
+             "Require matching tokens and input evidence flags. Finite sample only.",
+             ["pairs", "evidence"], pairs=array(paired_cost),
+             evidence=fields(["precheck", "postcheck", "sealed", "synchronized"],
+                             precheck=flag, postcheck=flag, sealed=flag, synchronized=flag)),
         tool("forecast_variants", "Replay each pair of fixed compute costs in the dynamic service model. "
              "Optional per-peer communication cost and observed route. Finite scenarios only.",
              ["service", "operator", "scenarios"], operator=text, service=record,

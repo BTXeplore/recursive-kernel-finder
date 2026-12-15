@@ -1,0 +1,190 @@
+{
+  "sweep": {
+    "sha256": "64a4cd2978f9af61392aa8fbfda50c829424721c180862b9239ecd73ec3d38e4",
+    "runtime": {
+      "device": "Ascend910_9382",
+      "torch": "2.7.1+cpu",
+      "pt": "2.7.1.post8",
+      "trace": "30bb24060f4a1ee5d507560381434397752747a6f68229c70676dbe3eb494786",
+      "programs": {
+        "plain": "704c6186b36a31f5cb2875b3e0c849218e27e0052f64ee13cfc702f6c566746d",
+        "guided": "44f3cc2ddb330071fe9de581c8f4ba2474342db765e209fdf6f97bfd1d665e0f",
+        "decode": "45777202bf0d00a3aba4c25454ea84d25c8725fd28adc1bd48b1c878c3e5cfc2",
+        "window": "94a3c705c2c64b2edbb3ad34b3b4368951229809b4f8233476a501bd9fa865a8",
+        "judge": "1c1ee71288dc6cce72255371f02da08820c9e2b2deafc82edd9911c43fbb96f1",
+        "sweep": "e3e6e67d9c4b096d094a609110dbee9c3e9d79804815df646795682b556a0cfe"
+      }
+    },
+    "summed_medians_ns": [
+      [
+        "eager",
+        1,
+        false,
+        9207260,
+        8225700,
+        11571712,
+        10559375
+      ],
+      [
+        "eager",
+        1,
+        true,
+        83443540,
+        82821720,
+        86239912,
+        85581456
+      ],
+      [
+        "graph",
+        1,
+        false,
+        1549160,
+        1550480,
+        3760640,
+        3758569
+      ],
+      [
+        "graph",
+        1,
+        true,
+        18794660,
+        18517100,
+        20909639,
+        20640045
+      ],
+      [
+        "graph",
+        2,
+        false,
+        1894560,
+        1693860,
+        3908958,
+        3815871
+      ],
+      [
+        "graph",
+        4,
+        false,
+        3128940,
+        2865900,
+        5100031,
+        4857667
+      ],
+      [
+        "graph",
+        8,
+        false,
+        5587140,
+        4992880,
+        7612166,
+        7020519
+      ],
+      [
+        "graph",
+        12,
+        false,
+        8028700,
+        7124660,
+        10061528,
+        9131060
+      ],
+      [
+        "graph",
+        24,
+        false,
+        15381140,
+        13457100,
+        17468399,
+        15543693
+      ]
+    ],
+    "layers": 40,
+    "rounds": 21
+  },
+  "quant_witness": {
+    "sha256": "b8c4939ba47ee24b40641d953eac309684e644eb9347e32cb16f9db940468e24",
+    "runtime": {
+      "device": "Ascend910_9382",
+      "stack": "2.7.1.post8",
+      "program": "1434352426b6905f6c0bec2d22a86455d5168c84dea83725caec90f133b014ee",
+      "decoder": "45777202bf0d00a3aba4c25454ea84d25c8725fd28adc1bd48b1c878c3e5cfc2"
+    }
+  },
+  "sign_witness": {
+    "sha256": "f95e90c8498e3a99156265ac5048d32e930e1cd0db46745187955ce6e3baa7ed",
+    "runtime": {
+      "device": "Ascend910_9382",
+      "stack": "2.7.1.post8",
+      "program": "bae1b9527b7888299198f1751f24a3e3c453ccbc63a3327ebebb0080aa9c4994",
+      "decoder": "62b530035bb02f6d21b26e85a8b3cce46791548ea9ebdda0a39cb4e3b5168a74"
+    }
+  },
+  "power": {
+    "exponents": [
+      -40,
+      40
+    ],
+    "approx_mismatch": 61,
+    "constructed_mismatch": 0,
+    "at_minus8": [
+      0.00390625,
+      0.0039062497671693563
+    ]
+  },
+  "quantization": [
+    [
+      "random",
+      "fp8",
+      512000,
+      16736,
+      0,
+      0,
+      0
+    ],
+    [
+      "random",
+      "fp4",
+      512000,
+      17328,
+      0,
+      0,
+      0
+    ],
+    [
+      "bf16_buckets",
+      "fp8",
+      34784,
+      294,
+      0,
+      12161,
+      0
+    ],
+    [
+      "bf16_buckets",
+      "fp4",
+      34784,
+      158,
+      0,
+      0,
+      0
+    ],
+    [
+      "ties",
+      "fp8",
+      512,
+      0,
+      0,
+      32,
+      0
+    ],
+    [
+      "ties",
+      "fp4",
+      512,
+      168,
+      0,
+      0,
+      0
+    ]
+  ]
+}

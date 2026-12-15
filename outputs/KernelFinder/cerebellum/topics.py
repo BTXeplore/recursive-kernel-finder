@@ -168,6 +168,17 @@ TOPICS = (
           ("rkf_search_hardware", {"rows": 345, "device": "Ascend910_9382", "build": "sample",
                                    "workload": "mhc4", "boundary": "consumers", "mode": "graph"})),
 
+    Topic("exposure", "从单桥到多词元请求的收益与反例",
+          "exposure 1214 consumers decoder throughput 交互项 消费者 收益预测 自回归 多词元 吞吐 稳定性",
+          "先固定调用次数、消费者和计时边界。给出盈亏临界值，再独立核验完整请求的配对证据。",
+          ("service_model.exposure:project", "service_model.exposure:explain",
+           "service_model.paired:grade", "service_model.decode1214:replay"),
+          (K+"service_model/EXPOSURE.md", L+"lean/Exposure.lean"),
+          ("service_model.test_exposure",),
+          ("rkf_project_delivery", "rkf_explain_consumers", "rkf_grade_decode", "rkf_replay_evidence"),
+          ("rkf_project_delivery", {"rows": [[1, 1488400, 1491780, 18861540]],
+                                    "interaction_ns": [-277980, 277980]})),
+
     Topic("service", "联立算子代价、请求交付、动态调度、通信重叠与数值变化",
           "service Little Simpson max-plus 统一模型 通信重叠 动态调度 数值变化 算子代价 请求交付 辛普森",
           "核验固定资源顺序和离散决策界。缺界时仅给时长情景。归档时钟不能反推设备耗时。",
