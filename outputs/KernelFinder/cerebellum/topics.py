@@ -168,6 +168,17 @@ TOPICS = (
           ("rkf_search_hardware", {"rows": 345, "device": "Ascend910_9382", "build": "sample",
                                    "workload": "mhc4", "boundary": "consumers", "mode": "graph"})),
 
+    Topic("boundaries", "从消费者自动发现联合融合边界",
+          "boundaries discovery 自动发现 消费者 反推 依赖 DAG 收缩 凸集 动态规划 Bellman 专家 图捕获 1214",
+          "从可观察值反向找活跃节点，枚举可安全收缩的连通区域。价格可加时求精确划分，真实吞吐另测。",
+          ("service_model.discover:discover", "service_model.cover:optimize",
+           "ascend.auto1214.layer:select", "ascend.auto1214.audit:replay", "ascend.auto1214.executor:Plan"),
+          (A+"auto1214/README.md", L+"lean/BoundaryDiscovery.lean"),
+          ("service_model.test_discover", "service_model.test_cover", "ascend.auto1214.test_audit", "ascend.auto1214.test_executor"),
+          ("rkf_discover_boundaries", "rkf_replay_evidence"),
+          ("rkf_discover_boundaries", {"deps": [[], [0], [0], [1, 2]], "outputs": [3], "barriers": [0]}),
+          members=("ascend.auto1214",)),
+
     Topic("joint", "融合 1214 FFN 混合、归一化与专家路由",
           "joint 1214 Sinkhorn TopK FFN 多消费者 联合融合 零符号 两臂对照 NPU 图捕获",
           "保持归一化与路由各自的顺序。独立核对七项输出，分开评估端到端收益和同图差异。",
