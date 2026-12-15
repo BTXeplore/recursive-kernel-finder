@@ -128,12 +128,24 @@ def attribute_joint(**arguments):
     return split(**arguments)
 
 
+def discover_boundaries(deps, outputs, barriers, costs=None):
+    from service_model.discover import discover
+    from service_model.cover import optimize
+    regions = discover(deps, outputs, barriers)
+    solution = None if costs is None else optimize(deps, outputs, barriers, costs)
+    return dict(regions=regions, additive_optimum=solution, can_dispatch=False,
+                authorizes_speed_claim=False, can_prune=False)
+
+
 def check_joint_schedule(**arguments):
     from service_model.joint1214 import validate_schedule
     return validate_schedule(**arguments)
 
 
 def replay_evidence(study):
+    if study == "auto_1214":
+        from ascend.auto1214.audit import replay
+        return replay()
     if study == "joint_1214":
         from service_model.joint1214 import replay
         return replay()
@@ -201,6 +213,7 @@ HANDLERS = {
     "rkf_audit_route": audit_route, "rkf_forecast_variants": forecast_variants,
     "rkf_project_delivery": project_delivery, "rkf_explain_consumers": explain_consumers,
     "rkf_grade_decode": grade_decode,
+    "rkf_discover_boundaries": discover_boundaries,
     "rkf_check_joint_schedule": check_joint_schedule, "rkf_attribute_joint": attribute_joint,
     "rkf_model_service": model_service,
     "rkf_forecast_e2e": forecast_e2e, "rkf_predict_tail": predict_tail, "rkf_plan_queue": plan_queue,
