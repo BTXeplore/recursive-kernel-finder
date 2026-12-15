@@ -168,6 +168,17 @@ TOPICS = (
           ("rkf_search_hardware", {"rows": 345, "device": "Ascend910_9382", "build": "sample",
                                    "workload": "mhc4", "boundary": "consumers", "mode": "graph"})),
 
+    Topic("joint", "融合 1214 FFN 混合、归一化与专家路由",
+          "joint 1214 Sinkhorn TopK FFN 多消费者 联合融合 零符号 两臂对照 NPU 图捕获",
+          "保持归一化与路由各自的顺序。独立核对七项输出，分开评估端到端收益和同图差异。",
+          ("service_model.joint1214:attribute_joint", "service_model.joint1214:validate_schedule", "service_model.joint1214:replay",
+           "ascend.joint1214.joint:JointFFN", "ascend.joint1214.sink:sink"),
+          (A+"joint1214/README.md", L+"lean/JointConsumers.lean"),
+          ("service_model.test_joint1214", "ascend.joint1214.test_capture"),
+          ("rkf_check_joint_schedule", "rkf_attribute_joint", "rkf_replay_evidence", "rkf_grade_decode"),
+          ("rkf_check_joint_schedule", {"events": ["col", "scores"]+["row", "col"]*19+["topK", "weights"]}),
+          members=("ascend.joint1214",)),
+
     Topic("exposure", "从单桥到多词元请求的收益与反例",
           "exposure 1214 consumers decoder throughput 交互项 消费者 收益预测 自回归 多词元 吞吐 稳定性",
           "先固定调用次数、消费者和计时边界。给出盈亏临界值，再独立核验完整请求的配对证据。",

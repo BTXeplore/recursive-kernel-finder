@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
       - name: Compare against enumeration and replay every recorded budget
         run: |
-          python3 -B -m unittest instruction_lab.test_suffix_frontier
+          python3 -B -m unittest instruction_lab.test_suffix_frontier service_model.test_joint1214 ascend.joint1214.test_capture
           python3 -B -m instruction_lab.suffix_study --replay
       - name: Check generated schedules, symbolic intervals and kernel dependencies
         run: |
@@ -39,7 +39,7 @@ jobs:
           python3 -B -m instruction_lab.suffix_certificates --lean "$(elan which lean)"
           cd instruction_lab/lean
           export LEAN_PATH="$(mktemp -d)"
-          for module in HardwareGraphWitness MegaKernelDeadlock MaxPlusPipeline SeparatorSchedule BilinearCut TensorFactorSpec TensorFactorCheck SpectralLift ConsumerBound ConsumerWord VectorBilinearCut SpatialCommGeometry PipelineBackpressure Hot32Delivery Delivery ServiceModel WaveLaw RouteLaw Exposure; do
+          for module in HardwareGraphWitness MegaKernelDeadlock MaxPlusPipeline SeparatorSchedule BilinearCut TensorFactorSpec TensorFactorCheck SpectralLift ConsumerBound ConsumerWord VectorBilinearCut SpatialCommGeometry PipelineBackpressure Hot32Delivery Delivery ServiceModel WaveLaw RouteLaw Exposure JointConsumers; do
             lean -DwarningAsError=true -o "$LEAN_PATH/$module.olean" "$module.lean"
           done
           cd ..

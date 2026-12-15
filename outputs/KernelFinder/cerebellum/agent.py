@@ -123,7 +123,20 @@ def model_service(**arguments):
     return evaluate(**arguments)
 
 
+def attribute_joint(**arguments):
+    from service_model.joint1214 import attribute_joint as split
+    return split(**arguments)
+
+
+def check_joint_schedule(**arguments):
+    from service_model.joint1214 import validate_schedule
+    return validate_schedule(**arguments)
+
+
 def replay_evidence(study):
+    if study == "joint_1214":
+        from service_model.joint1214 import replay
+        return replay()
     if study == "decode_1214":
         from service_model.decode1214 import replay
         return replay()
@@ -188,6 +201,7 @@ HANDLERS = {
     "rkf_audit_route": audit_route, "rkf_forecast_variants": forecast_variants,
     "rkf_project_delivery": project_delivery, "rkf_explain_consumers": explain_consumers,
     "rkf_grade_decode": grade_decode,
+    "rkf_check_joint_schedule": check_joint_schedule, "rkf_attribute_joint": attribute_joint,
     "rkf_model_service": model_service,
     "rkf_forecast_e2e": forecast_e2e, "rkf_predict_tail": predict_tail, "rkf_plan_queue": plan_queue,
     "rkf_guide": guide, "rkf_demo": demo,
