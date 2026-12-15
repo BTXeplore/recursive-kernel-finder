@@ -123,7 +123,7 @@ def catalog():
              decode_graph_threshold_m={"type": "integer", "default": 64}),
         tool("replay_evidence", "Replay kernel studies, DeepSeek hot32 runs, a reversal, rematch or output traces. "
              "Check the exact scope before reusing an observation.",
-             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89", "hot32_reversal", "hot32_rematch", "hot32_slots", "hot32_delivery", "queue_0731", "service_0731", "flash_1214", "rematch_1214", "decode_1214"]}),
+             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89", "hot32_reversal", "hot32_rematch", "hot32_slots", "hot32_delivery", "queue_0731", "service_0731", "flash_1214", "rematch_1214", "decode_1214", "joint_1214"]}),
         tool("search_hardware", "Search 40 mHC4/5120 implementations. Rank paired nanosecond "
              "measurements only in the requested scope. Unmeasured probes have no speed claim.",
              ["rows", "device", "build", "workload", "boundary", "mode"],
@@ -142,6 +142,12 @@ def catalog():
         tool("explain_consumers", "Four matched [A,B] times in ns for bridge, +mixer, +routing, "
              "+both. Split the interaction equally between readers. Descriptive only.",
              ["cells"], cells=array(array(number))),
+        tool("attribute_joint", "Compare two bridges. Each row is [eager, graph, graph with fused tail] "
+             "in ns over the same call count. Split local savings across three measured paths.",
+             ["plain", "guided"], plain=array(number), guided=array(number), calls=number),
+        tool("check_joint_schedule", "Validate a 1214 FFN interleaving. Preserve col then 19 row/col "
+             "pairs and scores, topK, weights. Pure operations only, no device equivalence claim.",
+             ["events"], events=array({"type": "string", "enum": ["row", "col", "scores", "topK", "weights"]})),
         tool("grade_decode", "Check 12 order-balanced request pairs for throughput and sensitivity. "
              "Require matching tokens and input evidence flags. Finite sample only.",
              ["pairs", "evidence"], pairs=array(paired_cost),
