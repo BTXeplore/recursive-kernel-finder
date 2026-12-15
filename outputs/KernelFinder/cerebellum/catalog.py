@@ -44,6 +44,13 @@ def catalog():
     contract = fields(["ideal_sha256", "budget_units", "margin_units"],
                       ideal_sha256=text, budget_units=number,
                       margin_units=dict(type=["integer", "array"], items=array(number)))
+    route = fields(["reference_bits", "candidate_bits", "reference_ids", "candidate_ids",
+                    "owners", "source"], reference_bits=array(number), candidate_bits=array(number),
+                   reference_ids=array(number), candidate_ids=array(number), owners=array(number),
+                   source=number)
+    scenario = fields(["id", "fixed_ns"], id=text, fixed_ns=array(number), route=route)
+    probe = fields(["id", "checks", "pairs_ns"], id=text, pairs_ns=array(array(number)),
+                   checks=fields(["y", "h", "inputs", "replay"], y=flag, h=flag, inputs=flag, replay=flag))
     return [
         tool("guide", "Start here. List RKF capabilities or look up a topic in English or Chinese. "
              "An exact topic returns entry points, example arguments, evidence limits and tests.",
@@ -112,7 +119,23 @@ def catalog():
              decode_graph_threshold_m={"type": "integer", "default": 64}),
         tool("replay_evidence", "Replay kernel studies, DeepSeek hot32 runs, a reversal, rematch or output traces. "
              "Check the exact scope before reusing an observation.",
-             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89", "hot32_reversal", "hot32_rematch", "hot32_slots", "hot32_delivery", "queue_0731", "service_0731"]}),
+             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89", "hot32_reversal", "hot32_rematch", "hot32_slots", "hot32_delivery", "queue_0731", "service_0731", "flash_1214", "rematch_1214"]}),
+        tool("search_hardware", "Search 40 mHC4/5120 implementations. Rank paired nanosecond "
+             "measurements only in the requested scope. Unmeasured probes have no speed claim.",
+             ["rows", "device", "build", "workload", "boundary", "mode"],
+             rows=number, device=text, build=text, workload=text, cores=number, limit=number, reserve=number,
+             boundary=dict(type="string", enum=["bridge", "consumers", "service"]),
+             mode=dict(type="string", enum=["graph", "eager"]), observations=array(probe)),
+        tool("solve_waves", "Exact zeros and nonpositive tail for [weight,slope,offset,divisor] "
+             "ceiling sums over integers. Not a timing prediction.", ["terms"],
+             terms=array(array(number)), lower=number, budget=number),
+        tool("audit_route", "Compare post-bias FP32 words, top-k selection and peer fanout. "
+             "Strict margin certifies set membership only.", route["required"], **route["properties"]),
+        tool("forecast_variants", "Replay each pair of fixed compute costs in the dynamic service model. "
+             "Optional per-peer communication cost and observed route. Finite scenarios only.",
+             ["service", "operator", "scenarios"], operator=text, service=record,
+             scenarios=array(scenario), network=fields(["operator", "per_peer_ns"],
+                                                        operator=text, per_peer_ns=number)),
         tool("model_service", "Simulate synchronous service in ns with resource and data edges. "
              "Give positive token increments per request for each arm. Timing sensitivity holds "
              "only certified prefixes fixed. Conditional on the supplied costs, ideal and error bounds. "

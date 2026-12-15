@@ -156,6 +156,18 @@ TOPICS = (
           ("rkf_replay_evidence", {"study": "word_sm89"}),
           ("cache_audit", "ascend.replay", "ascend.verified_search") + lab("search_loop study")),
 
+    Topic("variants", "硬件实现搜索、分块切换与路由证书",
+          "Skolem 1214 910C hardware variants 波次 递推 重根 零点 TopK 路由 并列 mHC rsqrt 实现搜索",
+          "枚举四流 5120 宽实现。证明整数调度规则，重放真实正反例。样本排序不自动替换内核。",
+          ("service_model.variants:search", "service_model.launch:solve", "service_model.routing:compare",
+           "service_model.flash1214:replay", "service_model.rematch:replay", "service_model.counterfactual:forecast"),
+          (K+"service_model/VARIANTS.md", L+"lean/WaveLaw.lean", L+"lean/RouteLaw.lean"),
+          ("service_model.test_variants",),
+          ("rkf_search_hardware", "rkf_solve_waves", "rkf_audit_route",
+           "rkf_forecast_variants", "rkf_replay_evidence"),
+          ("rkf_search_hardware", {"rows": 345, "device": "Ascend910_9382", "build": "sample",
+                                   "workload": "mhc4", "boundary": "consumers", "mode": "graph"})),
+
     Topic("service", "联立算子代价、请求交付、动态调度、通信重叠与数值变化",
           "service Little Simpson max-plus 统一模型 通信重叠 动态调度 数值变化 算子代价 请求交付 辛普森",
           "核验固定资源顺序和离散决策界。缺界时仅给时长情景。归档时钟不能反推设备耗时。",
@@ -165,7 +177,7 @@ TOPICS = (
           (K+"service_model/README.md", K+"service_model/REPORT.md", L+"lean/ServiceModel.lean",
            L+"lean/Hot32Delivery.lean"),
           ("service_model.test_model", "service_model.test_archive"),
-          ("rkf_model_service", "rkf_replay_evidence"),
+          ("rkf_model_service", "rkf_forecast_variants", "rkf_replay_evidence"),
           ("rkf_model_service", "service_model/example.json"), members=("service_model",)),
 
     Topic("delivery", "定位输出迭代差异和请求收尾成本",

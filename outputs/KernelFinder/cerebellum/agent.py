@@ -83,12 +83,38 @@ def plan_readout(recipe,domain,emit="none",target=None):
     return response
 
 
+def hardware(**arguments):
+    from service_model.variants import search
+    return search(**arguments)
+
+
+def solve_waves(**arguments):
+    from service_model.launch import solve
+    return solve(**arguments)
+
+
+def audit_route(**arguments):
+    from service_model.routing import compare
+    return compare(**arguments)
+
+
+def forecast_variants(**arguments):
+    from service_model.counterfactual import forecast
+    return forecast(**arguments)
+
+
 def model_service(**arguments):
     from service_model.model import evaluate
     return evaluate(**arguments)
 
 
 def replay_evidence(study):
+    if study == "rematch_1214":
+        from service_model.rematch import replay
+        return replay()
+    if study == "flash_1214":
+        from service_model.flash1214 import replay
+        return replay()
     if study == "service_0731":
         from service_model.archive import replay
         return replay()
@@ -140,6 +166,8 @@ def check_invariant(**arguments):
 
 
 HANDLERS = {
+    "rkf_search_hardware": hardware, "rkf_solve_waves": solve_waves,
+    "rkf_audit_route": audit_route, "rkf_forecast_variants": forecast_variants,
     "rkf_model_service": model_service,
     "rkf_forecast_e2e": forecast_e2e, "rkf_predict_tail": predict_tail, "rkf_plan_queue": plan_queue,
     "rkf_guide": guide, "rkf_demo": demo,
