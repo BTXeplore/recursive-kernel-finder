@@ -189,7 +189,15 @@ class TranscriptTests(unittest.TestCase):
         self.assertEqual(cross["compared_layers"], 200)
         self.assertGreater(cross["different_route_sets"], 0)
         self.assertFalse(cross["identical_trace"])
-        for trial in r["runs"].values():
+        self.assertTrue(r["identical_across_runs"])
+        self.assertFalse(r["stable_in_both"])
+        for key, wins, best in [("base", 5, "absolute"), ("signed", 7, "consumer_rate")]:
+            trial = r["runs"][key]
+            errors = trial["forecast_test"]["absolute_errors_ns"]
+            self.assertEqual(min(errors, key=lambda k: Fraction(errors[k])), best)
+            self.assertFalse(trial["forecast_test"]["inside_stress"])
+            self.assertEqual(trial["result"]["entire_request"]["wins"], wins)
+            self.assertFalse(trial["result"]["entire_request"]["stable_in_sample"])
             self.assertEqual(trial["result"]["requests"], 24)
             self.assertEqual(trial["result"]["tokens_per_request"], 5)
             self.assertEqual(len(trial["logits"]), 5)
