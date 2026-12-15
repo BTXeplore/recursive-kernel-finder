@@ -1,5 +1,7 @@
 """1214 harness receipts. Archive validation cannot by itself attest a remote run."""
 from fractions import Fraction
+import hashlib
+import json
 import re
 
 from ascend.p03.forecast.model import LIMITS
@@ -13,6 +15,44 @@ ORDER = "AB AB BA BA BA AB AB BA BA BA AB AB".split()
 def _hash(v):
     check(isinstance(v, str) and re.fullmatch("[0-9a-f]{64}", v), "SHA-256 digest")
     return v
+
+
+def identity_digest(record):
+    """Bind each of 40 ordered route sets and all layer hashes to the receipt."""
+    check(type(record) is dict and set(record) == {"tokens", "details", "logits"}, "trace fields")
+    tokens, layers, logits = (record[k] for k in ("tokens", "details", "logits"))
+    check(all(type(x) is list for x in (tokens, layers, logits))
+          and 3 <= len(tokens) <= 5 and len(tokens) == len(layers) == len(logits), "trace size")
+    for token, step, digest in zip(tokens, layers, logits, strict=True):
+        natural(token, 0, 129279)
+        _hash(digest)
+        check(type(step) is list and len(step) == 40, "expected 40 layers")
+        for r in step:
+            check(type(r) is list and len(r) == 4, "route and three tensors")
+            check(type(r[0]) is list and len(r[0]) == 6, "expected six routed experts")
+            check(len({natural(e, 0, 383) for e in r[0]}) == 6, "duplicate expert")
+            for h in r[1:]:
+                _hash(h)
+    body = dict(tokens=tokens, details=layers, logits=logits)
+    return hashlib.sha256(json.dumps(body, separators=(",", ":")).encode()).hexdigest()
+
+
+def compare_traces(left, right):
+    """Compare independent paths. Identical argmax tokens need not imply identical decisions."""
+    same = identity_digest(left) == identity_digest(right)
+    shared = 0
+    for i, (x, y) in enumerate(zip(left["tokens"], right["tokens"])):
+        # Inputs to this step include previously generated tokens only.
+        shared = i+1
+        if x != y:
+            break
+    rows = [(a, b) for i in range(shared) for a, b in zip(left["details"][i], right["details"][i], strict=True)]
+    return dict(same_tokens=left["tokens"] == right["tokens"], identical_trace=same,
+                shared_input_steps=shared, compared_layers=len(rows),
+                different_route_sets=sum(set(a[0]) != set(b[0]) for a, b in rows),
+                different_route_orders=sum(a[0] != b[0] for a, b in rows),
+                different_logits=sum(a != b for a, b in zip(left["logits"][:shared], right["logits"][:shared])),
+                **LIMITS)
 
 
 def score(events, programs):

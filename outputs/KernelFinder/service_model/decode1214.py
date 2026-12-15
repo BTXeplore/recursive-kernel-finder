@@ -7,6 +7,7 @@ from ascend.p03.forecast.model import LIMITS
 from .exposure import explain, project
 from .graph import check, natural
 from .rematch import replay as rematch
+from .transcript import audit, compare_traces, identity_digest, predict_total, score
 
 
 def _read(path):
@@ -80,6 +81,38 @@ def _frequency(previous):
                 interpretation="separate event and synchronized host wall timers; fixed inputs")
 
 
+def _delivery(bos, previous, frequency):
+    events = _read("requests1214.json")
+    traces = _read("traces1214.json")
+    manifest = _read("decode_programs.json")
+    check(set(events) == {"base", "signed"}, "two separate runs required")
+    decoders = manifest.pop("decoders")
+    forecast_hash = manifest.pop("forecast")
+    check(decoders == {"base": frequency["quant_witness"]["runtime"]["decoder"],
+                       "signed": frequency["sign_witness"]["runtime"]["decoder"]},
+          "unexpected decoder revision")
+    manifest.update({k: previous["programs"][k] for k in ("plain", "guided")})
+    repeated, *_, both = bos["summed_medians_ns"]
+    radius = max(abs(x["control_vs_assisted"]["residual_ns"]) for x in previous["consumer_runs"])
+    results = {}
+    for name in ("base", "signed"):
+        row = score(events[name], dict(manifest, decode=decoders[name]))
+        trace = traces.get(row["signature"])
+        check(identity_digest(trace) == row["signature"] and trace["tokens"] == row["tokens"]
+              and trace["logits"] == row["logits"], "layer receipt mismatch")
+        a, b = row["wall_ns"]
+        n = 12*len(row["tokens"])
+        predicted = predict_total(a, n, repeated, both, radius)
+        results[name] = dict(row, forecast=predicted, forecast_test=audit(predicted, b))
+    same = results["base"]["signature"] == results["signed"]["signature"]
+    cross = compare_traces(traces["cpu"], traces[results["signed"]["signature"]])
+    return dict(runs=results, cpu_vs_signed=cross, forecast_sha256=forecast_hash, identical_across_runs=same,
+                stable_in_both=same and all(v["result"]["entire_request"]["stable_in_sample"]
+                                            for v in results.values()),
+                scope="BOS greedy 40-layer short requests, batch 1, four serial device partitions",
+                measured_service=False, **LIMITS)
+
+
 def replay():
     data = _read("readers1214.json")
     check(data["scopes"] == ["x12", "base", "mix", "route", "both"]
@@ -97,6 +130,7 @@ def replay():
     radius = previous["prior_absolute_residual_ns"]
     return dict(scopes=data["scopes"], runtime=runtime, source_sha256=data["source_sha256"],
                 proxy=proxy, bos=bos, heldout=shapes, frequency=_frequency(previous), proxy_to_bos=_transfer(proxy, bos, radius),
+                delivery=_delivery(bos, previous, _read("frequency1214.json")),
                 historical_budget_failures=[
                     run["control_vs_assisted"]["exceeds_previous_absolute_residual"]
                     for run in previous["consumer_runs"]

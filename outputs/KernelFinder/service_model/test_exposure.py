@@ -1,12 +1,14 @@
 from copy import deepcopy
 from fractions import Fraction
 from itertools import product
+import json
+from pathlib import Path
 import unittest
 
 from .decode1214 import replay
 from .exposure import explain, project
 from .paired import grade
-from .transcript import predict_total, audit
+from .transcript import audit, predict_total, score
 
 
 def trial(a, b, tokens=None):
@@ -141,3 +143,56 @@ class PairedTests(unittest.TestCase):
             self.assertRaises(ValueError, grade, changed, VALID)
         data[0]["order"] = "AB"
         self.assertRaises(ValueError, grade, data, VALID)
+
+
+class TranscriptTests(unittest.TestCase):
+    def setUp(self):
+        self.events = json.loads(Path(__file__).with_name("requests1214.json").read_bytes())["signed"]
+        self.programs = deepcopy(self.events[0]["programs"])
+
+    def test_fail_closed(self):
+        self.assertRaises(ValueError, score, self.events[:-1], self.programs)
+        self.assertRaises(ValueError, score, self.events + [self.events[-1]], self.programs)
+        self.assertRaises(ValueError, score, self.events, dict(self.programs, bench="0"*64))
+        for key, change in [
+            ("ready", {"offload": True}), ("ready", {"requests": 22}),
+            ("verified", {"reads": 100000}), ("postcheck", {"signature": "b"*64}),
+            ("forward", {"scores": "c"*64}), ("pair", {"order": "BA"}),
+        ]:
+            modified = deepcopy(self.events)
+            next(x for x in modified if key in x).update(change)
+            self.assertRaises(ValueError, score, modified, self.programs)
+        changed = deepcopy(self.events)
+        next(x for x in changed if "pair" in x)["results"]["plain"]["steps_ns"][1] += 10**12
+        self.assertRaises(ValueError, score, changed, self.programs)
+
+    def test_receipt_detects_hidden_differences(self):
+        from .transcript import compare_traces, identity_digest
+        cpu = json.loads(Path(__file__).with_name("traces1214.json").read_bytes())["cpu"]
+        changed = deepcopy(cpu)
+        changed["details"][0][0][0].reverse()
+        out = compare_traces(cpu, changed)
+        self.assertEqual(out["different_route_sets"], 0)
+        self.assertEqual(out["different_route_orders"], 1)
+        self.assertTrue(out["same_tokens"])
+        self.assertFalse(out["identical_trace"])
+        changed["tokens"][1] += 1
+        self.assertEqual(compare_traces(cpu, changed)["shared_input_steps"], 2)
+        changed["details"][0][0][0] = [0]*6
+        self.assertRaises(ValueError, identity_digest, changed)
+
+    def test_complete_archive(self):
+        r = replay()["delivery"]
+        self.assertEqual(set(r["runs"]), {"base", "signed"})
+        cross = r["cpu_vs_signed"]
+        self.assertTrue(cross["same_tokens"])
+        self.assertEqual(cross["compared_layers"], 200)
+        self.assertGreater(cross["different_route_sets"], 0)
+        self.assertFalse(cross["identical_trace"])
+        for trial in r["runs"].values():
+            self.assertEqual(trial["result"]["requests"], 24)
+            self.assertEqual(trial["result"]["tokens_per_request"], 5)
+            self.assertEqual(len(trial["logits"]), 5)
+            self.assertFalse(trial["forecast"]["error_bound_proved"])
+            self.assertFalse(trial["measured_service"])
+            self.assertFalse(trial["authorizes_speed_claim"])
