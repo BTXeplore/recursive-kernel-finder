@@ -55,6 +55,15 @@ def catalog():
     scenario = fields(["id", "fixed_ns"], id=text, fixed_ns=array(number), route=route)
     probe = fields(["id", "checks", "pairs_ns"], id=text, pairs_ns=array(array(number)),
                    checks=fields(["y", "h", "inputs", "replay"], y=flag, h=flag, inputs=flag, replay=flag))
+    frontier_cost = dict(type=["integer", "array", "object"], items=number,
+                         properties=dict(exec_ns=number, setup_ns=number, graphs=number,
+                                         route_graphs=number, peak_bytes=number),
+                         additionalProperties=False)
+    frontier_variant = fields(["nodes", "cost"], nodes=array(number), cost=frontier_cost,
+                              id=text, req_hw=text, next_hw=text)
+    frontier_budgets = dict(type="object", additionalProperties=False,
+                            properties=dict(exec_ns=number, setup_ns=number, graphs=number,
+                                            route_graphs=number, peak_bytes=number))
     return [
         tool("guide", "Start here. List RKF capabilities or look up a topic in English or Chinese. "
              "An exact topic returns entry points, example arguments, evidence limits and tests.",
@@ -150,6 +159,14 @@ def catalog():
              "Use null to disable an implementation. Up to 16 selectable and 18 total live nodes for pricing.",
              ["deps", "outputs", "barriers"], deps=array(array(number)), outputs=array(number),
              barriers=array(number), costs=array({"type": ["integer", "null"]})),
+        tool("pareto_frontier", "Discover connected barrier-free order-convex regions on large DAGs "
+             "via convex-hull growth (no 16-node cap). When variants are supplied, compute the exact "
+             "multi-objective Pareto frontier over (exec_ns, setup_ns, graphs, route_graphs, peak_bytes) "
+             "with optional hardware state transitions, budgets and amortized horizon switch curves. "
+             "Proxy/offline solver only; never authorizes device dispatch.",
+             ["deps", "outputs", "barriers"], deps=array(array(number)), outputs=array(number),
+             barriers=array(number), variants=array(frontier_variant), budgets=frontier_budgets,
+             initial_hw=text, max_region_size=number),
         tool("check_joint_schedule", "Validate a 1214 FFN interleaving. Preserve col then 19 row/col "
              "pairs and scores, topK, weights. Pure operations only, no device equivalence claim.",
              ["events"], events=array({"type": "string", "enum": ["row", "col", "scores", "topK", "weights"]})),
