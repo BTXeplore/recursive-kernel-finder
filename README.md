@@ -4,6 +4,8 @@
 
 给定张量公式和必须返回的结果，RKF 推导依赖、搜索等价实现、生成内核并比较完整执行方案。数学证明、静态估计、设备计时和端到端收益分别记录。
 
+**数学研究**　[同样的信息，为什么要多做乘法？](docs/math/consumer-stars/guide.md) · [星形消费者的共同分解与证明](docs/math/consumer-stars/README.md) · [实验笔记本](docs/math/consumer-stars/lab.ipynb)
+
 <a id="try-rkf"></a>
 ## 第一次使用
 
