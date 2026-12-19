@@ -41,6 +41,7 @@ python -m rkf demo communication
 | [共享前缀、Top-k 与 KV 读页](docs/mflashkv.md) | [`mflashkv.compile_plans`](outputs/KernelFinder/instruction_lab/mflashkv.py) | `memory` |
 | [配对计时、独立复核和回退](docs/row-validation.md) | [`plan_selection.select`](outputs/KernelFinder/plan_selection.py) | `selection` |
 | [硬件实现搜索、分块切换与路由证书](outputs/KernelFinder/service_model/VARIANTS.md) | [`variants.search`](outputs/KernelFinder/service_model/variants.py) | `variants` |
+| [最小充分状态与最短区分序列](outputs/KernelFinder/service_model/SUFFICIENT.md) | [`sufficient.analyze`](outputs/KernelFinder/service_model/sufficient.py) | `sufficient` |
 | [从消费者自动发现联合融合边界](outputs/KernelFinder/ascend/auto1214/README.md) | [`discover.discover`](outputs/KernelFinder/service_model/discover.py) | `boundaries` |
 | [融合 1214 FFN 混合、归一化与专家路由](outputs/KernelFinder/ascend/joint1214/README.md) | [`joint1214.attribute_joint`](outputs/KernelFinder/service_model/joint1214.py) | `joint` |
 | [从单桥到多词元请求的收益与反例](outputs/KernelFinder/service_model/EXPOSURE.md) | [`exposure.project`](outputs/KernelFinder/service_model/exposure.py) | `exposure` |

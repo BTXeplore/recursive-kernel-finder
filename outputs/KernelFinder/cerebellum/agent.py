@@ -128,6 +128,11 @@ def attribute_joint(**arguments):
     return split(**arguments)
 
 
+def sufficient_state(**arguments):
+    from service_model.sufficient import analyze
+    return analyze(**arguments)
+
+
 def discover_boundaries(deps, outputs, barriers, costs=None):
     from service_model.discover import discover
     from service_model.cover import optimize
@@ -143,6 +148,12 @@ def check_joint_schedule(**arguments):
 
 
 def replay_evidence(study):
+    if study == "sufficient_state":
+        from service_model import cache_state, selection_state
+        from ascend.auto1214 import demand
+        return dict(selection=selection_state.replay(), cache=cache_state.replay(),
+                    boundaries=demand.replay(), can_dispatch=False, can_prune=False,
+                    authorizes_speed_claim=False)
     if study == "auto_1214":
         from ascend.auto1214.audit import replay
         return replay()
@@ -213,6 +224,7 @@ HANDLERS = {
     "rkf_audit_route": audit_route, "rkf_forecast_variants": forecast_variants,
     "rkf_project_delivery": project_delivery, "rkf_explain_consumers": explain_consumers,
     "rkf_grade_decode": grade_decode,
+    "rkf_sufficient_state": sufficient_state,
     "rkf_discover_boundaries": discover_boundaries,
     "rkf_check_joint_schedule": check_joint_schedule, "rkf_attribute_joint": attribute_joint,
     "rkf_model_service": model_service,

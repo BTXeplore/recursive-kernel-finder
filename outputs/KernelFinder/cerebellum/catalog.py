@@ -123,7 +123,7 @@ def catalog():
              decode_graph_threshold_m={"type": "integer", "default": 64}),
         tool("replay_evidence", "Replay kernel studies, DeepSeek hot32 runs, a reversal, rematch or output traces. "
              "Check the exact scope before reusing an observation.",
-             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89", "hot32_reversal", "hot32_rematch", "hot32_slots", "hot32_delivery", "queue_0731", "service_0731", "flash_1214", "rematch_1214", "decode_1214", "joint_1214", "auto_1214"]}),
+             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89", "hot32_reversal", "hot32_rematch", "hot32_slots", "hot32_delivery", "queue_0731", "service_0731", "flash_1214", "rematch_1214", "decode_1214", "joint_1214", "auto_1214", "sufficient_state"]}),
         tool("search_hardware", "Search 40 mHC4/5120 implementations. Rank paired nanosecond "
              "measurements only in the requested scope. Unmeasured probes have no speed claim.",
              ["rows", "device", "build", "workload", "boundary", "mode"],
@@ -145,6 +145,12 @@ def catalog():
         tool("attribute_joint", "Compare two bridges. Each row is [eager, graph, graph with fused tail] "
              "in ns over the same call count. Split local savings across three measured paths.",
              ["plain", "guided"], plain=array(number), guided=array(number), calls=number),
+        tool("sufficient_state", "Minimize deterministic continuations. Each action maps to "
+             "[next_state, cost]. Missing actions refuse. Test an optional summary and explain the "
+             "shortest failure, with and without costs. Integer labels, 1..256 states.",
+             ["observations", "transitions"], observations=array(number), summary=array(number),
+             transitions=array(dict(type="object", additionalProperties=dict(
+                 type="array", items=number, minItems=2, maxItems=2)))),
         tool("discover_boundaries", "Enumerate every connected convex region by live consumer. Nodes "
              "are numbered topologically. Optional costs in region order give an exact additive optimum. "
              "Use null to disable an implementation. Up to 16 selectable and 18 total live nodes for pricing.",
