@@ -137,6 +137,30 @@ def discover_boundaries(deps, outputs, barriers, costs=None):
                 authorizes_speed_claim=False, can_prune=False)
 
 
+def pareto_frontier(deps, outputs, barriers, variants=None, budgets=None,
+                    initial_hw="init", max_region_size=None):
+    from collections import defaultdict
+    from service_model.convex_frontier import discover_convex_regions
+    from service_model.pareto_bellman import COST_AXES, amortized_horizon_envelope, pareto_optimize
+    if budgets is not None:
+        for axis, limit in budgets.items():
+            if axis not in COST_AXES or type(limit) is not int or limit < 0:
+                raise ValueError(f"invalid budget for {axis!r}: expected nonnegative integer")
+    regions = discover_convex_regions(deps, outputs, barriers, max_region_size=max_region_size)
+    if variants is None:
+        return dict(region_count=len(regions), regions=regions, pareto=None,
+                    horizon_regimes=None, can_dispatch=False,
+                    authorizes_speed_claim=False, can_prune=False)
+    grouped = defaultdict(list)
+    for item in variants:
+        grouped[tuple(sorted(item["nodes"]))].append(item)
+    solved = pareto_optimize(deps, outputs, barriers, grouped,
+                             initial_hw=initial_hw, budgets=budgets)
+    regimes = amortized_horizon_envelope(solved["frontier"])
+    return dict(region_count=len(regions), pareto=solved, horizon_regimes=regimes,
+                can_dispatch=False, authorizes_speed_claim=False, can_prune=False)
+
+
 def check_joint_schedule(**arguments):
     from service_model.joint1214 import validate_schedule
     return validate_schedule(**arguments)
@@ -214,6 +238,7 @@ HANDLERS = {
     "rkf_project_delivery": project_delivery, "rkf_explain_consumers": explain_consumers,
     "rkf_grade_decode": grade_decode,
     "rkf_discover_boundaries": discover_boundaries,
+    "rkf_pareto_frontier": pareto_frontier,
     "rkf_check_joint_schedule": check_joint_schedule, "rkf_attribute_joint": attribute_joint,
     "rkf_model_service": model_service,
     "rkf_forecast_e2e": forecast_e2e, "rkf_predict_tail": predict_tail, "rkf_plan_queue": plan_queue,
