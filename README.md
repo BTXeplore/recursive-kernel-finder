@@ -6,6 +6,8 @@
 
 **数学研究**　[同样的信息，为什么要多做乘法？](docs/math/consumer-stars/guide.md) · [星形消费者的共同分解与证明](docs/math/consumer-stars/README.md) · [实验笔记本](docs/math/consumer-stars/lab.ipynb)
 
+[环路与共同乘积](docs/math/consumer-stars/cycles/README.md) · [为什么闭环没有增加方向？](docs/math/consumer-stars/cycles/guide.md) · [图实验笔记本](docs/math/consumer-stars/cycles/lab.ipynb)
+
 <a id="try-rkf"></a>
 ## 第一次使用
 
