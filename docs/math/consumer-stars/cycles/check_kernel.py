@@ -78,12 +78,20 @@ def exercise(seed, dependent=False):
             if dependent:
                 assert sum(col)%2 == 0
                 col[0] -= sum(col)
+                # Keep a nonzero rational left kernel while putting arbitrarily
+                # deep powers of two in the unrestricted partner positions.
+                free = [j for j,(_,b) in enumerate(pairs) if T <= b]
+                if len(free) >= 2:
+                    a,b = rng.sample(free,2)
+                    shift = Q(1,2**rng.randrange(1,33))
+                    col[a] += shift
+                    col[b] -= shift
+                assert not sum(col)
             columns.append(col)
     L = list(null(columns, h))
     if dependent:
         assert len(L) >= 1
-    else:
-        assert any(x.denominator > 1 for col in columns for x in col)
+    assert any(x.denominator > 1 for col in columns for x in col)
     # Non-unit changes of basis must not destroy the reduced dimension.
     basis,piv = modspace([[x*2**(i+1) for x in row] for i,row in enumerate(L)])
     assert len(piv)==len(L)
