@@ -8,6 +8,8 @@
 
 [环路与共同乘积](docs/math/consumer-stars/cycles/README.md) · [为什么闭环没有增加方向？](docs/math/consumer-stars/cycles/guide.md) · [图实验笔记本](docs/math/consumer-stars/cycles/lab.ipynb)
 
+[重新分解后的几何不变量](docs/math/consumer-stars/invariants/README.md) · [两份提升的代价差](docs/math/consumer-stars/invariants/split.md) · [局部检验的极限](docs/math/consumer-stars/invariants/ceiling.md)
+
 <a id="try-rkf"></a>
 ## 第一次使用
 
