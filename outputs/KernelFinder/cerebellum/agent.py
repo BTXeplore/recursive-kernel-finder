@@ -202,6 +202,9 @@ def replay_evidence(study):
     if study == "hot32_rematch":
         from ascend.p03.forecast.review import review
         return review()
+    if study == "hot32_tail_envelope":
+        from ascend.p03.delivery.envelope_study import replay
+        return replay()
     if study == "hot32_graph_rematch":
         from ascend.p03.representation.rematch import replay
         return replay()
@@ -217,6 +220,11 @@ def replay_evidence(study):
     if study=="deepseek_910b1":
         return model_evidence()
     return word_evidence({"word_sm89":"nvidia_sm89","word_910b1":"ascend_910b1"}[study])
+
+
+def tail_envelope(**arguments):
+    from ascend.p03.delivery.envelope import envelope
+    return envelope(**arguments)
 
 
 def predict_tail(**arguments):
@@ -257,6 +265,7 @@ HANDLERS = {
     "rkf_discover_boundaries": discover_boundaries,
     "rkf_check_joint_schedule": check_joint_schedule, "rkf_attribute_joint": attribute_joint,
     "rkf_model_service": model_service,
+    "rkf_tail_envelope": tail_envelope,
     "rkf_forecast_e2e": forecast_e2e, "rkf_predict_tail": predict_tail, "rkf_plan_queue": plan_queue,
     "rkf_guide": guide, "rkf_demo": demo,
     "rkf_derive": analysis.derive,

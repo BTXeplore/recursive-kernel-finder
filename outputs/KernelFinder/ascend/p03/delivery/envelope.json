@@ -1,0 +1,8 @@
+{
+  "remaining": [8, 16],
+  "max_chunk": 2,
+  "reference_ns": [10, 20],
+  "candidate_ns": [11, 16],
+  "coupling": "shared_steps",
+  "setup_delta_ns": 5
+}

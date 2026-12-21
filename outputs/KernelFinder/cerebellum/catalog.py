@@ -146,7 +146,7 @@ def catalog():
              decode_graph_threshold_m={"type": "integer", "default": 64}),
         tool("replay_evidence", "Replay kernel studies, DeepSeek hot32 runs, a reversal, rematch or output traces. "
              "Check the exact scope before reusing an observation.",
-             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89", "hot32_reversal", "hot32_global_reversal", "hot32_graph_rematch", "hot32_rematch", "hot32_slots", "hot32_delivery", "queue_0731", "service_0731", "flash_1214", "rematch_1214", "decode_1214", "joint_1214", "auto_1214"]}),
+             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89", "hot32_reversal", "hot32_global_reversal", "hot32_graph_rematch", "hot32_rematch", "hot32_slots", "hot32_delivery", "hot32_tail_envelope", "queue_0731", "service_0731", "flash_1214", "rematch_1214", "decode_1214", "joint_1214", "auto_1214"]}),
         tool("search_hardware", "Search 40 mHC4/5120 implementations. Rank paired nanosecond "
              "measurements only in the requested scope. Unmeasured probes have no speed claim.",
              ["rows", "device", "build", "workload", "boundary", "mode"],
@@ -216,6 +216,12 @@ def catalog():
                  required=["saving_us", "length_ratio", "residual_ratio"],
                  properties={k: {"type": "array", "items": {"type": ["number", "string"]}}
                              for k in ("saving_us", "length_ratio", "residual_ratio")}))),
+        tool("tail_envelope", "Exact candidate minus reference cost bounds in ns. Closed tail only. "
+             "Every unfinished request delivers 1..max_chunk each step. Give one cost per active width 1..N. "
+             "Use shared_steps only if both arms preserve each request's step count. No device guarantee.",
+             ["remaining", "max_chunk", "reference_ns", "candidate_ns"], remaining=array(number),
+             max_chunk=number, reference_ns=array(number), candidate_ns=array(number),
+             coupling=dict(type="string", enum=["independent", "shared_steps"]), setup_delta_ns=number),
         tool("predict_tail", "Predict output iterations left once every request has emitted. "
              "Send [tokens so far, positive delivery count] for every request in a closed cohort. "
              "Optional last 128 intervals in ns between two decode-only outputs. "

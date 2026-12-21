@@ -47,7 +47,7 @@ python -m rkf demo communication
 | [融合 1214 FFN 混合、归一化与专家路由](outputs/KernelFinder/ascend/joint1214/README.md) | [`joint1214.attribute_joint`](outputs/KernelFinder/service_model/joint1214.py) | `joint` |
 | [从单桥到多词元请求的收益与反例](outputs/KernelFinder/service_model/EXPOSURE.md) | [`exposure.project`](outputs/KernelFinder/service_model/exposure.py) | `exposure` |
 | [联立算子代价、请求交付、动态调度、通信重叠与数值变化](outputs/KernelFinder/service_model/README.md) | [`model.evaluate`](outputs/KernelFinder/service_model/model.py) | `service` |
-| [定位输出迭代差异和请求收尾成本](outputs/KernelFinder/ascend/p03/delivery/README.md) | [`model.predict_tail`](outputs/KernelFinder/ascend/p03/delivery/model.py) | `delivery` |
+| [定位输出迭代差异和请求收尾成本](outputs/KernelFinder/ascend/p03/delivery/README.md) | [`envelope.envelope`](outputs/KernelFinder/ascend/p03/delivery/envelope.py) | `delivery` |
 | [从真实 mHC 端口核验共享系数的精确表示](outputs/KernelFinder/instruction_lab/consumer/SHARED.md) | [`rematch.replay`](outputs/KernelFinder/ascend/p03/representation/rematch.py) | `shared_post` |
 | [预测整机收益与复查局部提速反例](outputs/KernelFinder/ascend/p03/forecast/README.md) | [`model.forecast_e2e`](outputs/KernelFinder/ascend/p03/forecast/model.py) | `forecast` |
 | [接入模型和审计端到端收益](outputs/KernelFinder/ascend/p03/abba/README.md) | [`model.report`](outputs/KernelFinder/ascend/p03/abba/model.py) | `models` |

@@ -1,10 +1,62 @@
 """Timing uncertainty after the first unguarded emission of each request."""
 
+from heapq import heapreplace
 from itertools import product
 from math import prod
 
+from ascend.p03.delivery.envelope import wall
+from ascend.p03.delivery.shadow import plan_queue
 from .graph import analyze_batch, check, natural
 from .schedule import simulate
+
+
+def _simultaneous(ops, policy, demand, arrival, width, bounds, profiles, report, vectors):
+    """Exact endpoints without enumerating event counts or expanding long traces."""
+    check(policy in ("fifo", "longest", "packed"), "fixed admission order required")
+    placement = None
+    order = list(range(len(demand)))
+    if policy == "packed":
+        placement = plan_queue(demand, width)["placement"]
+    elif policy == "longest":
+        order.sort(key=lambda j: -demand[j])  # Stable tie-break by request id.
+
+    # The declared graph is a longest path of nonnegative affine durations.
+    # Check its actual price table as well, including communication overlap.
+    costs = []
+    for k in range(1, min(width, len(demand))+1):
+        if k not in profiles:
+            profiles[k] = analyze_batch(ops, k)
+        costs.append(profiles[k]["wall_ns"])
+    check(costs == sorted(costs), "nonmonotone service curve")
+
+    def price(counts):
+        if placement is None:
+            # The sorted load vector updates by dropping the smallest entry,
+            # adding the next job to that entry and sorting. Every operation
+            # preserves componentwise order between the two endpoint runs.
+            loads = [0]*width
+            for j in order:
+                heapreplace(loads, loads[0] + counts[j])
+        else:
+            loads = [sum(counts[j] for j in lane) for lane in placement]
+        occupied = sorted((x for x in loads if x), reverse=True)
+        return arrival + wall(occupied, costs[:len(occupied)]), occupied
+
+    first, last = zip(*bounds)
+    lo, low_loads = price(first)
+    hi, high_loads = price(last)
+    check(len(low_loads) == len(high_loads) and all(x <= y for x, y in zip(low_loads, high_loads))
+          and report["lower_ns"] <= lo <= hi <= report["upper_ns"], "load certificate")
+    if vectors <= 256:
+        report["schedules"] = vectors  # legacy count of possible event vectors
+    # Large legal workloads can exceed Python's decimal conversion limit.
+    if vectors.bit_length() <= 2048:
+        report["event_count_vectors"] = str(vectors)
+    else:
+        report["event_count_vectors_hex"] = hex(vectors)
+    return dict(report, lower_ns=lo, upper_ns=hi, exact=True, method="simultaneous_arrivals",
+                minimizing_counts=first, maximizing_counts=last,
+                minimum_loads=low_loads, maximum_loads=high_loads)
 
 
 def envelope(ops, policy, demand, arrivals, chunks, width, prefixes, cap=None):
@@ -45,6 +97,8 @@ def envelope(ops, policy, demand, arrivals, chunks, width, prefixes, cap=None):
         upper_ns=hi,
         exact=False,
     )
+    if all(t == arrivals[0] for t in arrivals):
+        return _simultaneous(ops, policy, demand, arrivals[0], width, bounds, profiles, report, feasible)
     if len(bounds) > 8 or feasible > 256 or feasible * sum(b for _, b in bounds) > 65536:
         return report
 

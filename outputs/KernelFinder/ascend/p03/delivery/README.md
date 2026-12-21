@@ -1,6 +1,6 @@
 # 交付账本与收尾预测
 
-[0731 实测报告](REPORT.md) · [CPU 回放](REPRODUCE.md) · [排程预案](QUEUE.md)
+[0731 实测报告](REPORT.md) · [CPU 回放](REPRODUCE.md) · [排程预案](QUEUE.md) · [精确时间界与错峰反例](ENVELOPE.md)
 
 从仓库根目录运行 `python -B -S -m rkf demo delivery`。通过 `rkf_predict_tail` 对一组不再有新任务的请求做在线预测。通过 `rkf_replay_evidence` 的 `hot32_slots` 查首场与复赛的总量拆解，用 `hot32_delivery` 查插桩后的四次启动、预测误差和每轮门槛。用 `queue_0731` 复查同一服务完成 hot32 后的独立排程对照。
 
