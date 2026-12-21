@@ -8,10 +8,11 @@ class Controller:
 
     With q=None every main step updates the line. For integer or Fraction
     q >= 5, the range of exits is a minimum dictionary at tolerance 1/q.
-    Only r, L and a survive compilation of the parameters.
+    The longest layers come first to minimize the worst price for every
+    horizon among such dictionaries. See deadlines.zh.md for the proof.
     """
 
-    __slots__ = ("r", "L", "a", "layer", "residue", "limit", "depth",
+    __slots__ = ("r", "L", "a", "layer", "limit", "depth",
                  "m", "b0", "d", "zd", "_kind", "_bit")
 
     def __init__(self, r, q=None):
@@ -32,14 +33,30 @@ class Controller:
             self.a = r * gap // q.denominator
 
         self._kind = self._bit = None
-        self.residue = 0
         self._enter(0)
+
+    def worst_price(self, h):
+        """Optimal worst price from an empty cache, independent of play so far."""
+        if type(h) is not int:
+            raise TypeError("h must be an integer")
+        if h < 0:
+            raise ValueError("h must be nonnegative")
+        if not h:
+            return 0
+        if self.L is None:
+            return h + 2
+        turns, tail = divmod(h, self.r * self.L - self.a)
+        long_count = self.r - self.a
+        long_span = long_count * self.L
+        if tail <= long_span:
+            extra = tail // self.L
+        else:
+            extra = long_count + (tail - long_span) // (self.L - 1)
+        return h + 2 + turns * self.r + extra
 
     def _enter(self, i):
         self.layer = i
-        # residue = i*a mod r. The next carry shortens this layer by one.
-        carry = self.residue + self.a >= self.r
-        self.limit = None if self.L is None else self.L - 3 - carry
+        self.limit = None if self.L is None else self.L - 3 - (i >= self.r - self.a)
         self.depth = 0
         self.m, self.b0, self.d, self.zd = 0, 0, 1, i
 
@@ -86,9 +103,6 @@ class Controller:
             raise ValueError("expected the root or a legal successor in G_r")
         i, kind, b = vertex
         if i != self.layer:  # Only a guard-to-entry edge advances the ring.
-            self.residue += self.a
-            if self.residue >= self.r:
-                self.residue -= self.r
             self._enter(i)
         self._kind, self._bit = kind, b
 

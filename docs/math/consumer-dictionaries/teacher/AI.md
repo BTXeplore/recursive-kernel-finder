@@ -64,6 +64,10 @@ $$
 
 **Why a small program suffices.** Within a layer the intersection height evolves from zero by $u'=b+(1+c)(u-b)/(6-b)$ for consecutive bits $b,c$. Keep the current line and depth. Freeze the line beyond $s_i$, then use the check and entry guards to reset. After $k$ updates the denominator divides a product of $k$ factors from $\{5,6\}$ and $0\le u\le1$. For fixed $r$ and precomputed thresholds, $O(L)$ bits suffice for the running rational coordinates. The formula for $K_{G_r}$ counts the range of possible exits. It gives no lower bound on source length, hardware memory, arithmetic work or latency.
 
+**Stronger optimization.** The balanced order above minimizes cardinality. [Exact per-horizon minimax](../deadlines.zh.md) shows that sorting the lengths $n_i=s_i+3$ in descending order also minimizes price for every horizon among all cardinality minimizers. A short transfer may skip a layer in three steps. When the spread exceeds three, optimize the skipped subset before summing. The [streaming controller](../symbolic_ring.py) implements the descending order. Run [the comparison tests](../test_symbolic.py) separately from the Bellman verifier.
+
+**Generalization with different hypotheses.** For the no-four-transversal family, [sparse collision witnesses](../universal.zh.md) give a polynomial-size geometric program after synthesis. Count the numerical radius, graph size, input bit length and horizon separately. The nominal policy still needs a graph and a horizon. No polynomial synthesis time or per-horizon price optimum within a minimum universal dictionary is claimed.
+
 ## Counterexamples and review tasks
 
 | Claim to test | Witness |
