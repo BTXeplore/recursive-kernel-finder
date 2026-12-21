@@ -30,6 +30,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Replay the 0731 consumer graph and sealed throughput scenarios
+        working-directory: docs/math/graph-rematch
+        run: |
+          python3 -I -B -S pruning.py
+          python3 -I -B -S device/slot0.py --self-test
+          python3 -I -B -S math/check_branch.py
+          python3 -B -S -m unittest test_study
+          python3 -I -B -S study.py
       - name: Compare against enumeration and replay every recorded budget
         run: |
           python3 -B -S -m unittest instruction_lab.consumer.test_shared_price ascend.p03.representation.test_ports ascend.p03.representation.test_post ascend.p03.forecast.test_reversal ascend.p03.forecast.test_lattice

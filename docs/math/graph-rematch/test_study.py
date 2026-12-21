@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 import study
-from freeze import project
+from freeze import project, unique
 from select_trial import HERE, load
 
 
@@ -29,6 +29,14 @@ class Integrity(unittest.TestCase):
             rows[0][key] = wrong
             with self.assertRaises(ValueError):
                 project(rows)
+
+    def test_duplicate_and_decimal(self):
+        with self.assertRaises(ValueError):
+            unique([("steps", 42), ("steps", 1)])
+        rows = load((HERE / "evidence/g1/summary.json").read_bytes())["rounds"]
+        rows[0]["duration_s"] = "77.000000000000000001"
+        with self.assertRaises(ValueError):
+            project(rows)
 
     def test_bad_projection(self):
         pack = study.sealed()

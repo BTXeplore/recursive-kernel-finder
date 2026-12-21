@@ -32,12 +32,20 @@ def project(rows):
     return dict(history=history, projections=projections)
 
 
+def unique(pairs):
+    data = dict(pairs)
+    if len(data) != len(pairs):
+        raise ValueError("duplicate input key")
+    return data
+
+
 def freeze(folder=HERE):
     lock = (folder / "LOCK.json").read_bytes()
     if sha256(lock).hexdigest() != LOCK_SHA:
         raise ValueError("nomination changed")
     raw = (folder / "evidence/g1/summary.json").read_bytes()
-    control = json.loads(raw)
+    # Preserve decimal duration tokens exactly until the integer-microsecond check.
+    control = json.loads(raw, object_pairs_hook=unique, parse_float=str)
     if control["tag"] != "gold" or control["registered"] != 8:
         raise ValueError("bad control")
     return dict(lock_sha256=LOCK_SHA, candidate=json.loads(lock)["nominee"],

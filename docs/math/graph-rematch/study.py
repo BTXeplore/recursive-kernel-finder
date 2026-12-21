@@ -1,7 +1,6 @@
 """Deterministic, CPU-only audit. No model code or device log is executed."""
 import argparse
 from datetime import datetime
-from fractions import Fraction as Q
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -14,6 +13,8 @@ from select_trial import PREV, TAGS, load, require, select
 from cert import post_cert
 from ascend.p03.forecast.reversal import forecast_reversal, pool
 from ascend.p03.forecast.lattice import assess
+from ascend.p03.delivery.model import step_budget
+from ascend.p03.forecast.model import Work
 from ascend.p03.representation.post import price_0731
 from ascend.p03.representation.ports import describe
 sys.path.insert(0, str(PREV / "protocol"))
@@ -58,7 +59,11 @@ def score_pair(projection, history, candidate):
                                frozen_sha256=projection["forecast"]["frozen_sha256"])
     obs = result.pop("observed")
     require(result == projection["forecast"], "projection drift")
+    conditional = step_budget(Work(**baseline), Work(**measured).wall)
+    headroom = conditional["max_steps_both"] - measured["steps"]
+    require((headroom >= 0) == (obs["same_host"] and obs["history"]), "strict step budget")
     return dict(observed=obs, grid=grid, forecast=result, baseline=baseline, candidate=measured,
+                post_run_budget=conditional, step_headroom=headroom,
                 joint_hit=obs["in_joint_set"] if grid["joint_scorable"] else None,
                 rate_hit=obs["in_rate_union"] if grid["rate_scorable"] else None)
 
@@ -70,6 +75,25 @@ def paired(data, i, before):
     for j, (p, row) in enumerate(zip(before["projections"], data[f"t{i}"]["rows"], strict=True), 1):
         scores[f"{i}/r{j}"] = score_pair(p, before["history"], row)
     return scores
+
+
+def verify_slot():
+    from device.slot0 import PLAN
+    script = (HERE / "device/slot0.py").read_bytes()
+    require(sha256(script).hexdigest() == "9798fc8406320ed1d0df5e636569a9408d414061fc7e593c0b2503d2de1edbad",
+            "device experiment source")
+    raw = load((HERE / "device/slot0.json").read_bytes())
+    n = 4096
+    arm = dict(elements=sum(m for _, m, _ in PLAN)*4*n,
+               wrong_direction_mismatches=2*n, violations_even_s0=[n//2, n//2],
+               bf16_mismatches_per_call=[0]*len(PLAN),
+               branch={k: dict(bf16_mismatches=0, sum_mismatches=0) for k in ("full", "fixed")})
+    expected = dict(ok=True, mode="npu_eager", slot=0, dtype="bf16", n=n, calls=PLAN,
+                    arms={"v21": arm, "r2sub": arm})
+    require(encoded(raw) == encoded(expected), "slot 0 witness failed")
+    return dict(elements_per_arm=arm["elements"], bf16_mismatches=0, tested_arms=list(raw["arms"]),
+                wrong_direction_mismatches=2*n, violations_even_s0=arm["violations_even_s0"],
+                mode=raw["mode"], can_dispatch=False)
 
 
 def collect():
@@ -106,7 +130,7 @@ def collect():
     saved = delta*(base.steps+trial.steps)/2
     count = (base.steps-trial.steps)*(base.wall+trial.wall)/2
     require(saved+count == base.elapsed_us-trial.elapsed_us, "accounting")
-    report.update(windows={k: [v["first"].isoformat(), v["end"].isoformat()] for k, v in data.items()},
+    report.update(slot_zero=verify_slot(), windows={k: [v["first"].isoformat(), v["end"].isoformat()] for k, v in data.items()},
                   proxy_confirmed=lock["proxy_confirmed"], ports=graph_reports,
                   reversal_count=sum(r["observed"]["reversal"] is not None for r in matched.values()),
                   blinded_g1=prospective, matched_g1_g2=matched,

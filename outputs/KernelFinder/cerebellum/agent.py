@@ -202,6 +202,9 @@ def replay_evidence(study):
     if study == "hot32_rematch":
         from ascend.p03.forecast.review import review
         return review()
+    if study == "hot32_graph_rematch":
+        from ascend.p03.representation.rematch import replay
+        return replay()
     if study == "hot32_global_reversal":
         from ascend.p03.forecast.reversal import replay
         return replay()
