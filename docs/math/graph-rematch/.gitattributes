@@ -1,0 +1,6 @@
+*.json -text diff
+*.jsonl -text diff
+PROTOCOL.md -text diff
+*.py text eol=lf
+screen/** linguist-generated=true
+evidence/** linguist-generated=true

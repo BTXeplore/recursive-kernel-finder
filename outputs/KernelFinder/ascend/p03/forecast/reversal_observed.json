@@ -1,0 +1,15 @@
+{
+  "baseline": {"tokens":49152,"steps":1080,"elapsed_us":77886000,"drafts":11035,"accepted":38211},
+  "history": [
+    {"baseline":{"tokens":49152,"steps":1148,"elapsed_us":81193000,"drafts":11863,"accepted":37370},"candidate":{"tokens":49152,"steps":1128,"elapsed_us":80134000,"drafts":11445,"accepted":37786}},
+    {"baseline":{"tokens":49152,"steps":1074,"elapsed_us":75432000,"drafts":11248,"accepted":37980},"candidate":{"tokens":49152,"steps":1163,"elapsed_us":78938000,"drafts":11522,"accepted":37671}},
+    {"baseline":{"tokens":49152,"steps":1161,"elapsed_us":81418000,"drafts":11670,"accepted":37559},"candidate":{"tokens":49152,"steps":1112,"elapsed_us":80059000,"drafts":12003,"accepted":37251}},
+    {"baseline":{"tokens":49152,"steps":1150,"elapsed_us":79264000,"drafts":11718,"accepted":37528},"candidate":{"tokens":49152,"steps":1103,"elapsed_us":76548000,"drafts":11306,"accepted":37975}},
+    {"baseline":{"tokens":49152,"steps":1148,"elapsed_us":81193000,"drafts":11863,"accepted":37370},"candidate":{"tokens":49152,"steps":1142,"elapsed_us":80275000,"drafts":11655,"accepted":37581}},
+    {"baseline":{"tokens":49152,"steps":1074,"elapsed_us":75432000,"drafts":11248,"accepted":37980},"candidate":{"tokens":49152,"steps":1119,"elapsed_us":77027000,"drafts":11441,"accepted":37817}},
+    {"baseline":{"tokens":49152,"steps":1161,"elapsed_us":81418000,"drafts":11670,"accepted":37559},"candidate":{"tokens":49152,"steps":1227,"elapsed_us":83280000,"drafts":11596,"accepted":37622}},
+    {"baseline":{"tokens":49152,"steps":1150,"elapsed_us":79264000,"drafts":11718,"accepted":37528},"candidate":{"tokens":49152,"steps":1167,"elapsed_us":78685000,"drafts":11556,"accepted":37695}}
+  ],
+  "candidate": {"tokens":49152,"steps":1123,"elapsed_us":80130000,"drafts":11623,"accepted":37617},
+  "frozen_sha256": "5d04572ac540175c969fd63bd2fd7c5abe79362deb9e8332bf34cc84ee047d6f"
+}

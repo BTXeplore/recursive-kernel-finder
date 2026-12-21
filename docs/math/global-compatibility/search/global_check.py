@@ -67,7 +67,7 @@ def suites():
     yield "fuzz", 9551, list(fuzz(9551))
 
 
-def cases(folder):
+def cases(folder, tags=TAGS):
     counts = {}
     for name, seed, expected in suites():
         data = rows(folder/(name+"3")/(name+".jsonl"))
@@ -76,13 +76,13 @@ def cases(folder):
             require(fields == case and type(fields[0]) is int and type(fields[3]) is bool
                     and record["seed"] == seed+i and type(record["seed"]) is int
                     and type(record["repeat"]) is int and record["repeat"] == 1, name+" case")
-            require(set(record["errors"]) == set(TAGS), name+" coverage")
+            require(set(record["errors"]) == set(tags), name+" coverage")
             for delta in record["errors"].values():
                 outputs(delta, case[1])
             if name == "edge":
                 for mode in ("cold", "hot"):
                     samples = record[mode]
-                    require(set(samples) == {"gold", *TAGS} and all(
+                    require(set(samples) == {"gold", *tags} and all(
                         len(v) == 5 and all(number(t) and t > 0 for t in v) for v in samples.values()),
                         "edge timing records")
         counts[name] = len(data)
