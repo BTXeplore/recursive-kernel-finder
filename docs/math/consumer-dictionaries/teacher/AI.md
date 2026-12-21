@@ -68,6 +68,15 @@ $$
 
 **Generalization with different hypotheses.** For the no-four-transversal family, [sparse collision witnesses](../universal.zh.md) give a polynomial-size geometric program after synthesis. Count the numerical radius, graph size, input bit length and horizon separately. The nominal policy still needs a graph and a horizon. No polynomial synthesis time or per-horizon price optimum within a minimum universal dictionary is claimed.
 
+## Synthesis handoff
+
+Read [G.1–G.5](../shared-geometry.zh.md) before using [the compiler](../synthesis.zh.md). Inputs are a rooted reachable adjacency list, a multiset of nonempty groups covering the vertices, and exact $q=1/\varepsilon>1$. The geometric family has a separate group-selection action. Do not apply these counts to the [33-vertex switch](../switching.zh.md) or the directed ring above.
+
+- Use synthesize for one minimum dictionary. Always close depths by taking, for each vertex, the minimum of its incident group maxima. The compiler does this automatically. A credit vector alone certifies feasibility, not minimality.
+- Use minimum_plans to enumerate ties. Pass actual closed depths to worst_price. In the 69-vertex case two 29-entry answers exchange the lead at horizons 3 and 28. Use best_for_horizon if the secondary objective is specified. Enumeration can be exponential.
+- For integer $q\ge5$, [a min-cut solves the private case](../cuts.zh.md). With many pairwise shared trees the same budget decision is NP-complete. For [fixed rational noninteger $q>4$](../fractional.zh.md), even private trees suffice for hardness. For $1<q\le4$ use zero depths.
+- Test with test_shared_synthesis.py and test_shared_controller.py. [Archive map and proof boundaries](../archive.zh.md) separates earlier models and the scope of Lean checks.
+
 ## Counterexamples and review tasks
 
 | Claim to test | Witness |
