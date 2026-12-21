@@ -49,6 +49,21 @@ def _curve(name):
     return dict(samples=[len(buckets[i]) for i in range(1, WIDTH+1)], median_ns=prices)
 
 
+def _contrast(b, g):
+    """Account for two observed tails in both orders. Neither is a causal split."""
+    observed = b["observed_api_ns"] - g["observed_api_ns"]
+    residual = b["calibration_residual_ns"] - g["calibration_residual_ns"]
+    orders = {}
+    for trajectory, prices, fixed in (("b", "g", b), ("g", "b", g)):
+        rate = fixed["repriced_ns"]["b"] - fixed["repriced_ns"]["g"]
+        path = b["repriced_ns"][prices] - g["repriced_ns"][prices]
+        check(rate+path+residual == observed, "tail accounting identity")
+        orders[trajectory] = dict(price_delta_on_fixed_trajectory_ns=rate,
+                                  trajectory_delta_at_fixed_prices_ns=path, price_table=prices)
+    return dict(observed_tail_delta_ns=observed, residual_delta_ns=residual,
+                fixed_trajectory=orders, matched_tail_work=False, causal=False)
+
+
 def replay():
     reference, candidate = _curve("g1"), _curve("b1")
     cases = {}
@@ -72,13 +87,16 @@ def replay():
             cases[f"{name}/r{i}"] = dict(
                 single_slow_width=slow, observed_slow_rounds=observed, conditional_upper_ns=bound,
                 remaining=work, observed_steps=len(times), observed_api_ns=observed_ns,
+                repriced_ns=dict(g=g, b=b),
                 calibration_residual_ns=observed_ns-(g if name == "g2" else b),
                 shared_steps_delta_range_ns=[lo, hi], independent_delta_range_ns=[low, high],
                 reprice_observed_widths_delta_ns=b-g,
                 fastest_witness=paired["minimum"]["candidate_steps"],
                 slowest_witness=paired["maximum"]["candidate_steps"])
     return dict(scope="retrospective_0731_output_intervals", calibration=dict(g1=reference, b1=candidate),
-                cases=cases, measured_counterfactual=False, physical_cost_guarantee=False, **LIMITS)
+                cases=cases, contrasts_by_round={
+                    f"r{i}": _contrast(cases[f"b2/r{i}"], cases[f"g2/r{i}"]) for i in (1, 2)
+                }, measured_counterfactual=False, physical_cost_guarantee=False, **LIMITS)
 
 
 if __name__ == "__main__":

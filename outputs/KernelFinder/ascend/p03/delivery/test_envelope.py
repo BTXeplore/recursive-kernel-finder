@@ -99,6 +99,16 @@ class EnvelopeTest(unittest.TestCase):
         data = replay()
         self.assertFalse(data["physical_cost_guarantee"])
         self.assertEqual(len(data["cases"]), 4)
+        for key, direction in (("r1", 1), ("r2", -1)):
+            pair = data["contrasts_by_round"][key]
+            self.assertFalse(pair["causal"])
+            self.assertGreater(direction*pair["observed_tail_delta_ns"], 0)
+            for method in pair["fixed_trajectory"].values():
+                price = method["price_delta_on_fixed_trajectory_ns"]
+                activity = method["trajectory_delta_at_fixed_prices_ns"]
+                self.assertLess(price, 0)
+                self.assertGreater(direction*activity, 0)
+                self.assertEqual(price+activity+pair["residual_delta_ns"], pair["observed_tail_delta_ns"])
         for r in data["cases"].values():
             low, high = r["shared_steps_delta_range_ns"]
             self.assertLess(low, 0)
