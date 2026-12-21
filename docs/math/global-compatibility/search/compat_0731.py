@@ -47,17 +47,17 @@ def rows(path):
     return [load(line) for line in path.read_bytes().splitlines()]
 
 
-def bytecases(data):
-    """All ten arms were executed for each size and flag pair. Null slots count as presence tests."""
+def bytecases(data, byte_tags=BYTE_TAGS):
+    """All declared arms were executed for each size and flag pair. Null slots count as presence tests."""
     expected = [(m, s) for m in BYTE_ROWS for s in "ABCD"]
     for row, (m, side) in zip(data, expected, strict=True):
         require(type(row["rows"]) is int and (row["rows"], row["side"]) == (m, side), "byte case")
-        require(set(row["arms"]) == set(BYTE_TAGS), "byte arm coverage")
+        require(set(row["arms"]) == set(byte_tags), "byte arm coverage")
         for tag, result in row["arms"].items():
             bits = result["bits"]
             require(isinstance(bits, list) and len(bits) == 6 and all(b is True for b in bits)
                     and result["inputs"] is True, f"byte mismatch at {m}/{side}/{tag}")
-    return dict(cases_per_arm=len(expected), arms=len(BYTE_TAGS), defined_outputs_per_arm=19*20,
+    return dict(cases_per_arm=len(expected), arms=len(byte_tags), defined_outputs_per_arm=19*20,
                 absent_slots_per_arm=19*4, inputs_checked_per_case=8,
                 boundary="untimed eager, per-call equality to gold and input preservation")
 

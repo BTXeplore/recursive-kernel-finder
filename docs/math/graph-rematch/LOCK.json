@@ -1,0 +1,207 @@
+{
+  "bits": {
+    "absent_slots_per_arm": 76,
+    "arms": 5,
+    "boundary": "untimed eager, per-call equality to gold and input preservation",
+    "cases_per_arm": 76,
+    "defined_outputs_per_arm": 380,
+    "inputs_checked_per_case": 8
+  },
+  "checks": {
+    "mirror": {
+      "fixed": {
+        "cases": 32,
+        "median_cold_ratio": 0.9992497890031571,
+        "timed": 31,
+        "wins": 18,
+        "worst_cold_ratio": 1.0211044785856411
+      },
+      "invariants": {
+        "extreme_failures": 6,
+        "graph_memory_deltas": [
+          0,
+          0
+        ],
+        "max_single_row_difference": 3.0517578125e-05,
+        "normal_failures": 0,
+        "probes": 70
+      }
+    },
+    "r2pair": {
+      "fixed": {
+        "cases": 32,
+        "median_cold_ratio": 0.9985535500911893,
+        "timed": 31,
+        "wins": 17,
+        "worst_cold_ratio": 1.0235800824218386
+      },
+      "invariants": {
+        "extreme_failures": 6,
+        "graph_memory_deltas": [
+          0,
+          0
+        ],
+        "max_single_row_difference": 3.0517578125e-05,
+        "normal_failures": 0,
+        "probes": 70
+      }
+    },
+    "r2sub": {
+      "fixed": {
+        "cases": 32,
+        "median_cold_ratio": 1.001232461130072,
+        "timed": 31,
+        "wins": 13,
+        "worst_cold_ratio": 1.0174556995503834
+      },
+      "invariants": {
+        "extreme_failures": 6,
+        "graph_memory_deltas": [
+          0,
+          0
+        ],
+        "max_single_row_difference": 3.0517578125e-05,
+        "normal_failures": 0,
+        "probes": 70
+      }
+    },
+    "row2": {
+      "fixed": {
+        "cases": 32,
+        "median_cold_ratio": 1.0058882118584485,
+        "timed": 31,
+        "wins": 10,
+        "worst_cold_ratio": 1.0232638128889027
+      },
+      "invariants": {
+        "extreme_failures": 6,
+        "graph_memory_deltas": [
+          0,
+          0
+        ],
+        "max_single_row_difference": 3.0517578125e-05,
+        "normal_failures": 0,
+        "probes": 70
+      }
+    }
+  },
+  "controls_sha256": "26bbd489f59b0fd6ac988e0622030db95a205d37e4b5393ea08ab6e702fe8941",
+  "nominee": "r2sub",
+  "order": [
+    "gold",
+    "r2sub",
+    "r2sub",
+    "gold"
+  ],
+  "protocol_sha256": "d38c273a0fdb04352c7cb6f301be2c219e0fafb1465c8ec6566249b6d2930659",
+  "proxy_confirmed": false,
+  "scores": [
+    {
+      "gold": {
+        "over_mirror": "43701401/42073598",
+        "over_row2": "21905501/20564649",
+        "ratio": "1",
+        "wins": 0
+      },
+      "mirror": {
+        "over_mirror": "1",
+        "over_row2": "84282999/82157803",
+        "ratio": "42073598/43701401",
+        "wins": 51
+      },
+      "r2pair": {
+        "over_mirror": "40342498/42116399",
+        "over_row2": "40320201/41020999",
+        "ratio": "80695801/87505798",
+        "wins": 51
+      },
+      "r2sub": {
+        "over_mirror": "80499401/84254198",
+        "over_row2": "80448799/82087402",
+        "ratio": "80544796/87535601",
+        "wins": 51
+      },
+      "row2": {
+        "over_mirror": "82157803/84282999",
+        "over_row2": "1",
+        "ratio": "20564649/21905501",
+        "wins": 51
+      }
+    },
+    {
+      "gold": {
+        "over_mirror": "85665598/86945801",
+        "over_row2": "85634804/83099403",
+        "ratio": "1",
+        "wins": 0
+      },
+      "mirror": {
+        "over_mirror": "1",
+        "over_row2": "86864405/83017597",
+        "ratio": "86945801/85665598",
+        "wins": 0
+      },
+      "r2pair": {
+        "over_mirror": "78840199/86949396",
+        "over_row2": "78982801/83212004",
+        "ratio": "78999200/85788403",
+        "wins": 51
+      },
+      "r2sub": {
+        "over_mirror": "82281599/86902199",
+        "over_row2": "82316198/83096199",
+        "ratio": "41207700/42832799",
+        "wins": 51
+      },
+      "row2": {
+        "over_mirror": "83017597/86864405",
+        "over_row2": "1",
+        "ratio": "83099403/85634804",
+        "wins": 51
+      }
+    },
+    {
+      "gold": {
+        "over_mirror": "81466799/84611597",
+        "over_row2": "81535997/78969402",
+        "ratio": "1",
+        "wins": 0
+      },
+      "mirror": {
+        "over_mirror": "1",
+        "over_row2": "42242999/39379499",
+        "ratio": "84611597/81466799",
+        "wins": 0
+      },
+      "r2pair": {
+        "over_mirror": "75784602/84653797",
+        "over_row2": "37909901/39485700",
+        "ratio": "37929299/40790000",
+        "wins": 51
+      },
+      "r2sub": {
+        "over_mirror": "79468799/84679403",
+        "over_row2": "39744401/39474900",
+        "ratio": "79488602/81542597",
+        "wins": 51
+      },
+      "row2": {
+        "over_mirror": "39379499/42242999",
+        "over_row2": "1",
+        "ratio": "78969402/81535997",
+        "wins": 51
+      }
+    }
+  ],
+  "seeds": [
+    96517,
+    97673,
+    98257
+  ],
+  "suites": {
+    "cover": 288,
+    "dirty": 30,
+    "edge": 100,
+    "fuzz": 109
+  }
+}

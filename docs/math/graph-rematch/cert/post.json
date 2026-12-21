@@ -1,0 +1,303 @@
+{
+  "address_model": {
+    "aux_independent": true,
+    "chunk_sizes": [
+      1,
+      16384
+    ],
+    "fp32_flags": [
+      0,
+      1
+    ],
+    "shape_flag_counts": {
+      "row_split": 29312,
+      "split_2d": 3408,
+      "subrow": 48
+    },
+    "subrow_width_shape_counts": {
+      "1024": 12,
+      "2048": 12
+    }
+  },
+  "contract": {
+    "arithmetic": [
+      "widen x and R to FP32",
+      "Muls with p[s]",
+      "four Axpy with C[i,s], i=0..3",
+      "CAST_RINT to BF16 slot 0",
+      "CAST_NONE from that BF16 result to FP32 workspace"
+    ],
+    "assumptions": [
+      "valid contiguous same-device buffers of the stated types and extents",
+      "serialized workspace use, intended DMA, vector and event semantics",
+      "independent coefficient and feature coordinates only in the abstract bilinear model",
+      "no assumption that all coefficient tuples are reachable in the deployed model"
+    ],
+    "graph_contract": "slot 0 goes to the next bridge or final post. Consumer topology is a separate premise.",
+    "inputs": {
+      "C": [
+        "FP32",
+        "M",
+        4,
+        4
+      ],
+      "R": [
+        "BF16",
+        "M",
+        4,
+        4096
+      ],
+      "p": [
+        "FP32",
+        "M",
+        4
+      ],
+      "x": [
+        "BF16",
+        "M",
+        4096
+      ]
+    },
+    "layout": "ordered pairs [feature block, coefficient offset] per s. Block 0 uses x and p. Blocks 1..4 use R and C.",
+    "output": {
+      "count": 6,
+      "index": "m*16384+s*4096+h",
+      "shape": [
+        "BF16",
+        "M",
+        4,
+        4096
+      ],
+      "slot": 0
+    },
+    "pitches_in_order": [
+      "x",
+      "R",
+      "p",
+      "C",
+      "slot0"
+    ],
+    "real_shadow": "per row: [p | transpose(C)] (4 by 5) times [transpose(x) above R] (5 by 4096)",
+    "scope": "Frozen source-level witness. No binary, hardware or model equivalence claim.",
+    "workspace_readers": [
+      "projection and square sum",
+      "pre-weighted stream mix",
+      "optional mean"
+    ]
+  },
+  "observed": {
+    "arms": {
+      "gold": {
+        "edited_region_sha256": "29382a050a223401b0efda0ad395db32afd97140693d921343f76aa4e54e7ed2",
+        "line_intervals_1based": {
+          "edited_region": [
+            136,
+            179
+          ],
+          "full_row": [
+            608,
+            750
+          ],
+          "internal_mix": [
+            757,
+            958
+          ],
+          "subrow": [
+            543,
+            594
+          ]
+        },
+        "sha256": {
+          "binding": "ee230a2816a9adaea207842f6e01a554786acc793ab756d564ef7bdc00e912d8",
+          "build": "7d8e61f481bae0ffe1d6ed698355774b2954ff5e271c89c2d5192c12d746ddce",
+          "kernel": "a19d90b76b53f292a417662b2fc265a98f604afca81d68cda50df31af365870b"
+        }
+      },
+      "r2pair": {
+        "edited_region_sha256": "6034cbd4bc3c91e24a40d3261c430e1c6d8f5a06a4783ca5ff7733b8d27ef9ac",
+        "line_intervals_1based": {
+          "edited_region": [
+            136,
+            177
+          ],
+          "full_row": [
+            606,
+            748
+          ],
+          "internal_mix": [
+            755,
+            956
+          ],
+          "subrow": [
+            541,
+            592
+          ]
+        },
+        "sha256": {
+          "binding": "08dc05d431d0c8d4c6b4477c9c6285fcebe0aa2c98f94abcbf9395b63f755497",
+          "build": "c7501417f11b930e2d85c2333853dae4abad722897631dc41307d83859233625",
+          "kernel": "41c9f3b4a2afb214a438d385c0065c3bbb45c933f180a7027fdffee6583ccba3"
+        }
+      },
+      "r2sub": {
+        "edited_region_sha256": "d167ab212935f736b3fc61472babf287e6945ebf6b839f7f02356decf25c97d0",
+        "line_intervals_1based": {
+          "edited_region": [
+            136,
+            175
+          ],
+          "full_row": [
+            604,
+            746
+          ],
+          "internal_mix": [
+            753,
+            954
+          ],
+          "subrow": [
+            539,
+            590
+          ]
+        },
+        "sha256": {
+          "binding": "7724cda8166e46f0243ee16168da2846d61ec3ee8d2e09f583398a974a3a1968",
+          "build": "bb2fe2b8900c326e511e4888486b3994662d5ae13a6c7f39d1fc622af28a882b",
+          "kernel": "5fc30299d3909185417bcc528ad80474ec5312dc3d29f3f424f1a623448dae94"
+        }
+      },
+      "row2": {
+        "edited_region_sha256": "59da054183b09f048579d61fc81c667dd728dbd3a7102b11948182a12c202767",
+        "line_intervals_1based": {
+          "edited_region": [
+            136,
+            177
+          ],
+          "full_row": [
+            606,
+            748
+          ],
+          "internal_mix": [
+            755,
+            956
+          ],
+          "subrow": [
+            541,
+            592
+          ]
+        },
+        "sha256": {
+          "binding": "deec13b1535df99b0f9602ca5007e83ad7f285ab8f2499f7c417dafb914b9c8c",
+          "build": "627728e316c82a26a1ea69e95a3d388eeaa8b1ac8f113f18a22d190d54862dba",
+          "kernel": "28b42308abcb28295f62203973cd9062f8f6d1d4bf1153dc50ad7e7f758ebc99"
+        }
+      }
+    },
+    "common_sections_sha256": {
+      "full_row": "5e6fd459a8cea17cafa2e9036f0b511dae8609ecd7117281ce26ef24210fc5d2",
+      "internal_mix": "0f972382625e9f617baf07607f18bf502d620670c537a381110e97685202431b",
+      "subrow": "0da5edd07a4dbfb8461b607801614b2ad6c75b7454741a07a01c9c7566dd2568"
+    },
+    "operand_order": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          12
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          9
+        ],
+        [
+          4,
+          13
+        ]
+      ],
+      [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          4,
+          14
+        ]
+      ],
+      [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          4,
+          15
+        ]
+      ]
+    ],
+    "row_pitches_bytes": [
+      8192,
+      32768,
+      16,
+      64,
+      32768
+    ],
+    "shared_sha256": {
+      "normalized_binding": "a08071fbd13a69164481a4ed1755d2b6bc616cc18e90a3e9de1a014f66265008",
+      "normalized_build": "b086ed990919f6cf02e4b4eca9afec32dcea3aa5afa2d58111fab5c2db5f766c",
+      "normalized_kernel_without_row_normalization": "c8a76cb1a9ea75d871bde400689d7c9789cadb89e4b3150350fe88e8e487cae5"
+    }
+  }
+}

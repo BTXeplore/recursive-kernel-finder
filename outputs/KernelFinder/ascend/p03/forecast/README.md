@@ -1,5 +1,7 @@
 # 0731 的反例和端到端预报
 
+[步时与吞吐反转](REVERSE.md)给出四轮全部反向的实测、联合场景下的严格判据，以及冻结输入后再复核候选的命令。旧版 `rkf_forecast_e2e` 继续支持原有请求。
+
 在仓库根目录执行 `python -B -S -m rkf demo forecast` 可离线重放首场原始证据。通过 `rkf_replay_evidence` 的 `hot32_reversal` 获取同一结果。预测接口叫 `rkf_forecast_e2e`，在根目录执行 `python -m rkf call rkf_forecast_e2e --json outputs/KernelFinder/ascend/p03/forecast/example.json`。
 
 [复赛报告](rematch/REPORT.md) · [预报原件](rematch/frozen.json) · [实测与复现](rematch/REPRODUCE.md)

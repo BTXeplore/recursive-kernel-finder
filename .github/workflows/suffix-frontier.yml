@@ -5,12 +5,24 @@ on:
       - ".github/workflows/suffix-frontier.yml"
       - "formal/current/lean-toolchain"
       - "outputs/KernelFinder/instruction_lab/**"
+      - "outputs/KernelFinder/ascend/p03/representation/**"
+      - "outputs/KernelFinder/ascend/p03/forecast/**"
+      - "outputs/KernelFinder/ascend/p03/delivery/**"
+      - "outputs/KernelFinder/service_model/sensitivity.py"
+      - "outputs/KernelFinder/service_model/test_simultaneous.py"
+      - "docs/math/graph-rematch/**"
   push:
     branches: [main]
     paths:
       - ".github/workflows/suffix-frontier.yml"
       - "formal/current/lean-toolchain"
       - "outputs/KernelFinder/instruction_lab/**"
+      - "outputs/KernelFinder/ascend/p03/representation/**"
+      - "outputs/KernelFinder/ascend/p03/forecast/**"
+      - "outputs/KernelFinder/ascend/p03/delivery/**"
+      - "outputs/KernelFinder/service_model/sensitivity.py"
+      - "outputs/KernelFinder/service_model/test_simultaneous.py"
+      - "docs/math/graph-rematch/**"
 permissions:
   contents: read
 jobs:
@@ -24,8 +36,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Replay the 0731 consumer graph and sealed throughput scenarios
+        working-directory: docs/math/graph-rematch
+        run: |
+          python3 -I -B -S pruning.py
+          python3 -I -B -S device/slot0.py --self-test
+          python3 -I -B -S math/check_branch.py
+          python3 -B -S -m unittest test_study
+          python3 -I -B -S study.py
       - name: Compare against enumeration and replay every recorded budget
         run: |
+          python3 -B -S -m unittest ascend.p03.delivery.test_envelope service_model.test_simultaneous
+          python3 -B -S -m unittest instruction_lab.consumer.test_shared_price ascend.p03.representation.test_ports ascend.p03.representation.test_post ascend.p03.forecast.test_reversal ascend.p03.forecast.test_lattice
           python3 -B -m unittest instruction_lab.test_suffix_frontier service_model.test_joint1214 ascend.joint1214.test_capture service_model.test_discover service_model.test_cover ascend.auto1214.test_audit ascend.auto1214.test_executor
           python3 -B -m instruction_lab.suffix_study --replay
       - name: Check generated schedules, symbolic intervals and kernel dependencies
@@ -39,7 +61,7 @@ jobs:
           python3 -B -m instruction_lab.suffix_certificates --lean "$(elan which lean)"
           cd instruction_lab/lean
           export LEAN_PATH="$(mktemp -d)"
-          for module in HardwareGraphWitness MegaKernelDeadlock MaxPlusPipeline SeparatorSchedule BilinearCut TensorFactorSpec TensorFactorCheck SpectralLift ConsumerBound ConsumerWord VectorBilinearCut SpatialCommGeometry PipelineBackpressure Hot32Delivery Delivery ServiceModel WaveLaw RouteLaw Exposure JointConsumers BoundaryDiscovery; do
+          for module in HardwareGraphWitness MegaKernelDeadlock MaxPlusPipeline SeparatorSchedule BilinearCut TensorFactorSpec TensorFactorCheck SpectralLift ConsumerBound ConsumerWord VectorBilinearCut SpatialCommGeometry PipelineBackpressure TailEnvelope SharedPost Hot32Delivery Delivery ServiceModel WaveLaw RouteLaw Exposure JointConsumers BoundaryDiscovery; do
             lean -DwarningAsError=true -o "$LEAN_PATH/$module.olean" "$module.lean"
           done
           cd ..

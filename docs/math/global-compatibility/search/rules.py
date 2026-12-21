@@ -18,10 +18,10 @@ def check(condition, message):
         raise ValueError(message)
 
 
-def score(record, seed):
+def score(record, seed, order_tags=ORDER):
     check(record["seed"] == seed and record["m"] == 96 and record["sides"] == SIDES and
           record["boundary"] == "projection_proxy_85", "wrong proxy")
-    check(set(record["deltas"]) == set(ORDER[1:]), "incomplete comparisons")
+    check(set(record["deltas"]) == set(order_tags[1:]), "incomplete comparisons")
     for outputs in record["deltas"].values():
         for row, flag in zip(outputs, SIDES, strict=True):
             expected = [0]*4 + [0 if flag == "A" else None, 0 if flag == "C" else None]
@@ -30,20 +30,20 @@ def score(record, seed):
     rows = record["samples"]
     check(len(rows) == 51, "wrong number of timings")
     rng = random.Random(seed)
-    order = list(ORDER)
+    order = list(order_tags)
     for _ in range(10):
         rng.shuffle(order)
     times = []
     for row in rows:
         rng.shuffle(order)
-        check(row["order"] == order and set(row["us"]) == set(ORDER), "wrong timing order")
+        check(row["order"] == order and set(row["us"]) == set(order_tags), "wrong timing order")
         check(all(type(v) in (int, float) and 0 < v < math.inf for v in row["us"].values()),
               "invalid timing")
         times.append({k: Q(str(v)) for k, v in row["us"].items()})
     return {tag: dict(ratio=str(median(t[tag]/t["gold"] for t in times)),
                       over_mirror=str(median(t[tag]/t["mirror"] for t in times)),
                       wins=sum(t[tag] < t["gold"] for t in times))
-            for tag in ORDER}
+            for tag in order_tags}
 
 
 def review(records):

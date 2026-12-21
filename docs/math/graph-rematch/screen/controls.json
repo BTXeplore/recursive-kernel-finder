@@ -1,0 +1,83 @@
+{
+  "binaries": {
+    "gold": {
+      "_mk_p0_3_ext.cpython-312-aarch64-linux-gnu.so": "7369392ef2aa4869f0254bb2a50cada763922bcd953cfc03c5572f8d7cfaa9d0",
+      "libmk_p0_3_kernels.so": "8cc2a851ce2a946c09ab5f75c56b4d586c777d4cd3487555e13dab254794c150"
+    },
+    "mirror": {
+      "_rkf_mirror_ext.cpython-312-aarch64-linux-gnu.so": "51229f9dce8ab2702e5cb439fc3c2fee855ac10e65e4a3b6e28fa053315fe0c9",
+      "librkf_mirror_kernels.so": "73c6ed1318f32ec9f274b4e2f91a887934db9b0132a0cafee782a6c67d8a7eda"
+    },
+    "r2pair": {
+      "_rkf_r2pair_ext.cpython-312-aarch64-linux-gnu.so": "46282247316d01657ca93fc9cc52624d76650b040e7e31c1ad2e67eaa7594f43",
+      "librkf_r2pair_kernels.so": "fb5e94d82b615485d66bfbb4cf862b5ab2b50a0d56f1c7005ca50946671a86de"
+    },
+    "r2sub": {
+      "_rkf_r2sub_ext.cpython-312-aarch64-linux-gnu.so": "dba68ee5a81945f64950245b62036c4247dc3f3c84ccd71b0e323c7906b9d158",
+      "librkf_r2sub_kernels.so": "a882f3d451da88a6bb29d1f8f3e0c9c083036756e582dfd6c7b12cde012b055c"
+    },
+    "row2": {
+      "_rkf_row2_ext.cpython-312-aarch64-linux-gnu.so": "0d242b45bafb841b0e81ea77d6244469ce9f8784b257a9f8d93e63f1e3937bee",
+      "librkf_row2_kernels.so": "313a2b70394f548f9d5ed268fc6b8d033741ddb28497c9907c3baa7c3be73687"
+    }
+  },
+  "control_sha256": {
+    "ais": "cdbf5221c99eb152e02c70c5f27d4a70a4449c8250ff92259629ba212b5453df",
+    "drive": "70b43077fda653207d69e88b685a768bd547f91e8181c931a75ffd2118499992",
+    "image": "48ba343c896ff5512870681c0c934bc07e97fe7f02920eebedd69a1a2b89cdb7",
+    "snapshot": "a3c7a668d23d103993d112b198d237e1c8ed581bf9e09c2d00cf9ca9e0bcc7d4",
+    "test": "7bac0e54a82ea7971aeb0b8eacfe10101bab09e5c308d9049b0071cf63cf023f",
+    "warm": "b4602f0ea73d061b477b1045f3a634c7b0bfef5faa9269df13938132e366cb0e"
+  },
+  "entry": "683513d4996158b796990550723c413ed801b22da8dbdee3754da2536dba2d4e",
+  "parser": "9ada9b61237dccba1d4ad2c3d3fa33411789777671eef1d04a93f5b095d3fb28",
+  "protocol_sha256": "d38c273a0fdb04352c7cb6f301be2c219e0fafb1465c8ec6566249b6d2930659",
+  "sources": {
+    "gold": {
+      "CMakeLists.txt": "7d8e61f481bae0ffe1d6ed698355774b2954ff5e271c89c2d5192c12d746ddce",
+      "mk_p0_3_binding.cpp": "ee230a2816a9adaea207842f6e01a554786acc793ab756d564ef7bdc00e912d8",
+      "mk_p0_3_kernel.cpp": "a19d90b76b53f292a417662b2fc265a98f604afca81d68cda50df31af365870b"
+    },
+    "mirror": {
+      "CMakeLists.txt": "5f37837779cfe8a27dc1ccb9b6a56879463a3e0b63209a39587e78b427b78ed3",
+      "rkf_mirror_binding.cpp": "b0f136724d5209ddac492c57c7348f01f7bf0473bed44c0e72c18c14becbf8b3",
+      "rkf_mirror_kernel.cpp": "eff71477288c1276fa27c3250bcb1a642b0b40fc19e42f307e7ef6f5053ab6c5"
+    },
+    "r2pair": {
+      "CMakeLists.txt": "c7501417f11b930e2d85c2333853dae4abad722897631dc41307d83859233625",
+      "rkf_r2pair_binding.cpp": "08dc05d431d0c8d4c6b4477c9c6285fcebe0aa2c98f94abcbf9395b63f755497",
+      "rkf_r2pair_kernel.cpp": "41c9f3b4a2afb214a438d385c0065c3bbb45c933f180a7027fdffee6583ccba3"
+    },
+    "r2sub": {
+      "CMakeLists.txt": "bb2fe2b8900c326e511e4888486b3994662d5ae13a6c7f39d1fc622af28a882b",
+      "rkf_r2sub_binding.cpp": "7724cda8166e46f0243ee16168da2846d61ec3ee8d2e09f583398a974a3a1968",
+      "rkf_r2sub_kernel.cpp": "5fc30299d3909185417bcc528ad80474ec5312dc3d29f3f424f1a623448dae94"
+    },
+    "row2": {
+      "CMakeLists.txt": "627728e316c82a26a1ea69e95a3d388eeaa8b1ac8f113f18a22d190d54862dba",
+      "rkf_row2_binding.cpp": "deec13b1535df99b0f9602ca5007e83ad7f285ab8f2499f7c417dafb914b9c8c",
+      "rkf_row2_kernel.cpp": "28b42308abcb28295f62203973cd9062f8f6d1d4bf1153dc50ad7e7f758ebc99"
+    }
+  },
+  "tests": {
+    "build-gold": 0,
+    "build-mirror": 0,
+    "build-r2pair": 0,
+    "build-r2sub": 0,
+    "build-row2": 0,
+    "bytes3": 0,
+    "cover3": 0,
+    "direct3": 0,
+    "dirty3": 0,
+    "edge3": 0,
+    "fixedmirror3": 0,
+    "fixedr2pair3": 0,
+    "fixedr2sub3": 0,
+    "fixedrow23": 0,
+    "fuzz3": 0,
+    "invariantmirror3": 0,
+    "invariantr2pair3": 0,
+    "invariantr2sub3": 0,
+    "invariantrow23": 0
+  }
+}
