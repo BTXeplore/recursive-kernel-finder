@@ -158,6 +158,27 @@ class ReversalTests(unittest.TestCase):
             self.assertEqual(r["same_host"] and r["history"],
                              Q(r["delivery_ratio"]) > Q(r["min_delivery_ratio_both_exclusive"]))
 
+    def test_historical_scores_require_reachable_counters(self):
+        from cerebellum import invoke
+        data = replay()
+        self.assertEqual(data["history_scores"], dict(
+            scope="conditional_historical_scenarios", projected_points=32, round_count=4,
+            rate_points_possible=0, joint_points_possible=0, rate_scorable_rounds=0,
+            joint_scorable_rounds=0, rate_hits=None, joint_hits=None, rate_hull_hits=2))
+        for req, result in zip(freeze_archive(), data["rounds"].values(), strict=True):
+            self.assertEqual(result["frozen_sha256"], req["frozen_sha256"])
+            grid = result["history_grid"]
+            self.assertEqual(len(grid["points"]), 8)
+            for p in grid["points"]:
+                self.assertEqual(p["joint_blockers"], ["elapsed_us_nonintegral", "steps_nonintegral"])
+            obs = result["observed"]
+            self.assertIs(obs["in_rate_union"], False)
+            self.assertIs(obs["in_joint_set"], False)
+            self.assertIsNone(obs["rate_hit_score"])
+            self.assertIsNone(obs["joint_hit_score"])
+        self.assertEqual(invoke("rkf_forecast_reversal", example("observed")), data["rounds"]["1/r1"])
+        self.assertEqual(invoke("rkf_replay_evidence", {"study": "hot32_global_reversal"}), data)
+
     def test_joint_projection_for_another_workload(self):
         history = global_history()
         base = dict(history[0]["baseline"], elapsed_us=82000000)

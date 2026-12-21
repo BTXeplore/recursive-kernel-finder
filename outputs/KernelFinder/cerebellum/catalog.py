@@ -34,6 +34,10 @@ def catalog():
     def fields(required, **properties):
         return dict(type="object", required=required, properties=properties, additionalProperties=False)
 
+    work = fields(["tokens", "steps", "elapsed_us", "drafts", "accepted"],
+                  tokens=number, steps=number, elapsed_us=number, drafts=number, accepted=number)
+    scenario = fields(["saving_us", "length_ratio", "residual_ratio"],
+                      saving_us=array(scalar), length_ratio=array(scalar), residual_ratio=array(scalar))
     request_cost = fields(["tokens", "wall_ns", "first_ns"], tokens=array(number),
                           wall_ns=number, first_ns=number)
     paired_cost = fields(["order", "plain", "guided"], order={"type": "string", "enum": ["AB", "BA"]},
@@ -77,6 +81,15 @@ def catalog():
              "multiply/add counts in the requested domain. The result is an operation model.",
              ["domain", "mul_weight", "add_weight"], domain={"type": "string", "enum": ["Z", "F2"]},
              mul_weight=number, add_weight=number),
+        tool("shared_price", "Count exact rational products for one coefficient pair shared across blocks. "
+             "Each extra lists one [A0,A1,B0,B1] per block. Optional factors for <=12 blocks. No dispatch.",
+             ["blocks", "outputs"], blocks=number, outputs=array(array(array(number))),
+             action=dict(type="string", enum=["rotation", "golden"]), construct=flag),
+        tool("price_0731", "Attach an exact pre-round restricted product count to a verified bridge edge. "
+             "Bridge 0..84. Specify paired sums (groups) or arbitrary shared_price outputs (width <=64). "
+             "Use width >=2*groups for stochastic. The graph does not imply these inputs are reachable.",
+             [], bridge=number, width=number, groups=number, outputs=array(array(array(number))),
+             contract=dict(type="string", enum=["stochastic", "free"])),
         tool("block_price", "Count products for L independent I,J core blocks and shared block-diagonal "
              "extras. One output per row, an integer [X,Y] pair per block. Omit bits for rational "
              "rank or specify word bits. Optional positive shift can leave a gap. For word inputs, "
@@ -133,7 +146,7 @@ def catalog():
              decode_graph_threshold_m={"type": "integer", "default": 64}),
         tool("replay_evidence", "Replay kernel studies, DeepSeek hot32 runs, a reversal, rematch or output traces. "
              "Check the exact scope before reusing an observation.",
-             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89", "hot32_reversal", "hot32_rematch", "hot32_slots", "hot32_delivery", "queue_0731", "service_0731", "flash_1214", "rematch_1214", "decode_1214", "joint_1214", "auto_1214"]}),
+             ["study"], study={"type": "string", "enum": ["word_sm89", "word_910b1", "deepseek_910b1", "spectral_sm89", "hot32_reversal", "hot32_global_reversal", "hot32_rematch", "hot32_slots", "hot32_delivery", "queue_0731", "service_0731", "flash_1214", "rematch_1214", "decode_1214", "joint_1214", "auto_1214"]}),
         tool("search_hardware", "Search 40 mHC4/5120 implementations. Rank paired nanosecond "
              "measurements only in the requested scope. Unmeasured probes have no speed claim.",
              ["rows", "device", "build", "workload", "boundary", "mode"],
@@ -186,6 +199,11 @@ def catalog():
              ["requests", "width", "reference", "candidate"], width=number, reference=arm, candidate=arm,
              requests=array(fields(["tokens"], tokens=number, arrival_ns=number)),
              contract=contract, emission_cap=number),
+        tool("forecast_reversal", "Freeze joint hot32 wall, acceptance and delivery scenarios. "
+             "Provide historical pairs or explicit boxes. Repeat with candidate and frozen_sha256 to audit. "
+             "Conditional projections only. No dispatch.", ["baseline"], baseline=work, scenarios=array(scenario),
+             history=array(fields(["baseline", "candidate"], baseline=work, candidate=work)),
+             candidate=work, frozen_sha256=text),
         tool("forecast_e2e", "Bound throughput under explicit joint DSpark7 scenarios. "
              "Use [low, high] pairs in each scenario. Positive saving_us reduces wall per step. "
              "Residual means delivered tokens per step divided by accept length. Optional "

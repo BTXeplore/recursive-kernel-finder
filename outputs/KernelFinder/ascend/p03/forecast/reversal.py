@@ -170,15 +170,22 @@ def freeze_archive(root=GLOBAL):
 
 def replay(root=GLOBAL):
     """Audit the four fixed-output pairs in their original order. No device claim."""
+    from .lattice import assess
     from .study import TOKENS
     frozen = freeze_archive(root)
     check(_fingerprint(frozen) == PROJECTIONS, "retrospective projection drift")
+    # Check the discrete support before reading any outcomes. The continuous
+    # projection and its digest keep every original historical point.
+    grids = [assess(req["baseline"], req["history"]) for req in frozen]
     grade = _archive(root, "grade")
     g, t = _rows(root, "g"), _rows(root, "t")
     rounds = {}
-    for req, row, ref in zip(frozen, t, grade["pairs"], strict=True):
+    for req, grid, row, ref in zip(frozen, grids, t, grade["pairs"], strict=True):
         scored = forecast_reversal(**req, candidate=vars(pool([row], TOKENS)))
+        scored["history_grid"] = grid
         observed = scored["observed"]
+        observed["rate_hit_score"] = observed["in_rate_union"] if grid["rate_scorable"] else None
+        observed["joint_hit_score"] = observed["in_joint_set"] if grid["joint_scorable"] else None
         check((observed["same_host"], observed["history"], observed["acceptance"]) ==
               (ref["wins_pair"], ref["beats_history"], ref["acceptance_ok"]), "grade mismatch")
         rounds[ref["pair"]] = scored
@@ -191,8 +198,22 @@ def replay(root=GLOBAL):
     accepted = all(r["observed"]["acceptance"] for r in rounds.values())
     check(both == grade["both_count"] and (both == 4) == grade["stable_throughput"]
           and accepted == grade["acceptance_ok"], "service gates")
+    # A point is a possible counter tuple. Each round contributes at most one
+    # score per metric, regardless of how many such tuples remain possible.
+    history_scores = dict(scope="conditional_historical_scenarios",
+                          projected_points=sum(len(grid["points"]) for grid in grids),
+                          round_count=len(rounds),
+                          rate_hull_hits=sum(r["observed"]["in_rate_hull"] for r in rounds.values()))
+    for metric in ("rate", "joint"):
+        possible = metric + "_points_possible"
+        history_scores[possible] = sum(grid[possible] for grid in grids)
+        votes = [r["observed"][metric + "_hit_score"] for r in rounds.values()]
+        scorable = [v for v in votes if v is not None]
+        history_scores[metric + "_scorable_rounds"] = len(scorable)
+        history_scores[metric + "_hits"] = sum(scorable) if scorable else None
     return dict(source="hot32_global_reversal", boundary="client_scheduler_steps",
                 calibration="retrospective_rematch_8_pairs", candidate=grade["candidate"],
+                history_scores=history_scores,
                 independent_boot_pairs=2, rounds=rounds, total=total, reversal_count=reversals,
                 both_count=both, stable_throughput=grade["stable_throughput"],
                 acceptance_ok=grade["acceptance_ok"], unverified=grade["unverified"], **LIMITS)

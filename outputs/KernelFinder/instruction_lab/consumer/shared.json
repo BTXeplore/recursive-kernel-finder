@@ -1,0 +1,9 @@
+{
+  "blocks": 2,
+  "action": "golden",
+  "outputs": [
+    [[1, 0, 0, 0], [1, 0, 0, 0]],
+    [[0, 1, 0, 0], [0, 1, 0, 0]]
+  ],
+  "construct": true
+}

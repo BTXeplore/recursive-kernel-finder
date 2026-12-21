@@ -21,6 +21,30 @@ def _table():
     return compile_bank()
 
 
+def price_0731(**arguments):
+    from ascend.p03.representation.post import price_0731 as run
+    return run(**arguments)
+
+
+def shared_price(**arguments):
+    from instruction_lab.consumer.shared_price import price
+    return price(**arguments)
+
+
+def forecast_reversal(**arguments):
+    from ascend.p03.forecast.reversal import forecast_reversal as run
+    from ascend.p03.forecast.lattice import assess
+    result = run(**arguments)
+    if arguments.get("history"):
+        counters = assess(arguments["baseline"], arguments["history"])
+        result["history_grid"] = counters
+        if "observed" in result and not arguments.get("scenarios"):
+            o = result["observed"]
+            o["rate_hit_score"] = o["in_rate_union"] if counters["rate_scorable"] else None
+            o["joint_hit_score"] = o["in_joint_set"] if counters["joint_scorable"] else None
+    return result
+
+
 def block_price(**arguments):
     from instruction_lab.consumer.block_price import price
     return price(**arguments)
@@ -178,6 +202,9 @@ def replay_evidence(study):
     if study == "hot32_rematch":
         from ascend.p03.forecast.review import review
         return review()
+    if study == "hot32_global_reversal":
+        from ascend.p03.forecast.reversal import replay
+        return replay()
     if study == "hot32_reversal":
         from ascend.p03.forecast.study import counterexample
         return counterexample()
@@ -238,6 +265,9 @@ HANDLERS = {
     "rkf_calibrate_hw":calibrate_hw, "rkf_search_regime":search_regime,
     "rkf_audit_e2e":audit_e2e, "rkf_witnesses":query_witnesses,
     "rkf_reduce_disassembly":reduce_disassembly, "rkf_replay_evidence":replay_evidence,
+    "rkf_price_0731": price_0731,
+    "rkf_shared_price": shared_price,
+    "rkf_forecast_reversal": forecast_reversal,
     "rkf_block_price": block_price,
     "rkf_check_invariant":check_invariant, "rkf_plan_readout":plan_readout,
 }
