@@ -1,0 +1,132 @@
+{
+  "torch": "2.11.0+cu128",
+  "device": "cpu",
+  "cases": {
+    "tala": {
+      "labels": [
+        "swa.k",
+        "swa.v",
+        "full.kv",
+        "loop0.attn0",
+        "loop0.mlp5",
+        "loop1.attn0",
+        "loop1.mlp5",
+        "logits"
+      ],
+      "calls": 1884,
+      "reachable": 1864,
+      "checked_subsets": 256,
+      "signatures": 9,
+      "weights": {
+        "128": 20,
+        "192": 775,
+        "224": 141,
+        "240": 775,
+        "244": 6,
+        "248": 134,
+        "249": 6,
+        "250": 6,
+        "255": 1
+      },
+      "prefix": {
+        "requests": 42,
+        "orders": {
+          "1": 8,
+          "2": 28,
+          "3": 6
+        }
+      },
+      "peel": {
+        "requests": 42,
+        "orders": {
+          "1": 8,
+          "2": 3,
+          "3": 12,
+          "4": 9,
+          "5": 4,
+          "6": 3,
+          "7": 2,
+          "8": 1
+        }
+      },
+      "retention": {
+        "states": 14,
+        "checked_pairs": 65536,
+        "irreducible_supports": [
+          128,
+          192,
+          224,
+          240,
+          244,
+          248,
+          249,
+          250
+        ]
+      }
+    },
+    "retrieval": {
+      "labels": [
+        "top2.ids",
+        "top2.scores",
+        "top2.lo",
+        "top2.hi",
+        "top5.ids",
+        "top5.scores",
+        "top5.lo",
+        "top5.hi"
+      ],
+      "calls": 25,
+      "reachable": 24,
+      "checked_subsets": 256,
+      "signatures": 11,
+      "weights": {
+        "2": 1,
+        "4": 3,
+        "8": 3,
+        "12": 1,
+        "15": 1,
+        "32": 1,
+        "64": 3,
+        "128": 3,
+        "192": 1,
+        "240": 1,
+        "255": 6
+      },
+      "prefix": {
+        "requests": 43,
+        "orders": {
+          "1": 8,
+          "2": 28,
+          "3": 7
+        }
+      },
+      "peel": {
+        "requests": 43,
+        "orders": {
+          "1": 8,
+          "2": 3,
+          "3": 5,
+          "4": 6,
+          "5": 8,
+          "6": 6,
+          "7": 6,
+          "8": 1
+        }
+      },
+      "retention": {
+        "states": 81,
+        "checked_pairs": 65536,
+        "irreducible_supports": [
+          2,
+          4,
+          8,
+          15,
+          32,
+          64,
+          128,
+          240
+        ]
+      }
+    }
+  }
+}

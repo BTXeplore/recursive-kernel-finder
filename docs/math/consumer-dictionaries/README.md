@@ -4,6 +4,10 @@
 
 **研究去向**　[从九次差距、共同提升到在线字典](archive.zh.md) · [已知交付顺序的证明和程序](../consumer-memory/README.md) · [早期研究归档](history/)
 
+**逆向辨识**　[价格能恢复什么](inversion.zh.md) · [只问少数组合](low-order.zh.md) · [从未来价格反推有向边](future.zh.md) · [环路换标与 340 节点归约](signed.zh.md) · [价格类与执行分组](behavior.zh.md)
+
+**张量图实验**　[两张 RKF 图的盲恢复](tensor-trace.zh.md) · [为什么是 14 和 81 个状态](retention.zh.md) · [结果数据](tensor-inversion.json)
+
 在四维空间，缓存只能留两个独立方向。每一步先看到需求、再决定留下什么、最后才知道后继。线性重组免费，只给新增独立方向计价。这是研究计算表示的数学模型。下文的费用、出口数和程序位数分别记录，均不能直接换算成设备延迟。
 
 ## 同一张图上的四个问题
