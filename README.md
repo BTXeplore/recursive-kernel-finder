@@ -6,6 +6,10 @@
 
 **数学研究**　[同样的信息，为什么要多做乘法？](docs/math/consumer-stars/guide.md) · [星形消费者的共同分解与证明](docs/math/consumer-stars/README.md) · [实验笔记本](docs/math/consumer-stars/lab.ipynb)
 
+**有限缓存**　[手算字典为什么从 39 项跳到 45 项](docs/math/consumer-dictionaries/teacher/HUMAN.zh.md) · [AI 速查](docs/math/consumer-dictionaries/teacher/AI.md) · [研究索引](docs/math/consumer-dictionaries/README.md) · [指数种出口如何按需生成](docs/math/consumer-dictionaries/symbolic.zh.md)
+
+**策略合成**　[从消费者依赖生成策略](docs/math/consumer-dictionaries/synthesis.zh.md) · [最小割与复杂度分界](docs/math/consumer-dictionaries/fractional.zh.md) · [历史成果与复核入口](docs/math/consumer-dictionaries/archive.zh.md)
+
 **共同表示**　[两张消费者如何逼出额外乘积](docs/math/global-compatibility/README.md) · [按公式生成因子](outputs/KernelFinder/instruction_lab/consumer/BLOCKS.md) · [共享二进制的选择](outputs/KernelFinder/service_model/COMPATIBILITY.md) · [0731 八卡复赛](docs/math/global-compatibility/RESULTS.md)
 
 <a id="try-rkf"></a>

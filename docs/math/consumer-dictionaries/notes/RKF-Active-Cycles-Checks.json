@@ -1,0 +1,385 @@
+{
+  "ten_node": {
+    "recipe": "Root plus 9 vertices. Built actual affine lines with rational slopes/intercepts. Main step costs 1 iff entry and outlet meet at request x. Guard costs 1 iff both pass its point. Otherwise 2. Replayed normalized Bellman windows.",
+    "q": "inverse tolerance",
+    "first": "first non-root horizon of repeated normalized table",
+    "period": "number of additional steps to repeat",
+    "shift": "fee increment over one period",
+    "total_deletions": 145,
+    "runs": [
+      {
+        "q": "7/2",
+        "size": 8,
+        "first": 1,
+        "period": 7,
+        "shift": 9,
+        "excess": "2/7",
+        "deletions": 8,
+        "first_bad_h_range": [
+          1,
+          16
+        ]
+      },
+      {
+        "q": "4",
+        "size": 10,
+        "first": 1,
+        "period": 4,
+        "shift": 5,
+        "excess": "1/4",
+        "deletions": 10,
+        "first_bad_h_range": [
+          1,
+          22
+        ]
+      },
+      {
+        "q": "9/2",
+        "size": 19,
+        "first": 1,
+        "period": 9,
+        "shift": 11,
+        "excess": "2/9",
+        "deletions": 19,
+        "first_bad_h_range": [
+          1,
+          21
+        ]
+      },
+      {
+        "q": "5",
+        "size": 22,
+        "first": 1,
+        "period": 5,
+        "shift": 6,
+        "excess": "1/5",
+        "deletions": 22,
+        "first_bad_h_range": [
+          1,
+          28
+        ]
+      },
+      {
+        "q": "11/2",
+        "size": 40,
+        "first": 1,
+        "period": 11,
+        "shift": 13,
+        "excess": "2/11",
+        "deletions": 40,
+        "first_bad_h_range": [
+          1,
+          26
+        ]
+      },
+      {
+        "q": "6",
+        "size": 46,
+        "first": 1,
+        "period": 6,
+        "shift": 7,
+        "excess": "1/6",
+        "deletions": 46,
+        "first_bad_h_range": [
+          1,
+          34
+        ]
+      },
+      {
+        "q": "13/2",
+        "size": 82,
+        "first": 1,
+        "period": 13,
+        "shift": 15,
+        "excess": "2/13"
+      },
+      {
+        "q": "7",
+        "size": 94,
+        "first": 1,
+        "period": 7,
+        "shift": 8,
+        "excess": "1/7"
+      },
+      {
+        "q": "15/2",
+        "size": 166,
+        "first": 1,
+        "period": 15,
+        "shift": 17,
+        "excess": "2/15"
+      },
+      {
+        "q": "8",
+        "size": 190,
+        "first": 1,
+        "period": 8,
+        "shift": 9,
+        "excess": "1/8"
+      },
+      {
+        "q": "17/2",
+        "size": 334,
+        "first": 1,
+        "period": 17,
+        "shift": 19,
+        "excess": "2/17"
+      },
+      {
+        "q": "9",
+        "size": 382,
+        "first": 1,
+        "period": 9,
+        "shift": 10,
+        "excess": "1/9"
+      },
+      {
+        "q": "19/2",
+        "size": 670,
+        "first": 1,
+        "period": 19,
+        "shift": 21,
+        "excess": "2/19"
+      },
+      {
+        "q": "10",
+        "size": 766,
+        "first": 1,
+        "period": 10,
+        "shift": 11,
+        "excess": "1/10"
+      },
+      {
+        "q": "21/2",
+        "size": 1342,
+        "first": 1,
+        "period": 21,
+        "shift": 23,
+        "excess": "2/21"
+      },
+      {
+        "q": "11",
+        "size": 1534,
+        "first": 1,
+        "period": 11,
+        "shift": 12,
+        "excess": "1/11"
+      },
+      {
+        "q": "23/2",
+        "size": 2686,
+        "first": 1,
+        "period": 23,
+        "shift": 25,
+        "excess": "2/23"
+      },
+      {
+        "q": "12",
+        "size": 3070,
+        "first": 1,
+        "period": 12,
+        "shift": 13,
+        "excess": "1/12"
+      }
+    ],
+    "one_percent": {
+      "formula": "3 * 2^98 - 2",
+      "decimal": "950737950171172051122527404030",
+      "enumerated": false
+    }
+  },
+  "two_return_edges": {
+    "M": [
+      [
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        4,
+        4,
+        2,
+        6
+      ],
+      [
+        4,
+        13,
+        1,
+        4
+      ]
+    ],
+    "dets": [
+      1,
+      16,
+      3
+    ],
+    "difference_dets": [
+      7,
+      -4,
+      9
+    ],
+    "slow_planes": [
+      [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          17,
+          5
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    ],
+    "word_counts": {
+      "1": 2,
+      "2": 4,
+      "4": 16,
+      "10": 1024,
+      "15": 32768,
+      "18": 262144
+    },
+    "steps_menu_positions_distinct_planes": [
+      [
+        1,
+        3,
+        2
+      ],
+      [
+        2,
+        4,
+        3
+      ],
+      [
+        3,
+        6,
+        5
+      ],
+      [
+        4,
+        8,
+        7
+      ],
+      [
+        5,
+        12,
+        11
+      ],
+      [
+        6,
+        16,
+        15
+      ],
+      [
+        7,
+        24,
+        23
+      ],
+      [
+        8,
+        32,
+        31
+      ],
+      [
+        9,
+        48,
+        47
+      ],
+      [
+        10,
+        64,
+        63
+      ],
+      [
+        11,
+        96,
+        95
+      ],
+      [
+        12,
+        128,
+        127
+      ],
+      [
+        13,
+        192,
+        191
+      ],
+      [
+        14,
+        256,
+        255
+      ],
+      [
+        15,
+        384,
+        383
+      ],
+      [
+        16,
+        512,
+        511
+      ],
+      [
+        17,
+        768,
+        767
+      ],
+      [
+        18,
+        1024,
+        1023
+      ],
+      [
+        19,
+        1536,
+        1535
+      ],
+      [
+        20,
+        2048,
+        2047
+      ],
+      [
+        21,
+        3072,
+        3071
+      ],
+      [
+        22,
+        4096,
+        4095
+      ],
+      [
+        23,
+        6144,
+        6143
+      ],
+      [
+        24,
+        8192,
+        8191
+      ]
+    ]
+  }
+}
