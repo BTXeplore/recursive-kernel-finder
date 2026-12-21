@@ -10,6 +10,8 @@
 
 **策略合成**　[从消费者依赖生成策略](docs/math/consumer-dictionaries/synthesis.zh.md) · [最小割与复杂度分界](docs/math/consumer-dictionaries/fractional.zh.md) · [历史成果与复核入口](docs/math/consumer-dictionaries/archive.zh.md)
 
+**逆向辨识**　[从联合价格反推共享关系](docs/math/consumer-dictionaries/inversion.zh.md) · [两张张量图的盲恢复](docs/math/consumer-dictionaries/tensor-trace.zh.md) · [最少需要记住多少状态](docs/math/consumer-dictionaries/retention.zh.md)
+
 **共同表示**　[两张消费者如何逼出额外乘积](docs/math/global-compatibility/README.md) · [按公式生成因子](outputs/KernelFinder/instruction_lab/consumer/BLOCKS.md) · [共享二进制的选择](outputs/KernelFinder/service_model/COMPATIBILITY.md) · [0731 八卡复赛](docs/math/global-compatibility/RESULTS.md)
 
 <a id="try-rkf"></a>

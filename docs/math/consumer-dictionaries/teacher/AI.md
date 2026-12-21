@@ -4,6 +4,13 @@
 
 **What grows exponentially?** A dictionary counts distinct subspaces that a strategy may output across all allowed histories and horizons. A short program can generate exponentially many such outputs. The cache holds at most two independent directions at a time. Keep these three quantities separate.
 
+## Inverse problems at a glance
+
+- [Exact joint and conditional prices](../inversion.zh.md) identify aggregate weights by nonempty reader mask under a nonnegative coverage promise. Use [recover or peel](../inverse.py) to query sparsely, from_table to certify the full table. Pair data alone can be ambiguous. [Sharp low-order bounds](../low-order.zh.md).
+- [Permanent reuse](../retention.zh.md) gives one minimal price state per distinct union of supports. Free tests identify the irreducible union generators, not their weights. [Two CPU traces](../tensor-trace.zh.md) count distinct FX calls. These are static slices with eight observation ports. No latency claim or inferred online successor graph.
+- [Future probes](../future.zh.md) require controllable group heights and labelled restarts. Seven steps suffice with private groups. Without them, return the compatible graph class. [Signed costs](../signed.zh.md) identify cycle signs modulo vertex flips on known positive-weight simple graphs.
+- [Finite cache dictionaries](../behavior.zh.md) with freely composable finite trees admit exact price and common-action tests. Minimize the number of execution blocks within price classes using intersections of optimal actions. Equal prices alone do not justify merging executable states. No general finite quotient for continuous dictionaries is asserted.
+
 ## Model and quantifiers
 
 - $V=\mathbb R^4$. A rooted finite graph $G$ reveals vertex $v$ and its exact request $W_v$. Given incoming cache $S$, choose outgoing cache $T$, then the adversary chooses $w\in N(v)$. Both cache dimensions are at most two. Start at $S=0$.
