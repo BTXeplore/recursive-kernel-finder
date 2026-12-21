@@ -1,0 +1,265 @@
+{
+  "acceptance_ok": false,
+  "boot_windows": {
+    "g1": {
+      "end": "2026-12-21T13:42:48+08:00",
+      "start": "2026-12-21T13:28:30+08:00"
+    },
+    "g2": {
+      "end": "2026-12-21T14:25:40+08:00",
+      "start": "2026-12-21T14:11:19+08:00"
+    },
+    "t1": {
+      "end": "2026-12-21T13:57:05+08:00",
+      "start": "2026-12-21T13:42:52+08:00"
+    },
+    "t2": {
+      "end": "2026-12-21T14:11:14+08:00",
+      "start": "2026-12-21T13:57:10+08:00"
+    }
+  },
+  "boots": {
+    "g1": {
+      "acceptance": 4.211798425735798,
+      "delivered_per_step": 42.427276650841605,
+      "kv": 37428,
+      "outputs": 98304,
+      "preemptions": 0,
+      "probes": {
+        "empty_finals": 6,
+        "initial_exact": 0,
+        "repeat_matches": 0
+      },
+      "python_sum": {
+        "calls": 0,
+        "candidate_hits": 0,
+        "delegate_hits": 0,
+        "extra_copies": 0,
+        "fallbacks": 0,
+        "host_syncs": 0
+      },
+      "seconds": 162.413,
+      "steps": 2317,
+      "timeline_tok_s": 605.2741417945188,
+      "tok_s": 605.2717454883538,
+      "wall_ms_per_step": 70.09624514458352
+    },
+    "g2": {
+      "acceptance": 4.183899745114698,
+      "delivered_per_step": 40.79004149377593,
+      "kv": 37428,
+      "outputs": 98304,
+      "preemptions": 0,
+      "probes": {
+        "empty_finals": 6,
+        "initial_exact": 0,
+        "repeat_matches": 1
+      },
+      "python_sum": {
+        "calls": 0,
+        "candidate_hits": 0,
+        "delegate_hits": 0,
+        "extra_copies": 0,
+        "fallbacks": 0,
+        "host_syncs": 0
+      },
+      "seconds": 164.88,
+      "steps": 2410,
+      "timeline_tok_s": 596.2161598475515,
+      "tok_s": 596.2154294032023,
+      "wall_ms_per_step": 68.4149377593361
+    },
+    "t1": {
+      "acceptance": 4.257759142387828,
+      "delivered_per_step": 43.63249001331558,
+      "kv": 37428,
+      "outputs": 98304,
+      "preemptions": 0,
+      "probes": {
+        "empty_finals": 5,
+        "initial_exact": 0,
+        "repeat_matches": 1
+      },
+      "python_sum": {
+        "calls": 0,
+        "candidate_hits": 0,
+        "delegate_hits": 0,
+        "extra_copies": 0,
+        "fallbacks": 0,
+        "host_syncs": 0
+      },
+      "seconds": 157.809,
+      "steps": 2253,
+      "timeline_tok_s": 622.9297616530714,
+      "tok_s": 622.9302511263617,
+      "wall_ms_per_step": 70.0439414114514
+    },
+    "t2": {
+      "acceptance": 4.329187359908583,
+      "delivered_per_step": 43.4781070322866,
+      "kv": 37428,
+      "outputs": 98304,
+      "preemptions": 0,
+      "probes": {
+        "empty_finals": 5,
+        "initial_exact": 0,
+        "repeat_matches": 0
+      },
+      "python_sum": {
+        "calls": 0,
+        "candidate_hits": 0,
+        "delegate_hits": 0,
+        "extra_copies": 0,
+        "fallbacks": 0,
+        "host_syncs": 0
+      },
+      "seconds": 158.611,
+      "steps": 2261,
+      "timeline_tok_s": 619.7795665554099,
+      "tok_s": 619.7804691982271,
+      "wall_ms_per_step": 70.15081822202565
+    }
+  },
+  "both_count": 1,
+  "can_dispatch": false,
+  "candidate": "row2",
+  "gain_pct": 3.4362556096327666,
+  "history_tok_s": 631.11,
+  "inputs_match_history": true,
+  "kv_ok": true,
+  "no_preemption": true,
+  "order": [
+    "g1",
+    "t1",
+    "t2",
+    "g2"
+  ],
+  "pairs": [
+    {
+      "G_accept": 4.462709560489352,
+      "G_reported": 631.0777,
+      "G_tok_s": 631.0761882751714,
+      "T_accept": 4.2364277725200035,
+      "T_reported": 613.4051,
+      "T_tok_s": 613.4032197678772,
+      "acceptance_ok": false,
+      "beats_history": false,
+      "both": false,
+      "gain_pct": -2.8004492699363532,
+      "kv_ok": true,
+      "min_accept": 4.328828273674672,
+      "no_preemption": true,
+      "pair": "1/r1",
+      "rounding_disagreement": false,
+      "wins_pair": false
+    },
+    {
+      "G_accept": 3.9874402398509035,
+      "G_reported": 581.4978,
+      "G_tok_s": 581.4946703420209,
+      "T_accept": 4.279298062722614,
+      "T_reported": 632.7549,
+      "T_tok_s": 632.7578882323407,
+      "acceptance_ok": true,
+      "beats_history": true,
+      "both": true,
+      "gain_pct": 8.81576745323704,
+      "kv_ok": true,
+      "min_accept": 4.06,
+      "no_preemption": true,
+      "pair": "1/r2",
+      "rounding_disagreement": false,
+      "wins_pair": true
+    },
+    {
+      "G_accept": 4.2418396348290415,
+      "G_reported": 606.6233,
+      "G_tok_s": 606.6200972527337,
+      "T_accept": 4.413762207687483,
+      "T_reported": 621.9637,
+      "T_tok_s": 621.9646449947486,
+      "acceptance_ok": true,
+      "beats_history": false,
+      "both": false,
+      "gain_pct": 2.5295152289723766,
+      "kv_ok": true,
+      "min_accept": 4.11458444578417,
+      "no_preemption": true,
+      "pair": "2/r1",
+      "rounding_disagreement": false,
+      "wins_pair": true
+    },
+    {
+      "G_accept": 4.1275044010394835,
+      "G_reported": 586.1601,
+      "G_tok_s": 586.1616619362225,
+      "T_accept": 4.2477570738440305,
+      "T_reported": 617.6107,
+      "T_tok_s": 617.611580217129,
+      "acceptance_ok": true,
+      "beats_history": false,
+      "both": false,
+      "gain_pct": 5.3654000804181745,
+      "kv_ok": true,
+      "min_accept": 4.06,
+      "no_preemption": true,
+      "pair": "2/r2",
+      "rounding_disagreement": false,
+      "wins_pair": true
+    }
+  ],
+  "prior_rounds_checked": 14,
+  "protocol_and_lock_match": true,
+  "registration_and_static_graphs_checked": true,
+  "scheduled_order": [
+    "g1",
+    "t1",
+    "t2",
+    "g2"
+  ],
+  "scope": "four_boot_replay",
+  "seconds_G_minus_T": {
+    "early_vacancy": 0.0006149166666666667,
+    "generation": 5.822219333333333,
+    "late_vacancy": 5.263689333333334,
+    "wait": -0.21472358333333333
+  },
+  "stable_throughput": false,
+  "throughput_acceptance_kv_preemption_all_pass": false,
+  "totals": {
+    "g": {
+      "acceptance": 4.197800323983289,
+      "delivered_per_step": 41.59255341654326,
+      "outputs": 196608,
+      "preemptions": 0,
+      "seconds": 327.293,
+      "steps": 4727,
+      "timeline_tok_s": 600.711006959516,
+      "tok_s": 600.709456053139,
+      "wall_ms_per_step": 69.23905225301459
+    },
+    "t": {
+      "acceptance": 4.293176716717153,
+      "delivered_per_step": 43.55516171909615,
+      "outputs": 196608,
+      "preemptions": 0,
+      "seconds": 316.42,
+      "steps": 4514,
+      "timeline_tok_s": 621.3506713245423,
+      "tok_s": 621.3513684343594,
+      "wall_ms_per_step": 70.09747452370404
+    }
+  },
+  "unverified": [
+    "semantic quality",
+    "device fallback",
+    "device ITL",
+    "Amdahl",
+    "device replay counts",
+    "causal attribution",
+    "future performance",
+    "model weight bytes",
+    "independence of cache contents"
+  ],
+  "v21_source_and_build_match_history": true
+}

@@ -1,0 +1,8 @@
+*.json -text diff
+*.jsonl -text diff
+PROTOCOL.md -text diff
+*.lean text eol=lf
+*.py text eol=lf
+lean-toolchain text eol=lf
+screen/** linguist-generated=true
+evidence/** linguist-generated=true

@@ -21,6 +21,11 @@ def _table():
     return compile_bank()
 
 
+def block_price(**arguments):
+    from instruction_lab.consumer.block_price import price
+    return price(**arguments)
+
+
 def plan_readout(recipe,domain,emit="none",target=None):
     from instruction_lab.consumer.readout import plan
     from instruction_lab.tensor_factors import Factor
@@ -203,6 +208,11 @@ def forecast_e2e(candidate_step_us=None, **arguments):
     return result
 
 
+def global_compatibility(**arguments):
+    from service_model.compatibility import solve
+    return solve(**arguments)
+
+
 def check_invariant(**arguments):
     from instruction_lab.consumer.pencil import linear_conflict
     return linear_conflict(**arguments)
@@ -213,6 +223,7 @@ HANDLERS = {
     "rkf_audit_route": audit_route, "rkf_forecast_variants": forecast_variants,
     "rkf_project_delivery": project_delivery, "rkf_explain_consumers": explain_consumers,
     "rkf_grade_decode": grade_decode,
+    "rkf_global_compatibility": global_compatibility,
     "rkf_discover_boundaries": discover_boundaries,
     "rkf_check_joint_schedule": check_joint_schedule, "rkf_attribute_joint": attribute_joint,
     "rkf_model_service": model_service,
@@ -227,6 +238,7 @@ HANDLERS = {
     "rkf_calibrate_hw":calibrate_hw, "rkf_search_regime":search_regime,
     "rkf_audit_e2e":audit_e2e, "rkf_witnesses":query_witnesses,
     "rkf_reduce_disassembly":reduce_disassembly, "rkf_replay_evidence":replay_evidence,
+    "rkf_block_price": block_price,
     "rkf_check_invariant":check_invariant, "rkf_plan_readout":plan_readout,
 }
 

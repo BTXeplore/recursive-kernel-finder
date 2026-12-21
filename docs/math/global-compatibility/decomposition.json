@@ -1,0 +1,211 @@
+{
+  "actual": {
+    "1/r1": {
+      "count_seconds_saved": -3.0846089566636983,
+      "factor_pct": {
+        "delivery_ratio": -3.8290293855743545,
+        "length_ratio": -5.0705022341748816,
+        "rate_ratio": -2.8004492699363532,
+        "residual_ratio": 1.3077840690393503,
+        "wall_ratio": -1.0582148867071492
+      },
+      "faster_step_slower_run": true,
+      "minus_steps": -43,
+      "rate_g": 631.0761882751714,
+      "rate_t": 613.4032197678772,
+      "step_seconds_saved": 0.8406089566636984,
+      "step_us_saved": 763.1493024636391
+    },
+    "1/r2": {
+      "count_seconds_saved": 7.333498233307817,
+      "factor_pct": {
+        "delivery_ratio": 9.469026548672566,
+        "length_ratio": 7.3194281372508465,
+        "rate_ratio": 8.81576745323704,
+        "residual_ratio": 2.0029909297248567,
+        "wall_ratio": 0.6003349613062842
+      },
+      "faster_step_slower_run": false,
+      "minus_steps": 107,
+      "rate_g": 581.4946703420209,
+      "rate_t": 632.7578882323407,
+      "step_seconds_saved": -0.4854982333078172,
+      "step_us_saved": -410.2224193559926
+    },
+    "2/r1": {
+      "count_seconds_saved": 3.6400383239520426,
+      "factor_pct": {
+        "delivery_ratio": 4.653284671532846,
+        "length_ratio": 4.053019153454413,
+        "rate_ratio": 2.5295152289723766,
+        "residual_ratio": 0.5768842874161868,
+        "wall_ratio": 2.0713737286454506
+      },
+      "faster_step_slower_run": false,
+      "minus_steps": 51,
+      "rate_g": 606.6200972527337,
+      "rate_t": 621.9646449947486,
+      "step_seconds_saved": -1.6410383239520425,
+      "step_us_saved": -1463.2530753027575
+    },
+    "2/r2": {
+      "count_seconds_saved": 6.600552943295308,
+      "factor_pct": {
+        "delivery_ratio": 8.412017167381974,
+        "length_ratio": 2.9134474762585825,
+        "rate_ratio": 5.3654000804181745,
+        "residual_ratio": 5.342906904748161,
+        "wall_ratio": 2.8914777380796033
+      },
+      "faster_step_slower_run": false,
+      "minus_steps": 98,
+      "rate_g": 586.1616619362225,
+      "rate_t": 617.611580217129,
+      "step_seconds_saved": -2.330552943295308,
+      "step_us_saved": -1919.7305957951469
+    },
+    "total": {
+      "count_seconds_saved": 14.839340101720534,
+      "factor_pct": {
+        "delivery_ratio": 4.718653079308817,
+        "length_ratio": 2.2720564432031187,
+        "rate_ratio": 3.4362556096327666,
+        "residual_ratio": 2.3922435132263304,
+        "wall_ratio": 1.2397949462863425
+      },
+      "faster_step_slower_run": false,
+      "minus_steps": 213,
+      "rate_g": 600.709456053139,
+      "rate_t": 621.3513684343594,
+      "step_seconds_saved": -3.966340101720534,
+      "step_us_saved": -858.4222706894349
+    }
+  },
+  "authorizes_speed_claim": false,
+  "baseline_scenarios": {
+    "g1": [
+      {
+        "at_max_delta_required_delivery_ratio_strict": 0.9889906325141602,
+        "conditional_rate_tok_s": [
+          631.519639410254,
+          638.1354678715462
+        ],
+        "decision": "all_scenarios_clear",
+        "mean_length": 4.462709560489352,
+        "need_saving_us_strict": 3.863651168399944,
+        "no_assumptions": "insufficient_evidence",
+        "rate": 631.0761882751714,
+        "steps": 1080,
+        "us_per_step": 72116.66666666667
+      },
+      {
+        "at_max_delta_required_delivery_ratio_strict": 1.0726526210615113,
+        "conditional_rate_tok_s": [
+          581.9259276885516,
+          588.3638259098693
+        ],
+        "decision": "no_scenario_clears",
+        "mean_length": 3.9874402398509035,
+        "need_saving_us_strict": 5372.007068117924,
+        "no_assumptions": "insufficient_evidence",
+        "rate": 581.4946703420209,
+        "steps": 1237,
+        "us_per_step": 68332.25545675021
+      }
+    ],
+    "g2": [
+      {
+        "at_max_delta_required_delivery_ratio_strict": 1.0286218128384887,
+        "conditional_rate_tok_s": [
+          607.0552701170383,
+          613.5491121449659
+        ],
+        "decision": "no_scenario_clears",
+        "mean_length": 4.2418396348290415,
+        "need_saving_us_strict": 2741.2142487025912,
+        "no_assumptions": "insufficient_evidence",
+        "rate": 606.6200972527337,
+        "steps": 1147,
+        "us_per_step": 70641.67393199651
+      },
+      {
+        "at_max_delta_required_delivery_ratio_strict": 1.0637449938982055,
+        "conditional_rate_tok_s": [
+          586.6090896792203,
+          593.2906886708166
+        ],
+        "decision": "no_scenario_clears",
+        "mean_length": 4.1275044010394835,
+        "need_saving_us_strict": 4728.561158560468,
+        "no_assumptions": "insufficient_evidence",
+        "rate": 586.1616619362225,
+        "steps": 1263,
+        "us_per_step": 66392.71575613618
+      }
+    ]
+  },
+  "can_dispatch": false,
+  "cost_tables": {
+    "cold": {
+      "box": {
+        "always_optimal": false,
+        "rival_choices": {
+          "A": "row4",
+          "B": "row4",
+          "C": "row4"
+        },
+        "rival_cost": 273429800,
+        "selected_cost": 290351000,
+        "status": "exact",
+        "worst_regret": 16921200
+      },
+      "gap": 153200,
+      "local": {
+        "A": [
+          "dec256"
+        ],
+        "B": [
+          "dec256"
+        ],
+        "C": [
+          "row2"
+        ]
+      },
+      "unit": "0.1 ns",
+      "winner": "dec256"
+    },
+    "hot": {
+      "box": {
+        "always_optimal": false,
+        "rival_choices": {
+          "A": "dec256",
+          "B": "dec256",
+          "C": "dec256"
+        },
+        "rival_cost": 252371000,
+        "selected_cost": 276461400,
+        "status": "exact",
+        "worst_regret": 24090400
+      },
+      "gap": 4204600,
+      "local": {
+        "A": [
+          "dl1"
+        ],
+        "B": [
+          "dl2"
+        ],
+        "C": [
+          "dec256"
+        ]
+      },
+      "unit": "0.1 ns",
+      "winner": "dl2"
+    }
+  },
+  "paired_graph_savings_us": [
+    523.7198,
+    797.78,
+    50.6401
+  ]
+}

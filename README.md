@@ -6,6 +6,8 @@
 
 **数学研究**　[同样的信息，为什么要多做乘法？](docs/math/consumer-stars/guide.md) · [星形消费者的共同分解与证明](docs/math/consumer-stars/README.md) · [实验笔记本](docs/math/consumer-stars/lab.ipynb)
 
+**共同表示**　[两张消费者如何逼出额外乘积](docs/math/global-compatibility/README.md) · [按公式生成因子](outputs/KernelFinder/instruction_lab/consumer/BLOCKS.md) · [共享二进制的选择](outputs/KernelFinder/service_model/COMPATIBILITY.md) · [0731 八卡复赛](docs/math/global-compatibility/RESULTS.md)
+
 <a id="try-rkf"></a>
 ## 第一次使用
 

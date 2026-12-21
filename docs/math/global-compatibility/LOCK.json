@@ -1,0 +1,250 @@
+{
+  "binaries": {
+    "gold": {
+      "_mk_p0_3_ext.cpython-312-aarch64-linux-gnu.so": "7369392ef2aa4869f0254bb2a50cada763922bcd953cfc03c5572f8d7cfaa9d0",
+      "libmk_p0_3_kernels.so": "8cc2a851ce2a946c09ab5f75c56b4d586c777d4cd3487555e13dab254794c150"
+    },
+    "row2": {
+      "_rkf_row2_ext.cpython-312-aarch64-linux-gnu.so": "0d242b45bafb841b0e81ea77d6244469ce9f8784b257a9f8d93e63f1e3937bee",
+      "librkf_row2_kernels.so": "313a2b70394f548f9d5ed268fc6b8d033741ddb28497c9907c3baa7c3be73687"
+    }
+  },
+  "can_dispatch": false,
+  "deployment_model": {
+    "cold": {
+      "authorizes_speed_claim": false,
+      "bindings": {
+        "module": "dec256"
+      },
+      "can_dispatch": false,
+      "choices": {
+        "A": "dec256",
+        "B": "dec256",
+        "C": "dec256"
+      },
+      "cost": 276700400,
+      "gap": 153200,
+      "independent_cost": 276547200,
+      "optimal_count": 1,
+      "peak_states": 6,
+      "scope": "supplied_rows",
+      "status": "optimal",
+      "usage": {
+        "L0A": 65536,
+        "L0B": 65536,
+        "L0C": 65536,
+        "L1": 524288,
+        "UB": 196096
+      }
+    },
+    "hot": {
+      "authorizes_speed_claim": false,
+      "bindings": {
+        "module": "dl2"
+      },
+      "can_dispatch": false,
+      "choices": {
+        "A": "dl2",
+        "B": "dl2",
+        "C": "dl2"
+      },
+      "cost": 267402600,
+      "gap": 4204600,
+      "independent_cost": 263198000,
+      "optimal_count": 1,
+      "peak_states": 6,
+      "scope": "supplied_rows",
+      "status": "optimal",
+      "usage": {
+        "L0A": 65536,
+        "L0B": 65536,
+        "L0C": 65536,
+        "L1": 524288,
+        "UB": 196096
+      }
+    }
+  },
+  "nominee": "row2",
+  "order": [
+    "g1",
+    "t1",
+    "t2",
+    "g2"
+  ],
+  "protocol": "2a596bb8f64ee23ee9a386fe67685b8e921216d9070a8e2031dd08d0e371a6b4",
+  "proxy": {
+    "authorizes_speed_claim": false,
+    "can_dispatch": false,
+    "can_prune": false,
+    "nominee": "row2",
+    "proxy_confirmed": true,
+    "scores": [
+      {
+        "dec256": {
+          "over_mirror": "81893597/81832600",
+          "ratio": "82069397/85202799",
+          "wins": 51
+        },
+        "dl1": {
+          "over_mirror": "81345196/81963797",
+          "ratio": "40599098/42513199",
+          "wins": 51
+        },
+        "dl2": {
+          "over_mirror": "81705599/81661596",
+          "ratio": "81830997/85042000",
+          "wins": 51
+        },
+        "dl3": {
+          "over_mirror": "28096733/27331133",
+          "ratio": "84200802/85089197",
+          "wins": 51
+        },
+        "gold": {
+          "over_mirror": "21287601/20481751",
+          "ratio": "1",
+          "wins": 0
+        },
+        "mirror": {
+          "over_mirror": "1",
+          "ratio": "20481751/21287601",
+          "wins": 51
+        },
+        "plaina": {
+          "over_mirror": "75749998/81947403",
+          "ratio": "3984179/4477137",
+          "wins": 51
+        },
+        "row2": {
+          "over_mirror": "13320067/13662033",
+          "ratio": "79732399/84969597",
+          "wins": 51
+        },
+        "row4": {
+          "over_mirror": "82346201/81908398",
+          "ratio": "4572089/4725878",
+          "wins": 51
+        },
+        "swift": {
+          "over_mirror": "20125301/20481751",
+          "ratio": "26836001/28400933",
+          "wins": 51
+        }
+      },
+      {
+        "dec256": {
+          "over_mirror": "40375700/40717101",
+          "ratio": "80835199/84881601",
+          "wins": 51
+        },
+        "dl1": {
+          "over_mirror": "81248198/81436005",
+          "ratio": "81286001/84780197",
+          "wins": 51
+        },
+        "dl2": {
+          "over_mirror": "40378599/40799999",
+          "ratio": "26903801/28272400",
+          "wins": 51
+        },
+        "dl3": {
+          "over_mirror": "84077597/81481400",
+          "ratio": "84288797/85030003",
+          "wins": 51
+        },
+        "gold": {
+          "over_mirror": "84800797/81470604",
+          "ratio": "1",
+          "wins": 0
+        },
+        "mirror": {
+          "over_mirror": "1",
+          "ratio": "81470604/84800797",
+          "wins": 51
+        },
+        "plaina": {
+          "over_mirror": "76539001/81420403",
+          "ratio": "6973691/7722891",
+          "wins": 51
+        },
+        "row2": {
+          "over_mirror": "76800799/81421003",
+          "ratio": "25635066/28296601",
+          "wins": 51
+        },
+        "row4": {
+          "over_mirror": "80351801/81434202",
+          "ratio": "80469999/84870005",
+          "wins": 51
+        },
+        "swift": {
+          "over_mirror": "81205797/81378803",
+          "ratio": "20290401/21170249",
+          "wins": 51
+        }
+      },
+      {
+        "dec256": {
+          "over_mirror": "79912601/83980999",
+          "ratio": "15967040/16374319",
+          "wins": 51
+        },
+        "dl1": {
+          "over_mirror": "9193022/9327133",
+          "ratio": "82760801/81916800",
+          "wins": 0
+        },
+        "dl2": {
+          "over_mirror": "41262398/41960101",
+          "ratio": "27501135/27304001",
+          "wins": 0
+        },
+        "dl3": {
+          "over_mirror": "81003399/84077797",
+          "ratio": "2252650/2282411",
+          "wins": 51
+        },
+        "gold": {
+          "over_mirror": "2411147/2471300",
+          "ratio": "1",
+          "wins": 0
+        },
+        "mirror": {
+          "over_mirror": "1",
+          "ratio": "2471300/2411147",
+          "wins": 0
+        },
+        "plaina": {
+          "over_mirror": "15641080/16822321",
+          "ratio": "78191199/82079201",
+          "wins": 51
+        },
+        "row2": {
+          "over_mirror": "81544800/84089203",
+          "ratio": "81392202/81898603",
+          "wins": 50
+        },
+        "row4": {
+          "over_mirror": "79646401/84000597",
+          "ratio": "79624801/81916800",
+          "wins": 51
+        },
+        "swift": {
+          "over_mirror": "76403999/84073200",
+          "ratio": "76314201/81984596",
+          "wins": 51
+        }
+      }
+    ],
+    "seeds": [
+      91731,
+      92819,
+      93907
+    ]
+  },
+  "source": {
+    "CMakeLists.txt": "627728e316c82a26a1ea69e95a3d388eeaa8b1ac8f113f18a22d190d54862dba",
+    "rkf_row2_binding.cpp": "deec13b1535df99b0f9602ca5007e83ad7f285ab8f2499f7c417dafb914b9c8c",
+    "rkf_row2_kernel.cpp": "28b42308abcb28295f62203973cd9062f8f6d1d4bf1153dc50ad7e7f758ebc99"
+  }
+}
