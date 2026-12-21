@@ -55,6 +55,9 @@ def catalog():
     scenario = fields(["id", "fixed_ns"], id=text, fixed_ns=array(number), route=route)
     probe = fields(["id", "checks", "pairs_ns"], id=text, pairs_ns=array(array(number)),
                    checks=fields(["y", "h", "inputs", "replay"], y=flag, h=flag, inputs=flag, replay=flag))
+    choice = fields(["id", "cost", "bind"], id=text, cost=number, bind=record, use=record,
+                    interval=array(number))
+    consumer = fields(["id", "rows"], id=text, rows=array(choice))
     return [
         tool("guide", "Start here. List RKF capabilities or look up a topic in English or Chinese. "
              "An exact topic returns entry points, example arguments, evidence limits and tests.",
@@ -74,6 +77,13 @@ def catalog():
              "multiply/add counts in the requested domain. The result is an operation model.",
              ["domain", "mul_weight", "add_weight"], domain={"type": "string", "enum": ["Z", "F2"]},
              mul_weight=number, add_weight=number),
+        tool("block_price", "Count products for L independent I,J core blocks and shared block-diagonal "
+             "extras. One output per row, an integer [X,Y] pair per block. Omit bits for rational "
+             "rank or specify word bits. Optional positive shift can leave a gap. For word inputs, "
+             "construct=true gives factors and readouts. For pure words, details=true lists all "
+             "pair conflicts. No dispatch claim.",
+             ["outputs"], outputs=array(array(array(number))), bits=number, shift=number,
+             construct=dict(type="boolean"), details=dict(type="boolean")),
         tool("plan_readout", "Infer two observable sums of bilinear products from four [depth,row] inputs. "
              "Minimize product count for Z or uint32. Optionally return PTX, CUDA, Ascend C or Lean. "
              "No compilation, execution, or latency promise.",
@@ -145,6 +155,12 @@ def catalog():
         tool("attribute_joint", "Compare two bridges. Each row is [eager, graph, graph with fused tail] "
              "in ns over the same call count. Split local savings across three measured paths.",
              ["plain", "guided"], plain=array(number), guided=array(number), calls=number),
+        tool("global_compatibility", "Join finite consumer tables under shared string bindings and "
+             "integer budgets. Minimize summed nonnegative row costs. Each row has id, cost, bind "
+             "(key to value), optional use (budget to quantity) and optional interval [low, high]. "
+             "Nontrivial independent row intervals test worst regret of the selected plan. "
+             "Returns a witness, conflict, or explicit search limit. No speed or dispatch authority.",
+             ["consumers", "capacities"], consumers=array(consumer), capacities=record),
         tool("discover_boundaries", "Enumerate every connected convex region by live consumer. Nodes "
              "are numbered topologically. Optional costs in region order give an exact additive optimum. "
              "Use null to disable an implementation. Up to 16 selectable and 18 total live nodes for pricing.",

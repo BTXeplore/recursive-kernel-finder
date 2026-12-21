@@ -22,6 +22,29 @@ EXAMPLE = HERE/"instruction_lab/consumer/examples/word.json"
 
 
 class ToolTests(unittest.TestCase):
+    def test_joint_cost_tools(self):
+        def request(i, name, args):
+            return dict(jsonrpc="2.0", id=i, method="tools/call",
+                        params=dict(name=name, arguments=args))
+
+        blocks = json.loads((HERE/"instruction_lab/consumer/blocks.json").read_text())
+        join = json.loads((HERE/"service_model/compatibility.json").read_text())
+        join["consumers"][1]["rows"][0]["interval"] = [1, 8]
+        messages = [
+            dict(jsonrpc="2.0", id=1, method="initialize", params={"protocolVersion": "2025-11-25"}),
+            dict(jsonrpc="2.0", method="notifications/initialized"),
+            request(2, "rkf_block_price", dict(blocks, construct=True)),
+            request(3, "rkf_global_compatibility", join)]
+        proc = subprocess.run([sys.executable, "-B", "-E", "-s", "-m", "cerebellum", "serve"],
+                              cwd=HERE, input="".join(json.dumps(x)+"\n" for x in messages),
+                              capture_output=True, encoding="utf8", check=True, timeout=30)
+        _, price, plan = [decode(line) for line in proc.stdout.splitlines()]
+        price = price["result"]["structuredContent"]
+        plan = plan["result"]["structuredContent"]
+        self.assertEqual((price["lower"], price["upper"], len(price["construction"])), (8, 8, 2))
+        self.assertEqual((plan["gap"], plan["stability"]["worst_regret"]), (2, 4))
+        self.assertFalse(price["can_dispatch"] or plan["authorizes_speed_claim"])
+
     def test_stdio(self):
         def request(n,method,params=None):
             msg = dict(jsonrpc="2.0",method=method,params=params or {})

@@ -1,0 +1,140 @@
+{
+  "binaries": {
+    "dec256": {
+      "_rkf_dec256_ext.cpython-312-aarch64-linux-gnu.so": "b045126c38a3aa24093b498328007a306906f59a24a53979c4ece18c25334d3f",
+      "librkf_dec256_kernels.so": "542a42559d2c024f07340cc0ac01fc172d18d68cf6c55f171ae2392a91b831b2"
+    },
+    "dl1": {
+      "_rkf_dl1_ext.cpython-312-aarch64-linux-gnu.so": "81f41ff62d12b87fdc027d66115e564135e19035f07c841000ea843066db3fb4",
+      "librkf_dl1_kernels.so": "79e71850189ed31e162354eb0d8317a6fbbdc378361a340293b9c062beec349d"
+    },
+    "dl2": {
+      "_rkf_dl2_ext.cpython-312-aarch64-linux-gnu.so": "63845236e83470bc0d6b8f9591b13a7ef07de12783eaf0abd92fa242b9ae30c5",
+      "librkf_dl2_kernels.so": "19ba8be91fb4e38e93c4fe3e4ae274c31a1185be143449dca40f6408345f4278"
+    },
+    "dl3": {
+      "_rkf_dl3_ext.cpython-312-aarch64-linux-gnu.so": "0a1f251c6e24668c966cc269feb6abe1f1032fd3492974869f411a751a77a390",
+      "librkf_dl3_kernels.so": "ca3598a446cf255048cd3a538864805b099f259a11b5f548589c9add0e441ce4"
+    },
+    "gold": {
+      "_mk_p0_3_ext.cpython-312-aarch64-linux-gnu.so": "7369392ef2aa4869f0254bb2a50cada763922bcd953cfc03c5572f8d7cfaa9d0",
+      "libmk_p0_3_kernels.so": "8cc2a851ce2a946c09ab5f75c56b4d586c777d4cd3487555e13dab254794c150"
+    },
+    "mirror": {
+      "_rkf_mirror_ext.cpython-312-aarch64-linux-gnu.so": "51229f9dce8ab2702e5cb439fc3c2fee855ac10e65e4a3b6e28fa053315fe0c9",
+      "librkf_mirror_kernels.so": "73c6ed1318f32ec9f274b4e2f91a887934db9b0132a0cafee782a6c67d8a7eda"
+    },
+    "plaina": {
+      "_rkf_plaina_ext.cpython-312-aarch64-linux-gnu.so": "1de497f128f3580a85710d89cd6cacda2f8ec4639308e2e1b83fcd34107c296a",
+      "librkf_plaina_kernels.so": "41a4be2ac812d9e57fe985d6beb2a4efa6ac3912fe2173ff98ca2890cb8dfbd1"
+    },
+    "row2": {
+      "_rkf_row2_ext.cpython-312-aarch64-linux-gnu.so": "0d242b45bafb841b0e81ea77d6244469ce9f8784b257a9f8d93e63f1e3937bee",
+      "librkf_row2_kernels.so": "313a2b70394f548f9d5ed268fc6b8d033741ddb28497c9907c3baa7c3be73687"
+    },
+    "row4": {
+      "_rkf_row4_ext.cpython-312-aarch64-linux-gnu.so": "70daaf4c57abc060a0c1fd245f28d1bc63aabfd4ce5d4778fd71a308e716f041",
+      "librkf_row4_kernels.so": "906f1457c6dfb49a695f66e9ea327406bae55496f567b3aeb60c1990f5ccb1a7"
+    },
+    "swift": {
+      "_rkf_swift_ext.cpython-312-aarch64-linux-gnu.so": "fc2130e615073fdcab6121d1bd32f97e9317aada6071b7f5f7a0a83ebfa6f714",
+      "librkf_swift_kernels.so": "61c313f83aa08972283058a7dcc2998702d0ff7f65fd640067444d7bf0198016"
+    }
+  },
+  "control_sha256": {
+    "ais": "cdbf5221c99eb152e02c70c5f27d4a70a4449c8250ff92259629ba212b5453df",
+    "drive": "70b43077fda653207d69e88b685a768bd547f91e8181c931a75ffd2118499992",
+    "image": "48ba343c896ff5512870681c0c934bc07e97fe7f02920eebedd69a1a2b89cdb7",
+    "snapshot": "a3c7a668d23d103993d112b198d237e1c8ed581bf9e09c2d00cf9ca9e0bcc7d4",
+    "test": "7bac0e54a82ea7971aeb0b8eacfe10101bab09e5c308d9049b0071cf63cf023f",
+    "warm": "b4602f0ea73d061b477b1045f3a634c7b0bfef5faa9269df13938132e366cb0e"
+  },
+  "entry": "683513d4996158b796990550723c413ed801b22da8dbdee3754da2536dba2d4e",
+  "parser": "9ada9b61237dccba1d4ad2c3d3fa33411789777671eef1d04a93f5b095d3fb28",
+  "protocol_sha256": "2a596bb8f64ee23ee9a386fe67685b8e921216d9070a8e2031dd08d0e371a6b4",
+  "sources": {
+    "dec256": {
+      "CMakeLists.txt": "24e313a890b81dd889645b33a73e834f2efb3ab07cacabd8090742d449fa61d8",
+      "rkf_dec256_binding.cpp": "5f20c996939374d9f02efc45601027e07b44bc09b4247764b9b0d343323977f8",
+      "rkf_dec256_kernel.cpp": "53be459774c4681c0624534f95b399ce4ea663b21c619060a065200d7f520f47"
+    },
+    "dl1": {
+      "CMakeLists.txt": "b41359a63aec897b2528406a0a969d5ca35d4599e0ea134e2c2f45eb13d8a92d",
+      "rkf_dl1_binding.cpp": "8427b4e997e32fef5a67898c2feb8273d7f26bd88e67059512cc9789730f263e",
+      "rkf_dl1_kernel.cpp": "8b0312579dfb6735469250fd4f702c3869cb86ea610c9b9dff3e910ba5378186"
+    },
+    "dl2": {
+      "CMakeLists.txt": "0fc51d8ab2158e78ff50551829354ecaef5c9df4073b61afee3d5d5c3969234b",
+      "rkf_dl2_binding.cpp": "67aa621d8ce8ae9c459ba0e739a3bc9d68add27381a1b9b6df6042e488fcc2d6",
+      "rkf_dl2_kernel.cpp": "3f96e0fd337c0c0f2f46c48bfc552759d11cf3b77606810fa594975bd25f509b"
+    },
+    "dl3": {
+      "CMakeLists.txt": "7bdaef0ef16570568694a7a280a7fdcffaf4c53bad73501eb57b1a5ce6b3c1b4",
+      "rkf_dl3_binding.cpp": "b49e358668ae433fc83d3d929875ece6a70b78ff32ab187beb230b95bc0f4354",
+      "rkf_dl3_kernel.cpp": "50fe9cd93ba6f0f375a11785163a309b21be2cfac21b824c2c176f2e37d582c5"
+    },
+    "gold": {
+      "CMakeLists.txt": "7d8e61f481bae0ffe1d6ed698355774b2954ff5e271c89c2d5192c12d746ddce",
+      "mk_p0_3_binding.cpp": "ee230a2816a9adaea207842f6e01a554786acc793ab756d564ef7bdc00e912d8",
+      "mk_p0_3_kernel.cpp": "a19d90b76b53f292a417662b2fc265a98f604afca81d68cda50df31af365870b"
+    },
+    "mirror": {
+      "CMakeLists.txt": "5f37837779cfe8a27dc1ccb9b6a56879463a3e0b63209a39587e78b427b78ed3",
+      "rkf_mirror_binding.cpp": "b0f136724d5209ddac492c57c7348f01f7bf0473bed44c0e72c18c14becbf8b3",
+      "rkf_mirror_kernel.cpp": "eff71477288c1276fa27c3250bcb1a642b0b40fc19e42f307e7ef6f5053ab6c5"
+    },
+    "plaina": {
+      "CMakeLists.txt": "02c2164fe953917a8d041285da8d68b49f7b10815c2b9f66590dbe0c134f1fb2",
+      "rkf_plaina_binding.cpp": "141ec5da2214dd8f2813f2bebf52f52f078862cef5c481a39fed5a8a81b12115",
+      "rkf_plaina_kernel.cpp": "a1268f1288c10830ace653fb200d5d95d1cce7891eab3d27cff5a65134d316e6"
+    },
+    "row2": {
+      "CMakeLists.txt": "627728e316c82a26a1ea69e95a3d388eeaa8b1ac8f113f18a22d190d54862dba",
+      "rkf_row2_binding.cpp": "deec13b1535df99b0f9602ca5007e83ad7f285ab8f2499f7c417dafb914b9c8c",
+      "rkf_row2_kernel.cpp": "28b42308abcb28295f62203973cd9062f8f6d1d4bf1153dc50ad7e7f758ebc99"
+    },
+    "row4": {
+      "CMakeLists.txt": "cd52ee5eed64962c21fbe3db58eedb5486db5ddb885f1688c6c9c5715b503c60",
+      "rkf_row4_binding.cpp": "07b657796fd8a9cc432d91a9d7bce0ce6a3bad1d0ebdc6153003bf62afa3d4d5",
+      "rkf_row4_kernel.cpp": "d8bfa0885c19197520c09774386dcc450c590b8676ae6946fd594853038eacb6"
+    },
+    "swift": {
+      "CMakeLists.txt": "e3582ff60c6f40fcb3eef67d05a156c2f1cb5d742fad45436db65406b6576cc8",
+      "rkf_swift_binding.cpp": "3c1d9c15e0d1a3483f07d4f0ff29a4ebda3c81963f429ad6bb9f6f5d5df92b4b",
+      "rkf_swift_kernel.cpp": "1b32dc0690d3290c51dbbf4c21d165e477e57681a5f1caee034289e184405f52"
+    }
+  },
+  "tests": {
+    "build-dec256": 0,
+    "build-dl1": 0,
+    "build-dl2": 0,
+    "build-dl3": 0,
+    "build-gold": 0,
+    "build-mirror": 0,
+    "build-plaina": 0,
+    "build-row2": 0,
+    "build-row4": 0,
+    "build-swift": 0,
+    "bytes3": 0,
+    "cover3": 0,
+    "direct3": 0,
+    "dirty3": 0,
+    "edge3": 0,
+    "fixeddec2563": 0,
+    "fixeddl13": 0,
+    "fixeddl23": 0,
+    "fixeddl33": 0,
+    "fixedmirror3": 0,
+    "fixedrow23": 0,
+    "fixedrow43": 0,
+    "fuzz3": 0,
+    "invariantdec2563": 0,
+    "invariantdl13": 0,
+    "invariantdl23": 0,
+    "invariantdl33": 0,
+    "invariantmirror3": 0,
+    "invariantrow23": 0,
+    "invariantrow43": 0,
+    "qual": 0
+  }
+}

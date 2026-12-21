@@ -1,0 +1,89 @@
+{
+  "consumers": [
+    {
+      "id": "M1",
+      "rows": [
+        {
+          "id": "diag",
+          "cost": 1,
+          "bind": {
+            "basis": "diag",
+            "shift": "3",
+            "width": "4"
+          },
+          "use": {
+            "extra_terms": 1
+          }
+        },
+        {
+          "id": "L",
+          "cost": 0,
+          "bind": {
+            "basis": "L",
+            "shift": "3",
+            "width": "4"
+          },
+          "use": {
+            "extra_terms": 0
+          }
+        },
+        {
+          "id": "R",
+          "cost": 1,
+          "bind": {
+            "basis": "R",
+            "shift": "3",
+            "width": "4"
+          },
+          "use": {
+            "extra_terms": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "rows": [
+        {
+          "id": "diag",
+          "cost": 1,
+          "bind": {
+            "basis": "diag",
+            "shift": "3",
+            "width": "4"
+          },
+          "use": {
+            "extra_terms": 1
+          }
+        },
+        {
+          "id": "L",
+          "cost": 1,
+          "bind": {
+            "basis": "L",
+            "shift": "3",
+            "width": "4"
+          },
+          "use": {
+            "extra_terms": 1
+          }
+        },
+        {
+          "id": "R",
+          "cost": 0,
+          "bind": {
+            "basis": "R",
+            "shift": "3",
+            "width": "4"
+          },
+          "use": {
+            "extra_terms": 0
+          }
+        }
+      ]
+    }
+  ],
+  "capacities": {
+    "extra_terms": 0
+  }
+}

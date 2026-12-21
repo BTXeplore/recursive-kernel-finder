@@ -1,0 +1,41 @@
+{
+  "consumers": [
+    {
+      "id": "M1",
+      "rows": [
+        {
+          "id": "diag",
+          "cost": 1,
+          "bind": {
+            "basis": "diag",
+            "shift": "16",
+            "width": "32"
+          },
+          "use": {
+            "extra_terms": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "rows": [
+        {
+          "id": "diag",
+          "cost": 1,
+          "bind": {
+            "basis": "diag",
+            "shift": "16",
+            "width": "32"
+          },
+          "use": {
+            "extra_terms": 1
+          }
+        }
+      ]
+    }
+  ],
+  "capacities": {
+    "extra_terms": 1
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "bin": {
+    "_rkf_row2_ext.cpython-312-aarch64-linux-gnu.so": "0d242b45bafb841b0e81ea77d6244469ce9f8784b257a9f8d93e63f1e3937bee",
+    "librkf_row2_kernels.so": "313a2b70394f548f9d5ed268fc6b8d033741ddb28497c9907c3baa7c3be73687"
+  },
+  "command_fingerprint": "bcaea9ea888a56794e523a160d8e7c7ccddca5a89cd656cc8a7afbf49a1758ae",
+  "complete": true,
+  "dates": [
+    "2026-12-21T13:57:10+08:00",
+    "2026-12-21T14:05:54+08:00",
+    "2026-12-21T14:07:12+08:00",
+    "2026-12-21T14:07:12+08:00",
+    "2026-12-21T14:08:59+08:00",
+    "2026-12-21T14:08:59+08:00",
+    "2026-12-21T14:10:47+08:00",
+    "2026-12-21T14:10:56+08:00",
+    "2026-12-21T14:11:05+08:00",
+    "2026-12-21T14:11:14+08:00"
+  ],
+  "graph_files": 16,
+  "installed": true,
+  "normalized_backbone": {
+    "0": "356f5328ec98efc56aad98b1d29679cbe7c5bacf75761cee061d9bdd0bcdc9a3",
+    "1": "2f99df105e433e17873494329cc8155d8d038f7e981eb4d578d1893cb669e503",
+    "2": "3b6a5f72d790c76ecac7fb321384729ae56632f3d3a7d68c4a81ad9398aa905e",
+    "3": "46bf5085f78f64ad4fbe0d7c47810ddf1c6cf561f6c5fde3aea9ee375465c310",
+    "4": "59c4a184e654d1cb4c95ccc21ab7ec215d04013726fe7d5de89561b981b483c5",
+    "5": "1082865ded3de0eaca460dd7d55cc1cf8e0ac514de8cbfe94e54ed21c6c676e4",
+    "6": "81cf178c2523297b0279339474582410053ba87499402c4580d13b147c73d9c1",
+    "7": "cb2075cb1979548905c6d55e508acc82ce60a3ecb5cc1c87b59402f8e489fc1b"
+  },
+  "npu_idle_before": 8,
+  "patch": true,
+  "registration": 8,
+  "service_log_sha256": "303379463da73d7f5d86b0b3ebdf33da1178fdd1c7db82aaf44487bea60892a7"
+}
