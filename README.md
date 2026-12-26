@@ -4,6 +4,8 @@
 
 给定张量公式和必须返回的结果，RKF 推导依赖、搜索等价实现、生成内核并比较完整执行方案。数学证明、静态估计、设备计时和端到端收益分别记录。
 
+**RKF2**　[离线规划与按需校准 · Planning and paid calibration](outputs/KernelFinder/rkf2/README.md) · [单卡账单、15 轮周期与最少读数](docs/rkf2/README.md)　六个例子只需 Python 标准库。
+
 **数学研究**　[同样的信息，为什么要多做乘法？](docs/math/consumer-stars/guide.md) · [星形消费者的共同分解与证明](docs/math/consumer-stars/README.md) · [实验笔记本](docs/math/consumer-stars/lab.ipynb)
 
 **有限缓存**　[手算字典为什么从 39 项跳到 45 项](docs/math/consumer-dictionaries/teacher/HUMAN.zh.md) · [AI 速查](docs/math/consumer-dictionaries/teacher/AI.md) · [研究索引](docs/math/consumer-dictionaries/README.md) · [指数种出口如何按需生成](docs/math/consumer-dictionaries/symbolic.zh.md)
