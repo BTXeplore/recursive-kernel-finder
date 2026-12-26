@@ -89,6 +89,30 @@ def optimum(trits, schedule, n):
     assert max(counts) == policy["worst"]
     assert (len(plan), max(counts)) == {1:(7,6), 15:(13,9)}[n]
     print("three-way readout", len(rows), "fixed", plan, "adaptive worst", max(counts))
+    # A second cost model keeps all 42 forward decisions for free.
+    flags = [tuple(int(x==1) for x in row) for row in rows]
+    reverse = [tuple(int(x==0) for x in row) for row in rows]
+    plan = ordered.refine(flags, reverse)
+    assert (len(plan["fixed"]),plan["worst"]) == {1:(2,1),15:(6,2)}[n]
+    assert len({(a,tuple(b[j] for j in plan["fixed"])) for a,b in zip(flags,reverse)}) == len(rows)
+    for i,(a,b) in enumerate(zip(flags,reverse)):
+        node, j, cost = plan["tree"], -1, 0
+        while "row" not in node:
+            if "free" in node:
+                j += 1
+                assert node["free"] == j
+                node = node["next"][a[j]]
+            else:
+                assert node["read"] == j
+                node = node["next"][b[j]]
+                cost += 1
+        assert node["row"] == i and cost <= plan["worst"]
+    print("extra opposite flags",len(rows),"fixed",plan["fixed"],"adaptive worst",plan["worst"])
+    if n == 1:
+        # One explicit, causal solution. All indices are relative to the suffix.
+        assert len({(a,b[17 if a[9] else 14]) for a,b in zip(flags,reverse)}) == 64
+        assert len({(a,b[5],b[8]) for a,b in zip(flags,reverse)}) == 64
+        assert all(len({(a,b[j]) for a,b in zip(flags,reverse)}) < 64 for j in range(42))
 
 
 def main():

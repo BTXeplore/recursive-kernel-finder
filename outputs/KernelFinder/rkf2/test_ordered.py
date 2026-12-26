@@ -63,3 +63,21 @@ class OrderedTests(unittest.TestCase):
             for rows in ([], [[1],[1]], [[0],[1,2]], [[1.1]], [[True]]):
                 with self.assertRaises(ValueError):
                     fn(rows)
+
+    def test_free_stream(self):
+        free = [(0,0),(0,0),(1,0),(1,0)]
+        extra = [(0,0),(1,0),(0,0),(0,1)]
+        result = ordered.refine(free, extra)
+        self.assertEqual(result["fixed"], (0,1))
+        self.assertEqual(result["worst"], 1)
+        self.assertEqual(result["tree"]["next"][0]["read"], 0)
+        self.assertEqual(result["tree"]["next"][1]["next"][0]["read"], 1)
+        # When the group is disclosed only after the two opportunities,
+        # both extra readings are necessary in the worst case.
+        late = ordered.refine([(0,0,x[0]) for x in free],[x+(0,) for x in extra])
+        self.assertEqual(late["worst"], 2)
+        self.assertEqual(ordered.refine(extra, free)["worst"], 1)
+        self.assertEqual(ordered.refine([(0,),(1,)],[(1,),(1,)])["worst"], 0)
+        for a,b in [([],[]), (free,extra[:2]), (free,free), (free,[(1,)]*4)]:
+            with self.assertRaises(ValueError):
+                ordered.refine(a,b)

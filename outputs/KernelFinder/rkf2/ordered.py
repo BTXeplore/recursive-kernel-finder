@@ -140,3 +140,56 @@ def fixed(rows):
         if len(previous) == len(seq):
             return positions
         lower = len(positions)
+
+
+def refine(free, extra):
+    """Price additional time-local answers when a free stream is always visible.
+
+    The current free answer arrives before the decision to read the current
+    extra answer. Future free answers are unavailable until their time comes.
+    Return the smallest fixed set and one optimal adaptive tree.
+    """
+    f, e = [tuple(row) for row in free], [tuple(row) for row in extra]
+    if not f or len(f) != len(e):
+        raise ValueError("need two nonempty tables with the same row count")
+    width = len(f[0])
+    if any(len(row) != width for row in f+e):
+        raise ValueError("tables must be rectangular and have the same width")
+    _inputs([a+b for a,b in zip(f,e)])
+    groups = {}
+    for a,b in zip(f,e):
+        groups.setdefault(a, []).append(b)
+    clauses = {sum(1 << j for j,(u,v) in enumerate(zip(a,b)) if u != v)
+               for group in groups.values() for a,b in combinations(group,2)}
+    positions = _cover(clauses, width, 0)
+
+    def partition(indices, table, j):
+        parts = {}
+        for i in indices:
+            parts.setdefault(table[i][j], []).append(i)
+        return {key:tuple(values) for key,values in parts.items()}
+
+    @lru_cache(maxsize=None)
+    def solve(indices, j):
+        if len(indices) == 1:
+            return 0, {"row":indices[0]}
+        if j == width:
+            return width+1, None
+        branch, worst = {}, 0
+        for key, group in partition(indices, f, j).items():
+            cost, node = solve(group, j+1)
+            if cost:
+                parts = partition(group, e, j)
+                if len(parts) > 1:
+                    paid = {x:solve(g, j+1) for x,g in parts.items()}
+                    price = 1 + max(pair[0] for pair in paid.values())
+                    if price < cost:
+                        cost = price
+                        node = {"read":j, "next":{x:p[1] for x,p in paid.items()}}
+            worst = max(worst, cost)
+            branch[key] = node
+        return worst, {"free":j, "next":branch}
+
+    worst, tree = solve(tuple(range(len(f))), 0)
+    solve.cache_clear()
+    return {"fixed":positions, "worst":worst, "tree":tree}

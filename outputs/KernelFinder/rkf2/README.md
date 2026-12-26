@@ -89,6 +89,8 @@ assert len(ordered.fixed(backwards)) == 3
 
 The first answer in the reversed table tells us which of the next two observations separates the remaining pair. A fixed set has to work for both pairs. The adaptive tree uses integer answer keys and zero-based row and column numbers. Both functions reject duplicate rows. The exact searches are for small instances.
 
+Use `ordered.refine(free, extra)` when one stream of answers is already available. The two integer tables share shape, row order and timestamps. At each time, read the free answer, then decide whether to inspect the extra answer before moving on. The result gives a fixed set, the optimal adaptive worst cost and a policy tree. Individual tables may have duplicates if the combined rows are distinct.
+
 ## Further checks
 
 [automerge](automerge.py) verifies minimum context counts by inclusion–exclusion. [prefix_policy](prefix_policy.py) estimates relative prices under an additive model. [repeated](repeated.py) invalidates a periodic prediction on its first observed mismatch. [trial](trial.py) checks the consistency of frozen comparisons against caller-supplied records. The caller remains responsible for their authenticity.
